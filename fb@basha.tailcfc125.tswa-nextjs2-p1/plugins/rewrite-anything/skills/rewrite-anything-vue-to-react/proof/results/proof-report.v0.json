@@ -1,0 +1,872 @@
+{
+  "schema": "rewrite-anything/parity-report@0",
+  "generated": "2026-12-15T23:55:57.670Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.3.0-alpha.2"
+  },
+  "title": "RealWorld (Conduit): Vue 3 to React 19",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "vue",
+      "platform": "web"
+    },
+    "to": {
+      "framework": "react",
+      "platform": "web"
+    }
+  },
+  "boundary": {
+    "unit": "state (first viewport after the page settled), per viewport",
+    "covers": [
+      "Replica: pixel match of each state's screenshot, ink match, solid diff clusters and flat-surface colour, and at most 0 differing pixel(s) per state (the measured noise floor of the original against itself)",
+      "Structure: the element tree of both pages (texts, controls with name and role, reading order, frames, colours), matched by content",
+      "2 viewport(s): desktop-1280, galaxy-a22-5g",
+      "Both sides captured by the same browser at the same viewport against the same data; the clock is frozen, Math.random is seeded and animations are off"
+    ],
+    "excludes": [
+      "Behaviour after the first paint (clicks, forms, favourite, follow, editing)",
+      "Scrolling below the first viewport, hover and focus states, animations",
+      "Dark mode, other locales and other browsers (pixel results depend on the browser build and the fonts of the machine)",
+      "Server rendering (the client build is captured)"
+    ]
+  },
+  "corpus": {
+    "kind": "states",
+    "count": 22,
+    "items": [
+      {
+        "id": "article@desktop-1280",
+        "locator": "/#/article/sample-article",
+        "note": "article detail with markdown body, tags, comments, signed-out comment prompt"
+      },
+      {
+        "id": "editor@desktop-1280",
+        "locator": "/#/login"
+      },
+      {
+        "id": "home@desktop-1280",
+        "locator": "/#/",
+        "note": "global feed, page 1 of 50, popular tags"
+      },
+      {
+        "id": "home-signed-in@desktop-1280",
+        "locator": "/#/login",
+        "note": "login form submitted, lands on the home page with the Your Feed tab and the signed-in navigation"
+      },
+      {
+        "id": "home-tag@desktop-1280",
+        "locator": "/#/",
+        "note": "tag feed after tapping a popular tag"
+      },
+      {
+        "id": "login@desktop-1280",
+        "locator": "/#/login"
+      },
+      {
+        "id": "not-found@desktop-1280",
+        "locator": "/#/no/such/page"
+      },
+      {
+        "id": "profile@desktop-1280",
+        "locator": "/#/profile/plumrx",
+        "note": "author profile with their articles"
+      },
+      {
+        "id": "profile-favorites@desktop-1280",
+        "locator": "/#/profile/plumrx/favorites"
+      },
+      {
+        "id": "register@desktop-1280",
+        "locator": "/#/register"
+      },
+      {
+        "id": "settings@desktop-1280",
+        "locator": "/#/login"
+      },
+      {
+        "id": "article@galaxy-a22-5g",
+        "locator": "/#/article/sample-article",
+        "note": "article detail with markdown body, tags, comments, signed-out comment prompt"
+      },
+      {
+        "id": "editor@galaxy-a22-5g",
+        "locator": "/#/login"
+      },
+      {
+        "id": "home@galaxy-a22-5g",
+        "locator": "/#/",
+        "note": "global feed, page 1 of 50, popular tags"
+      },
+      {
+        "id": "home-signed-in@galaxy-a22-5g",
+        "locator": "/#/login",
+        "note": "login form submitted, lands on the home page with the Your Feed tab and the signed-in navigation"
+      },
+      {
+        "id": "home-tag@galaxy-a22-5g",
+        "locator": "/#/",
+        "note": "tag feed after tapping a popular tag"
+      },
+      {
+        "id": "login@galaxy-a22-5g",
+        "locator": "/#/login"
+      },
+      {
+        "id": "not-found@galaxy-a22-5g",
+        "locator": "/#/no/such/page"
+      },
+      {
+        "id": "profile@galaxy-a22-5g",
+        "locator": "/#/profile/plumrx",
+        "note": "author profile with their articles"
+      },
+      {
+        "id": "profile-favorites@galaxy-a22-5g",
+        "locator": "/#/profile/plumrx/favorites"
+      },
+      {
+        "id": "register@galaxy-a22-5g",
+        "locator": "/#/register"
+      },
+      {
+        "id": "settings@galaxy-a22-5g",
+        "locator": "/#/login"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "The original was captured twice in the same browser; the two captures were compared with the replica check and, for the structure, with the noise pairs that set its tolerances.",
+    "runs": 2,
+    "captures": 2,
+    "pairs": 11,
+    "mode": "same-browser",
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "items": [
+      {
+        "id": "article@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "editor@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-signed-in@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-tag@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "login@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "not-found@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "profile@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "profile-favorites@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "register@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "settings@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "article@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "editor@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-signed-in@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-tag@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "login@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "not-found@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "profile@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "profile-favorites@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "register@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "settings@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      }
+    ],
+    "thresholds": {
+      "pixelBudgetPx": 0,
+      "structureNoiseRuns": 44
+    },
+    "note": "The original differs from itself by at most 0 px in any state and viewport, which is the pixel budget of the replica check (strict: any differing pixel in the port is a real signal)."
+  },
+  "comparator": {
+    "id": "web-same-browser",
+    "description": "Structure (element tree) and replica (pixel) comparison of a web original and its web port captured by the same browser; a state passes only when both pass. The script decides, no model is involved.",
+    "thresholds": {
+      "pixelBudgetPx": 0,
+      "pixelBudgetSource": "noise-floor",
+      "structure.position": 8,
+      "structure.textSize": 0.15,
+      "structure.boxSize": 0.1,
+      "structure.sizeSlack": 4,
+      "structure.color": 14,
+      "structure.typeScale": 0.12
+    }
+  },
+  "comparators": [
+    {
+      "id": "replica-pixel",
+      "description": "Pixel match of each screenshot (ink match, solid diff clusters, flat-surface colour) plus a budget of differing pixels taken from the original against itself.",
+      "thresholds": {
+        "pixelBudgetPx": 0,
+        "pixelBudgetSource": "noise-floor"
+      }
+    },
+    {
+      "id": "structure",
+      "description": "Element trees matched by content and reading order; texts, controls (name, role), positions, sizes and colours within tolerances derived from the noise pairs.",
+      "thresholds": {
+        "position": 8,
+        "textSize": 0.15,
+        "boxSize": 0.1,
+        "sizeSlack": 4,
+        "color": 14,
+        "typeScale": 0.12
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "article@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 40,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "editor@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 15,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "home@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 52,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "home-signed-in@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 54,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "home-tag@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 57,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "login@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "not-found@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 12,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "profile@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 42,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "profile-favorites@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 42,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "register@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 15,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "settings@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 18,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "article@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 27,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "editor@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 15,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "home@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 36,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "home-signed-in@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 36,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "home-tag@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 38,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "login@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "not-found@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 12,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "profile@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 33,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "profile-favorites@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 33,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0.0003992015968063978,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "register@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 15,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "settings@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 12,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 22,
+    "pass": 22,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [],
+  "environment": {
+    "device": "desktop-1280, galaxy-a22-5g",
+    "appearance": "light",
+    "tools": {
+      "node": "v22.12.0",
+      "chrome": "Google Chrome for Testing 158.0.8127.18 ",
+      "rewrite-anything": "0.3.0-alpha.2"
+    }
+  }
+}

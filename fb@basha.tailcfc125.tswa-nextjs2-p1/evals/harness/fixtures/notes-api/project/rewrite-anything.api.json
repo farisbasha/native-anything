@@ -1,0 +1,38 @@
+{
+  "outDir": "out",
+  "old": {
+    "name": "old",
+    "baseUrl": "http://127.0.0.1:{{OLD_PORT}}",
+    "start": "mkdir -p out && (PORT={{OLD_PORT}} nohup node old/server.mjs > out/old.log 2>&1 & echo $! > out/old.pid) && for i in $(seq 100); do curl -s -o /dev/null http://127.0.0.1:{{OLD_PORT}}/ && break; sleep 0.1; done",
+    "stop": "kill $(cat out/old.pid) 2>/dev/null; rm -f out/old.pid",
+    "reset": "curl -sf --max-time 10 -X POST \"$RWA_BASE_URL/__reset\" >/dev/null"
+  },
+  "new": {
+    "name": "new",
+    "baseUrl": "http://127.0.0.1:{{NEW_PORT}}",
+    "start": "mkdir -p out && (PORT={{NEW_PORT}} nohup node new/server.mjs > out/new.log 2>&1 & echo $! > out/new.pid) && for i in $(seq 100); do curl -s -o /dev/null http://127.0.0.1:{{NEW_PORT}}/ && break; sleep 0.1; done",
+    "stop": "kill $(cat out/new.pid) 2>/dev/null; rm -f out/new.pid",
+    "reset": "curl -sf --max-time 10 -X POST \"$RWA_BASE_URL/__reset\" >/dev/null"
+  },
+  "noiseRuns": 1,
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        { "id": "read/list-empty", "method": "GET", "path": "/api/notes" },
+        { "id": "write/create", "method": "POST", "path": "/api/notes", "json": { "text": "  Buy milk #Home #home  " } },
+        { "id": "write/create-hyphen", "method": "POST", "path": "/api/notes", "json": { "text": "re-check the long-term plan #work" } },
+        { "id": "write/create-empty", "method": "POST", "path": "/api/notes", "json": { "text": "   " } },
+        { "id": "read/list", "method": "GET", "path": "/api/notes" },
+        { "id": "read/list-tag", "method": "GET", "path": "/api/notes?tag=HOME" },
+        { "id": "read/get", "method": "GET", "path": "/api/notes/101" },
+        { "id": "read/get-missing", "method": "GET", "path": "/api/notes/7" },
+        { "id": "write/delete", "method": "DELETE", "path": "/api/notes/100" },
+        { "id": "write/delete-missing", "method": "DELETE", "path": "/api/notes/100" },
+        { "id": "read/list-after-delete", "method": "GET", "path": "/api/notes" }
+      ]
+    }
+  ],
+  "probes": { "enabled": false },
+  "matrix": { "enabled": false }
+}

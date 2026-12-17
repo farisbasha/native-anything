@@ -1,0 +1,192 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-17 01:25",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.4"
+  },
+  "title": "Streaks: Flutter to React Native (Expo)",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "flutter"
+    },
+    "to": {
+      "framework": "react-native-expo"
+    }
+  },
+  "boundary": {
+    "unit": "screen, first viewport, still frame",
+    "covers": [
+      "Pixel \"ink\" match: pixels that are not a flat surface colour, status bar and navigation bar masked",
+      "Solid diff clusters (missing or moved elements)",
+      "Labelled element frames (x, y, height) from the accessibility tree"
+    ],
+    "excludes": [
+      "Anything below the first viewport (scrolling content)",
+      "Dark mode, Dynamic Type, RTL, other locales and other device sizes",
+      "Animations, gestures and any behaviour (still frames only)",
+      "Network, storage and side effects"
+    ]
+  },
+  "corpus": {
+    "kind": "routes",
+    "count": 4,
+    "items": [
+      {
+        "id": "today",
+        "locator": "/",
+        "note": "Today: summary ring, week strip, five seeded habits (live date)"
+      },
+      {
+        "id": "stats",
+        "locator": "/stats",
+        "note": "Stats tab: 7-day bars, 12-week heatmap, top streaks"
+      },
+      {
+        "id": "habit",
+        "locator": "/habit/h1",
+        "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap"
+      },
+      {
+        "id": "new",
+        "locator": "/new",
+        "note": "New habit bottom sheet over Today (the name field is autofocused)"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "not-measured",
+    "note": "The original was not captured repeatedly to measure its own run-to-run difference (run `rwa prove --noise-floor`)."
+  },
+  "comparator": {
+    "id": "replica",
+    "description": "Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved.",
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "flats": [
+      "#FFF8F4",
+      "#FFF1E5",
+      "#FFDDB8",
+      "#F9ECE0"
+    ]
+  },
+  "results": [
+    {
+      "id": "today",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.26,
+        "firstInkMatch": 99.26,
+        "contentMatch": 99.92,
+        "rawMatch": 99.92,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 17,
+          "nativeElements": 47,
+          "matched": 17,
+          "missing": 0,
+          "withinPt": 17,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-17T01:24:56.650Z"
+    },
+    {
+      "id": "stats",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.08,
+        "firstInkMatch": 99.08,
+        "contentMatch": 99.8,
+        "rawMatch": 99.81,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 8,
+          "nativeElements": 29,
+          "matched": 8,
+          "missing": 0,
+          "withinPt": 8,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-17T01:25:11.884Z"
+    },
+    {
+      "id": "habit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.06,
+        "firstInkMatch": 99.06,
+        "contentMatch": 99.82,
+        "rawMatch": 99.83,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 8,
+          "nativeElements": 25,
+          "matched": 8,
+          "missing": 0,
+          "withinPt": 8,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-17T01:25:26.964Z"
+    },
+    {
+      "id": "new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.21,
+        "firstInkMatch": 99.21,
+        "contentMatch": 99.7,
+        "rawMatch": 99.72,
+        "largestClusterPx": 10,
+        "frames": {
+          "rnElements": 23,
+          "nativeElements": 37,
+          "matched": 23,
+          "missing": 0,
+          "withinPt": 23,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-17T01:25:43.310Z"
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "pass": 4,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [
+    {
+      "id": "text-box-rule",
+      "scope": "all",
+      "rule": "An element passes when its origin (or centre or trailing edge) and height match.",
+      "reason": "React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox."
+    }
+  ],
+  "environment": {
+    "device": "",
+    "appearance": "light",
+    "tools": {
+      "runner": "ubuntu-latest, Android emulator API 34 google_apis x86_64, profile pixel_6, light, Flutter 3.50.3, Expo SDK 58"
+    }
+  }
+}

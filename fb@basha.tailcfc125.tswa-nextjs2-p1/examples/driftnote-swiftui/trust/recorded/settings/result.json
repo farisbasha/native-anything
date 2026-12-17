@@ -1,0 +1,46 @@
+{
+  "screen": "settings",
+  "route": "/settings",
+  "iteration": 1,
+  "at": "2026-12-16T17:49:07.967Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 100,
+    "maskedMatch": 100,
+    "contentMatch": 99.99,
+    "inkMatch": 99.98,
+    "diffPx": 20,
+    "contentPx": 164057,
+    "inkPx": 126202,
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 30,
+    "nativeElements": 34,
+    "matched": 30,
+    "missing": 0,
+    "withinPt": 30,
+    "textBox": 0,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "build": 920,
+    "reference": 156,
+    "capture": 10448,
+    "pixel": 1619,
+    "frames": 34266
+  },
+  "referenceDay": "2026-12-16",
+  "note": "Settings tab (first viewport)"
+}

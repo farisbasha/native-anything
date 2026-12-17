@@ -1,0 +1,5 @@
+node scripts/rn-tree-prod-check.mjs packs/react-web-to-expo/examples/todomvc-expo --control   (Expo SDK 58, Hermes, expo export --platform android, EXPO_PUBLIC_RWA_TREE=1)
+production export scanned: _expo/static/js/android/entry-c8438dbdc3024593a25f4153bd5cbfa2.hbc (2484437 bytes)
+ok: no rwa-rn-tree marker in the production bundle
+control (dev bundle) scanned: _expo/static/js/android/entry-d41d8cd98f00b204e9800998ecf8427e.js (5832177 bytes)
+ok (control): the dev bundle holds the module, markers found: rwa.rn-tree.v0, rwa-rn-tree, __RWA_TREE__

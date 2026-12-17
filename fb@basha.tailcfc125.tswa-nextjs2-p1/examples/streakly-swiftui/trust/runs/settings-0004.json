@@ -1,0 +1,45 @@
+{
+  "screen": "settings",
+  "route": "/settings",
+  "iteration": 4,
+  "at": "2026-12-12T22:35:07.390Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.97,
+    "maskedMatch": 99.97,
+    "contentMatch": 99.93,
+    "inkMatch": 98.94,
+    "diffPx": 835,
+    "contentPx": 1222283,
+    "inkPx": 78574,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 14,
+    "nativeElements": 20,
+    "matched": 14,
+    "missing": 0,
+    "withinPt": 9,
+    "textBox": 5,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "reference": 56,
+    "build": 1515,
+    "capture": 5413,
+    "pixel": 413,
+    "frames": 16825
+  },
+  "referenceDay": "2026-12-13",
+  "note": "Settings page (no fixture data)"
+}

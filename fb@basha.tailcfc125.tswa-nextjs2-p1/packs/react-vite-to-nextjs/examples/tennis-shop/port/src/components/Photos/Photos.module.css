@@ -1,0 +1,51 @@
+.photoContainer {
+    display: flex;
+    gap: 1rem;
+}
+
+.thumbnails {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: flex-start;
+}
+
+.thumbnails img {
+    width: 85px;
+    height: 120px;
+    cursor: pointer;
+    border: 2px solid var(--color-grey);
+}
+
+.thumbnails img.active {
+    border: 2px solid var(--color-text-default);
+}
+
+.mainPhotoContainer {
+    position: relative;
+}
+.mainPhoto {
+    width: 400px;
+    height: 530px;
+    border: 2px solid var(--color-text-default);
+}
+
+.heart {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+
+    width: 1.6rem;
+    height: 1.6rem;
+
+    background-image: url("../../assets/heart.svg");
+    background-repeat: no-repeat;
+}
+
+.heartFull {
+    background-image: url("../../assets/heart-full.svg");
+}
+
+.heart:hover {
+    background-image: url("../../assets/heart-full.svg");
+}

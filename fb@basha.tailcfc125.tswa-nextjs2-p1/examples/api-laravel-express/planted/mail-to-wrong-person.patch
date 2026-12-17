@@ -1,0 +1,13 @@
+diff --git a/src/events.ts b/src/events.ts
+index 5b2633a..2dd153a 100644
+--- a/src/events.ts
++++ b/src/events.ts
+@@ -36,7 +36,7 @@ export function createEvents(mailer: Mailer, webhookUrl: string): Events {
+     // Listeners/SendNewFollowerMail + Mail/NewFollowerMail
+     async authorFollowed(author, follower) {
+       await mailer.send(
+-        author.email,
++        follower.email,
+         `${follower.username} is now following you`,
+         `Hi ${author.username},\n\n${follower.username} is now following you.\n`,
+       );

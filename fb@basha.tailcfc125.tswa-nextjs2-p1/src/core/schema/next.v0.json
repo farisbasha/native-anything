@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/next@0",
+  "title": "rewrite-anything next step v0 (rwa next --json)",
+  "description": "The one step an agent should do now: the phase, the unit, the action, the rules for the step, the file to produce and the check that decides it. Computed from the state; printing it changes nothing. Within v0 properties are only added.",
+  "type": "object",
+  "required": ["schema", "phase", "unit", "action", "rules", "check", "if_blocked", "progress"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "rewrite-anything/next@0" },
+    "step": { "type": "integer", "minimum": 1 },
+    "phase": {
+      "type": "string",
+      "enum": ["discover", "plan", "scaffold", "port", "prove", "fix", "signoff", "done"]
+    },
+    "unit": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["id", "state", "attempts"],
+      "properties": {
+        "id": { "type": "string" },
+        "state": { "type": "string" },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "budget": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "action": { "type": "string", "minLength": 1 },
+    "inputs": { "type": "array", "items": { "type": "string" } },
+    "open_gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "level": { "type": "string", "enum": ["must", "should"] },
+          "title": { "type": "string" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "more_rules": { "type": "array", "items": { "type": "string" } },
+    "produce": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "artifact": { "type": "string" },
+        "schema": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["command", "passes_when"],
+      "additionalProperties": false,
+      "properties": { "command": { "type": "string" }, "passes_when": { "type": "string" } }
+    },
+    "if_blocked": { "type": "array", "items": { "type": "string" } },
+    "recent": { "type": "array", "description": "The last journal events.", "items": { "type": "string" } },
+    "progress": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    }
+  }
+}

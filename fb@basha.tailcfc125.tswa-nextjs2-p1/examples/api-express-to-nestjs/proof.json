@@ -1,0 +1,28 @@
+{
+  "schema": 0,
+  "id": "express-to-nestjs",
+  "title": "RealWorld (Conduit): Express 5 to NestJS 11",
+  "pack": "express-to-nestjs",
+  "config": "express-vs-nestjs.api.json",
+  "newImage": "rwa-en-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "node",
+      "version": "22",
+      "probe": "node -p process.versions.node"
+    },
+    {
+      "id": "nestjs",
+      "version": "11.x",
+      "probe": "node -p \"require('@nestjs/core/package.json').version\""
+    },
+    {
+      "id": "sequelize",
+      "version": "6.x",
+      "probe": "node -p \"require('sequelize/package.json').version\""
+    }
+  ]
+}

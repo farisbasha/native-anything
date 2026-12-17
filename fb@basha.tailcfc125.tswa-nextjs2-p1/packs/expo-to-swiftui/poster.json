@@ -1,0 +1,18 @@
+{
+  "title": "React Native to SwiftUI",
+  "subtitle": "Port one screen at a time. Prove each one matches the original.",
+  "from": {
+    "label": "React Native / Expo"
+  },
+  "to": {
+    "label": "SwiftUI"
+  },
+  "example": "Streakly",
+  "labels": {
+    "settings": "Settings",
+    "new": "New habit",
+    "edit": "Edit habit",
+    "today": "Today",
+    "habit": "Habit detail"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "nestjs",
+      "kind": "backend",
+      "run": [
+        "npm run start:prod",
+        "node dist/main",
+        "node dist/main.js",
+        "npm start",
+        "nest start"
+      ],
+      "auth": [
+        "jwt-bearer"
+      ],
+      "routes": [
+        "GET /hello",
+        "POST /auth/register",
+        "POST /auth/login",
+        "GET /user"
+      ],
+      "routesComplete": true
+    }
+  ]
+}

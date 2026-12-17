@@ -1,0 +1,12 @@
+diff --git a/src/routes.ts b/src/routes.ts
+--- a/src/routes.ts
++++ b/src/routes.ts
+@@ -289,7 +289,7 @@
+     const target = isTopic ? await findTopic(id) : await findReply(id);
+     if (!target) throw new RecordNotFound();
+     if (create) {
+-      if (target.user_id !== me.id) await createAction(isTopic ? ACTIONS.likeTopic : ACTIONS.likeReply, me.id, target.id);
++      await createAction(isTopic ? ACTIONS.likeTopic : ACTIONS.likeReply, me.id, target.id);
+     } else await destroyAction(isTopic ? ACTIONS.likeTopic : ACTIONS.likeReply, me.id, target.id);
+     const fresh = isTopic ? await findTopic(target.id) : await findReply(target.id);
+     return json({ obj_type: c.params.obj_type, obj_id: target.id, count: fresh ? fresh.likes_count : target.likes_count });

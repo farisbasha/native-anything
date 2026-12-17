@@ -1,0 +1,10 @@
+// Gradle init script (copy to $GRADLE_USER_HOME/init.d/): makes the Release APK debuggable so
+// `adb shell run-as` can seed the same fixture into both apps. The JS bundle, Hermes bytecode and
+// optimisation settings stay the Release ones. The React Native source is not touched.
+allprojects {
+    afterEvaluate { p ->
+        if (p.plugins.hasPlugin("com.android.application")) {
+            p.android.buildTypes.release.debuggable = true
+        }
+    }
+}

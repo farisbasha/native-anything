@@ -1,0 +1,87 @@
+.iconMenu {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.user {
+    width: 1.6rem;
+    border: none;
+}
+
+.accordionContainer {
+    display: flex;
+    flex-direction: column;
+}
+
+.accordionIcon {
+    display: flex;
+    border: none;
+    background-color: transparent;
+    justify-content: flex-end;
+}
+
+.accordion {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: #efecec;
+    z-index: 1;
+    padding: 1.5rem;
+    border-radius: 0.6rem;
+}
+.accordionItem,
+.accordionItemSignup {
+    width: 10rem;
+    text-align: center;
+}
+
+.accordionItemSignup {
+    margin-top: 0.25rem;
+}
+
+.iconMenu {
+    position: relative;
+}
+
+.iconMenu li {
+    position: relative;
+}
+
+.btnLogin {
+    padding: 2rem;
+    color: white;
+}
+
+.registration {
+    padding: 1rem;
+}
+
+.addProduct {
+    border-top: 1px solid rgb(203, 203, 203);
+    margin-top: 1rem;
+    padding-top: 1rem;
+    font-size: 1.1rem;
+}
+
+.registration span {
+    color: var(--color-theme-main);
+}
+
+.numberOfProducts {
+    position: absolute;
+    bottom: -0.5rem;
+    right: -0.5rem;
+
+    background-color: var(--color-yellow);
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+
+    font-size: 0.5rem;
+    font-weight: 700;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

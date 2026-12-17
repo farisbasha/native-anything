@@ -1,0 +1,3964 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-16T20:00:24.780Z",
+  "title": "Django Ninja to FastAPI with four planted defects",
+  "verdict": "fail",
+  "old": {
+    "name": "django",
+    "baseUrl": "http://127.0.0.1:18221"
+  },
+  "new": {
+    "name": "fastapi",
+    "baseUrl": "http://127.0.0.1:18222"
+  },
+  "totals": {
+    "requests": 401,
+    "findings": {
+      "high": 40,
+      "medium": 26,
+      "low": 1
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 0,
+    "total": 401,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [
+    {
+      "id": "response:errors-authorization/04-user-b-tries-to-delete-403:status",
+      "severity": "high",
+      "fix": "DELETE /api/articles/{{slug}} returns 204 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body."
+    },
+    {
+      "id": "response:errors-authorization/04-user-b-tries-to-delete-403:content-type",
+      "severity": "medium",
+      "fix": "Send Content-Type application/json from fastapi for this request."
+    },
+    {
+      "id": "response:errors-authorization/05-user-b-tries-to-update-403:status",
+      "severity": "medium",
+      "fix": "PUT /api/articles/{{slug}} returns 404 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body."
+    },
+    {
+      "id": "response:errors-authorization/06-user-a-creates-a-comment-on-the-article:status",
+      "severity": "high",
+      "fix": "POST /api/articles/{{slug}}/comments returns 404 on fastapi; django returns 201. Make fastapi return 201 here."
+    },
+    {
+      "id": "response:errors-authorization/07-user-b-tries-to-delete-a-s-comment-403:status",
+      "severity": "medium",
+      "fix": "DELETE /api/articles/{{slug}}/comments/{{comment_id}} returns 404 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body."
+    },
+    {
+      "id": "response:errors-authorization/08-verify-comment-survived-the-failed-delete:status",
+      "severity": "high",
+      "fix": "GET /api/articles/{{slug}}/comments returns 404 on fastapi; django returns 200. Make fastapi return 200 here."
+    },
+    {
+      "id": "response:errors-authorization/09-cleanup-user-a-deletes-article:status",
+      "severity": "high",
+      "fix": "DELETE /api/articles/{{slug}} returns 404 on fastapi; django returns 204. Make fastapi return 204 here."
+    },
+    {
+      "id": "response:errors-authorization/09-cleanup-user-a-deletes-article:content-type",
+      "severity": "medium",
+      "fix": "Send Content-Type text/html from fastapi for this request."
+    },
+    {
+      "id": "response:probe/articles-16-delete-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "severity": "high",
+      "fix": "DELETE /api/articles/{{slug}} (Authorization uses the scheme Bearer) returns 204 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body."
+    },
+    {
+      "id": "response:probe/articles-16-delete-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer:content-type",
+      "severity": "medium",
+      "fix": "Send Content-Type application/json from fastapi for this request."
+    },
+    {
+      "id": "response:probe/comments-03-create-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "severity": "high",
+      "fix": "POST /api/articles/{{slug}}/comments (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 201. Make fastapi return 201 here."
+    },
+    {
+      "id": "response:probe/comments-03-create-comment/body-wrong-content-type-sent-as-application-x-www-form-urlencoded:status",
+      "severity": "high",
+      "fix": "POST /api/articles/{{slug}}/comments (sent as application/x-www-form-urlencoded) returns 404 on fastapi; django returns 201. Make fastapi return 201 here."
+    },
+    {
+      "id": "response:probe/comments-03-create-comment/body-no-content-type-sent-without-content-type:status",
+      "severity": "high",
+      "fix": "POST /api/articles/{{slug}}/comments (sent without Content-Type) returns 404 on fastapi; django returns 201. Make fastapi return 201 here."
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/auth-missing-no-authorization-header:status",
+      "severity": "high",
+      "fix": "GET /api/articles/{{slug}}/comments (no Authorization header) returns 404 on fastapi; django returns 200. Make fastapi return 200 here."
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/auth-garbage-authorization-is-a-malformed-token:status",
+      "severity": "high",
+      "fix": "GET /api/articles/{{slug}}/comments (Authorization is a malformed token) returns 404 on fastapi; django returns 200. Make fastapi return 200 here."
+    }
+  ],
+  "findings": [
+    {
+      "id": "db:articles:row-missing",
+      "area": "db",
+      "step": "articles",
+      "category": "row-missing",
+      "severity": "high",
+      "summary": "articles: 1 row(s) stored by django are not stored by fastapi after the same requests",
+      "fixHint": "fastapi did not persist (or stored under another key) {author=carolr1, title=Fixture article r1} in \"articles\"; django did. Check the write path of the requests that create these rows.",
+      "evidence": {
+        "old": [
+          "author=carolr1, title=Fixture article r1"
+        ],
+        "new": []
+      }
+    },
+    {
+      "id": "db:comments:row-missing",
+      "area": "db",
+      "step": "comments",
+      "category": "row-missing",
+      "severity": "high",
+      "summary": "comments: 3 row(s) stored by django are not stored by fastapi after the same requests",
+      "fixHint": "fastapi did not persist (or stored under another key) {article=Fixture article r1, author=carolr1, body=Thanks.}, {article=Fixture article r1, author=daver1, body=Test comment body}, {article=Fixture article r1, author=daver1, body=Nice one.} in \"comments\"; django did. Check the write path of the requests that create these rows.",
+      "evidence": {
+        "old": [
+          "article=Fixture article r1, author=carolr1, body=Thanks.",
+          "article=Fixture article r1, author=daver1, body=Test comment body",
+          "article=Fixture article r1, author=daver1, body=Nice one."
+        ],
+        "new": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/articles/{{slug}}:other-user",
+      "area": "permission",
+      "step": "articles/16-delete-article",
+      "category": "door-opened",
+      "severity": "high",
+      "summary": "DELETE /api/articles/{{slug}} as other-user: django denied (403), fastapi allowed (204) - NEW OPENED A DOOR",
+      "fixHint": "fastapi lets role other-user call DELETE /api/articles/{{slug}} (204); django refuses with 403. Add the same authentication/authorization check to this route in fastapi.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "access": "denied"
+        },
+        "new": {
+          "status": 204,
+          "access": "allowed"
+        }
+      }
+    },
+    {
+      "id": "permission:DELETE /api/articles/{{slug1}}:other-user",
+      "area": "permission",
+      "step": "errors-articles/19-cleanup",
+      "category": "door-opened",
+      "severity": "high",
+      "summary": "DELETE /api/articles/{{slug1}} as other-user: django denied (403), fastapi allowed (204) - NEW OPENED A DOOR",
+      "fixHint": "fastapi lets role other-user call DELETE /api/articles/{{slug1}} (204); django refuses with 403. Add the same authentication/authorization check to this route in fastapi.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "access": "denied"
+        },
+        "new": {
+          "status": 204,
+          "access": "allowed"
+        }
+      }
+    },
+    {
+      "id": "permission:DELETE /api/articles/{{slug2}}:other-user",
+      "area": "permission",
+      "step": "errors-articles/20-delete-slug2",
+      "category": "door-opened",
+      "severity": "high",
+      "summary": "DELETE /api/articles/{{slug2}} as other-user: django denied (403), fastapi allowed (204) - NEW OPENED A DOOR",
+      "fixHint": "fastapi lets role other-user call DELETE /api/articles/{{slug2}} (204); django refuses with 403. Add the same authentication/authorization check to this route in fastapi.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "access": "denied"
+        },
+        "new": {
+          "status": 204,
+          "access": "allowed"
+        }
+      }
+    },
+    {
+      "id": "response:errors-authorization/04-user-b-tries-to-delete-403:status",
+      "area": "response",
+      "step": "errors-authorization/04-user-b-tries-to-delete-403",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /api/articles/{{slug}} returns 204 on fastapi; django returns 403",
+      "fixHint": "DELETE /api/articles/{{slug}} returns 204 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "body": {
+            "errors": {
+              "article": [
+                "forbidden"
+              ]
+            }
+          }
+        },
+        "new": {
+          "status": 204,
+          "body": ""
+        }
+      }
+    },
+    {
+      "id": "response:errors-authorization/06-user-a-creates-a-comment-on-the-article:status",
+      "area": "response",
+      "step": "errors-authorization/06-user-a-creates-a-comment-on-the-article",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"comment\": {\n    \"body\": \"A's comment\"\n  }\n}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/comments returns 404 on fastapi; django returns 201",
+      "fixHint": "POST /api/articles/{{slug}}/comments returns 404 on fastapi; django returns 201. Make fastapi return 201 here.",
+      "evidence": {
+        "old": {
+          "status": 201,
+          "body": {
+            "comment": {
+              "author": {
+                "bio": null,
+                "following": false,
+                "image": null,
+                "username": "authz_a_r1"
+              },
+              "body": "A's comment",
+              "createdAt": "<ts>",
+              "id": "<id>",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:errors-authorization/08-verify-comment-survived-the-failed-delete:status",
+      "area": "response",
+      "step": "errors-authorization/08-verify-comment-survived-the-failed-delete",
+      "repro": {
+        "method": "GET",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /api/articles/{{slug}}/comments returns 404 on fastapi; django returns 200",
+      "fixHint": "GET /api/articles/{{slug}}/comments returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "comments": [
+              {
+                "author": {
+                  "bio": null,
+                  "following": false,
+                  "image": null,
+                  "username": "authz_a_r1"
+                },
+                "body": "A's comment",
+                "createdAt": "<ts>",
+                "id": "<id>",
+                "updatedAt": "<ts>"
+              }
+            ]
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:errors-authorization/09-cleanup-user-a-deletes-article:status",
+      "area": "response",
+      "step": "errors-authorization/09-cleanup-user-a-deletes-article",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /api/articles/{{slug}} returns 404 on fastapi; django returns 204",
+      "fixHint": "DELETE /api/articles/{{slug}} returns 404 on fastapi; django returns 204. Make fastapi return 204 here.",
+      "evidence": {
+        "old": {
+          "status": 204,
+          "body": ""
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/articles-16-delete-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "area": "response",
+      "step": "probe/articles-16-delete-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /api/articles/{{slug}} (Authorization uses the scheme Bearer) returns 204 on fastapi; django returns 403",
+      "fixHint": "DELETE /api/articles/{{slug}} (Authorization uses the scheme Bearer) returns 204 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "body": {
+            "errors": {
+              "article": [
+                "forbidden"
+              ]
+            }
+          }
+        },
+        "new": {
+          "status": 204,
+          "body": ""
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-03-create-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "area": "response",
+      "step": "probe/comments-03-create-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"comment\": {\n    \"body\": \"Test comment body\"\n  }\n}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/comments (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 201",
+      "fixHint": "POST /api/articles/{{slug}}/comments (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 201. Make fastapi return 201 here.",
+      "evidence": {
+        "old": {
+          "status": 201,
+          "body": {
+            "comment": {
+              "author": {
+                "bio": "Updated bio",
+                "following": false,
+                "image": null,
+                "username": "daver1"
+              },
+              "body": "Test comment body",
+              "createdAt": "<ts>",
+              "id": "<id>",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-03-create-comment/body-no-content-type-sent-without-content-type:status",
+      "area": "response",
+      "step": "probe/comments-03-create-comment/body-no-content-type-sent-without-content-type",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"comment\": {\n    \"body\": \"Test comment body\"\n  }\n}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/comments (sent without Content-Type) returns 404 on fastapi; django returns 201",
+      "fixHint": "POST /api/articles/{{slug}}/comments (sent without Content-Type) returns 404 on fastapi; django returns 201. Make fastapi return 201 here.",
+      "evidence": {
+        "old": {
+          "status": 201,
+          "body": {
+            "comment": {
+              "author": {
+                "bio": "Updated bio",
+                "following": false,
+                "image": null,
+                "username": "daver1"
+              },
+              "body": "Test comment body",
+              "createdAt": "<ts>",
+              "id": "<id>",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-03-create-comment/body-wrong-content-type-sent-as-application-x-www-form-urlencoded:status",
+      "area": "response",
+      "step": "probe/comments-03-create-comment/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"comment\": {\n    \"body\": \"Test comment body\"\n  }\n}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/comments (sent as application/x-www-form-urlencoded) returns 404 on fastapi; django returns 201",
+      "fixHint": "POST /api/articles/{{slug}}/comments (sent as application/x-www-form-urlencoded) returns 404 on fastapi; django returns 201. Make fastapi return 201 here.",
+      "evidence": {
+        "old": {
+          "status": 201,
+          "body": {
+            "comment": {
+              "author": {
+                "bio": "Updated bio",
+                "following": false,
+                "image": null,
+                "username": "daver1"
+              },
+              "body": "Test comment body",
+              "createdAt": "<ts>",
+              "id": "<id>",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/auth-garbage-authorization-is-a-malformed-token:status",
+      "area": "response",
+      "step": "probe/comments-04-list-comments/auth-garbage-authorization-is-a-malformed-token",
+      "repro": {
+        "method": "GET",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /api/articles/{{slug}}/comments (Authorization is a malformed token) returns 404 on fastapi; django returns 200",
+      "fixHint": "GET /api/articles/{{slug}}/comments (Authorization is a malformed token) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "truncated": "{\"comments\":[{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"us..."
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/auth-missing-no-authorization-header:status",
+      "area": "response",
+      "step": "probe/comments-04-list-comments/auth-missing-no-authorization-header",
+      "repro": {
+        "method": "GET",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /api/articles/{{slug}}/comments (no Authorization header) returns 404 on fastapi; django returns 200",
+      "fixHint": "GET /api/articles/{{slug}}/comments (no Authorization header) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "truncated": "{\"comments\":[{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"us..."
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "area": "response",
+      "step": "probe/comments-04-list-comments/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "GET",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /api/articles/{{slug}}/comments (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 200",
+      "fixHint": "GET /api/articles/{{slug}}/comments (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "truncated": "{\"comments\":[{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"us..."
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/pagination-limit-0:status",
+      "area": "response",
+      "step": "probe/comments-04-list-comments/pagination-limit-0",
+      "repro": {
+        "method": "GET",
+        "path": "/api/articles/{{slug}}/comments?limit=0",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /api/articles/{{slug}}/comments (limit=0) returns 404 on fastapi; django returns 200",
+      "fixHint": "GET /api/articles/{{slug}}/comments (limit=0) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "truncated": "{\"comments\":[{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"us..."
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/pagination-limit-1:status",
+      "area": "response",
+      "step": "probe/comments-04-list-comments/pagination-limit-1",
+      "repro": {
+        "method": "GET",
+        "path": "/api/articles/{{slug}}/comments?limit=-1",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /api/articles/{{slug}}/comments (limit=-1) returns 404 on fastapi; django returns 200",
+      "fixHint": "GET /api/articles/{{slug}}/comments (limit=-1) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "truncated": "{\"comments\":[{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"us..."
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-04-list-comments/pagination-limit-abc:status",
+      "area": "response",
+      "step": "probe/comments-04-list-comments/pagination-limit-abc",
+      "repro": {
+        "method": "GET",
+        "path": "/api/articles/{{slug}}/comments?limit=abc",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /api/articles/{{slug}}/comments (limit=abc) returns 404 on fastapi; django returns 200",
+      "fixHint": "GET /api/articles/{{slug}}/comments (limit=abc) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "truncated": "{\"comments\":[{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"username\":\"daver1\"},\"body\":\"Test comment body\",\"createdAt\":\"<ts>\",\"id\":\"<id>\",\"updatedAt\":\"<ts>\"},{\"author\":{\"bio\":\"Updated bio\",\"following\":false,\"image\":null,\"us..."
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/favorites-03-favorite-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "area": "response",
+      "step": "probe/favorites-03-favorite-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/favorite",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/favorite (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 200",
+      "fixHint": "POST /api/articles/{{slug}}/favorite (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "article": {
+              "author": {
+                "bio": null,
+                "following": false,
+                "image": null,
+                "username": "carolr1"
+              },
+              "body": "Mail and webhook fixture.",
+              "createdAt": "<ts>",
+              "description": "side effects",
+              "favorited": true,
+              "favoritesCount": 1,
+              "slug": "<slug>",
+              "tagList": [
+                "effects",
+                "fixture"
+              ],
+              "title": "Fixture article r1",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/favorites-07-unfavorite-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "area": "response",
+      "step": "probe/favorites-07-unfavorite-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}/favorite",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /api/articles/{{slug}}/favorite (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 200",
+      "fixHint": "DELETE /api/articles/{{slug}}/favorite (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 200. Make fastapi return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "article": {
+              "author": {
+                "bio": null,
+                "following": false,
+                "image": null,
+                "username": "carolr1"
+              },
+              "body": "Mail and webhook fixture.",
+              "createdAt": "<ts>",
+              "description": "side effects",
+              "favorited": false,
+              "favoritesCount": 0,
+              "slug": "<slug>",
+              "tagList": [
+                "effects",
+                "fixture"
+              ],
+              "title": "Fixture article r1",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/fx-dave-comments/auth-wrong-scheme-authorization-uses-the-scheme-bearer:status",
+      "area": "response",
+      "step": "probe/fx-dave-comments/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/fixture-article-{{uid}}/comments",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"comment\":{\"body\":\"Nice one.\"}}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/fixture-article-{{uid}}/comments (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 201",
+      "fixHint": "POST /api/articles/fixture-article-{{uid}}/comments (Authorization uses the scheme Bearer) returns 404 on fastapi; django returns 201. Make fastapi return 201 here.",
+      "evidence": {
+        "old": {
+          "status": 201,
+          "body": {
+            "comment": {
+              "author": {
+                "bio": "Updated bio",
+                "following": false,
+                "image": null,
+                "username": "daver1"
+              },
+              "body": "Nice one.",
+              "createdAt": "<ts>",
+              "id": "<id>",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/fx-dave-comments/body-no-content-type-sent-without-content-type:status",
+      "area": "response",
+      "step": "probe/fx-dave-comments/body-no-content-type-sent-without-content-type",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/fixture-article-{{uid}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        },
+        "body": "{\"comment\":{\"body\":\"Nice one.\"}}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/fixture-article-{{uid}}/comments (sent without Content-Type) returns 404 on fastapi; django returns 201",
+      "fixHint": "POST /api/articles/fixture-article-{{uid}}/comments (sent without Content-Type) returns 404 on fastapi; django returns 201. Make fastapi return 201 here.",
+      "evidence": {
+        "old": {
+          "status": 201,
+          "body": {
+            "comment": {
+              "author": {
+                "bio": "Updated bio",
+                "following": false,
+                "image": null,
+                "username": "daver1"
+              },
+              "body": "Nice one.",
+              "createdAt": "<ts>",
+              "id": "<id>",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/fx-dave-comments/body-wrong-content-type-sent-as-application-x-www-form-urlencoded:status",
+      "area": "response",
+      "step": "probe/fx-dave-comments/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/fixture-article-{{uid}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Accept": "application/json"
+        },
+        "body": "{\"comment\":{\"body\":\"Nice one.\"}}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /api/articles/fixture-article-{{uid}}/comments (sent as application/x-www-form-urlencoded) returns 404 on fastapi; django returns 201",
+      "fixHint": "POST /api/articles/fixture-article-{{uid}}/comments (sent as application/x-www-form-urlencoded) returns 404 on fastapi; django returns 201. Make fastapi return 201 here.",
+      "evidence": {
+        "old": {
+          "status": 201,
+          "body": {
+            "comment": {
+              "author": {
+                "bio": "Updated bio",
+                "following": false,
+                "image": null,
+                "username": "daver1"
+              },
+              "body": "Nice one.",
+              "createdAt": "<ts>",
+              "id": "<id>",
+              "updatedAt": "<ts>"
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sink:feed/04-main-follows-celeb:effect-extra:email to feedm_r1@test.com",
+      "area": "sink",
+      "step": "feed/04-main-follows-celeb",
+      "category": "effect-extra",
+      "severity": "high",
+      "summary": "POST /api/profiles/feedc_{{uid}}/follow: fastapi sends 1 email to feedm_r1@test.com that django does not",
+      "fixHint": "fastapi sends email to feedm_r1@test.com for POST /api/profiles/feedc_{{uid}}/follow but django does not; remove it (unexpected email or webhook).",
+      "evidence": {
+        "old": [],
+        "new": [
+          "feedm_r1 is now following you"
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/feedc_{{uid}}/follow",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:feed/04-main-follows-celeb:effect-missing:email to feedc_r1@test.com",
+      "area": "sink",
+      "step": "feed/04-main-follows-celeb",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/profiles/feedc_{{uid}}/follow: django sends 1 email to feedc_r1@test.com that fastapi does not",
+      "fixHint": "fastapi never sends email to feedc_r1@test.com for POST /api/profiles/feedc_{{uid}}/follow; add the email (subject \"feedm_r1 is now following you\").",
+      "evidence": {
+        "old": [
+          "feedm_r1 is now following you"
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/feedc_{{uid}}/follow",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:fx-dave-follows-carol:effect-extra:email to daver1@fixture.dev",
+      "area": "sink",
+      "step": "fx-dave-follows-carol",
+      "category": "effect-extra",
+      "severity": "high",
+      "summary": "POST /api/profiles/carol{{uid}}/follow: fastapi sends 1 email to daver1@fixture.dev that django does not",
+      "fixHint": "fastapi sends email to daver1@fixture.dev for POST /api/profiles/carol{{uid}}/follow but django does not; remove it (unexpected email or webhook).",
+      "evidence": {
+        "old": [],
+        "new": [
+          "daver1 is now following you"
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/carol{{uid}}/follow",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:fx-dave-follows-carol:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "fx-dave-follows-carol",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/profiles/carol{{uid}}/follow: django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/profiles/carol{{uid}}/follow; add the email (subject \"daver1 is now following you\").",
+      "evidence": {
+        "old": [
+          "daver1 is now following you"
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/carol{{uid}}/follow",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:probe/comments-03-create-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "probe/comments-03-create-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/comments (Authorization uses the scheme Bearer): django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/articles/{{slug}}/comments (Authorization uses the scheme Bearer); add the email (subject \"New comment on \"Fixture article r1\"\").",
+      "evidence": {
+        "old": [
+          "New comment on \"Fixture article r1\""
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"comment\": {\n    \"body\": \"Test comment body\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:probe/comments-03-create-comment/body-no-content-type-sent-without-content-type:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "probe/comments-03-create-comment/body-no-content-type-sent-without-content-type",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/comments (sent without Content-Type): django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/articles/{{slug}}/comments (sent without Content-Type); add the email (subject \"New comment on \"Fixture article r1\"\").",
+      "evidence": {
+        "old": [
+          "New comment on \"Fixture article r1\""
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"comment\": {\n    \"body\": \"Test comment body\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:probe/comments-03-create-comment/body-wrong-content-type-sent-as-application-x-www-form-urlencoded:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "probe/comments-03-create-comment/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/articles/{{slug}}/comments (sent as application/x-www-form-urlencoded): django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/articles/{{slug}}/comments (sent as application/x-www-form-urlencoded); add the email (subject \"New comment on \"Fixture article r1\"\").",
+      "evidence": {
+        "old": [
+          "New comment on \"Fixture article r1\""
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/{{slug}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"comment\": {\n    \"body\": \"Test comment body\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:probe/feed-04-main-follows-celeb/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-extra:email to feedm_r1@test.com",
+      "area": "sink",
+      "step": "probe/feed-04-main-follows-celeb/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-extra",
+      "severity": "high",
+      "summary": "POST /api/profiles/feedc_{{uid}}/follow (Authorization uses the scheme Bearer): fastapi sends 1 email to feedm_r1@test.com that django does not",
+      "fixHint": "fastapi sends email to feedm_r1@test.com for POST /api/profiles/feedc_{{uid}}/follow (Authorization uses the scheme Bearer) but django does not; remove it (unexpected email or webhook).",
+      "evidence": {
+        "old": [],
+        "new": [
+          "feedm_r1 is now following you"
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/feedc_{{uid}}/follow",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:probe/feed-04-main-follows-celeb/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-missing:email to feedc_r1@test.com",
+      "area": "sink",
+      "step": "probe/feed-04-main-follows-celeb/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/profiles/feedc_{{uid}}/follow (Authorization uses the scheme Bearer): django sends 1 email to feedc_r1@test.com that fastapi does not",
+      "fixHint": "fastapi never sends email to feedc_r1@test.com for POST /api/profiles/feedc_{{uid}}/follow (Authorization uses the scheme Bearer); add the email (subject \"feedm_r1 is now following you\").",
+      "evidence": {
+        "old": [
+          "feedm_r1 is now following you"
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/feedc_{{uid}}/follow",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:probe/fx-dave-comments/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "probe/fx-dave-comments/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/articles/fixture-article-{{uid}}/comments (Authorization uses the scheme Bearer): django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/articles/fixture-article-{{uid}}/comments (Authorization uses the scheme Bearer); add the email (subject \"New comment on \"Fixture article r1\"\").",
+      "evidence": {
+        "old": [
+          "New comment on \"Fixture article r1\""
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/fixture-article-{{uid}}/comments",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"comment\":{\"body\":\"Nice one.\"}}"
+      }
+    },
+    {
+      "id": "sink:probe/fx-dave-comments/body-no-content-type-sent-without-content-type:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "probe/fx-dave-comments/body-no-content-type-sent-without-content-type",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/articles/fixture-article-{{uid}}/comments (sent without Content-Type): django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/articles/fixture-article-{{uid}}/comments (sent without Content-Type); add the email (subject \"New comment on \"Fixture article r1\"\").",
+      "evidence": {
+        "old": [
+          "New comment on \"Fixture article r1\""
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/fixture-article-{{uid}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        },
+        "body": "{\"comment\":{\"body\":\"Nice one.\"}}"
+      }
+    },
+    {
+      "id": "sink:probe/fx-dave-comments/body-wrong-content-type-sent-as-application-x-www-form-urlencoded:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "probe/fx-dave-comments/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/articles/fixture-article-{{uid}}/comments (sent as application/x-www-form-urlencoded): django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/articles/fixture-article-{{uid}}/comments (sent as application/x-www-form-urlencoded); add the email (subject \"New comment on \"Fixture article r1\"\").",
+      "evidence": {
+        "old": [
+          "New comment on \"Fixture article r1\""
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles/fixture-article-{{uid}}/comments",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Accept": "application/json"
+        },
+        "body": "{\"comment\":{\"body\":\"Nice one.\"}}"
+      }
+    },
+    {
+      "id": "sink:probe/fx-dave-follows-carol/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-extra:email to daver1@fixture.dev",
+      "area": "sink",
+      "step": "probe/fx-dave-follows-carol/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-extra",
+      "severity": "high",
+      "summary": "POST /api/profiles/carol{{uid}}/follow (Authorization uses the scheme Bearer): fastapi sends 1 email to daver1@fixture.dev that django does not",
+      "fixHint": "fastapi sends email to daver1@fixture.dev for POST /api/profiles/carol{{uid}}/follow (Authorization uses the scheme Bearer) but django does not; remove it (unexpected email or webhook).",
+      "evidence": {
+        "old": [],
+        "new": [
+          "daver1 is now following you"
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/carol{{uid}}/follow",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:probe/fx-dave-follows-carol/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-missing:email to carolr1@fixture.dev",
+      "area": "sink",
+      "step": "probe/fx-dave-follows-carol/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/profiles/carol{{uid}}/follow (Authorization uses the scheme Bearer): django sends 1 email to carolr1@fixture.dev that fastapi does not",
+      "fixHint": "fastapi never sends email to carolr1@fixture.dev for POST /api/profiles/carol{{uid}}/follow (Authorization uses the scheme Bearer); add the email (subject \"daver1 is now following you\").",
+      "evidence": {
+        "old": [
+          "daver1 is now following you"
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/carol{{uid}}/follow",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:probe/profiles-05-follow-profile/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-extra:email to daver1@fixture.dev",
+      "area": "sink",
+      "step": "probe/profiles-05-follow-profile/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-extra",
+      "severity": "high",
+      "summary": "POST /api/profiles/celeb_{{uid}}/follow (Authorization uses the scheme Bearer): fastapi sends 1 email to daver1@fixture.dev that django does not",
+      "fixHint": "fastapi sends email to daver1@fixture.dev for POST /api/profiles/celeb_{{uid}}/follow (Authorization uses the scheme Bearer) but django does not; remove it (unexpected email or webhook).",
+      "evidence": {
+        "old": [],
+        "new": [
+          "daver1 is now following you"
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/celeb_{{uid}}/follow",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "sink:probe/profiles-05-follow-profile/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-missing:email to celeb_r1@test.com",
+      "area": "sink",
+      "step": "probe/profiles-05-follow-profile/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-missing",
+      "severity": "high",
+      "summary": "POST /api/profiles/celeb_{{uid}}/follow (Authorization uses the scheme Bearer): django sends 1 email to celeb_r1@test.com that fastapi does not",
+      "fixHint": "fastapi never sends email to celeb_r1@test.com for POST /api/profiles/celeb_{{uid}}/follow (Authorization uses the scheme Bearer); add the email (subject \"daver1 is now following you\").",
+      "evidence": {
+        "old": [
+          "daver1 is now following you"
+        ],
+        "new": []
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/profiles/celeb_{{uid}}/follow",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "db:comments:retention",
+      "area": "db",
+      "step": "comments",
+      "category": "retention",
+      "severity": "medium",
+      "summary": "comments: django keeps 1 soft-deleted row(s); fastapi keeps 0",
+      "fixHint": "django soft-deletes in \"comments\" while fastapi hard-deletes. Same API answer, different data retention: match django, or waive it if the change is intended (right to erasure, storage).",
+      "evidence": {
+        "old": 1,
+        "new": 0
+      }
+    },
+    {
+      "id": "response:errors-authorization/04-user-b-tries-to-delete-403:content-type",
+      "area": "response",
+      "step": "errors-authorization/04-user-b-tries-to-delete-403",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "content-type",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/{{slug}}: content type is \"text/html\" on fastapi, \"application/json\" on django",
+      "fixHint": "Send Content-Type application/json from fastapi for this request.",
+      "evidence": {
+        "old": "application/json",
+        "new": "text/html"
+      }
+    },
+    {
+      "id": "response:errors-authorization/05-user-b-tries-to-update-403:status",
+      "area": "response",
+      "step": "errors-authorization/05-user-b-tries-to-update-403",
+      "repro": {
+        "method": "PUT",
+        "path": "/api/articles/{{slug}}",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"body\": \"hijacked\"\n  }\n}"
+      },
+      "category": "status",
+      "severity": "medium",
+      "summary": "PUT /api/articles/{{slug}} returns 404 on fastapi; django returns 403",
+      "fixHint": "PUT /api/articles/{{slug}} returns 404 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "body": {
+            "errors": {
+              "article": [
+                "forbidden"
+              ]
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:errors-authorization/07-user-b-tries-to-delete-a-s-comment-403:status",
+      "area": "response",
+      "step": "errors-authorization/07-user-b-tries-to-delete-a-s-comment-403",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}/comments/{{comment_id}}",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/{{slug}}/comments/{{comment_id}} returns 404 on fastapi; django returns 403",
+      "fixHint": "DELETE /api/articles/{{slug}}/comments/{{comment_id}} returns 404 on fastapi; django returns 403. Make fastapi return 403 here, with django's error body.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "body": {
+            "errors": {
+              "comment": [
+                "forbidden"
+              ]
+            }
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "errors": {
+              "article": [
+                "not found"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response:errors-authorization/09-cleanup-user-a-deletes-article:content-type",
+      "area": "response",
+      "step": "errors-authorization/09-cleanup-user-a-deletes-article",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "content-type",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/{{slug}}: content type is \"application/json\" on fastapi, \"text/html\" on django",
+      "fixHint": "Send Content-Type text/html from fastapi for this request.",
+      "evidence": {
+        "old": "text/html",
+        "new": "application/json"
+      }
+    },
+    {
+      "id": "response:probe/articles-16-delete-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer:content-type",
+      "area": "response",
+      "step": "probe/articles-16-delete-article/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "content-type",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/{{slug}} (Authorization uses the scheme Bearer): content type is \"text/html\" on fastapi, \"application/json\" on django",
+      "fixHint": "Send Content-Type application/json from fastapi for this request.",
+      "evidence": {
+        "old": "application/json",
+        "new": "text/html"
+      }
+    },
+    {
+      "id": "response:probe/comments-06-delete-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer:error-shape",
+      "area": "response",
+      "step": "probe/comments-06-delete-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}/comments/{{comment_id}}",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "error-shape",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/{{slug}}/comments/{{comment_id}} (Authorization uses the scheme Bearer): error body shape differs (status 404)",
+      "fixHint": "fastapi returns {\"errors\":{\"article\":[\"not found\"]}}; django returns {\"errors\":{\"comment\":[\"not found\"]}}. Match django's error envelope so clients keep parsing it.",
+      "evidence": {
+        "old": {
+          "errors": {
+            "comment": [
+              "not found"
+            ]
+          }
+        },
+        "new": {
+          "errors": {
+            "article": [
+              "not found"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/comments-11-delete-the-first-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer:error-shape",
+      "area": "response",
+      "step": "probe/comments-11-delete-the-first-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}/comments/{{first_comment_id}}",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "error-shape",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/{{slug}}/comments/{{first_comment_id}} (Authorization uses the scheme Bearer): error body shape differs (status 404)",
+      "fixHint": "fastapi returns {\"errors\":{\"article\":[\"not found\"]}}; django returns {\"errors\":{\"comment\":[\"not found\"]}}. Match django's error envelope so clients keep parsing it.",
+      "evidence": {
+        "old": {
+          "errors": {
+            "comment": [
+              "not found"
+            ]
+          }
+        },
+        "new": {
+          "errors": {
+            "article": [
+              "not found"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/errors-comments-09-delete-non-existent-comment-on-existing-article/auth-wrong-scheme-authorization-uses-the-scheme:error-shape",
+      "area": "response",
+      "step": "probe/errors-comments-09-delete-non-existent-comment-on-existing-article/auth-wrong-scheme-authorization-uses-the-scheme",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/{{slug}}/comments/99999",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "error-shape",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/{{slug}}/comments/99999 (Authorization uses the scheme Bearer): error body shape differs (status 404)",
+      "fixHint": "fastapi returns {\"errors\":{\"article\":[\"not found\"]}}; django returns {\"errors\":{\"comment\":[\"not found\"]}}. Match django's error envelope so clients keep parsing it.",
+      "evidence": {
+        "old": {
+          "errors": {
+            "comment": [
+              "not found"
+            ]
+          }
+        },
+        "new": {
+          "errors": {
+            "article": [
+              "not found"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/fx-dave-deletes-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer:error-shape",
+      "area": "response",
+      "step": "probe/fx-dave-deletes-comment/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/articles/fixture-article-{{uid}}/comments/{{fx_comment}}",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "error-shape",
+      "severity": "medium",
+      "summary": "DELETE /api/articles/fixture-article-{{uid}}/comments/{{fx_comment}} (Authorization uses the scheme Bearer): error body shape differs (status 404)",
+      "fixHint": "fastapi returns {\"errors\":{\"article\":[\"not found\"]}}; django returns {\"errors\":{\"comment\":[\"not found\"]}}. Match django's error envelope so clients keep parsing it.",
+      "evidence": {
+        "old": {
+          "errors": {
+            "comment": [
+              "not found"
+            ]
+          }
+        },
+        "new": {
+          "errors": {
+            "article": [
+              "not found"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "sink:articles/02-create-article-with-tags:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "articles/02-create-article-with-tags",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Test Article r1\",\n    \"description\": \"Test description\",\n    \"body\": \"Test body content\",\n    \"tagList\": [\"d_r1\", \"t_r1\"]\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:comments/02-setup-create-article:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "comments/02-setup-create-article",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Comment Article r1\",\n    \"description\": \"For comments\",\n    \"body\": \"Article body\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:errors-articles/12-duplicate-titles-are-allowed-each-gets-a-unique-slug:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "errors-articles/12-duplicate-titles-are-allowed-each-gets-a-unique-slug",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug1>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Dup Title r1\",\n    \"description\": \"first\",\n    \"body\": \"first\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:errors-articles/13-post-articles:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "errors-articles/13-post-articles",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug2>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Dup Title r1\",\n    \"description\": \"second\",\n    \"body\": \"second\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:errors-authorization/03-user-a-creates-article:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "errors-authorization/03-user-a-creates-article",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Authz Article r1\",\n    \"description\": \"test\",\n    \"body\": \"test\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:errors-comments/04-post-articles:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "errors-comments/04-post-articles",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Err Comment Art r1\",\n    \"description\": \"test\",\n    \"body\": \"test\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:favorites/02-setup-create-article:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "favorites/02-setup-create-article",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Favorite Article r1\",\n    \"description\": \"For favorites\",\n    \"body\": \"Article body\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:feed/05-celeb-creates-article-1:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "feed/05-celeb-creates-article-1",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug1>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Feed Article 1 r1\",\n    \"description\": \"Feed test 1\",\n    \"body\": \"Feed body 1\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:feed/06-celeb-creates-article-2:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "feed/06-celeb-creates-article-2",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug2>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Feed Article 2 r1\",\n    \"description\": \"Feed test 2\",\n    \"body\": \"Feed body 2\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:fx-carol-publishes:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "fx-carol-publishes",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"article\":{\"title\":\"Fixture article r1\",\"description\":\"side effects\",\"body\":\"Mail and webhook fixture.\",\"tagList\":[\"fixture\",\"effects\"]}}"
+      }
+    },
+    {
+      "id": "sink:pagination/02-create-article-1:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "pagination/02-create-article-1",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug1>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Pagination 1 r1\",\n    \"description\": \"Page test 1\",\n    \"body\": \"Page body 1\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:pagination/03-create-article-2:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "pagination/03-create-article-2",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug2>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Pagination 2 r1\",\n    \"description\": \"Page test 2\",\n    \"body\": \"Page body 2\"\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:probe/articles-02-create-article-with-tags/auth-wrong-scheme-authorization-uses-the-scheme-bearer:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "probe/articles-02-create-article-with-tags/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles (Authorization uses the scheme Bearer): payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Test Article r1\",\n    \"description\": \"Test description\",\n    \"body\": \"Test body content\",\n    \"tagList\": [\"d_r1\", \"t_r1\"]\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:probe/articles-02-create-article-with-tags/body-no-content-type-sent-without-content-type:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "probe/articles-02-create-article-with-tags/body-no-content-type-sent-without-content-type",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles (sent without Content-Type): payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Test Article r1\",\n    \"description\": \"Test description\",\n    \"body\": \"Test body content\",\n    \"tagList\": [\"d_r1\", \"t_r1\"]\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:probe/articles-02-create-article-with-tags/body-wrong-content-type-sent-as-application-x-www-form-urlencoded:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "probe/articles-02-create-article-with-tags/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles (sent as application/x-www-form-urlencoded): payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Test Article r1\",\n    \"description\": \"Test description\",\n    \"body\": \"Test body content\",\n    \"tagList\": [\"d_r1\", \"t_r1\"]\n  }\n}"
+      }
+    },
+    {
+      "id": "sink:tags/02-setup-create-article-with-tags:effect-payload:http POST /:0",
+      "area": "sink",
+      "step": "tags/02-setup-create-article-with-tags",
+      "category": "effect-payload",
+      "severity": "medium",
+      "summary": "POST /api/articles: payload of POST / differs at `slug`",
+      "fixHint": "Send the same payload to POST / as django: slug (missing).",
+      "evidence": {
+        "old": [
+          {
+            "path": "slug",
+            "value": "<slug>"
+          }
+        ],
+        "new": [
+          {
+            "path": "slug"
+          }
+        ]
+      },
+      "repro": {
+        "method": "POST",
+        "path": "/api/articles",
+        "headers": {
+          "Authorization": "Token <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\n  \"article\": {\n    \"title\": \"Tag Article r1\",\n    \"description\": \"For tags\",\n    \"body\": \"Article body\",\n    \"tagList\": [\"h_r1\", \"t_r1\"]\n  }\n}"
+      }
+    },
+    {
+      "id": "db:comments:duplicates",
+      "area": "db",
+      "step": "comments",
+      "category": "duplicates",
+      "severity": "low",
+      "summary": "comments: 0 duplicate key(s) stored by fastapi, 2 by django",
+      "fixHint": "fastapi stores more than one \"comments\" row for (none). Enforce the unique constraint and the same validation as django.",
+      "evidence": {
+        "old": [
+          "article=Fixture article r1, author=daver1, body=Test comment body",
+          "article=Fixture article r1, author=daver1, body=Nice one."
+        ],
+        "new": []
+      }
+    }
+  ],
+  "db": {
+    "tables": [
+      {
+        "table": "users",
+        "old": {
+          "raw": 19,
+          "live": 19,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 19,
+          "live": 19,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "articles",
+        "old": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "comments",
+        "old": {
+          "raw": 8,
+          "live": 7,
+          "softDeleted": 1
+        },
+        "new": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "follows",
+        "old": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "favorites",
+        "old": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "tags",
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        }
+      }
+    ],
+    "checks": [
+      {
+        "name": "sessions",
+        "description": "jwt-ninja session rows (one per issued token)",
+        "old": 50,
+        "new": 50
+      },
+      {
+        "name": "users_without_session",
+        "description": "registered users that never got a token",
+        "old": 0,
+        "new": 0
+      }
+    ]
+  },
+  "permissionMatrix": {
+    "roles": [
+      "anon",
+      "other-user",
+      "as-written"
+    ],
+    "rows": [
+      {
+        "endpoint": "POST /api/users",
+        "step": "articles/01-setup-register",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles",
+        "step": "articles/02-create-article-with-tags",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/articles",
+        "step": "articles/03-list-all-articles",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/articles/{{slug}}",
+        "step": "articles/09-get-single-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/articles/{{slug}}",
+        "step": "articles/10-update-article-body",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/{{slug}}",
+        "step": "articles/16-delete-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/users/login",
+        "step": "auth/02-login",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/user",
+        "step": "auth/03-get-current-user",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/user",
+        "step": "auth/04-update-user",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles/{{slug}}/comments",
+        "step": "comments/03-create-comment",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/articles/{{slug}}/comments",
+        "step": "comments/04-list-comments",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/{{slug}}/comments/{{comment_id}}",
+        "step": "comments/06-delete-comment",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/{{slug}}/comments/{{first_comment_id}}",
+        "step": "comments/11-delete-the-first-comment",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/articles/unknown-slug-{{uid}}",
+        "step": "errors-articles/02-get-unknown-slug",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/articles/some-slug",
+        "step": "errors-articles/03-update-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/some-slug",
+        "step": "errors-articles/04-delete-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/articles/feed",
+        "step": "errors-articles/05-get-feed-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles/some-slug/favorite",
+        "step": "errors-articles/06-favorite-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/some-slug/favorite",
+        "step": "errors-articles/07-unfavorite-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/articles/unknown-slug-{{uid}}",
+        "step": "errors-articles/14-update-unknown-slug",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles/unknown-slug-{{uid}}/favorite",
+        "step": "errors-articles/15-favorite-unknown-slug",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/unknown-slug-{{uid}}/favorite",
+        "step": "errors-articles/16-unfavorite-unknown-slug",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/unknown-slug-{{uid}}",
+        "step": "errors-articles/18-delete-unknown-slug",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/{{slug1}}",
+        "step": "errors-articles/19-cleanup",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/{{slug2}}",
+        "step": "errors-articles/20-delete-slug2",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles/some-slug/comments",
+        "step": "errors-comments/01-post-comment-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/some-slug/comments/1",
+        "step": "errors-comments/02-delete-comment-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles/unknown-slug-{{uid}}/comments",
+        "step": "errors-comments/06-post-comment-on-unknown-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/articles/unknown-slug-{{uid}}/comments",
+        "step": "errors-comments/07-get-comments-on-unknown-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/unknown-slug-{{uid}}/comments/99999",
+        "step": "errors-comments/08-delete-comment-on-unknown-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/{{slug}}/comments/99999",
+        "step": "errors-comments/09-delete-non-existent-comment-on-existing-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/profiles/unknown-user-{{uid}}",
+        "step": "errors-profiles/01-get-unknown-profile",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/profiles/unknown-user-{{uid}}/follow",
+        "step": "errors-profiles/02-follow-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/profiles/unknown-user-{{uid}}/follow",
+        "step": "errors-profiles/03-unfollow-no-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles/{{slug}}/favorite",
+        "step": "favorites/03-favorite-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/{{slug}}/favorite",
+        "step": "favorites/07-unfavorite-article",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/profiles/feedc_{{uid}}/follow",
+        "step": "feed/04-main-follows-celeb",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/profiles/feedc_{{uid}}/follow",
+        "step": "feed/12-cleanup-unfollow",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 409,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 409,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/profiles/celeb_{{uid}}",
+        "step": "profiles/03-get-profile-without-auth",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/profiles/celeb_{{uid}}/follow",
+        "step": "profiles/05-follow-profile",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/profiles/celeb_{{uid}}/follow",
+        "step": "profiles/06-unfollow-profile",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 409,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 409,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/tags",
+        "step": "tags/03-get-tags",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/profiles/carol{{uid}}/follow",
+        "step": "fx-dave-follows-carol",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/articles/fixture-article-{{uid}}/comments",
+        "step": "fx-dave-comments",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/articles/fixture-article-{{uid}}/comments/{{fx_comment}}",
+        "step": "fx-dave-deletes-comment",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/profiles/carol{{uid}}/follow",
+        "step": "fx-dave-unfollows-carol",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 409,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 409,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sideEffects": {
+    "old": {
+      "email": 12,
+      "http": 16
+    },
+    "new": {
+      "email": 6,
+      "http": 16
+    }
+  },
+  "unusedWaivers": [],
+  "warnings": []
+}

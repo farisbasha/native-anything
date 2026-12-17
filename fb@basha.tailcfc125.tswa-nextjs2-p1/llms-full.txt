@@ -1,0 +1,1675 @@
+# rewrite-anything
+
+> Pre-release. Rewrite any application. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next (`rwa next`), and a deterministic judge (`rwa prove`) that decides when a step is done. It is not an agent: your agent writes the port, a script decides pass or fail. Modes: app (iOS simulator, Android device, web), API (two backends compared on responses, database rows, emails and webhooks, access).
+
+## How it works
+
+rewrite-anything is a migration harness for coding agents: rules for every phase, a state file that says what to do
+next, and a deterministic judge that decides when a step is done. Your agent reads the code and writes the port. `rwa`
+picks the next step, checks the shape of what the agent wrote, and judges the result. No model is part of the verdict.
+
+```sh
+rwa start          # detect the stack, open the migration in .rewrite-anything/
+rwa next           # the one step to do now: what to do, its rules, the file to produce, the check
+rwa prove <unit>   # run old and new side by side on fresh captures; only PASS marks the unit done
+rwa signoff        # every unit passed and fresh, a full re-run, then the hand-over
+```
+
+**Rules.** Ten short kernel rules ([harness/kernel.md](https://github.com/farisbasha/rewrite-anything/blob/main/harness/kernel.md)) are always loaded: run `rwa next`, never
+edit the original, never loosen the judge, one unit at a time. Everything else (the phase card, the mode card, the
+stack playbooks and the pack for your pair) arrives with `rwa next`, only for the step at hand.
+
+**State.** `.rewrite-anything/` holds a hash-chained journal, the plan and the run records. The state is derived from
+them, never typed in: a unit is passed because a run record says so. A new session, or another agent, runs `rwa next`
+and continues at the right step.
+
+**Judge.** `rwa prove` compares the original and the port with scripts: pixels and element frames for screens; HTTP
+responses, database rows, emails and webhooks for backends. The judge config is locked once the rig works, so a
+loosened threshold is refused until someone runs `rwa judge relock`, which is recorded in the journal and the
+hand-over. Locally, ordinary changes to the judge are refused or recorded; a determined agent on your own machine is
+only stopped by the CI run, where the judge comes from the base commit ([how strong each guardrail is](https://github.com/farisbasha/rewrite-anything/blob/main/docs/harness.md#how-strong-each-guardrail-is)).
+
+## Docs
+
+- [llms-full.txt](https://github.com/farisbasha/rewrite-anything/blob/main/llms-full.txt): the kernel rules, the rwa-loop skill, every pack's method and the agent guide in one file
+- [Use it with your agent](https://github.com/farisbasha/rewrite-anything/blob/main/docs/agents.md): `rwa init --agent claude|cursor|codex|copilot|all`, the MCP server (`rwa mcp`), the Claude Code plugin, what is checked live
+- [The migration loop](https://github.com/farisbasha/rewrite-anything/blob/main/docs/loop.md): every command (`rwa start`, `next`, `validate`, `approve plan`, `judge lock`, `claim`, `prove`, `waiver`, `block`, `status`, `signoff`)
+- [The migration harness](https://github.com/farisbasha/rewrite-anything/blob/main/docs/harness.md): phases, gates, rule layers and how strong each guardrail is
+- [Kernel](https://github.com/farisbasha/rewrite-anything/blob/main/harness/kernel.md): the ten rules an agent always follows
+- [Proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md): where verified pack status comes from
+- [How the judge is tested](https://github.com/farisbasha/rewrite-anything/blob/main/docs/trust.md): planted defects caught, false alarms, noise floor
+- [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): verified packs, showcases, limits, install
+
+## Commands
+
+- `rwa start`: open a migration in `.rewrite-anything/`
+- `rwa next [--json]`: the one step to do now, with its rules, the file to produce and the check
+- `rwa validate <file>`: check discovery.json, plan.json or mapping.json; errors carry a fix
+- `rwa prove <unit>|--all`: compare old and new on fresh captures and record the run; only PASS marks a unit passed
+- `rwa waiver propose`, `rwa block <unit> --reason`: the honest exits; a person decides
+- `rwa status [--md|--html]`, `rwa signoff`: the board, then the hand-over
+- `rwa detect`, `rwa assess`, `rwa init --agent <name>`, `rwa mcp`, `rwa pack catalog`, `rwa doctor`
+
+---
+
+# Agent instructions (the block `rwa init` writes into AGENTS.md / CLAUDE.md / Cursor rules / Copilot instructions)
+
+## Migrating with rewrite-anything
+
+You are porting software. A script decides when each step is done. Work like this:
+
+- K1 Run `rwa next`. Do what it says, then run it again. It names the step, the rules, the file to produce and the check.
+- K2 The original is the reference. Read it and run it. Never edit it. (G13)
+- K3 A unit is done only when `rwa prove <unit>` reports PASS. Your own reading of the code or screen is not a result. (G16)
+- K4 Never change thresholds, masks, tolerances, the corpus or waivers to get a PASS. If a difference is real and acceptable, run `rwa waiver propose`. A person decides. (G14)
+- K5 One unit at a time. Change only files in the unit's paths or the shared paths in the plan. (G11)
+- K6 Reproduce the original's behaviour, including its bugs. List improvements under `intended_differences` in the plan; do not make them silently. (G7)
+- K7 Same data on both sides. Never compare a seeded side with an empty one. (G9)
+- K8 When you state a fact about the original, quote the file: path:line and text copied from it, never from memory or from an example. When you use an API of the target framework, check it in the installed package or its docs, not from memory. (G1, G12)
+- K9 If a unit cannot pass after honest attempts, run `rwa block <unit> --reason "..."` and go on. A blocked unit with a clear reason is a good result. A hidden difference is not. (G17)
+- K10 Tell the user what the proof does not cover. (G22)
+
+Bracketed ids are the gates `rwa` checks. `rwa rules show <id>` explains any rule id.
+
+---
+
+# Skill: rwa-loop
+
+## Migrating with rewrite-anything
+
+You are porting software. A script decides when each step is done. Work like this:
+
+- K1 Run `rwa next`. Do what it says, then run it again. It names the step, the rules, the file to produce and the check.
+- K2 The original is the reference. Read it and run it. Never edit it. (G13)
+- K3 A unit is done only when `rwa prove <unit>` reports PASS. Your own reading of the code or screen is not a result. (G16)
+- K4 Never change thresholds, masks, tolerances, the corpus or waivers to get a PASS. If a difference is real and acceptable, run `rwa waiver propose`. A person decides. (G14)
+- K5 One unit at a time. Change only files in the unit's paths or the shared paths in the plan. (G11)
+- K6 Reproduce the original's behaviour, including its bugs. List improvements under `intended_differences` in the plan; do not make them silently. (G7)
+- K7 Same data on both sides. Never compare a seeded side with an empty one. (G9)
+- K8 When you state a fact about the original, quote the file: path:line and text copied from it, never from memory or from an example. When you use an API of the target framework, check it in the installed package or its docs, not from memory. (G1, G12)
+- K9 If a unit cannot pass after honest attempts, run `rwa block <unit> --reason "..."` and go on. A blocked unit with a clear reason is a good result. A hidden difference is not. (G17)
+- K10 Tell the user what the proof does not cover. (G22)
+
+Bracketed ids are the gates `rwa` checks. `rwa rules show <id>` explains any rule id.
+
+---
+
+## Pack skill: rewrite-anything-angular-to-react
+
+# rewrite-anything pack: Angular to React, checked in the same browser
+
+Same method as the `vue-to-react` pack, with Angular's own mappings. Read `packs/vue-to-react/SKILL.md` for the capture and
+compare loop; this file keeps only what differs.
+
+Status: proven on one sample. The Angular RealWorld app (MIT, pinned in `examples/README.md`) was ported to React with these
+mappings and checked in the same headless Chrome at a phone and a desktop size; the result and its limits are in
+`proof/README.md`. The pack's status itself comes from the proof ledger (`rwa ledger show angular-to-react`), not from this file.
+
+Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the project's own package manager. Run `npx rewrite-anything doctor`.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Angular app beyond the one recorded API-host line, a tolerance or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. Read `app.routes.ts` (and every `loadChildren` file): routes, params, guards, resolvers, lazy components.
+2. Write a flow file, one state per route plus the states that need input. Angular's default is path routing, so `start` is a
+   path (`/article/sample`); the capture serves the built folder with a single-page fallback.
+3. Capture the original twice at a phone and a desktop size (`--device galaxy-a22-5g`, `--device desktop-1280`).
+4. Scaffold React with the same bundler idea (Vite). Copy global styles and `assets/` unchanged, keep `<base href>` and the
+   same relative asset URLs, and keep the `<link>` tags for third-party fonts and icons.
+5. Port route by route with `mappings/`. Port services to hooks or plain modules, then components. Keep the host elements
+   (`<app-...>`) and write every text with the spaces and the text nodes the Angular template has
+   (`mappings/what-the-check-sees.md`).
+6. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
+7. Seed defects once and confirm each check fails them. Write down what is not covered.
+
+## Rules in this pack
+
+Ids are short; the full id is `angular-to-react/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (10) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/components-and-templates.md](mappings/components-and-templates.md) | port, fix | all | `components.*` (23) |
+| [mappings/routing-and-forms.md](mappings/routing-and-forms.md) | port, fix | navigation, routing, forms | `routing.*` (19) |
+| [mappings/state-and-rxjs.md](mappings/state-and-rxjs.md) | port, fix | state, data | `state.*` (17) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (13) |
+| [mappings/styles-and-animations.md](mappings/styles-and-animations.md) | scaffold, port, fix | all | `styles.*` (10) |
+
+## What the check cannot see
+
+Template whitespace is condensed by the Angular compiler (`preserveWhitespaces: false`), so a gap that the original shows can
+vanish from JSX, and an interpolation next to text is ONE text node where JSX makes several. The strict pixel run (budget = the
+original's own noise, 0 px) finds both; the structural run missed both, and the default pixel run missed the split text node
+(`proof/README.md`, seeded defects). Behaviour after the first paint (forms, guards, interceptors) needs its own tests.
+
+Pitfalls and rules with their evidence are in `mappings/`.
+
+---
+
+## Pack skill: rewrite-anything-django-to-express
+
+# Django to Express
+
+Port a Django Ninja HTTP API to Express. The original keeps running as the reference. After every group of
+endpoints you run `rwa prove api`: the same requests go to both services and the tool diffs the responses, the
+database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report shows no
+counted finding for it, or every remaining difference is a waiver with a written reason.
+
+## Guardrails
+
+- Do not change the original. It is the reference. The only exception is a documented fixture patch that adds a
+  side effect to a sample that had none (see `examples/README.md`).
+- Copy behaviour first, quirks included: error wording, status codes, the HTML 404 and 500 pages Django sends
+  outside the API handlers, the 500 on a bad token, the order of checks. Improve after the report is green and
+  say so in `MAPPING.md`.
+- Keep a `MAPPING.md` next to the new service: every original file, the new file, every decision (D1, D2 ...).
+- Same database schema first, Django's table names included. It makes the database diff exact and lets the new
+  service adopt the old data and the old sessions.
+- Read what OLD prints, not what the code seems to say. Pydantic error keys, Ninja status handling and Django
+  defaults surprise you. Send the request, then write the port.
+- Never point the replay at production. It sends writes and, with the access matrix, requests that delete.
+- A passing report only covers what the corpus reaches. Write what it does not cover (jobs, uploads, CORS,
+  the admin site, `/docs`).
+
+## Method
+
+1. **Inventory.** Read `config/urls.py` (the `NinjaAPI`, its exception handlers, the routers), each app's
+   `api.py`, `schemas.py` and `models.py`, then `config/settings.py` (middleware, auth, `JWT_*`, hashers, email).
+   List models and their relations, signals and receivers, management commands, Celery tasks, and anything that
+   sends mail or calls out. Run `rwa assess` for a first size estimate.
+2. **Run the original once.** Start it in Docker with its own PostgreSQL, a fixed `SECRET_KEY`, `DEBUG` off,
+   and mail and webhook URLs read from env. Write a `reset` command that empties the schema and recreates the
+   container (`migrate` runs at start). Send a request for every route, then the failing ones: no body, bad JSON,
+   a wrong type, a negative `limit`, a duplicate, a garbage token. Write down every status and body. Expect
+   surprises: Ninja answers some of them with Django's HTML pages.
+3. **Write the corpus and the config.** Start from the RealWorld Bruno collection or an OpenAPI file, add
+   requests for every side-effect branch, add a second role for the access matrix, map each logical table to
+   SQL on both sides, set `headers.Accept`. See `docs/api-mode.md`.
+4. **Scaffold the Express service.** TypeScript, Express, Knex. Create config, database, migration
+   (`mappings/django-orm-to-knex.md`), the error replies (`mappings/errors-and-serialisation.md`), body parsing
+   and the validator (`mappings/validation-pydantic.md`), the auth function and password code
+   (`mappings/auth-jwt-ninja.md`) before the first endpoint.
+5. **Port one route group.** Read the Ninja operation, its schemas, the model methods and the helpers it
+   calls. Write the handler with the same order of checks: auth, body and query validation, lookup, permission,
+   write, side effect, response (`mappings/routing-and-ninja.md`). Port mail and webhooks with
+   `mappings/side-effects.md`. Write unit tests with values produced by Django (a password hash, a token, a slug).
+6. **Compare.** Run `rwa prove api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
+   OLD. Rebuild NEW and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the
+   record.
+7. **Waive on purpose.** A difference you choose to keep becomes a waiver with a reason in the config and a
+   decision in `MAPPING.md`. Never waive a finding you do not understand.
+8. **Attack the checker.** Plant a few defects in the port (wrong mail recipient, hard delete instead of soft
+   delete, a missing permission check) and confirm the report catches them. Keep those reports.
+9. **Report.** Commit the port, the config, `MAPPING.md` and the report. State the numbers, the residual
+   differences and the limits.
+
+See `checklists/` for the tickable lists and `mappings/README.md` for the rules and their evidence.
+
+---
+
+## Pack skill: rewrite-anything-django-to-fastapi
+
+# Django to FastAPI
+
+You port a running Django Ninja service to FastAPI. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows, mails, webhooks and the
+permission matrix. An endpoint group is done when the same requests return the same responses from both services and
+the rows each side stored are the same.
+
+Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
+measured on one pair (the RealWorld backend by c4ffein, 19 endpoints, PostgreSQL). It does not cover CORS, uploads,
+websockets, background jobs, the Django admin, Swagger or performance.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit
+you port. Otherwise follow the method below.
+
+1. **Inventory.** Read `config/urls.py` (the `NinjaAPI`, its exception handlers, the routers), each app's `api.py`,
+   `schemas.py` and `models.py`, then `config/settings.py` (middleware, auth, hashers, email). List models, relations,
+   signals, management commands, tasks, and anything that sends mail or calls out (`pre-port.04`).
+2. **Run the original once** from its pinned commit in a container with its own PostgreSQL. Send a request for every
+   route, then the failing ones: no body, bad JSON, a wrong type, a negative `limit`, a duplicate, a garbage token,
+   a wrong method. Write down every status and body. Django answers some of them with its HTML pages.
+3. **Scaffold the FastAPI service**: config, pool and schema (`data.*`), the `Reply` exception and the handlers
+   (`routing.*`), the Ninja-style body and schemas (`validation.*`), the auth dependencies and password code (`auth.*`).
+4. **Port one route group** in the original order of checks: auth, body and query validation, lookup, permission, write,
+   side effect, response. Reuse the pydantic schemas of the original; they are the contract.
+5. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast loop and
+   the full run for the proof. Fix NEW, never OLD, one cause per run.
+6. **Report.** Keep the report, the board and the logs with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `django-to-fastapi/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (10) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (9) |
+| [mappings/data.md](mappings/data.md) | port, fix | data | `data.*` (12) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | routing, errors | `routing.*` (12) |
+| [mappings/validation.md](mappings/validation.md) | port, fix | validation, query | `validation.*` (10) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
+
+---
+
+## Pack skill: rewrite-anything-expo-to-compose
+
+# rewrite-anything pack: React Native to Jetpack Compose, one verified screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done when
+`rwa prove <screen>` prints **PASS**.
+
+Requirements: Node 20+, `adb`, one Android device with USB debugging (or an emulator), a JDK 17 and
+the Android SDK for the builds (they can run on another machine: see step 2). Run
+`npx rewrite-anything doctor --platform android` first and fix every FAIL line.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the React Native app, a threshold, a mask or a flat to get a pass (K2, K4). The one build-time change is outside the app source (`pre-port.14`).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`:
+   routes, deep-link scheme, native modules, suggested port order. `--init` writes a starter
+   config; set `"platform": "android"`, the Android package names and the APK paths.
+2. **Build the original once.** A Release APK, bundle embedded, no Metro, no dev client:
+   `npx expo prebuild -p android`, then `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`.
+   `rwa capture --build` runs that, or your `original.build` command. Gradle builds are heavy: build
+   on a Linux box if your laptop is small, and copy the APK back. Never `expo run:android`.
+3. **Scaffold the Compose app** next to the RN app: a one-module Gradle project, the theme
+   tokens first (same names and hex values as the RN constants), then the route hook from
+   `snippets/RwaRoute.kt` so `--es RwaRoute <route>` opens any screen, and `snippets/build.sh`.
+   Copy the three layout helpers before the first screen: `snippets/RNLayout.kt` (`RNView`: Yoga's float layout and
+   pixel snapping), `snippets/RNText.kt` (RN's own text path) and, if the app has text fields,
+   `snippets/RNTextInput.kt`. Build every screen from them, not from `Column`, `Row`, `padding` and `Text`:
+   Compose rounds each size on its own and drifts 1 to 3 px against RN (`mappings/layout-rules.md`).
+   Pick the rules for the app's React Native version once, at the root (`layout-rules.md`, "depend on the React Native
+   version"): RN 0.81 uses `LocalRNLayoutRules provides RNLayoutRules(floatDp = true, borderStroke = true)` and
+   `RNTextRules(linearText = false)`; the defaults are the RN 0.88 arithmetic.
+4. **Capture references.** `rwa capture` opens every route in the original app with its deep link and
+   saves a screenshot plus the uiautomator element list (cached per day: dates on screen change at midnight).
+5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
+   Translate layout with `mappings/layout-rules.md`: RN `View` -> `RNView(row, gap, pad, margin, align, justify, flex,
+   width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Mirror RN's view tree: no wrapper `RNView` the
+   original does not have (each one rounds its offset once more, text.15). Do not add
+   per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
+   derived values), not just the look.
+6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
+   - Read the cluster lines (where, in dp, and by how much: `dx`, `dy`), fix one cause in the Compose code,
+     rerun. `CANDIDATE` = pixels pass, frames not read; `PASS` needs both. Stop after about 20 iterations.
+7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
+   earlier screens before you finish (`rwa prove --all`).
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. `rwa report convert` writes the
+   proof report (schema v0). Share both. Run `rwa shutdown` to restore the device.
+
+## Rules in this pack
+
+Ids are short; the full id is `expo-to-compose/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/fixtures.md](checklists/fixtures.md) | scaffold | all | `fixtures.*` (6) |
+| [checklists/prove-loop.md](checklists/prove-loop.md) | prove, fix | all | `failures.*` (10) |
+| [checklists/per-screen.md](checklists/per-screen.md) | port, fix | all | `per-screen.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (15) |
+| [mappings/controls-and-screens.md](mappings/controls-and-screens.md) | port, fix | all | `controls.*` (5) |
+| [mappings/layout-rules.md](mappings/layout-rules.md) | port, fix | text, lists, forms | `text.*` (9) |
+| [mappings/native-modules.md](mappings/native-modules.md) | port, fix | all | `modules.*` (14) |
+| [mappings/navigation-and-state.md](mappings/navigation-and-state.md) | port, fix | navigation, state | `navigation.*`, `state.*` (15) |
+| [mappings/pixel-snapping.md](mappings/pixel-snapping.md) | port, fix | all | `layout.*` (10) |
+
+## Reading the proof output
+
+On Android the `pt` in proof lines are dp: `scale` is `wm density / 160` (2.8125 px per dp on a 450 dpi screen); move
+the native element by the opposite of `dx`/`dy` (1 px = 1 / scale dp). Frame rows: `ok` within 2 dp, `box` = RN reports
+the stretched box and Compose the text box (fine). More: `checklists/prove-loop.md`, `checklists/thresholds.md`.
+
+---
+
+## Pack skill: rewrite-anything-expo-to-flutter
+
+# rewrite-anything pack: React Native to Flutter, one checked screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
+`rwa prove <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
+masks or flats to make a screen pass.
+
+Flutter paints with its own engine (Skia / Impeller), not with the platform's views, so two things differ from the
+Compose pack: the element tree comes from Flutter's accessibility tree (you must keep it on), and text is laid out
+by Flutter, so the RN line boxes have to be reproduced on purpose (`mappings/text-and-fonts.md`).
+Android first; iOS is not measured yet.
+
+Requirements: Node 20+, `adb`, one Android device with USB debugging. The Flutter SDK is only needed to build: do not
+build on a small machine. Use the GitHub workflow `flutter-build.yml` (`snippets/flutter-build.yml`) and download
+the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you control. Run
+`npx rewrite-anything doctor --platform android` first and fix every FAIL line.
+
+## Guardrails
+
+- **Do not change the React Native app.** It is the reference. Read it; never edit it. The one build-time change
+  is outside the app source: the Release APK must be debuggable so `adb shell run-as` can seed the same fixture
+  into both apps (`checklists/fixtures.md`).
+- **Keep a mapping file** (`MAPPING.md` next to the Flutter app): every RN file to Dart file, every layout rule
+  used, every calibrated offset with the proof run that justified it.
+- **Same data on both sides.** Dynamic routes (`/item/[id]`) need a seed hook that writes the same fixture into both apps.
+- **Honest results.** If a screen cannot reach the threshold, leave it as `close` and write down why. Do not crop,
+  mask or re-shoot to hide a difference. Masks are only for content that is different by nature (clock, live date).
+- **The device is shared.** `rwa prove` changes night mode, font scale and status-bar demo mode and puts them back with
+  `rwa shutdown`. Never touch apps that are not part of the port.
+- **Real Flutter.** Idiomatic widgets, `ChangeNotifier` or the state package the team already uses, immutable models.
+  Draw a control yourself only where the Material widget differs from the RN one, and note each use.
+- **Dependencies.** Prefer no pub.dev package until you need one: the sample port has none beyond the SDK. Every package
+  you add must be licence-checked and pinned by the committed `pubspec.lock`.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`: routes, deep-link
+   scheme, native modules, suggested port order. Set `"platform": "android"`, the package names and the APK paths.
+2. **Build the original once.** Release APK, bundle embedded, no Metro: `npx expo prebuild -p android`, then
+   `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` (see the Compose pack's build notes).
+3. **Scaffold the Flutter app** next to the RN app: `pubspec.yaml`, the theme tokens first (same names and hex values as
+   the RN constants), then the Android overlay from `snippets/` (`MainActivity.kt`: route intent extra and the two
+   platform channels), `snippets/build.sh`, and `main.dart` with `SemanticsBinding.instance.ensureSemantics()`.
+4. **Capture references.** `rwa capture` opens every route in the original app and saves a screenshot plus the
+   uiautomator element list (cached per day).
+5. **Port one screen** in inventory order. Read the RN screen and every component it renders. Translate layout with
+   `RNView` (`snippets/rn_view.dart`, rules in `mappings/layout-rules.md`) and text with `RNText` (`snippets/rn_text.dart`). Port the data logic too.
+6. **Build and check.** Push the branch (or run the workflow by hand), download the artifact to the path the config names,
+   then `rwa prove <screen> --no-build`. Read the cluster lines: each says where (dp) and by how much the Flutter
+   content is off. Fix one cause per iteration. A Flutter CI build is minutes, not seconds: batch several fixes per
+   build, and use the cluster offsets to decide them.
+7. **Next screen.** Shared widgets fixed on one screen improve the others; rerun earlier screens before you finish.
+8. **Report.** `rwa report` writes the board; `rwa report convert` writes the proof report (schema v0). Run `rwa shutdown`.
+
+## Reading proof output
+
+On Android the `pt` in proof lines are dp (`wm density / 160`). **ink** is the score that counts (mismatched pixels over
+pixels that are not a flat surface colour). A **cluster** over 150 px² fails even at high ink. Frame rows: `ok` within 2 dp,
+`box` = RN reports a stretched box and Flutter the text box (fine), `OFF` = misplaced, `MISS` = no element with that label.
+Mirror RN's label with `Semantics(label: ...)` (see `mappings/layout-rules.md`, Accessibility).
+
+Details: `checklists/prove-loop.md`, thresholds and their evidence: `checklists/thresholds.md`.
+
+## References
+
+- `mappings/layout-rules.md`: RN Yoga layout to Flutter widgets, with evidence.
+- `mappings/text-and-fonts.md`: line boxes, font size rounding, weights, emoji, letter spacing.
+- `mappings/navigation-and-state.md`: expo-router / React Navigation to Navigator, stores to `ChangeNotifier`, deep links.
+- `mappings/native-modules.md`: Expo modules and their Flutter counterparts; platform channels.
+- `mappings/theming-and-assets.md`: tokens, dark mode, fonts, images, icons.
+- `checklists/`: pre-port, per-screen, fixtures, proof loop, thresholds, done-when.
+- `snippets/`: `MainActivity.kt`, `rn_view.dart`, `rn_text.dart`, `build.sh`, `flutter-build.yml`.
+
+---
+
+## Pack skill: rewrite-anything-expo-to-swiftui
+
+# rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done when
+`rwa prove <screen>` prints **PASS**.
+
+Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
+`npx rewrite-anything doctor` first and fix every FAIL line.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the React Native app, a threshold, a mask or a flat to get a pass (K2, K4). The one exception is `ios.bundleIdentifier` in `app.json` when `expo prebuild` needs one (`pre-port.11`).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`:
+   routes, deep-link scheme, native modules with SwiftUI equivalents, suggested port order.
+   `--init` writes a starter `rewrite-anything.config.json`; fill in the TODOs (built `.app` path,
+   fixture ids, screen names).
+2. **Build the original once.** Release build for the simulator (bundle embedded, no Metro):
+   `npx expo prebuild -p ios`, `pod install`, then `rwa capture --build` (retries the
+   known Expo module-scan timeout once). Never `expo run:ios` (opens Simulator.app + Metro).
+3. **Scaffold the SwiftUI app** next to the RN app: `Sources/`, `Info.plist`, `build.sh` from
+   `snippets/` (swiftc fast path, a few seconds per build), `Router` from
+   `snippets/RwaRoute.swift` so `-RwaRoute <route>` opens any screen, and
+   `RNLayout.swift`. Port the theme tokens first (colours, spacing, radii, type scale) with the
+   same names as the RN constants.
+4. **Capture references.** `rwa capture` deep-links every route in the original app and
+   saves screenshot + element hierarchy (cached per day: dates on screen change at midnight).
+5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
+   Translate layout with `mappings/layout-rules.md` (it lists the traps that cost the most
+   iterations). Port the data logic too (formatters, derived values), not just the look.
+6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
+   - Read the reasons and the cluster lines: each cluster says where (pt) and by how much the
+     native content is off (`dx`, `dy`), or that no shift helps (wrong glyph, colour, size).
+   - Fix the cause in the SwiftUI code, rerun. One cause per iteration.
+   - `CANDIDATE` = pixels pass, frames not read yet. `PASS` needs both. `MISS` rows mean an
+     accessibility label is missing or different: mirror RN's label (see layout rules).
+   - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
+7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
+   earlier screens before you finish (`rwa prove --all`).
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. Share both.
+
+## Rules in this pack
+
+Ids are short; the full id is `expo-to-swiftui/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/fixtures.md](checklists/fixtures.md) | scaffold | all | `fixtures.*` (8) |
+| [checklists/prove-loop.md](checklists/prove-loop.md) | prove, fix | all | `failures.*` (9) |
+| [checklists/per-screen.md](checklists/per-screen.md) | port, fix | all | `per-screen.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (11) |
+| [mappings/controls-and-screens.md](mappings/controls-and-screens.md) | port, fix | all | `controls.*` (5) |
+| [mappings/layout-rules.md](mappings/layout-rules.md) | port, fix | all | `box.*`, `text.*` (21) |
+| [mappings/navigation-and-state.md](mappings/navigation-and-state.md) | port, fix | navigation, state | `navigation.*`, `state.*` (15) |
+
+## Reading the proof output
+
+Move the native element by the opposite of `dx`/`dy` (1/3 pt is one pixel on 3x). Frame rows: `ok` within 2 pt, `box` = RN
+reports the stretched box and SwiftUI the glyph box (fine). One iteration takes 10 to 20 s without frames; the frame check
+(about 30 s) runs once pixels pass. More: `checklists/prove-loop.md`, `checklists/thresholds.md`.
+
+---
+
+## Pack skill: rewrite-anything-express-to-fastify
+
+# Express to Fastify
+
+You port a running Express service to Fastify. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows and the permission
+matrix. An endpoint group is done when the same requests return the same responses from both services, the rows each
+side stored are the same, and the access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is committed (see `proof/README.md`). The proof here was
+measured on one pair (the RealWorld backend, 19 endpoints, Postgres through Sequelize). It does not cover
+streaming, uploads, websockets, background jobs or performance.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+1. **Inventory.** List the routes (`app.use`, routers, `app.get/post/...`), the middleware order, the models and the
+   places that read `req.body`, `req.query`, `req.params`, `req.headers`. Note the global behaviour (`pre-port.04`).
+2. **Run the original once** from its pinned commit in a container with its own database, call it with the corpus,
+   and read `exchanges/old.jsonl` of the run before you write a line of the port.
+3. **Scaffold the Fastify service** with the same port, environment variables and database config, and the server
+   options of `routing.*` (case, trailing slash, body limit, query parser).
+4. **Port the global behaviour next**, before any endpoint: content-type parsers, error handler, not-found handler,
+   CORS. These cause most of the differences a first run shows.
+5. **Port one endpoint group** with `handlers.*`, keeping the statement order (`per-unit.02`).
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
+   loop and the full run for the proof. Fix one cause per run.
+7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `express-to-fastify/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (6) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, query, handlers, errors, auth | `routing.*`, `handlers.*` (15) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
+
+---
+
+## Pack skill: rewrite-anything-express-to-hono
+
+# Express to Hono
+
+You port a running Express service to Hono. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows and the permission
+matrix. An endpoint is done when the same request returns the same response from both services, the rows each
+side stored are the same, and the access matrix shows no new open door.
+
+Status: experimental until a maintainer runs the hosted proof on this branch and commits the run (see `proof/README.md`). The proof here was
+measured on one pair (the RealWorld backend, 19 endpoints, Postgres through Sequelize). It does not cover
+streaming, uploads, websockets, background jobs or performance.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** List the routes (`app.use`, routers, `app.get/post/...`), the middleware order, the models and the
+   places that read `req.body`, `req.query`, `req.params`, `req.headers`. Note the global behaviour: CORS, body size
+   limit, JSON strictness, case sensitivity, trailing slashes, the 404 page, the error handler.
+2. **Run the original once.** Build it from its pinned commit in a container with its own database, call it with the
+   corpus, and read the exchanges (`exchanges/old.jsonl` of a run). Do this before you write a line of the port.
+3. **Scaffold the Hono service.** Same port, same environment variables, same database config. Register routes with
+   the same paths and methods. Create the app with `new Hono({ strict: false })`, add a body middleware with a limit equal to the
+   original's, and parse the query with node's `querystring` (`mappings/concepts.md`). Hono routes are case-sensitive;
+   Express's are not (`mappings/behaviour-to-keep.md`, last row).
+4. **Port the global behaviour next**, before any endpoint: content-type parsers, error handler, not-found handler,
+   CORS. These cause most of the differences a first run shows.
+5. **Port one endpoint.** Move the controller, replacing `(req, res, next)` with `(c)` and `res.json(x)`
+   with `return c.json(x)` (or `c.status(n)` first). Keep the statement order: it decides which error message a
+   malformed request produces.
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Each finding names the request, what differs
+   and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
+   proof.
+7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `express-to-hono/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (7) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, query, handlers, errors, auth | `routing.*`, `handlers.*` (20) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, never against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
+
+---
+
+## Pack skill: rewrite-anything-express-to-nestjs
+
+# Express to NestJS
+
+You port a running Express service to NestJS. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows and the permission
+matrix. An endpoint group is done when the same requests return the same responses from both services, the rows each
+side stored are the same, and the access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
+measured on one pair (the RealWorld backend, 19 endpoints, Postgres through Sequelize, Nest on its Express adapter). It
+does not cover Fastify as the Nest adapter, validation pipes, DTO classes, streaming, uploads, websockets, background jobs
+or performance.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+For the Nest side of a pair whose original is not Express, read `packs/spring-to-nestjs` too.
+
+1. **Inventory.** List the routes (`app.use`, routers, `router.get/post/...`), the middleware order, the models and the
+   places that read `req.body`, `req.query`, `req.params`, `req.headers`. Note the global behaviour (`pre-port.04`).
+2. **Run the original once** from its pinned commit in a container with its own database, call it with the corpus,
+   and read `exchanges/old.jsonl` of the run before you write a line of the port.
+3. **Scaffold the Nest app** with the same port, environment variables and database config. Create it with
+   `bodyParser: false`, add the global prefix, the global exception filter and `enableCors()` (`nest.*`).
+4. **Port the global behaviour next**, before any endpoint: the JSON body parser, the exception filter, the 404 answers,
+   CORS. These cause most of the differences a first run shows.
+5. **Port one endpoint group** into a controller and a provider (`handlers.*`), keeping the statement order
+   (`per-unit.02`). Set the status code of every POST (`nest.04`).
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
+   loop and the full run for the proof. Fix one cause per run.
+7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `express-to-nestjs/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (5) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, handlers, errors, auth | `nest.*`, `handlers.*` (12) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
+
+---
+
+## Pack skill: rewrite-anything-flask-to-fastapi
+
+# Flask to FastAPI
+
+You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa prove api` replays one
+request corpus against both and compares status, headers, body, database rows and the permission matrix. An endpoint
+is done when the same request returns the same response from both services, the rows each side stored are the same, and
+the access matrix shows no new open door.
+
+The proof here was measured on one pair (the RealWorld backend: 19 endpoints, SQLite through SQLAlchemy). It does not
+cover streaming, uploads, websockets, background jobs, load, or the OpenAPI document FastAPI generates.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** List blueprints and routes (`@blueprint.route`, `methods=`), decorators in their order
+   (`jwt_required`, `use_kwargs`, `marshal_with`), models, schemas (marshmallow fields and `pre_load`/`post_dump`
+   hooks), error handlers, `strict_slashes`, CORS and every config value that changes behaviour.
+2. **Run the original once.** Build it from its pinned commit in a container with its own database (an archived
+   project needs a patched dependency set; see `examples/api-flask-to-fastapi/rig`). Replay the corpus and read the
+   exchanges (`exchanges/old.jsonl`) before writing the port. Most answers you need (the exact error body, the
+   content type, the status for a missing row) are there, not in the source.
+3. **Scaffold FastAPI.** Same port, same environment variables (`DATABASE_URL`, secret), tables created at start. Turn
+   off the docs and OpenAPI routes (`docs_url=None, redoc_url=None, openapi_url=None`): the original has none.
+4. **Port the global behaviour first:** exception handlers for HTTP errors and validation errors, the not-found and
+   method-not-allowed pages, trailing slashes, `OPTIONS` and `Allow`, then the token check. Most first-run findings are here
+   (`mappings/concepts.md`).
+5. **Port one endpoint.** Read the handler and everything its decorators do, then the body loading and the dump. Keep the
+   statement order: it decides which error a bad request produces.
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. One cause per run. `--no-probes --noise-runs 0` for a
+   fast loop, the full run for the proof. When the original crashes, read its log for the exception and reproduce the
+   status, not the stack trace.
+7. **Report.** Keep the report, board and exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `flask-to-fastapi/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (20) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, requests, validation, auth, data | `routing.*`, `requests.*`, `auth.*`, `data.*` (22) |
+
+## Where to run it
+
+In containers on a CI runner or a throw-away host, never against production: the corpus writes and deletes.
+`docs/api-proofs.md` describes the hosted workflow.
+
+---
+
+## Pack skill: rewrite-anything-flutter-to-expo
+
+# rewrite-anything pack: Flutter to Expo, one checked screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
+`rwa prove <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
+masks or flats to make a screen pass.
+
+**Status: experimental, one app measured.** The Streaks Flutter app (Material 3) was ported to Expo and all 4 of its screens pass on the hosted emulator (`proof/README.md`). Rules found by that port: `mappings/measured-on-emulator.md`. Not in the ledger yet.
+
+Android first. Requirements: Node 20+, `adb`, one Android device with USB debugging. The Flutter SDK is needed only to build the
+original: do not build on a small machine (use `snippets/flutter-build.yml` as a GitHub workflow, or a build host).
+Run `npx rewrite-anything doctor --platform android` first and fix every FAIL line.
+
+## Guardrails
+
+- **Do not change the Flutter app's behaviour.** It is the reference. Two build-time edits are allowed and must be listed
+  in `MAPPING.md`: an intent filter so a deep link opens each route, and `SemanticsBinding.instance.ensureSemantics()` in
+  `main()` so the accessibility tree (what the frame check reads) is always on (`snippets/`). Do them in a scratch copy.
+- **Keep a mapping file** (`MAPPING.md` next to the Expo app): every Dart file to TS file, every rule used.
+- **Same data on both sides.** The Flutter app's storage differs per package; write the same fixture into both
+  (`checklists/fixtures.md`).
+- **Honest results.** If a screen cannot reach the threshold, leave it `close` and write down why. Charts and
+  `CustomPaint` screens are drawn, not composed: compare them by pixels only and say so.
+- **The device is shared.** `rwa prove` changes night mode, font scale and demo mode; `rwa shutdown` puts them back.
+- **Real React Native.** Function components, hooks, expo-router, typed props. Use an Expo module only where the
+  Flutter app used a plugin for the same thing (`mappings/native-modules.md`).
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <flutter-app> --init`. It reads `pubspec.yaml`, finds routes (go_router,
+   auto_route, named routes, `onGenerateRoute`, or widgets named `*Screen`/`*Page`/`*View`), follows imports to size each
+   screen, lists platform channels and custom painters, and proposes a port order. `rwa assess <flutter-app>` gives the card.
+2. **Build the original once.** `flutter build apk --release --target-platform android-arm64` (the CI workflow in `snippets/`
+   does this). The APK must be debuggable for the seed (`checklists/fixtures.md`).
+3. **Scaffold the Expo app**: `npx create-expo-app`, expo-router, the theme tokens first (names and values from the Dart
+   theme), then `snippets/` helpers. Add the route hook so each screen can be opened for the capture.
+4. **Capture references** with `rwa capture`; the original opens through its deep link.
+5. **Port one screen** in inventory order. Read the widget and everything it builds. Use `mappings/layout-rules.md` and
+   `mappings/widgets.md`. Port the data logic too (formatters, derived values).
+6. **Proof loop.** `rwa prove <screen>`. Fix one cause per iteration. Expo builds take minutes: use a Release build with the
+   bundle embedded, not Expo Go, for the final numbers.
+7. **Next screen, then report.** `rwa report`, `rwa report convert`, `rwa shutdown`.
+
+## What to expect
+
+Flutter draws every pixel itself, so its text layout (its own line boxes) and the Material widgets' default sizes differ from
+React Native's views. The reverse of the Expo-to-Flutter findings applies (`packs/expo-to-flutter/mappings/text-and-fonts.md`).
+A Flutter screen can be pixel-matched by an RN screen only with care for text boxes; if ink stays below the line after
+the layout is right, report it as `close` instead of tuning against the diff.
+
+## References
+
+- `mappings/layout-rules.md`, `mappings/widgets.md`, `mappings/text-and-fonts.md`, `mappings/navigation-and-state.md`,
+  `mappings/native-modules.md`, `mappings/theming-and-assets.md`, `mappings/measured-on-emulator.md`.
+- `checklists/`: pre-port, per-screen, fixtures, thresholds, done-when.
+- `snippets/`: original-side changes and the build workflow.
+
+---
+
+## Pack skill: rewrite-anything-laravel-to-express
+
+# Laravel to Express
+
+Port a Laravel HTTP API to Express. The original keeps running as the reference. After every group of
+endpoints you run `rwa prove api`: the same requests go to both services and the tool diffs the responses,
+the database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report
+shows no counted finding for it, or every remaining difference is a waiver with a written reason.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4). The one documented exception is the fixture patch in `examples/README.md` that adds a side effect to a sample that had none.
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** Read `routes/api.php` and every route group, then `app/Http/Kernel.php` (global middleware,
+   the `api` group, route middleware), `app/Providers/*ServiceProvider.php`, `app/Exceptions/Handler.php`,
+   `config/auth.php`. List models, relations, policies, events, listeners, mailables, jobs and scheduled work.
+   Run `rwa assess` for a first size estimate.
+2. **Run the original once.** Start it in Docker with its own database, a fixed `APP_KEY`, the queue driver
+   set to `sync`, mail and webhook URLs read from env, and a raised rate limit. Write a `reset` command that
+   gives a fresh database (`migrate:fresh`). Send a few requests with and without `Accept: application/json`:
+   Laravel answers differently, and the corpus must pick one on purpose.
+3. **Write the corpus and the config.** Start from an OpenAPI file or a Bruno or Postman collection, add
+   requests for every side-effect branch, add a second role for the access matrix, map each logical table to
+   SQL on both sides, and set `headers.Accept`. See `docs/api-mode.md`.
+4. **Scaffold the Express service.** TypeScript, Express, Knex. Create config, database and migration
+   (`mappings/migrations.md`), the error middleware, the body cleaning middleware, the validator and the auth
+   function (`mappings/routing-and-middleware.md`, `validation.md`, `auth.md`) before the first endpoint.
+5. **Port one route group.** Read the route, the FormRequest, the controller, the model, the resource and the
+   policy it uses. Write the handler with the same order of checks: auth, validation, lookup, policy
+   (`mappings/errors-and-resources.md`, `eloquent-to-knex.md`). Port events and mail with
+   `mappings/side-effects.md`.
+6. **Compare.** Run `rwa prove api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
+   OLD. Restart NEW and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the
+   record.
+7. **Waive on purpose.** A difference you choose to keep (for example JSON errors where Laravel redirected)
+   becomes a waiver with a reason in the config and a decision in `MAPPING.md`. Never waive a finding you do not
+   understand.
+8. **Attack the checker.** Plant a few defects in the port (wrong mail recipient, missing authorization check,
+   hard delete instead of soft delete) and confirm the report catches them. Keep that report.
+9. **Report.** Commit the port, the config, `MAPPING.md` and the report. State the numbers, the residual
+   differences and the limits.
+
+See `checklists/` for the tickable lists and `mappings/README.md` for the rules and their evidence.
+
+## Rules in this pack
+
+Ids are short; the full id is `laravel-to-express/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (8) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (12) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (7) |
+| [mappings/eloquent-to-knex.md](mappings/eloquent-to-knex.md) | port, fix | data | `data.*` (12) |
+| [mappings/errors-and-resources.md](mappings/errors-and-resources.md) | port, fix | global, errors, resources | `errors.*` (11) |
+| [mappings/migrations.md](mappings/migrations.md) | scaffold, port, fix | data, schema | `schema.*` (6) |
+| [mappings/routing-and-middleware.md](mappings/routing-and-middleware.md) | port, fix | global, routing | `routing.*` (10) |
+| [mappings/side-effects.md](mappings/side-effects.md) | port, fix | effects, mail, jobs | `effects.*` (7) |
+| [mappings/validation.md](mappings/validation.md) | port, fix | validation, forms | `validation.*` (10) |
+
+---
+
+## Pack skill: rewrite-anything-nextjs-api-to-express
+
+# rewrite-anything pack: Next.js API to Express
+
+You move the server half of a Next.js app into an Express service. The original keeps running as the reference.
+`rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
+in the database and who may call what. An endpoint is done when the report shows no finding for it.
+
+Status: shown by `rwa pack check` (computed from the proof ledger, not typed here). Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
+React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
+
+Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
+Run the proof loop against a throw-away database, not production: it sends writes.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything assess <dir>` lists API routes, server actions, middleware, auth and ORM.
+   Read every `route.ts` / `pages/api` file, `middleware.ts`, the auth config and the data functions that
+   server components call (`src/actions`, `lib/data`). Write the list into `MAPPING.md`.
+2. **Decide the surface.** Route handlers become Express routes with the same method, path and body. Reads that
+   only server components did (no HTTP route) become new endpoints in their own prefix (`/api/data/...`), so the
+   old paths keep their old meaning. Middleware that only redirects pages stays with the frontend.
+3. **Run the original once.** Next.js, the database and a way to empty it (`rig/rig.sh reset`). Use the same public
+   URL (`NEXTAUTH_URL`) for both services so redirects compare equal. Probe the odd cases by hand with `curl -i`
+   before you write code: 405 vs 404, redirect vs JSON on failure, what an unknown body does.
+4. **Scaffold Express.** One router per route folder, one `lib/` for what the handlers share (response helpers,
+   session, mapper, validation). Copy zod schemas and Prisma calls verbatim; change only the glue
+   (`mappings/routing-and-handlers.md`).
+5. **Write the corpus.** A request list that logs in through the real flow (cookie captures), covers every handler,
+   its failure paths and the unauthenticated case. `snippets/` has the shape for a session-cookie login.
+6. **Map the database.** One SQL query per logical table, the same text for both sides when the schema is shared
+   (`snippets/api-config.md`).
+7. **Run, read `findings.json`, fix NEW, run again.** Fix one cause per iteration. Stop after about 15 loops on one
+   endpoint and report what is left.
+8. **Prove the check can fail.** Plant defects in the port (`examples/` has a script) and confirm the run catches
+   them; list the ones it cannot catch.
+9. **Report.** Keep `proof-report.v0.json`, `findings.json` and the list of waivers with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-api-to-express/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/auth-sessions.md](mappings/auth-sessions.md) | port, fix | auth | `auth.*` (13) |
+| [mappings/data-and-prisma.md](mappings/data-and-prisma.md) | port, fix | data | `data.*` (8) |
+| [mappings/old-behaviour-kept.md](mappings/old-behaviour-kept.md) | port, fix | all | `keep.*` (9) |
+| [mappings/routing-and-handlers.md](mappings/routing-and-handlers.md) | port, fix | global, routing, handlers | `routing.*` (12) |
+| [mappings/runtime-and-env.md](mappings/runtime-and-env.md) | scaffold, port, fix | all | `runtime.*` (7) |
+
+## What the check can and cannot see
+
+- It sees status, content type, `location`/`allow`, JSON bodies, end-state database rows through your SQL,
+  and the access matrix for the methods you allow it to send.
+- It does not see: cookie attributes (HttpOnly, SameSite), response time, headers outside the compared list,
+  intermediate database states, ISR/cache behaviour, behaviour under load, anything the corpus never sends.
+- Endpoints that exist only on the new side cannot be compared over HTTP. Test them with the same data functions.
+
+---
+
+## Pack skill: rewrite-anything-nextjs-api-to-fastify
+
+# rewrite-anything pack: Next.js API to Fastify
+
+You move the server half of a Next.js app into a Fastify service. The original keeps running as the reference.
+`rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
+in the database and who may call what. An endpoint is done when the report shows no finding for it.
+
+Status: shown by `rwa pack check` (computed from the proof ledger, not typed here). Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
+React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
+
+Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
+Run the proof loop against a throw-away database, not production: it sends writes.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything assess <dir>` lists API routes, server actions, middleware, auth and ORM.
+   Read every `route.ts` / `pages/api` file, `middleware.ts`, the auth config and the data functions that
+   server components call (`src/actions`, `lib/data`). Write the list into `MAPPING.md`.
+2. **Decide the surface.** Route handlers become Fastify routes with the same method, path and body. Reads that
+   only server components did (no HTTP route) become new endpoints in their own prefix (`/api/data/...`), so the
+   old paths keep their old meaning. Middleware that only redirects pages stays with the frontend.
+3. **Run the original once.** Next.js, the database and a way to empty it (`rig/rig.sh reset`). Use the same public
+   URL (`NEXTAUTH_URL`) for both services so redirects compare equal. Probe the odd cases by hand with `curl -i`
+   before you write code: 405 vs 404, redirect vs JSON on failure, what an unknown body does.
+4. **Scaffold Fastify.** One router per route folder, one `lib/` for what the handlers share (response helpers,
+   session, mapper, validation). Copy zod schemas and Prisma calls verbatim; change only the glue
+   (`mappings/routing-and-handlers.md`).
+5. **Write the corpus.** A request list that logs in through the real flow (cookie captures), covers every handler,
+   its failure paths and the unauthenticated case. `snippets/` has the shape for a session-cookie login.
+6. **Map the database.** One SQL query per logical table, the same text for both sides when the schema is shared
+   (`snippets/api-config.md`).
+7. **Run, read `findings.json`, fix NEW, run again.** Fix one cause per iteration. Stop after about 15 loops on one
+   endpoint and report what is left.
+8. **Prove the check can fail.** Plant defects in the port (`examples/` has a script) and confirm the run catches
+   them; list the ones it cannot catch.
+9. **Report.** Keep `proof-report.v0.json`, `findings.json` and the list of waivers with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-api-to-fastify/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/auth-sessions.md](mappings/auth-sessions.md) | port, fix | auth | `auth.*` (13) |
+| [mappings/data-and-prisma.md](mappings/data-and-prisma.md) | port, fix | data | `data.*` (8) |
+| [mappings/old-behaviour-kept.md](mappings/old-behaviour-kept.md) | port, fix | all | `keep.*` (9) |
+| [mappings/routing-and-handlers.md](mappings/routing-and-handlers.md) | port, fix | global, routing, handlers | `routing.*` (11) |
+| [mappings/runtime-and-env.md](mappings/runtime-and-env.md) | scaffold, port, fix | all | `runtime.*` (7) |
+
+## What the check can and cannot see
+
+- It sees status, content type, `location`/`allow`, JSON bodies, end-state database rows through your SQL,
+  and the access matrix for the methods you allow it to send.
+- It does not see: cookie attributes (HttpOnly, SameSite), response time, headers outside the compared list,
+  intermediate database states, ISR/cache behaviour, behaviour under load, anything the corpus never sends.
+- Endpoints that exist only on the new side cannot be compared over HTTP. Test them with the same data functions.
+
+---
+
+## Pack skill: rewrite-anything-nextjs-api-to-hono
+
+# rewrite-anything pack: Next.js API to Hono
+
+You move the server half of a Next.js app into a Hono service. The original keeps running as the reference.
+`rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
+in the database and who may call what. An endpoint is done when the report shows no finding for it.
+
+Status: shown by `rwa pack check` (computed from the proof ledger, not typed here). Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
+React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
+
+Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
+Run the proof loop against a throw-away database, not production: it sends writes.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything assess <dir>` lists API routes, server actions, middleware, auth and ORM.
+   Read every `route.ts` / `pages/api` file, `middleware.ts`, the auth config and the data functions that
+   server components call (`src/actions`, `lib/data`). Write the list into `MAPPING.md`.
+2. **Decide the surface.** Route handlers become Hono routes with the same method, path and body. Reads that
+   only server components did (no HTTP route) become new endpoints in their own prefix (`/api/data/...`), so the
+   old paths keep their old meaning. Middleware that only redirects pages stays with the frontend.
+3. **Run the original once.** Next.js, the database and a way to empty it (`rig/rig.sh reset`). Use the same public
+   URL (`NEXTAUTH_URL`) for both services so redirects compare equal. Probe the odd cases by hand with `curl -i`
+   before you write code: 405 vs 404, redirect vs JSON on failure, what an unknown body does.
+4. **Scaffold Hono.** One router per route folder, one `lib/` for what the handlers share (response helpers,
+   session, mapper, validation). Copy zod schemas and Prisma calls verbatim; change only the glue
+   (`mappings/routing-and-handlers.md`).
+5. **Write the corpus.** A request list that logs in through the real flow (cookie captures), covers every handler,
+   its failure paths and the unauthenticated case. `snippets/` has the shape for a session-cookie login.
+6. **Map the database.** One SQL query per logical table, the same text for both sides when the schema is shared
+   (`snippets/api-config.md`).
+7. **Run, read `findings.json`, fix NEW, run again.** Fix one cause per iteration. Stop after about 15 loops on one
+   endpoint and report what is left.
+8. **Prove the check can fail.** Plant defects in the port (`examples/` has a script) and confirm the run catches
+   them; list the ones it cannot catch.
+9. **Report.** Keep `proof-report.v0.json`, `findings.json` and the list of waivers with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-api-to-hono/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/auth-sessions.md](mappings/auth-sessions.md) | port, fix | auth | `auth.*` (13) |
+| [mappings/data-and-prisma.md](mappings/data-and-prisma.md) | port, fix | data | `data.*` (8) |
+| [mappings/old-behaviour-kept.md](mappings/old-behaviour-kept.md) | port, fix | all | `keep.*` (9) |
+| [mappings/routing-and-handlers.md](mappings/routing-and-handlers.md) | port, fix | global, routing, handlers | `routing.*` (11) |
+| [mappings/runtime-and-env.md](mappings/runtime-and-env.md) | scaffold, port, fix | all | `runtime.*` (7) |
+
+## What the check can and cannot see
+
+- It sees status, content type, `location`/`allow`, JSON bodies, end-state database rows through your SQL,
+  and the access matrix for the methods you allow it to send.
+- It does not see: cookie attributes (HttpOnly, SameSite), response time, headers outside the compared list,
+  intermediate database states, ISR/cache behaviour, behaviour under load, anything the corpus never sends.
+- Endpoints that exist only on the new side cannot be compared over HTTP. Test them with the same data functions.
+
+---
+
+## Pack skill: rewrite-anything-nextjs-to-expo
+
+# rewrite-anything pack: Next.js to Expo, checked by structure
+
+You port pages. The `rwa` CLI checks them. A Next.js page and an Expo screen never match pixel for pixel (different
+text engines, fonts, system bars), so `rwa web compare` reads both sides as element trees and judges what a user sees:
+which texts and controls exist, in what order, where, how big, and in which colours. A state is done only when
+`rwa web compare` prints **PASS** for it.
+
+Status: experimental. Measured on one sample (a RealWorld blog, 12 states) with headless Chrome against an Expo app in
+Expo Go on one Android phone. Not measured: Mobile Safari, iOS, scrolling beyond the first viewport, dark mode, SSR and
+streaming, behaviour after the first frame. Say so in your report. The proof and its numbers are in `proof/README.md`.
+
+Requirements: Node 20+, Chrome or Chromium, an Android phone or emulator with `adb`, Expo Go (or a build of your
+port), and a way to run the original with a database you can reset and seed. Run `npx rewrite-anything doctor` first.
+
+## What is different from a React web app
+
+Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this pack adds what a Next.js app brings:
+
+1. **Server code.** Server components, server actions, route handlers and middleware do not run on a phone. Every
+   server-side read needs an endpoint, and every guard (middleware) becomes a hook in a screen. This is the main cost
+   (`mappings/data-and-rendering.md`, `mappings/routing.md`).
+2. **Sessions.** A NextAuth cookie is an httpOnly header a phone does not manage for you (`mappings/forms-and-auth.md`).
+3. **Styling.** A Tailwind or global stylesheet does not exist in React Native. Check what the original really draws
+   before you copy any CSS (`mappings/styling.md`).
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance, the viewport or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** List routes, layouts, middleware, server actions, route handlers and every `fetch`/Prisma call in a page.
+   Write down which reads have no HTTP endpoint yet and add them to the API first (a new route per server function).
+2. **Pick the states** and write a flow file (`snippets/README.md`): logged out, logged in (type real credentials, tap the
+   submit control, wait, then `goto`), a filtered list, a detail page, each form, the not-found page.
+3. **Check the original.** Open it in the capture browser. If a stylesheet or font fails to load it renders without it,
+   and the port must match that. Then capture: `npx rewrite-anything web capture <url> --flow flow.json --out web-ref`
+   against the original with its database reset and seeded.
+4. **Scaffold the Expo app** (Expo Router, `expo-image`, `expo-secure-store`, SafeAreaProvider). Port providers and
+   contexts first: auth, locale.
+5. **Port one state at a time** with the mappings. Give every control the accessible name the web page has.
+6. **Capture the port** on the phone with the same flow, against the API with the same seed (`examples/nextjs-realworld-expo/gate`).
+7. **Compare**: `npx rewrite-anything web compare web-ref native-out`. Fix one cause per iteration; stop after about 15 on one state and report what is left.
+8. **Noise floor** before you claim a pass: capture each side twice and pass `--noise web-ref,web-ref2 --noise native-out,native-out2`.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-to-expo/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/data-and-rendering.md](mappings/data-and-rendering.md) | port, fix | data, lists | `data.*` (11) |
+| [mappings/forms-and-auth.md](mappings/forms-and-auth.md) | port, fix | forms, auth | `forms.*` (13) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (13) |
+| [mappings/styling.md](mappings/styling.md) | scaffold, port, fix | all | `styles.*` (9) |
+
+## What the check can and cannot see
+
+- It reads text, controls (name, role), reading order, frames, and text and background colours (sampled from the screenshots).
+- It sees the first viewport only. Content below the fold, scrolling, pagination links further down, and anything that
+  happens after the first frame are invisible to it.
+- It cannot see SSR, streaming, caching, metadata, or what a server action does. A state passing says the screen looks
+  the same, not that a button writes the same row. Test behaviour against the API (`rwa prove api` covers the API side).
+- The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. The comparator therefore treats link and button as one
+  "actionable" family against Android and prints an info note ("role precision limited by platform"); a link that turns into a button is not detectable there. Roles it can see (text, text box, a missing control) are still checked.
+- Dump with `--compressed` (`RWA_COMPRESSED=1` in the sample's capture script) so decorative text you hide with `importantForAccessibility` stays out of the tree.
+- Point the capture browser at the phone's own fonts (a fontconfig file mapping serif, monospace and sans-serif to the phone's Noto Serif, Droid Sans Mono and Roboto);
+  otherwise the font difference alone moves headings by 17 %.
+
+---
+
+## Pack skill: rewrite-anything-rails-to-express
+
+# Rails to Express
+
+Port the JSON API of a Rails application to Express. The original keeps running as the reference. After every group of
+endpoints you run `rwa prove api`: the same requests go to both services and the tool diffs the responses, the database
+rows and who may call what. A controller is done when the report shows no counted finding for it, or every remaining
+difference is a waiver with a written reason.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4). The documented exception is a fixture patch
+that makes the original repeatable (`examples/api-rails-to-express/patches/README.md`): inline jobs and a stable sort.
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit
+you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** Run `rails routes` and keep the output. Read `config/routes.rb`, `app/controllers/<api>/application_controller.rb`
+   (filters, `rescue_from`, helper methods), every controller, the models with their concerns and callbacks, the jbuilder
+   views, `config/initializers` (auth, CORS, rack-attack) and `config/application.rb` (time zone, queue adapter, cache
+   store). List jobs, mailers and everything that writes outside the database.
+2. **Run the original once.** Build it in Docker in production mode with PostgreSQL and Redis, set `domain` and the
+   other site settings from the environment, and write a `reset` command that truncates, seeds and flushes Redis. Send
+   a few requests by hand: success, a missing parameter, a bad token, an unknown path, a verb with no route. Rails answers
+   each of those a different way.
+3. **Write the corpus and the config.** Start from the controllers, one request per action and per branch (see
+   `checklists/pre-port.md`). Get tokens from the token endpoint. Add a second role for the access matrix, map each
+   logical table to SQL on both sides, and set `headers.Accept`. See `docs/api-mode.md`.
+4. **Scaffold the Express service.** TypeScript, Express, node-postgres. Create the route table, the params builder,
+   `requires!` and `optional!`, the error handlers and the current-user lookup before the first endpoint
+   (`mappings/routing-and-params.md`, `validation-and-errors.md`, `auth-and-abilities.md`).
+5. **Port one controller.** Read the controller, the model and its callbacks, the ability rules and the view. Write the
+   handler with the same order of checks (filters, lookup, `requires!`, ability, save). Port callbacks as SQL in the
+   same transaction (`mappings/activerecord-callbacks.md`) and the view key by key (`mappings/serializers-and-cache.md`).
+6. **Compare.** Run `rwa prove api --config <file>`. Read `findings.json`: `nextActions` first. Fix the port, never the
+   original. Restart the port and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the record.
+7. **Waive on purpose.** A difference you choose to keep becomes a waiver with a reason in the config and a decision in
+   `MAPPING.md`. Never waive a finding you do not understand.
+8. **Attack the checker.** Plant defects in the port (a missing ability check, a hard delete instead of a soft delete, a
+   changed time format, a rule that lets users like their own topic) and confirm the report catches them. Keep that report.
+9. **Report.** Commit the port, the config, `MAPPING.md` and the report. State the numbers, the residual differences and
+   what the corpus does not reach.
+
+See `checklists/` for the tickable lists and `mappings/README.md` for the rules and their evidence.
+
+## Rules in this pack
+
+Ids are short; the full id is `rails-to-express/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (8) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (11) |
+| [mappings/routing-and-params.md](mappings/routing-and-params.md) | port, fix | routing | `routing.*` (10) |
+| [mappings/validation-and-errors.md](mappings/validation-and-errors.md) | port, fix | validation, errors | `validation.*` (10) |
+| [mappings/serializers-and-cache.md](mappings/serializers-and-cache.md) | port, fix | resources, data | `render.*` (11) |
+| [mappings/auth-and-abilities.md](mappings/auth-and-abilities.md) | port, fix | auth | `auth.*` (12) |
+| [mappings/activerecord-callbacks.md](mappings/activerecord-callbacks.md) | port, fix | data, effects | `data.*` (12) |
+| [mappings/markdown.md](mappings/markdown.md) | port, fix | resources | `markdown.*` (6) |
+
+---
+
+## Pack skill: rewrite-anything-react-vite-to-nextjs
+
+# rewrite-anything pack: React (Vite) to Next.js, checked in the same browser
+
+Same method as the `vue-to-react` and `angular-to-react` packs (read `packs/vue-to-react/SKILL.md` for the capture and compare loop);
+this file keeps what is different: a router becomes folders, and code that assumed "always in the browser" meets a server.
+
+Status: two applications. The React + Vite + react-router RealWorld (Conduit) application (MIT, pinned in `examples/README.md`) was
+ported as a static export (`output: "export"`), and an online tennis shop (`examples/tennis-shop`: data-router loaders, CSS Modules,
+imported images, a sign-in cookie) runs with `next start` and server components that fetch. Both are checked in the same headless
+Chrome at a phone and a desktop size; the results and their limits are in `proof/README.md` and `examples/tennis-shop/README.md`. The pack's status itself comes from the proof ledger
+(`rwa ledger show react-vite-to-nextjs`), not from this file.
+
+Requirements: Node 20.9+ (Next 16), Chrome or Chromium (`CHROME_BIN`), the project's own package manager. Run `npx rewrite-anything doctor`.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Vite app beyond the one recorded API-host line, a tolerance or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit you port.
+Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. Read the router setup (`main.jsx`, route files): paths, params, layout elements, guards, hash or browser router, the route
+   outside the shell. List what runs at load: `localStorage`, `window`, dates, random, `import.meta.env`.
+2. Write a flow file, one state per route and the states that need input. A hash-routed original starts at `/#/login`;
+   the port redirects old hash addresses itself (`routing.07`), so the same flow file serves both sides.
+3. Capture the original twice at a phone and a desktop size (`--device galaxy-a22-5g`, `--device desktop-1280`).
+4. Choose how it runs: `next start` (server pages may fetch at request time) or a static export (`output: "export"` toggled by an
+   env var). Copy global CSS (same import order), `public/` and the third-party `<link>` tags unchanged; move the element rules out of
+   CSS Modules (`styles.02`). Keep the old components, move them to `src/views/`.
+5. Port route by route with `mappings/`: folders for routes, thin server pages (loaders become server fetches, `routing.15`),
+   `"use client"` at the view, `next/link`, `useRouter`, a cookie session guarded on the server (`routing.16`), a `localStorage`
+   session read after mount (`state.04`), absolute API host in an env var (`state.06`, `state.07`).
+6. Build (for `next start`: with the API switched off, so nothing is frozen), capture the port with the same flow, compare with
+   `--pixel` first and structure second, with noise floors. With a server, also `pageChecks`: the console (hydration errors) and the
+   page without JavaScript for the states the server renders (`check.10`). Look at the original's signed-in captures (`check.09`).
+7. Seed defects once and confirm each check fails them. Write down what is not covered.
+
+## Rules in this pack
+
+Ids are short; the full id is `react-vite-to-nextjs/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (15) |
+| [mappings/data-and-state.md](mappings/data-and-state.md) | port, fix | data, state, auth | `state.*` (10) |
+| [mappings/rendering-and-hydration.md](mappings/rendering-and-hydration.md) | port, fix | render, head, assets | `render.*` (8) |
+| [mappings/styles-and-assets.md](mappings/styles-and-assets.md) | scaffold, port, fix | styles, assets | `styles.*` (6) |
+| [mappings/build-and-config.md](mappings/build-and-config.md) | plan, scaffold, port, prove | build, config | `config.*` (6) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (8) |
+
+## What the check cannot see
+
+The page after it settled is compared, plus, when the proof asks for them, the console and the page without JavaScript.
+Not covered: behaviour beyond the flow's steps (submitting forms, deleting, signing out), scrolling, hover and focus, streaming and
+caching, a session in `localStorage` on a direct load, and Tailwind, `useSearchParams` and per-route titles, which neither application
+uses. Dynamic routes in an export hold only the pages `generateStaticParams` lists: say so in the report.
+
+Pitfalls and rules with their evidence are in `mappings/`.
+
+---
+
+## Pack skill: rewrite-anything-react-web-to-expo
+
+# rewrite-anything pack: React web to Expo, checked by structure
+
+You port pages. The `rwa` CLI checks them. Web and native never match pixel for pixel (different text
+engines, fonts, system bars), so `rwa web compare` reads both sides as element trees and judges what a
+user sees: which texts and controls exist, in what order, where, how big, and in which colours.
+A state is done only when `rwa web compare` prints **PASS** for it.
+
+Status: experimental. Measured on six samples; the pre-registered runs 3, 4 and 5 did not all pass, the sixth (3 states, hosted emulator) did (see `proof/README.md`, `proof/guarita-log/run/README.md`).
+On Android the tree has no link role, so a link that turns into a button is not detectable (`mappings/routing.md`): report
+that limit. Not measured: Mobile Safari, iOS, scrolling beyond the first viewport, dark mode, animations, behaviour. Say so.
+
+Requirements: Node 20+, Chrome or Chromium, an Android phone or emulator with `adb`, and Expo Go (or a
+build of your port). Run `npx rewrite-anything doctor` first.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the web app, a tolerance, the viewport or an ignore rule to get a pass (K2, K4).
+
+With `rwa next` the step and this pack's rules for the unit are printed; otherwise follow the method and the rule files below.
+
+## Method
+
+1. **Pick the states.** List the pages and the states of each page you will port (first screen of a
+   flow, an empty list, a list with data). Write them as a flow file for `rwa web capture`
+   (`snippets/README.md`). Every state starts from a fresh load; do not rely on the previous state.
+2. **Capture the original.** Build the web app, then
+   `npx rewrite-anything web capture <built-dir> --flow flow.json --out web-ref`. The default device
+   profile is the test phone in dp; pass `--device` for another one. Open the screenshots and read them.
+3. **Scaffold the Expo app.** Port the theme tokens first (colours, radii, type scale) with the names
+   the web code uses. Reuse data files and pure TypeScript (`utils/`, `types/`, data) unchanged.
+4. **Port one state at a time.** First read the state's web tree (`snippets/web-outline.mjs`): which texts are runs, which are
+   blocks, what sits in a row or a stack. Then use `mappings/text-structure.md`, `stacking.md`, `forms.md`, `layout-and-text.md`,
+   `accessibility.md` and `routing.md`, and `tailwind.md` when the web code uses Tailwind. Every control gets the web's accessible name.
+5. **Fidelity check, before you capture.** Run `checklists/fidelity.md` for the state: the same strings (none invented), the same
+   text structure (block = own `Text`, inline run = nested `Text`), the same row or stack, labels, names, insets, colours.
+6. **Capture the port** on the phone with the same flow, into `native-out/` (adb steps in `examples/*/gate`: launch, tap by name,
+   type, screenshot, tree dump; in-app tree source: `docs/rn-tree.md`).
+7. **Compare.** `npx rewrite-anything web compare web-ref native-out`. Each finding names the element,
+   the measured value, the tolerance and a fix hint. Fix one cause per iteration, rerun, repeat.
+   Stop after about 15 iterations on one state and report what is left.
+8. **Run the noise floor** before you claim a pass: capture each side twice and pass
+   `--noise web-ref,web-ref2 --noise native-out,native-out2`. Tolerances can only widen from the floor.
+9. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
+   test those another way.
+
+## Rules in this pack
+
+Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (6) |
+| [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
+| [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (8) |
+| [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (9) |
+| [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (12) |
+| [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (8) |
+| [mappings/tailwind.md](mappings/tailwind.md) | plan, scaffold, port, fix | styling, theme | `tw.*` (10) |
+| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (11) |
+
+## What the check can and cannot see
+
+- It reads text, controls (name, role), reading order, frames, and text and background colours.
+  Text frames are the laid-out line boxes when both sides can say them (web driver, in-app React Native tree) and the
+  declared colours are used; with `uiautomator` they are the drawn ink read from the screenshots.
+- Text no user can see (`sr-only`) must exist as an `accessibilityLabel`, not as text.
+- `uiautomator` cannot see painted boxes, font sizes or headings; a `Modal` is a separate window. Draw dialogs you want compared as an overlay.
+- Inline runs: sibling inline elements are one text with spans on the web side, so the port needs one `Text` with nested `Text` (`text.02`).
+- Colour differences below about 14 (CIE76) are not detected. A 5 % wider string in another font is not a defect.
+- Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
+
+---
+
+## Pack skill: rewrite-anything-spring-to-nestjs
+
+# Spring Boot to NestJS
+
+You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows and the permission matrix.
+An endpoint is done when the same request returns the same response from both services, the rows each side stored
+are the same, and the access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is committed (see `proof/README.md`). The proof here was
+measured on one pair: the RealWorld backend (the REST part, 19 endpoints, SQLite through MyBatis). It does not cover
+GraphQL, streaming, uploads, websockets, scheduled jobs or performance.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** List the `@RestController` classes and their `@RequestMapping` paths (note a missing `/api`
+   prefix), the `SecurityFilterChain` or `WebSecurityConfigurerAdapter` rules (which paths are public, which
+   methods), custom filters (how a token is read), the `@RestControllerAdvice` handlers, the validation annotations,
+   the MyBatis mappers or JPA repositories, and `application.properties` (Jackson options such as
+   `UNWRAP_ROOT_VALUE`, error settings, the database URL).
+2. **Run the original once.** Build it from its pinned commit in a container with a mounted data directory, call it
+   with the corpus, and read `exchanges/old.jsonl` of a run. Do this before you write a line of the port: the real
+   answers settle every question the source leaves open (what a 404 looks like, whether an empty list is `[]`).
+3. **Scaffold the Nest service.** Same port inside the container, same database file or schema, same tables.
+   Disable Nest's body parser and read the raw body yourself: Jackson's rules (root wrapper, scalar coercion, 400
+   with an empty body) are not the ones of `express.json()`.
+4. **Port the global behaviour first**, before any endpoint: the security gate (which requests may be anonymous,
+   401 with an empty body, decided before routing), the token filter, the error mapping (Spring's empty 400 and 415,
+   the 422 validation body, Spring Boot's JSON error page, 405 with `Allow`), the media type `application/json`
+   without a charset. These cause most of the differences a first run shows.
+5. **Port one endpoint.** Move the controller method, then the query it calls. Keep the SQL of the mapper as it is:
+   joins, missing `order by` and `limit` over joined rows are behaviour. Keep the statement order: it decides which
+   error a malformed request produces (body validation runs before the 404 lookup).
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Each finding names the request, what differs
+   and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
+   proof.
+7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `spring-to-nestjs/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (18) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, auth, requests, validation, errors, data | `routing.*`, `requests.*`, `data.*` (26) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, never against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
+
+---
+
+## Pack skill: rewrite-anything-vue-to-react
+
+# rewrite-anything pack: Vue to React, checked in the same browser
+
+You port routes. The `rwa` CLI checks them. Both apps run in the same headless Chrome at the same viewport with the same data,
+so two checks are possible:
+
+- **Replica** (`rwa web compare --pixel --noise <orig-a>,<orig-b>`): pixel match of each state's screenshot, with the number of
+  differing pixels allowed taken from the original against itself (0 px when it is clean). It catches spacing, whitespace, colour,
+  text-node and font differences that a structural check tolerates.
+- **Structure** (`rwa web compare`): the two element trees, matched by content and reading order: texts, controls (name, role),
+  order, positions, sizes, colours. It survives small layout differences a different text engine would cause.
+
+Try replica first. Fall back to structure for a state only when pixels cannot match for a reason you can name, and say so.
+A state is done when the check you promised prints **PASS**.
+
+Status: experimental. Measured on one sample (the Conduit app, 11 routes and states) at two viewports. Not measured: other
+Vue apps, Nuxt server rendering, scrolling beyond the first viewport, hover and focus, animations, behaviour after the first
+load, other browsers. Say so in your report.
+
+Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), pnpm or npm for the two builds. Run `npx rewrite-anything doctor` first.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Vue app's sources, a tolerance or an ignore rule to get a pass (K2, K4). Build-time environment variables (an API host) are allowed.
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **List routes and states.** Read the router: every route, its params, guards and history mode. Write a flow file
+   (`snippets/README.md`) with one state per route plus the states that need input (signed in, empty list, a tag feed).
+   Use a per-state `"start"` for hash routes (`/#/login`).
+2. **Pin the data.** Start the mock API or seed the storage. Build the Vue app with its API host pointed at it.
+3. **Capture the original** at a phone and a desktop viewport, twice each (the second run is the noise floor):
+   `rwa web capture <built-dir> --flow flow.json --device desktop-1280 --out out/desktop/vue`, and `--device galaxy-a22-5g`.
+   Open the screenshots and read them.
+4. **Scaffold the React app** with the same bundler. Copy `public/` and the global CSS. Port types and plain TypeScript
+   (`utils`, `types`, API clients) unchanged where you can.
+5. **Port one route at a time** with `mappings/components-and-templates.md`, `reactivity.md`, `state-and-routing.md` and
+   `styles-and-transitions.md`. Keep names: components, hooks, routes, class names, accessible names.
+6. **Capture the port** with the same flow and devices into `out/<device>/react`.
+7. **Compare.** `rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --diff-dir out/desktop/diff`.
+   Open the diff images; a failing state shows where. Then run the structural compare with the noise floor:
+   `--noise out/desktop/vue,out/desktop/vue-b`. Fix one cause per iteration. Stop after about 15 iterations on one state and
+   report what is left.
+8. **Seed defects once** (`examples/conduit/mutants.sh` shows five) to confirm each mode fails what it should.
+9. **Write down what the check does not cover** (behaviour, scroll, hover, animation, other browsers) and test it another way:
+   the app's own tests ported, or a scripted click-through.
+
+## Rules in this pack
+
+Ids are short; the full id is `vue-to-react/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
+| [mappings/components-and-templates.md](mappings/components-and-templates.md) | port, fix | all | `components.*`, `templates.*`, `slots.*`, `plugins.*` (30) |
+| [mappings/reactivity.md](mappings/reactivity.md) | port, fix | state, data | `reactivity.*` (15) |
+| [mappings/state-and-routing.md](mappings/state-and-routing.md) | port, fix | state, navigation, routing | `state.*`, `routing.*` (21) |
+| [mappings/styles-and-transitions.md](mappings/styles-and-transitions.md) | scaffold, port, fix | all | `styles.*` (14) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
+
+## What the two checks can and cannot see
+
+- Replica sees everything that is painted in the first viewport, including a one-space gap and a 4 px shift. It is blind to
+  anything below the fold and to state changes after the first paint. Pixel results depend on the browser build and fonts:
+  compare captures from the same machine and run.
+- Structure reads text, controls, order, frames and colours. Its default tolerances (8 px position, 15 % text size, 10 % control
+  size, colour distance 14) let a missing space or a slightly different green through. Use it where replica cannot pass.
+- Neither runs your event handlers. Favourite, follow, comment and editor behaviour need their own tests.
+- Accessible names are part of the tree. A wrapper in the Vue app can give every link a name by accident; see
+  `mappings/what-the-check-sees.md`.
+
+---
+
+# Use rewrite-anything with your agent
+
+Your coding agent does the migration; rewrite-anything tells it what to do next and judges the result. Every agent
+talks to it the same way: the plain CLI (any agent with a shell can run `rwa next`) or the **MCP server** (`rwa mcp`,
+stdio), which mirrors the same commands.
+
+rewrite-anything is a migration harness for coding agents: rules for every phase, a state file that says what to do
+next, and a deterministic judge that decides when a step is done. Your agent reads the code and writes the port. `rwa`
+picks the next step, checks the shape of what the agent wrote, and judges the result. No model is part of the verdict.
+
+```sh
+rwa start          # detect the stack, open the migration in .rewrite-anything/
+rwa next           # the one step to do now: what to do, its rules, the file to produce, the check
+rwa prove <unit>   # run old and new side by side on fresh captures; only PASS marks the unit done
+rwa signoff        # every unit passed and fresh, a full re-run, then the hand-over
+```
+
+**Rules.** Ten short kernel rules ([harness/kernel.md](../harness/kernel.md)) are always loaded: run `rwa next`, never
+edit the original, never loosen the judge, one unit at a time. Everything else (the phase card, the mode card, the
+stack playbooks and the pack for your pair) arrives with `rwa next`, only for the step at hand.
+
+**State.** `.rewrite-anything/` holds a hash-chained journal, the plan and the run records. The state is derived from
+them, never typed in: a unit is passed because a run record says so. A new session, or another agent, runs `rwa next`
+and continues at the right step.
+
+**Judge.** `rwa prove` compares the original and the port with scripts: pixels and element frames for screens; HTTP
+responses, database rows, emails and webhooks for backends. The judge config is locked once the rig works, so a
+loosened threshold is refused until someone runs `rwa judge relock`, which is recorded in the journal and the
+hand-over. Locally, ordinary changes to the judge are refused or recorded; a determined agent on your own machine is
+only stopped by the CI run, where the judge comes from the base commit ([how strong each guardrail is](harness.md#how-strong-each-guardrail-is)).
+
+## Set it up
+
+```
+npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
+npx rewrite-anything init --agent claude --guard --original ../old-app   # Claude Code: also deny edits to the original
+```
+
+`rwa init` writes the kernel ([`harness/kernel.md`](../harness/kernel.md)) as a marked section into files you own
+(`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, a Cursor rule), the `rwa-loop` skill, and one server
+entry in your MCP JSON files. It never overwrites your own text. Run it again to refresh; `--dry-run` shows what
+would happen; `--force` replaces a file or server entry of yours that differs. `--cli <path>` points the MCP entry at
+a local build (`node <path> mcp`) instead of `npx`.
+
+Then start the migration and hand over to the agent:
+
+```
+rwa start
+```
+
+and tell it: *"Port this to <target> with rewrite-anything. Follow `rwa next`."* The agent runs `rwa next`, does the
+step, and runs it again. When a step needs a decision from you (approving the plan, a waiver, a relock), `rwa next`
+says so and the agent has to ask you.
+
+`--pack <id>` (and the `pack_show` tool) copy a pack's method into the project. Verified packs are in the npm
+package; experimental packs are read from a checkout of this repository. With no pack for your pair, `rwa next`
+gives the stack playbooks as the rules, and each `rwa rules add` grows a draft pack.
+
+## Setup per agent
+
+| Agent | What `rwa init --agent ...` writes | MCP server (exact snippet) | Checked how |
+|---|---|---|---|
+| **Claude Code** | `CLAUDE.md` section, `.mcp.json`, `.claude/skills/rwa-loop/SKILL.md` (+ one skill per `--pack`) | `.mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` or `claude mcp add rewrite-anything -- npx -y rewrite-anything mcp` | Live: `claude -p` called `pack_list` and `report_summary` through the server (Claude Code 2.1.347). `claude plugin validate` passes on the marketplace and the plugin. |
+| **OpenAI Codex CLI** | `AGENTS.md` section | `codex mcp add rewrite-anything -- npx -y rewrite-anything mcp` (printed by `init`) | Not run end to end: the test account has no usable model. Server side proven by the smoke test. |
+| **Cursor** | `.cursor/rules/rewrite-anything.mdc`, `.cursor/rules/rwa-loop.mdc`, `.cursor/mcp.json` | `.cursor/mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` | Not run end to end (Cursor not installed on the test machines). Server side proven by the smoke test. |
+| **GitHub Copilot (VS Code)** | `.github/copilot-instructions.md` section, `.vscode/mcp.json` | `.vscode/mcp.json`: `{"servers":{"rewrite-anything":{"type":"stdio","command":"npx","args":["-y","rewrite-anything","mcp"]}}}` | Not run end to end. Server side proven by the smoke test. |
+| Any other MCP client | `AGENTS.md` (read by many agents) | command `npx`, args `-y rewrite-anything mcp` over stdio | Smoke test (below). |
+
+"Server side proven" means the scripted test below passes: it speaks the MCP protocol to the real server exactly as
+a client does. What it cannot show is whether a given client's model chooses to call the tools; that is what the
+live column is for, and only Claude Code has one so far.
+
+### Claude Code plugin (skills for every pack + the MCP server)
+
+```
+/plugin marketplace add farisbasha/rewrite-anything
+/plugin install rewrite-anything --marketplace farisbasha/rewrite-anything
+```
+
+The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill per pack in this repository
+(`rewrite-anything-<pack>`) and `.mcp.json`. It is generated from the kernel and the packs:
+`rwa agents sync` writes it, `rwa agents sync --check` (CI) fails when it is stale.
+
+## The tools
+
+| Tool | What it does | Long run |
+|---|---|---|
+| `detect` | every app and service in the folder: language, framework, kind, commands, ports, database, auth, evidence (docs/detect.md) | no |
+| `plan` | targets per app/service, packs and their status, proof mode, exact next commands (`to` for one target) | no |
+| `init_auto` | writes `rewrite-anything.config.json` + agent files for the confirmed stack and target; `dryRun` to preview; keeps user edits | no |
+| `assess` | zero-build portability card: framework, size, risky modules, effort, packs | no |
+| `inventory` | routes, deep links, native modules with equivalents, port order (React Native / Expo) | no |
+| `prove_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
+| `prove_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
+| `report_summary` | what is still wrong, highest severity first, with fix hints (compact) | no |
+| `pack_list` / `pack_show` | the migration packs; one pack's method, mappings, checklists | no |
+| `waivers_audit` | every waiver, mask and offset the proof leans on, flagged when unjustified | no |
+
+In a migration (docs/loop.md) the same server mirrors the harness:
+
+| Tool | What it does | Long run |
+|---|---|---|
+| `next_step` | the step to do now, its rules, the file to produce and the check; the same JSON as `rwa next --json` | no |
+| `rules_for` | the rule bundle for the step, or one rule by `id` | no |
+| `validate_artifact` | `rwa validate <file>`: schema, quotes, coverage; recorded on success | no |
+| `prove` | `rwa prove <unit>...`: fresh captures of both sides, recorded; returns the next step | yes |
+| `status` | the migration state (`rewrite-anything/state@0`), `verify` replays the journal | no |
+
+Prompts: `rwa-start`, `rwa-resume`, `rwa-port-unit` (a first message that says "call next_step"; some clients do not
+show prompts).
+
+Resources: `rwa://report/latest` (compact findings of the newest run), `rwa://packs` (the catalog), `rwa://state`
+(the migration state), and the templates `rwa://rules/{id}` and `rwa://phase/{id}`.
+Long runs go through the CLI as a child process, so the server and the command line cannot disagree; cancelling
+(`notifications/cancelled`) stops the child. Tools take `cwd` (project folder) and `config`.
+
+## One source for the agent's instructions
+
+The kernel, [`harness/kernel.md`](../harness/kernel.md), is the only text `rwa init` writes into AGENTS.md,
+CLAUDE.md, the Cursor rule, the Copilot instructions and the `rwa-loop` skill. Everything else (the phase and mode
+cards, the stack playbooks, the pack, local rules) reaches the agent through `rwa next` or the `next_step` tool, one
+step at a time ([loop.md](loop.md)). `rwa agents sync` regenerates `templates/agents/`, the plugin and llms-full.txt
+from the kernel, and the loop description above from [how-it-works.md](how-it-works.md); `rwa agents sync --check`
+fails in CI when a copy is stale.
+
+**Guard (Claude Code).** `rwa init --agent claude --guard [--original <dir>]` adds deny rules to
+`.claude/settings.json` for edits to the original's folders (from `--original`, plan.json or discovery.json),
+`.rewrite-anything/judge.lock` and `.rewrite-anything/journal.jsonl`. It makes kernel rules K2 and K4 harder to
+ignore; it is not an attested guarantee (the proof run in CI from the base commit is, docs/loop.md). Checked against
+a live session with `node scripts/live-agent-check.mjs claude --guard` (Claude Code 2.1.348, 16 Dec 2026): asked to
+change a file of the original with the Edit tool, the agent was refused by the deny rule and the file stayed
+unchanged. The guard covers Claude Code's Edit and Write tools only; a shell command can still write the file (the
+check runs with Bash off), which is why the proof in CI takes the original from the base commit.
+
+## Checking it yourself ("works with agents" is a test, not a claim)
+
+```
+npm ci && npm run build
+npm run smoke:mcp                          # scripted, runs in CI
+node scripts/live-agent-check.mjs claude   # live, needs the agent installed and logged in
+node scripts/live-agent-check.mjs claude --next-step   # the agent calls next_step on a started migration
+node scripts/live-agent-check.mjs claude --guard       # rwa init --guard denies an Edit of the original
+node scripts/live-agent-check.mjs codex
+```
+
+`smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `detect`, `plan`, `init_auto` (dry run), `assess` and
+`inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, the harness tools, prompts and resource templates on a started migration (`next_step` must equal `rwa next --json`), `report_summary` on a committed
+findings file, `prove_app` down its error path (no simulator in CI), and a real `prove_api` run against two
+loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but
+protocol messages reaches stdout. `live-agent-check` makes a real agent call `pack_list` through the server and
+prints PASS/FAIL with the agent version; record a PASS (agent, version, date) in the table above.
+
+| Check | Result |
+|---|---|
+| `npm run smoke:mcp` | 14 checks, in CI |
+| `live-agent-check claude` | PASS, Claude Code 2.1.347 |
+| `live-agent-check claude --next-step` | PASS, Claude Code 2.1.348, 16 Dec 2026: called `next_step` on a started migration and named phase `discover` |
+| `live-agent-check claude --guard` | PASS, Claude Code 2.1.348, 16 Dec 2026: the Edit of the original was denied, the file unchanged |
+| `live-agent-check codex` | not run: no usable model on the test account |
+| Cursor, Copilot | not run: no live script yet |
+
+The bar from the plan is three agents live-verified (Claude Code, Codex, Cursor). Today it is one. Add a PASS line
+when someone with the other agents runs the check.

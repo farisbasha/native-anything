@@ -1,0 +1,7 @@
+{"todos":[
+ {"id":0,"title":"Buy milk and eggs","completed":false},
+ {"id":1,"title":"Write the weekly report","completed":true},
+ {"id":2,"title":"Call the dentist to move Friday's appointment","completed":false},
+ {"id":3,"title":"Water the plants","completed":true},
+ {"id":4,"title":"Read two chapters","completed":false}
+]}

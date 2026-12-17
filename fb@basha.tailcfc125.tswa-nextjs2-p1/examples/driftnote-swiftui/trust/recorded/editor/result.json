@@ -1,0 +1,46 @@
+{
+  "screen": "editor",
+  "route": "/editor?id=n1",
+  "iteration": 1,
+  "at": "2026-12-16T17:49:52.356Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.99,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.27,
+    "inkMatch": 99.18,
+    "diffPx": 392,
+    "contentPx": 54023,
+    "inkPx": 47564,
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 0,
+    "nativeElements": 0,
+    "matched": 0,
+    "missing": 0,
+    "withinPt": 0,
+    "textBox": 0,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "build": 1819,
+    "reference": 261,
+    "capture": 7345,
+    "pixel": 1076,
+    "frames": 33820
+  },
+  "referenceDay": "2026-12-16",
+  "note": "Editor with the pinned seeded note"
+}

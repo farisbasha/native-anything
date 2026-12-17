@@ -1,0 +1,11 @@
+{
+  "schema": 0,
+  "id": "django-to-express",
+  "title": "RealWorld (Conduit): Django Ninja to Express 5",
+  "pack": "django-to-express",
+  "config": "django-vs-express.api.json",
+  "newImage": "rwa3-express",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any"
+}

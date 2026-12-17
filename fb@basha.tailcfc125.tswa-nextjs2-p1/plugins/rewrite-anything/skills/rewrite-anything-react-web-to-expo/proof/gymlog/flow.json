@@ -1,0 +1,9 @@
+{
+  "states": [
+    { "name": "home", "start": "/", "actions": [ { "wait": 800 } ] },
+    { "name": "workouts", "start": "/workouts", "actions": [ { "wait": 1500 } ] },
+    { "name": "workout-detail", "start": "/workouts/1", "actions": [ { "wait": 1500 } ] },
+    { "name": "records", "start": "/records", "actions": [ { "wait": 1500 } ] },
+    { "name": "lessons", "start": "/lessons", "actions": [ { "wait": 800 } ] }
+  ]
+}

@@ -1,0 +1,709 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "dashboard": {
+      "verdict": "fail",
+      "coverage": 0.9666666666666667,
+      "counts": {
+        "ref": 30,
+        "cand": 30,
+        "matched": 29,
+        "missing": 1,
+        "extra": 1
+      },
+      "worst": {
+        "position": 15.111637300791976,
+        "textSize": 0.032258064516129004,
+        "boxSize": 0.03167848699763598,
+        "color": 0.66733391754945,
+        "typeScale": 0.032258064516129004
+      },
+      "findings": [
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "text \"8 habit s · 401 check-ins all time\" is in the original but not in the port",
+          "hint": "Render this exact string in a <Text> near y=117 (check it is not clipped, hidden or split differently).",
+          "ref": {
+            "id": "n13",
+            "role": "text",
+            "label": "8 habit s · 401 check-ins all time",
+            "rect": {
+              "x": 16,
+              "y": 117,
+              "w": 195.640625,
+              "h": 20
+            }
+          }
+        },
+        {
+          "kind": "extra",
+          "severity": "error",
+          "message": "text \"Check in with family members\" is in the port but not in the original",
+          "hint": "Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).",
+          "cand": {
+            "id": "n45",
+            "role": "text",
+            "label": "Check in with family members",
+            "rect": {
+              "x": 39.82222222222222,
+              "y": 727.4666666666667,
+              "w": 307.2,
+              "h": 20.266666666666666
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Today\" is higher by 14.6 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=182 x=37.",
+          "ref": {
+            "id": "n16",
+            "role": "heading",
+            "label": "Today",
+            "rect": {
+              "x": 37,
+              "y": 182,
+              "w": 37.71875,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n12",
+            "role": "text",
+            "label": "Today",
+            "rect": {
+              "x": 36.977777777777774,
+              "y": 166.4,
+              "w": 38.4,
+              "h": 20.266666666666666
+            }
+          },
+          "value": 14.582113176469251,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"5 of 8 done\" is higher by 14.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=182 x=277.",
+          "ref": {
+            "id": "n17",
+            "role": "text",
+            "label": "5 of 8 done",
+            "rect": {
+              "x": 276.9375,
+              "y": 182,
+              "w": 70.0625,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "text",
+            "label": "5 of 8 done",
+            "rect": {
+              "x": 275.2,
+              "y": 166.4,
+              "w": 71.46666666666667,
+              "h": 20.266666666666666
+            }
+          },
+          "value": 14.582113176469248,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"15 minutes of Spanish practice on Duo...\" is higher by 14 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=514 x=40.",
+          "ref": {
+            "id": "n33",
+            "role": "text",
+            "label": "15 minutes of Spanish practice on Duolingo",
+            "rect": {
+              "x": 40,
+              "y": 514,
+              "w": 307,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n36",
+            "role": "text",
+            "label": "15 minutes of Spanish practice on Duolingo",
+            "rect": {
+              "x": 39.82222222222222,
+              "y": 499.20000000000005,
+              "w": 307.2,
+              "h": 20.266666666666666
+            }
+          },
+          "value": 13.866666666666788,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Learning 3×/week 🔥 1 week\" is higher by 14.4 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=550 x=40.",
+          "ref": {
+            "id": "n34",
+            "role": "text",
+            "label": "Learning 3×/week 🔥 1 week",
+            "rect": {
+              "x": 40,
+              "y": 550,
+              "w": 214.578125,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n37",
+            "role": "text",
+            "label": "Learning 3×/week 🔥 1 week",
+            "rect": {
+              "x": 40.17777777777778,
+              "y": 535.4666666666667,
+              "w": 225.42222222222225,
+              "h": 20.26666666666665
+            }
+          },
+          "value": 14.226665972439102,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"1 / 3 this week\" is higher by 14.6 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=588 x=40.",
+          "ref": {
+            "id": "n38",
+            "role": "text",
+            "label": "1 / 3 this week",
+            "rect": {
+              "x": 40,
+              "y": 588,
+              "w": 99.890625,
+              "h": 16
+            }
+          },
+          "cand": {
+            "id": "n40",
+            "role": "text",
+            "label": "1/3 this week",
+            "rect": {
+              "x": 40.17777777777778,
+              "y": 573.1555555555556,
+              "w": 100.62222222222222,
+              "h": 16
+            }
+          },
+          "value": 14.582113176469138,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"All\" is higher by 15.2 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=265 x=16.",
+          "ref": {
+            "id": "n18",
+            "role": "button",
+            "label": "All",
+            "rect": {
+              "x": 16,
+              "y": 265,
+              "w": 40.421875,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n14",
+            "role": "button",
+            "label": "All",
+            "rect": {
+              "x": 16,
+              "y": 249.6,
+              "w": 40.888888888888886,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 14.955555555555577,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Health\" is higher by 15.2 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=265 x=64.",
+          "ref": {
+            "id": "n19",
+            "role": "button",
+            "label": "Health",
+            "rect": {
+              "x": 64.421875,
+              "y": 265,
+              "w": 65,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n16",
+            "role": "button",
+            "label": "Health",
+            "rect": {
+              "x": 64.71111111111111,
+              "y": 249.6,
+              "w": 66.13333333333334,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 14.958352165371691,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Fitness\" is higher by 15.2 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=265 x=137.",
+          "ref": {
+            "id": "n20",
+            "role": "button",
+            "label": "Fitness",
+            "rect": {
+              "x": 137.421875,
+              "y": 265,
+              "w": 69.65625,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "button",
+            "label": "Fitness",
+            "rect": {
+              "x": 138.66666666666666,
+              "y": 249.6,
+              "w": 70.75555555555556,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 15.007269847267759,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Productivity\" is higher by 15.2 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=265 x=215.",
+          "ref": {
+            "id": "n21",
+            "role": "button",
+            "label": "Productivity",
+            "rect": {
+              "x": 215.078125,
+              "y": 265,
+              "w": 98.90625,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "Productivity",
+            "rect": {
+              "x": 217.24444444444444,
+              "y": 249.6,
+              "w": 100.26666666666667,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 15.111637300791976,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Learning\" is higher by 14.9 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=301 x=16.",
+          "ref": {
+            "id": "n22",
+            "role": "button",
+            "label": "Learning",
+            "rect": {
+              "x": 16,
+              "y": 301,
+              "w": 78.65625,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n22",
+            "role": "button",
+            "label": "Learning",
+            "rect": {
+              "x": 16,
+              "y": 285.8666666666667,
+              "w": 80,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 14.688888888888869,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Mindfulness\" is higher by 14.9 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=301 x=103.",
+          "ref": {
+            "id": "n23",
+            "role": "button",
+            "label": "Mindfulness",
+            "rect": {
+              "x": 102.65625,
+              "y": 301,
+              "w": 101.5,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n24",
+            "role": "button",
+            "label": "Mindfulness",
+            "rect": {
+              "x": 103.82222222222222,
+              "y": 285.8666666666667,
+              "w": 103.11111111111111,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 14.735092399205262,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Social\" is higher by 14.9 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=301 x=212.",
+          "ref": {
+            "id": "n24",
+            "role": "button",
+            "label": "Social",
+            "rect": {
+              "x": 212.15625,
+              "y": 301,
+              "w": 62.421875,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n26",
+            "role": "button",
+            "label": "Social",
+            "rect": {
+              "x": 214.75555555555556,
+              "y": 285.8666666666667,
+              "w": 63.28888888888889,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 14.917099120179664,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Other\" is higher by 14.9 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=301 x=283.",
+          "ref": {
+            "id": "n25",
+            "role": "button",
+            "label": "Other",
+            "rect": {
+              "x": 282.578125,
+              "y": 301,
+              "w": 58.546875,
+              "h": 28
+            }
+          },
+          "cand": {
+            "id": "n28",
+            "role": "button",
+            "label": "Other",
+            "rect": {
+              "x": 285.8666666666667,
+              "y": 285.8666666666667,
+              "w": 59.37777777777778,
+              "h": 28.444444444444443
+            }
+          },
+          "value": 15.052506870402873,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Search habits...\" is higher by 14.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=341 x=16.",
+          "ref": {
+            "id": "n26",
+            "role": "textbox",
+            "label": "Search habits...",
+            "rect": {
+              "x": 16,
+              "y": 341,
+              "w": 320,
+              "h": 38
+            }
+          },
+          "cand": {
+            "id": "n30",
+            "role": "textbox",
+            "label": "Search habits...",
+            "rect": {
+              "x": 16,
+              "y": 326.0444444444445,
+              "w": 320,
+              "h": 38.4
+            }
+          },
+          "value": 14.555555555555543,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"\" is higher by 14.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=387 x=16.",
+          "ref": {
+            "id": "n27",
+            "role": "textbox",
+            "label": "",
+            "rect": {
+              "x": 16,
+              "y": 387,
+              "w": 160,
+              "h": 36
+            }
+          },
+          "cand": {
+            "id": "n31",
+            "role": "textbox",
+            "label": "",
+            "rect": {
+              "x": 16,
+              "y": 371.91111111111115,
+              "w": 160,
+              "h": 36.62222222222222
+            }
+          },
+          "value": 14.46666666666664,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Practice Spanish\" is higher by 14.6 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=468 x=40.",
+          "ref": {
+            "id": "n29",
+            "role": "button",
+            "label": "Practice Spanish",
+            "rect": {
+              "x": 40,
+              "y": 468,
+              "w": 120.765625,
+              "h": 24
+            }
+          },
+          "cand": {
+            "id": "n32",
+            "role": "button",
+            "label": "Practice Spanish",
+            "rect": {
+              "x": 40.17777777777778,
+              "y": 453.33333333333337,
+              "w": 120.88888888888889,
+              "h": 24.177777777777777
+            }
+          },
+          "value": 14.489979509055134,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Mark today incomplete\" is higher by 14.6 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=468 x=307.",
+          "ref": {
+            "id": "n31",
+            "role": "button",
+            "label": "Mark today incomplete",
+            "rect": {
+              "x": 307,
+              "y": 468,
+              "w": 40,
+              "h": 40
+            }
+          },
+          "cand": {
+            "id": "n34",
+            "role": "button",
+            "label": "Mark today incomplete",
+            "rect": {
+              "x": 307.2,
+              "y": 453.33333333333337,
+              "w": 40.17777777777778,
+              "h": 40.17777777777778
+            }
+          },
+          "value": 14.490269191238859,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Call Family\" is higher by 14.3 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=696 x=40.",
+          "ref": {
+            "id": "n40",
+            "role": "button",
+            "label": "Call Family",
+            "rect": {
+              "x": 40,
+              "y": 696,
+              "w": 78.625,
+              "h": 24
+            }
+          },
+          "cand": {
+            "id": "n41",
+            "role": "button",
+            "label": "Call Family",
+            "rect": {
+              "x": 40.17777777777778,
+              "y": 681.6,
+              "w": 78.93333333333334,
+              "h": 24.177777777777777
+            }
+          },
+          "value": 14.223333289933898,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Mark today complete\" is higher by 14.3 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=696 x=307.",
+          "ref": {
+            "id": "n42",
+            "role": "button",
+            "label": "Mark today complete",
+            "rect": {
+              "x": 307,
+              "y": 696,
+              "w": 40,
+              "h": 40
+            }
+          },
+          "cand": {
+            "id": "n43",
+            "role": "button",
+            "label": "Mark today complete",
+            "rect": {
+              "x": 307.2,
+              "y": 681.6,
+              "w": 40.17777777777778,
+              "h": 40.17777777777778
+            }
+          },
+          "value": 14.223628402706188,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"image\" is higher by 14.5 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=706 x=317.",
+          "ref": {
+            "id": "n43",
+            "role": "image",
+            "label": "image",
+            "rect": {
+              "x": 317,
+              "y": 706,
+              "w": 20,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n44",
+            "role": "image",
+            "label": "image",
+            "rect": {
+              "x": 317.15555555555557,
+              "y": 691.5555555555555,
+              "w": 19.91111111111111,
+              "h": 19.91111111111111
+            }
+          },
+          "value": 14.444598289779014,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"image\" is higher by 14.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=478 x=317.",
+          "ref": {
+            "id": "n32",
+            "role": "image",
+            "label": "image",
+            "rect": {
+              "x": 317,
+              "y": 478,
+              "w": 20,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n35",
+            "role": "image",
+            "label": "image",
+            "rect": {
+              "x": 317.15555555555557,
+              "y": 463.2888888888889,
+              "w": 19.91111111111111,
+              "h": 19.91111111111111
+            }
+          },
+          "value": 14.71126216773738,
+          "tolerance": 8
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

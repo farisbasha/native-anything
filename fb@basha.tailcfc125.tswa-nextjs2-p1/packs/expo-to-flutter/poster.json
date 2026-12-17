@@ -1,0 +1,18 @@
+{
+  "title": "React Native to Flutter",
+  "subtitle": "Same loop on an Android emulator. Honest numbers, screens still red.",
+  "from": {
+    "label": "React Native / Expo"
+  },
+  "to": {
+    "label": "Flutter"
+  },
+  "example": "Streakly",
+  "labels": {
+    "settings": "Settings",
+    "new": "New habit",
+    "edit": "Edit habit",
+    "today": "Today",
+    "habit": "Habit detail"
+  }
+}

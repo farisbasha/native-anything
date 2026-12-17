@@ -1,0 +1,177 @@
+# Web to Expo (structural check)
+
+Experimental. This page says what has been measured and what has not.
+
+## What it does
+
+Web and native never match pixel for pixel: the text engines, fonts and system bars differ. So this mode
+compares the two apps as element trees:
+
+1. `rwa web capture <url|built-dir> --flow flow.json` opens the web app in headless Chrome with a phone-sized
+   viewport (a device profile in dp), runs each state of the flow from a fresh page load, and writes
+   `<state>.png` and `<state>.tree.json` (role, accessible name, text, frame, colours).
+   The clock is frozen, `Math.random` is seeded, the time zone is fixed and animations are off.
+2. The port is captured the same way on a phone: the neutral tree comes from `uiautomator`
+   (`src/modes/app/structural/adapters/uiautomator.ts`), the screenshot from `adb`.
+3. `rwa web compare <original-dir> <port-dir>` matches texts and controls by content and reading order and reports
+   findings, each with the measured value, the tolerance and a fix hint: `missing`, `extra`, `text`, `role`, `order`,
+   `relation`, `position`, `size`, `color`, `background`. Exit code 1 when any state fails.
+
+Tolerances start from a platform floor (position 8 dp by edge, text size 15 %, control size 10 %, +4 dp,
+colour distance 14). A state that one side (or a noise folder) did not capture fails; `--flow flow.json` names the states that
+must be there. A noise run (`--noise <a>,<b>`, the same app captured twice) can only widen them.
+Colours and text frames are read from the screenshots, the same way on both sides.
+
+## What is proven
+
+Four samples, one phone (Samsung SM-A226B), Chrome against Expo Go. **The gate is NO-GO: the two pre-registered runs (samples 3 and 4) did not pass.** Details and numbers:
+[packs/react-web-to-expo/proof](../packs/react-web-to-expo/proof/README.md).
+
+- **Sample 1**, [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT, one page, no router), Expo SDK 58.
+  Five states, all pass; the same app captured twice has no difference on either side; ten seeded defects, all caught. The
+  comparator was tuned on this sample (nine logged corrections).
+- **Sample 2**, [reacttsnotpad](https://github.com/sherksiva/reacttsnotpad) (MIT, Vite, react-router, react-bootstrap, five routes,
+  a dialog), ported with Expo Router, run with the comparator unchanged. Seven states: **none pass**, and the only finding left in
+  every state is `role` (an anchor wrapping a button is a link plus a button on the web and two buttons in `uiautomator`).
+  Coverage is 100 %, positions within 1.8 dp (one dialog at 7.9 dp of 8), text size within 3 %, colours within dE 2.
+  Noise: web twice and Android twice, no difference. Seeded defects: 10 of 10 caught, each naming the element.
+
+- **Sample 3**, [habit-tracker](https://github.com/thetanishquejain/habit-tracker), pre-registered, comparator unchanged: **NO-GO, 3 of 5 states pass** ([third sample](#third-sample-habit-tracker-no-go)).
+- **Sample 4**, [todomvc-react-router-v7](https://github.com/mahito1594/todomvc-react-router-v7), pre-registered, checker unchanged: **NO-GO, 0 of 4 states pass** ([fourth sample](#fourth-sample-todomvc-no-go)).
+
+So: text, order, geometry, size, colour and the noise floor generalised to a second app without changes; the role check did not,
+because the Android tree has no link role.
+
+### Role precision (comparator change after sample 2)
+
+Sample 2 and the Next.js port ([nextjs-to-expo](nextjs-to-expo.md)) failed every state on `role` alone. The comparator now has a
+**capability model for roles**: a tree source declares the roles it cannot tell apart (`capabilities.roleGroups`; Android
+`uiautomator` declares `button` and `link`, and recordings made before the field existed get the same default from their source).
+The two sides are compared at the coarsest precision both can express. A link that is a button in the port is then no finding but
+an info note, "role precision limited by platform", in the report (`notes`, never part of the verdict). Roles the platform can express
+are never merged: a control that becomes static text, a text box or a missing control is still caught. The consequence to know about:
+**a link that turns into a button (or back) is not detectable against Android.** Web against web still compares full roles.
+
+Because this change was made after seeing sample 2 and the Next.js port fail, neither counts as an independent test of the comparator
+any more. Re-judged with the same captures (no new capture): sample 1 5 of 5 pass, sample 2 7 of 7 pass, Next.js port 4 of 12 pass (the others
+fail on footer `relation` findings and the article page, see its proof). A planted-defect table on the recorded Android trees of all
+three samples (`test/role-families.test.ts`: actionable to static text, actionable to text box, missing control, changed text, extra
+text, shifted block, smaller control) catches every planted defect in every state. The independent test is a third app, below.
+
+### Third sample: habit-tracker (NO-GO)
+
+[thetanishquejain/habit-tracker](https://github.com/thetanishquejain/habit-tracker) (MIT, Vite 7, React 19, react-router 7, Tailwind, recharts, four routes with real navigation links, no backend), pinned, ported with the pack to Expo, **pre-registered before the first Android capture** ([PREREG](../packs/react-web-to-expo/proof/habit-tracker/PREREG.md)), run with the comparator, driver, adapter and tolerances of the role-precision change **unchanged**. Result: **3 of 5 states pass** (dashboard, habit-detail, stats), **2 fail** (new-habit: a text hidden behind the dialog is measured from pixels of the dialog; rewards: two inline `<strong>` spans are one node in React Native, plus a run-merge distance at exactly one line height). No state fails on `role`; the role note is recorded in every state. Android noise needed the text-size tolerance widened to 58 %. Seeded defects: 7 of 7 caught, the eighth (a link exposed as a button) is the documented undetectable case. The pre-registered criterion (all states pass with no comparator change) is not met, so the verdict is **NO-GO: the web to Expo showcase stays out of the launch set**. Numbers, causes, iterations and limits: [proof](../packs/react-web-to-expo/proof/habit-tracker/README.md).
+
+### Fourth sample: todomvc (NO-GO)
+
+[mahito1594/todomvc-react-router-v7](https://github.com/mahito1594/todomvc-react-router-v7) (MIT, pinned at `ad10150536a148c17f18a13c3e603c545a2fa600`), ported with the pack to Expo ([todomvc-expo](../packs/react-web-to-expo/examples/todomvc-expo)), pre-registered ([PREREG](../packs/react-web-to-expo/proof/todomvc/PREREG.md), with the amendment that replaced the hangman sample), run once with the checker, adapter, driver and tolerances **unchanged**. Result: **0 of 4 states pass** (empty, todos, active, completed). Causes: a port defect (no top inset, every item about 23 dp too high), visually hidden labels that the web driver lists as texts, and text frames that are layout boxes in the in-app tree source but drawn ink on the web side, which fails `size` in all four states even with the offset removed (a checker change, not allowed in the run). The pre-registered criterion is not met, so the verdict is **NO-GO**; no claim is made and the pack stays experimental. Not measured: iOS, scrolling, adding, editing or deleting a todo, the router. Numbers and causes: [proof](../packs/react-web-to-expo/proof/todomvc/README.md).
+
+### Fifth sample: gymlog (NO-GO)
+
+[training-gear/gymlog-react](https://github.com/training-gear/gymlog-react) (MIT, pinned at `b729f3364bbb9dd747f444395d0470811fa3ecca`, mock mode, five routes), ported with the pack ([gymlog-expo](../packs/react-web-to-expo/examples/gymlog-expo)), pre-registered before the port and any Android capture ([PREREG](../packs/react-web-to-expo/proof/gymlog/PREREG.md)), run once with the line-box checker of the fourth-sample fix, web twice and Android twice. Result: **2 of 5 states pass** (home, records); workouts, workout-detail and lessons fail, read from the trees as port fidelity (title and description joined in one text, name and muscle side by side instead of stacked) plus one possible checker design gap (inline siblings versus nested text). The first compare crashed on an emoji in a styled run and was fixed with tests (#236) before the same captures were judged. The criterion (every state) is not met: **NO-GO**, no claim, the pack stays experimental. [proof](../packs/react-web-to-expo/proof/gymlog/README.md).
+
+### Sixth sample: guarita-log (GO, 3 of 3 states)
+
+[joaoaquino-dev/guarita-log](https://github.com/joaoaquino-dev/guarita-log) (MIT, pinned at `95ae2cdb36581f5d9dec592198331c8f79436f62`,
+React 19, Tailwind 4, three routes), pre-registered ([PREREG.md](../packs/react-web-to-expo/proof/guarita-log/PREREG.md)) before the port
+existed, ported by a fresh agent that followed only the pack, run **once** on the hosted emulator with the checker and workflow frozen at
+`74e763b`: home, new-shift and history all PASS, 100 % coverage, 0 findings, worst position 2.0 dp, worst text size 1 %, colour dE 0
+([the run](../packs/react-web-to-expo/proof/guarita-log/run/README.md)). Limits: one small app, static first-viewport states, an emulator, Chrome
+against Android. The pre-check of this sample found two faults in the checker's environment that were fixed before the freeze (colours in
+oklch(), which Tailwind 4 uses and the web driver could not read: PR #256; `system-ui` drawn in a wider Linux font: PR #264).
+
+### How text frames are measured (since the fourth sample)
+
+The neutral tree can say where a text is (`textRect`, declared by `capabilities.textBox: 'lines'`): the bounding box of its laid-out
+line boxes, measured by each side's own text engine. The web driver takes the client rects of the element's own text (and the text of its
+inline children), widened to the CSS line height; the in-app React Native tree (`rwa-rn-tree`) takes the lines React Native reports through
+`onTextLayout` (a gate-only wrapper around `Text`, see docs/rn-tree.md) plus the padding and border of the Text. Padding, a container
+that stretches a Text to full width, or an input inside a `<label>` therefore do not count: a padded row is 384 x 59 in both
+layout trees but its text is 196 x 29 starting at x=60. When **both** sides declare `lines`, `rwa web compare` compares those boxes and
+keeps the declared colours (CSS colour, React Native style); the screenshot is then only read for painted boxes and controls. When one side
+cannot say it (`uiautomator`: pixel-rounded frames, Text stretched to its container), both sides are measured as drawn ink on the screenshot,
+as before. `--text-box lines|ink` forces one; the report names the mode per state.
+
+Text the page draws for screen readers only (`sr-only`, clipped, 1 px, `font-size: 0`, off screen) is marked `visuallyHidden` by the
+web driver. It is not visible text: the comparator leaves it out of texts and controls and requires its text to exist as an accessible
+name (`accessibilityLabel`) in the port (`missing` finding "accessibility label ..." with a fix).
+
+### Text structure: block elements and inline runs (since the fifth sample)
+
+The rule for a port, and what the comparator does with it. **Keep the web's text-node structure**: separate block elements are separate
+`Text`, an inline run is one `Text` with nested `Text`. Block elements are `div`, `p`, headings, list items and every flex or grid item
+(CSS blockifies them, even a `span`). An inline run is two or more inline elements (`<strong>Title</strong> <span>description</span>`) under
+a block that has no text of its own: they flow and wrap as one line, which is what a nested React Native `<Text>` does.
+
+- The web driver writes such a run as **one text item** with `spans` and `inlineRun: true`; the inline elements stay in the tree with `spanOf`.
+  Links, buttons, headings, images and `inline-block` atoms inside the run are items of their own and keep the block as it was (no run).
+- When both sides can express spans (web driver, in-app tree) the comparator compares the run as one text and judges each span's weight, italic
+  and colour (`span`, `color` findings). A port with two sibling `Text` instead of a nested one is a `missing`/`extra` pair; a port with one nested
+  `Text` for two web blocks (stacked) is the same. With a source that has no spans (`uiautomator`) the run is dropped and the siblings are compared as before.
+- A text that sits inside a control and is part of its accessible name belongs to the control. Two fixes made for this rule (both found
+  re-reading the fifth sample): the name was normalised without commas (React Native joins child labels with ", "), the text was not, so any
+  title with a comma was never recognised as part of its link; and "inside" was decided by the text's element box, so a `<label>` wrapping an
+  input counted as inside the input. It is decided by where the text is drawn (its line box or ink).
+- No tolerance moved. Recorded trees of the earlier samples compare as before; the fixtures and tests are `test/structural-inline-runs.test.ts`
+  and `test/fixtures/web/inline-runs.html`. Rules for agents: `mappings/text-structure.md`, `stacking.md`, `forms.md` and
+  `checklists/fidelity.md` in the pack.
+
+### Declared look (web original against a native port)
+
+A wrong weight, colour, border or placeholder, a lost `text-transform: uppercase` or a button without its label moves nothing, so
+geometry alone does not see it. Both trees carry what the source asks the platform to draw (`capabilities.look`): the runs of a text
+(size, weight, colour, background, italic, decoration, case, letter spacing), the painted box behind it (background, border, radius),
+alignment, placeholder, the text or symbol on a control, the icon colour and the checked, selected, disabled and expanded states. The
+comparator compares the declared values when one side is a web tree and the other is not. The limits (`src/modes/app/structural/look.ts`)
+only absorb rounding: colour dE 3, font size 0.5 dp or 2 %, letter spacing 0.3 dp, radius 2 dp, border 0.5 dp.
+
+- Adds findings, never removes one. Two web trees are never judged this way, and a recording made before this check has no declared
+  look and is judged as before.
+- The values are declared, not measured: the port reports its own styles. A style that React Native accepts and Android does not draw would pass.
+- Not compared: shadow, ring and outline, gradients and background images, line height of a one-line text, pressed and focused styles,
+  `aria-current` (React Native has no such state), and an ellipsis that hides only a little text.
+
+### Hosted emulator: no phone needed (`expo-dev-proof.yml`)
+
+`.github/workflows/expo-dev-proof.yml` runs the structural check for an Expo port on a GitHub-hosted runner: the web original at a pinned
+commit in headless Chrome (twice), the port as a **debug APK** (`expo prebuild`, `gradlew assembleDebug`, x86_64) on the hosted emulator
+sized to the 384 dp test phone (`wm size 1080x2408`, `wm density 450`), loading its development bundle from Metro with the in-app tree
+source on (docs/rn-tree.md), captured twice, then `rwa web compare` with the noise runs. Steps are in `scripts/expo-dev-proof.sh`;
+the capture script is `packs/react-web-to-expo/snippets/capture-android.mjs` (the same script drives Expo Go on a phone when
+`RWA_APP_PACKAGE` is not set). Dispatch it with the `sample` input.
+
+A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
+
+```json
+{
+  "web": { "repo": "https://github.com/...", "sha": "<40 hex>", "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist" },
+  "flow": "packs/react-web-to-expo/examples/<port>/flows/flow.json",
+  "port": "packs/react-web-to-expo/examples/<port>",
+  "androidPackage": "dev.rewriteanything.<port>", "scheme": "<expo scheme>",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": { "<css selector>": "<accessible name>" }
+}
+```
+
+Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
+the captures of a physical phone in one comparison. Two settings keep the two sides comparable: the emulator profile is `pixel_2` (the
+Pixel 6 profile has a camera cutout, which makes the top inset 45 dp instead of the 24 dp status bar), and the web original is drawn in
+Roboto (Android's sans-serif and system-ui; a Linux runner would use DejaVu or Noto, 10-20% wider, so lines would break differently for
+a reason that has nothing to do with the port). First run on gymlog, unchanged port: 4 of 5 states pass (home, workouts, records,
+lessons), workout-detail fails on the known name-and-tag wrapping fault ([`proof/gymlog/hosted-emulator`](../packs/react-web-to-expo/proof/gymlog/hosted-emulator)). The workflow is a report, not a gate (`continue-on-error`). To add a sample, add its
+`ci.json`; `test/expo-dev-proof.test.ts` checks the file against the repository.
+
+### Seeded defects: what the check sees and what it does not
+
+`packs/react-web-to-expo/proof/<sample>/defects.json` lists source-level porting mistakes (one find and replace in the port each, the state it shows
+in, the finding that is expected and the element it has to name). Dispatch the workflow with `defects: true`: after the normal capture each
+mistake is planted, its state is captured and the source is restored (`scripts/expo-defects.mjs`). The table says `caught` (the expected kind of
+finding on that element, and not in the clean pair), `other finding only`, `missed`, or `error` when the state was not captured: an error is
+never counted as caught. It also counts the changed pixels, so a planted mistake that changes nothing on the screen is recognised. To add
+a mistake, add an entry; `test/expo-defects.test.ts` checks that every `find` occurs exactly once in the port.
+
+## The pack
+
+[`packs/react-web-to-expo`](../packs/react-web-to-expo) holds the method for an agent, mappings from CSS and
+DOM to React Native with their evidence, and the example port with the gate scripts. It is experimental and
+not shipped in the npm package.

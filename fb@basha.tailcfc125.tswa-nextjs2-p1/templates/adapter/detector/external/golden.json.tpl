@@ -1,0 +1,1 @@
+[{ "dir": ".", "frameworkId": "{{id}}" }]

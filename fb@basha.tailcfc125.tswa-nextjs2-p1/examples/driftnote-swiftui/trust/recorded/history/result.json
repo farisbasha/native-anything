@@ -1,0 +1,283 @@
+{
+  "screen": "history",
+  "route": "/history?id=n1",
+  "iteration": 1,
+  "at": "2026-12-16T17:50:25.470Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.87,
+    "maskedMatch": 99.85,
+    "contentMatch": 99.16,
+    "inkMatch": 99.08,
+    "diffPx": 3983,
+    "contentPx": 475253,
+    "inkPx": 432815,
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ],
+    "clusters": [
+      {
+        "x": 173,
+        "y": 244,
+        "w": 3,
+        "h": 31,
+        "pixels": 90
+      },
+      {
+        "x": 125,
+        "y": 246,
+        "w": 3,
+        "h": 29,
+        "pixels": 87
+      },
+      {
+        "x": 179,
+        "y": 253,
+        "w": 2,
+        "h": 22,
+        "pixels": 44
+      },
+      {
+        "x": 185,
+        "y": 253,
+        "w": 2,
+        "h": 22,
+        "pixels": 39
+      },
+      {
+        "x": 150,
+        "y": 254,
+        "w": 5,
+        "h": 20,
+        "pixels": 33
+      },
+      {
+        "x": 240,
+        "y": 259,
+        "w": 3,
+        "h": 16,
+        "pixels": 32
+      },
+      {
+        "x": 193,
+        "y": 258,
+        "w": 3,
+        "h": 16,
+        "pixels": 31
+      },
+      {
+        "x": 207,
+        "y": 256,
+        "w": 4,
+        "h": 16,
+        "pixels": 30
+      },
+      {
+        "x": 223,
+        "y": 258,
+        "w": 4,
+        "h": 12,
+        "pixels": 28
+      },
+      {
+        "x": 156,
+        "y": 258,
+        "w": 3,
+        "h": 12,
+        "pixels": 24
+      },
+      {
+        "x": 199,
+        "y": 258,
+        "w": 2,
+        "h": 12,
+        "pixels": 24
+      },
+      {
+        "x": 213,
+        "y": 258,
+        "w": 3,
+        "h": 12,
+        "pixels": 24
+      },
+      {
+        "x": 167,
+        "y": 259,
+        "w": 3,
+        "h": 10,
+        "pixels": 24
+      },
+      {
+        "x": 228,
+        "y": 255,
+        "w": 3,
+        "h": 18,
+        "pixels": 22
+      },
+      {
+        "x": 167,
+        "y": 244,
+        "w": 3,
+        "h": 7,
+        "pixels": 21
+      },
+      {
+        "x": 131,
+        "y": 264,
+        "w": 3,
+        "h": 6,
+        "pixels": 18
+      },
+      {
+        "x": 131,
+        "y": 251,
+        "w": 3,
+        "h": 5,
+        "pixels": 15
+      },
+      {
+        "x": 234,
+        "y": 253,
+        "w": 3,
+        "h": 7,
+        "pixels": 13
+      },
+      {
+        "x": 234,
+        "y": 268,
+        "w": 2,
+        "h": 7,
+        "pixels": 10
+      },
+      {
+        "x": 146,
+        "y": 246,
+        "w": 3,
+        "h": 2,
+        "pixels": 6
+      },
+      {
+        "x": 203,
+        "y": 253,
+        "w": 3,
+        "h": 2,
+        "pixels": 6
+      },
+      {
+        "x": 248,
+        "y": 253,
+        "w": 3,
+        "h": 2,
+        "pixels": 6
+      },
+      {
+        "x": 146,
+        "y": 273,
+        "w": 3,
+        "h": 2,
+        "pixels": 6
+      },
+      {
+        "x": 179,
+        "y": 244,
+        "w": 2,
+        "h": 2,
+        "pixels": 4
+      },
+      {
+        "x": 185,
+        "y": 244,
+        "w": 2,
+        "h": 2,
+        "pixels": 4
+      }
+    ],
+    "largestClusterPx": 90,
+    "surfaceClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 22,
+    "nativeElements": 24,
+    "matched": 22,
+    "missing": 0,
+    "withinPt": 22,
+    "textBox": 0,
+    "worstDeltaPt": 0
+  },
+  "offsets": [
+    {
+      "cluster": {
+        "x": 173,
+        "y": 244,
+        "w": 3,
+        "h": 31,
+        "pixels": 90
+      },
+      "dx": 6,
+      "dy": 0,
+      "improvement": 1
+    },
+    {
+      "cluster": {
+        "x": 125,
+        "y": 246,
+        "w": 3,
+        "h": 29,
+        "pixels": 87
+      },
+      "dx": 6,
+      "dy": 0,
+      "improvement": 1
+    },
+    {
+      "cluster": {
+        "x": 179,
+        "y": 253,
+        "w": 2,
+        "h": 22,
+        "pixels": 44
+      },
+      "dx": 6,
+      "dy": 0,
+      "improvement": 1
+    },
+    {
+      "cluster": {
+        "x": 185,
+        "y": 253,
+        "w": 2,
+        "h": 22,
+        "pixels": 39
+      },
+      "dx": 6,
+      "dy": 0,
+      "improvement": 1
+    },
+    {
+      "cluster": {
+        "x": 150,
+        "y": 254,
+        "w": 5,
+        "h": 20,
+        "pixels": 33
+      },
+      "dx": 6,
+      "dy": 0,
+      "improvement": 1
+    }
+  ],
+  "timings": {
+    "build": 1894,
+    "reference": 174,
+    "capture": 6222,
+    "pixel": 674,
+    "frames": 24114
+  },
+  "referenceDay": "2026-12-16",
+  "note": "Version history, 3 snapshots"
+}

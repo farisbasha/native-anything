@@ -1,0 +1,193 @@
+/* Component rules for the site. Colours, fonts and the radius come from tokens.css; nothing here is a literal value of the brand. */
+body {
+  background-color: var(--sl-color-bg);
+}
+/* solid header with a 2 px ink rule: no blur, no translucency */
+.page,
+.sidebar-pane,
+header.header {
+  background-color: var(--sl-color-bg);
+}
+header.header {
+  backdrop-filter: none;
+  border-bottom: 2px solid var(--rwa-ink);
+}
+
+h1,
+h2,
+h3,
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3 {
+  font-family: var(--rwa-font-display);
+  letter-spacing: -0.03em;
+  font-weight: 900;
+}
+h1,
+.sl-markdown-content h1 {
+  line-height: 1;
+}
+.sl-markdown-content :is(h2, h3) {
+  line-height: 1.1;
+}
+.sl-markdown-content h2 {
+  margin-top: 2.2em;
+  border-top: 3px solid var(--rwa-ink);
+  padding-top: 0.6em;
+}
+.site-title {
+  font-family: var(--rwa-font-display);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-size: 1.05rem;
+}
+
+/* links in text: ink, 2 px underline; hover inverts */
+.sl-markdown-content a:not(.sl-link-button, .card-grid a) {
+  color: var(--rwa-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.sl-markdown-content a:not(.sl-link-button, .card-grid a):hover {
+  background: var(--rwa-ink);
+  color: var(--rwa-paper);
+}
+
+/* sidebar: current page = 700 weight with a 4 px ink bar, no fill */
+nav.sidebar a[aria-current='page'],
+nav.sidebar a[aria-current='page']:hover {
+  background: transparent;
+  color: var(--rwa-ink);
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--rwa-ink);
+}
+
+/* radius 0 everywhere */
+.sl-markdown-content code {
+  font-family: var(--sl-font-mono);
+}
+.sl-markdown-content :not(pre) > code {
+  border-radius: var(--rwa-radius);
+  font-size: 0.86em;
+}
+.sl-markdown-content img,
+.sl-link-button,
+.card,
+.sl-badge,
+input,
+button,
+select {
+  border-radius: var(--rwa-radius) !important;
+}
+.expressive-code {
+  --ec-brdRad: 0;
+  --ec-brdCol: var(--rwa-ink);
+}
+.expressive-code .frame {
+  border: 1px solid var(--rwa-ink);
+  box-shadow: none;
+}
+
+/* tables: no outer box, 3 px rule on top, hairlines between rows, header in label type */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+  border: 0;
+  border-top: 3px solid var(--rwa-ink);
+  font-size: var(--sl-text-sm);
+}
+.sl-markdown-content :is(th, td) {
+  padding: 0.6rem 0.8rem;
+  border: 0;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+.sl-markdown-content thead {
+  background: transparent;
+}
+.sl-markdown-content th {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* blockquotes and asides: 4 px ink bar, no fill */
+.sl-markdown-content blockquote {
+  border-radius: var(--rwa-radius);
+  background: transparent;
+  padding: 0.4rem 1.1rem;
+  border-inline-start: 4px solid var(--rwa-ink);
+}
+.starlight-aside {
+  border-radius: var(--rwa-radius);
+  background: transparent;
+  border-inline-start: 4px solid var(--rwa-ink);
+  --sl-color-asides-text-accent: var(--rwa-ink);
+}
+.starlight-aside--danger {
+  border-inline-start-color: var(--rwa-bad);
+  --sl-color-asides-text-accent: var(--rwa-bad);
+}
+
+/* focus: 2 px ink outline, 2 px offset */
+:focus-visible {
+  outline: 2px solid var(--rwa-ink);
+  outline-offset: 2px;
+  border-radius: var(--rwa-radius);
+}
+
+/* buttons: primary = ink fill, secondary = 2 px ink outline; hover inverts. Never red. */
+a.sl-link-button.primary,
+.sl-link-button.primary {
+  font-weight: 700;
+  background: var(--rwa-ink);
+  color: var(--rwa-paper);
+  border: 2px solid var(--rwa-ink);
+}
+a.sl-link-button.primary:hover {
+  background: var(--rwa-paper);
+  color: var(--rwa-ink);
+}
+a.sl-link-button.secondary,
+a.sl-link-button.minimal {
+  border: 2px solid var(--rwa-ink);
+  color: var(--rwa-ink);
+}
+a.sl-link-button.secondary:hover,
+a.sl-link-button.minimal:hover {
+  background: var(--rwa-ink);
+  color: var(--rwa-paper);
+}
+
+/* status pills usable in markdown: <span class="pill ok">PASS</span>. A pass is ink. */
+.pill {
+  display: inline-block;
+  font-family: var(--rwa-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.18rem 0.65rem;
+  border-radius: var(--rwa-radius);
+  border: 2px solid currentColor;
+  line-height: 1.4;
+}
+.pill.ok {
+  color: var(--rwa-ok);
+}
+.pill.warn {
+  color: var(--rwa-mute);
+  border-style: dashed;
+}
+.pill.bad {
+  color: var(--rwa-bad);
+}
+
+/* theme-aware images: <img class="on-dark"> / <img class="on-light"> */
+:root[data-theme='light'] .on-dark,
+:root:not([data-theme='light']) .on-light {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

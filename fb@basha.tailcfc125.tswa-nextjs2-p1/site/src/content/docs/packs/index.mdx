@@ -1,0 +1,16 @@
+---
+title: Packs
+description: "A pack is the unit of contribution: a method for the agent, mappings with evidence, checklists and a proof report. How statuses are computed, and where to find every pack."
+sidebar:
+  order: 1
+---
+
+A **pack** is the unit of contribution: a folder with a method for the agent (`SKILL.md`), mappings with evidence, checklists, a licensed sample and a proof report. Every pack has its own page, generated from `packs/*/pack.yaml` and its proof: see [Pick your migration](/rewrite-anything/migrations/).
+
+Status is computed from the [proof ledger](/rewrite-anything/evidence/) by `rwa pack check`, not taken on trust:
+
+- <span class="pill warn">experimental</span> structurally valid. Not shipped in the npm package.
+- <span class="pill ok">verified</span> a valid proof report, reproduced in this project's CI.
+- <span class="pill ok">stable</span> verified, two or more maintainers and a report from the last 180 days.
+
+Want one that is not there? [Request a migration](https://github.com/farisbasha/rewrite-anything/issues/new?template=request_migration.yml) or [contribute the pack](/rewrite-anything/start/contribute/).

@@ -1,0 +1,79 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": {
+    "runs": 9
+  },
+  "states": {
+    "history": {
+      "verdict": "pass",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 3,
+        "cand": 3,
+        "matched": 3,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0.855560302734375,
+        "textSize": 0.007407426834106445,
+        "boxSize": 0.007406870524088616,
+        "color": 0,
+        "typeScale": 0.007407426834106445
+      },
+      "findings": [],
+      "notes": []
+    },
+    "home": {
+      "verdict": "pass",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 6,
+        "cand": 6,
+        "matched": 6,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.1887735647692323,
+        "textSize": 0.007407426834106445,
+        "boxSize": 0.0010904856117222028,
+        "color": 0,
+        "typeScale": 0.007407426834106445
+      },
+      "findings": [],
+      "notes": []
+    },
+    "new-shift": {
+      "verdict": "pass",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 19,
+        "cand": 19,
+        "matched": 19,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.9730296304601171,
+        "textSize": 0.0075527707484619455,
+        "boxSize": 0.015385554387019273,
+        "color": 0,
+        "typeScale": 0.007407426834106445
+      },
+      "findings": [],
+      "notes": []
+    }
+  }
+}

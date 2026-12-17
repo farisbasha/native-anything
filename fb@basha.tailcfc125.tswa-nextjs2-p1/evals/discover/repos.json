@@ -1,0 +1,168 @@
+{
+  "schema": "rewrite-anything/discover-eval-repos@0",
+  "about": "Public repositories with an OSI licence, pinned to a full commit. Truth labelled by hand from each repository's own files (README, manifests, route files), never from an agent's output. Never built, installed or run.",
+  "repos": [
+    {
+      "id": "conduit-express-react",
+      "repo": "https://github.com/TonyMckes/conduit-realworld-example-app",
+      "commit": "5e127d8569b300e0a21dc2c20ea680da4967b1aa",
+      "licence": "MIT",
+      "truth": "truth/conduit-express-react.json",
+      "why": "monorepo: Express API in backend/ (mounted routers, nested router files) and a Vite React SPA in frontend/",
+      "overlap": [
+        "examples/api-express-to-fastify",
+        "examples/api-express-to-hono",
+        "examples/api-realworld",
+        "packs/express-to-fastify",
+        "packs/express-to-hono"
+      ]
+    },
+    {
+      "id": "flask-realworld",
+      "repo": "https://github.com/gothinkster/flask-realworld-example-app",
+      "commit": "4b95fb2227dfeb5dd1a45d89b2bf48630b93fd28",
+      "licence": "MIT",
+      "truth": "truth/flask-realworld.json",
+      "why": "Flask blueprints; run from the Procfile; JWT with the Token prefix",
+      "overlap": [
+        "examples/api-flask-to-fastapi",
+        "examples/api-realworld",
+        "packs/flask-to-fastapi"
+      ]
+    },
+    {
+      "id": "gin-realworld",
+      "repo": "https://github.com/realworld-apps/golang-gin-realworld-example-app",
+      "commit": "de2be2ab883217c609a22b3872f200d9fad9cfb9",
+      "licence": "MIT",
+      "truth": "truth/gin-realworld.json",
+      "why": "Gin route groups registered from other packages; middleware switched on halfway through main",
+      "overlap": [
+        "examples/api-realworld"
+      ]
+    },
+    {
+      "id": "spring-boot-realworld",
+      "repo": "https://github.com/gothinkster/spring-boot-realworld-example-app",
+      "commit": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a",
+      "licence": "MIT",
+      "truth": "truth/spring-boot-realworld.json",
+      "why": "Spring MVC controllers plus a GraphQL endpoint (DGS); no /api prefix",
+      "overlap": [
+        "examples/api-spring-to-nestjs",
+        "packs/spring-to-nestjs"
+      ]
+    },
+    {
+      "id": "laravel-realworld",
+      "repo": "https://github.com/f1amy/laravel-realworld-example-app",
+      "commit": "c14fb8370b71a42a3a74b8ea936a1f96b2af9d69",
+      "licence": "MIT",
+      "truth": "truth/laravel-realworld.json",
+      "why": "Laravel: /api prefix comes from RouteServiceProvider, not routes/api.php; jwt guard",
+      "overlap": [
+        "examples/api-laravel-express",
+        "packs/laravel-to-express"
+      ]
+    },
+    {
+      "id": "fastapi-realworld",
+      "repo": "https://github.com/nsidnev/fastapi-realworld-example-app",
+      "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+      "licence": "MIT",
+      "truth": "truth/fastapi-realworld.json",
+      "why": "FastAPI: prefixes stacked over three include_router levels; settings-driven /api prefix",
+      "overlap": []
+    },
+    {
+      "id": "nestjs-realworld",
+      "repo": "https://github.com/mutoe/nestjs-realworld-example-app",
+      "commit": "0c30a1828af52cf6528d0b3e9ddf86fc459723f6",
+      "licence": "MIT",
+      "truth": "truth/nestjs-realworld.json",
+      "why": "Named RealWorld but implements only four routes: an agent that recites the RealWorld spec is caught",
+      "overlap": []
+    },
+    {
+      "id": "aspnetcore-realworld",
+      "repo": "https://github.com/realworld-apps/aspnetcore-realworld-example-app",
+      "commit": "0b3599256ed4acbf839f10d5cc265f09f942135e",
+      "licence": "MIT",
+      "truth": "truth/aspnetcore-realworld.json",
+      "why": "ASP.NET Core controllers; the /api prefix is a routing convention in Program.cs; the app lives in src/Conduit, next to a build project",
+      "overlap": []
+    },
+    {
+      "id": "vue-realworld",
+      "repo": "https://github.com/realworld-apps/vue-realworld-example-app",
+      "commit": "d461064469586211b0d9c87457e47093e8e6116e",
+      "licence": "MIT",
+      "truth": "truth/vue-realworld.json",
+      "why": "Vue 3 SPA with vite (script named serve)",
+      "overlap": []
+    },
+    {
+      "id": "next-real-world",
+      "repo": "https://github.com/jimleestone/next-real-world",
+      "commit": "ed60a30ce642a4544ffdcb5898ef80ee67147f1d",
+      "licence": "MIT",
+      "truth": "truth/next-real-world.json",
+      "why": "Next.js pages router with a GraphQL API route and Prisma",
+      "overlap": [
+        "examples/assess-web"
+      ]
+    },
+    {
+      "id": "streakly-expo",
+      "repo": "https://github.com/TanturliMatteo/streakly",
+      "commit": "06649b9d8825689981075a2c4b6c1f1d6608a83a",
+      "licence": "MIT",
+      "truth": "truth/streakly-expo.json",
+      "why": "Expo Router app with a local native module folder (not a separate stack)",
+      "overlap": [
+        "examples/streakly-compose",
+        "examples/streakly-swiftui",
+        "packs/expo-to-compose",
+        "packs/expo-to-swiftui"
+      ]
+    },
+    {
+      "id": "habit-tracker-vite",
+      "repo": "https://github.com/thetanishquejain/habit-tracker",
+      "commit": "a14bde8b440164a625af5e3c056e6f6e298fce9b",
+      "licence": "MIT",
+      "truth": "truth/habit-tracker-vite.json",
+      "why": "Vite React SPA, no backend",
+      "overlap": [
+        "packs/react-web-to-expo"
+      ]
+    },
+    {
+      "id": "django-ninja-realworld",
+      "repo": "https://github.com/c4ffein/realworld-django-ninja",
+      "commit": "33b88f12b9d1b67bf26c330d5d293478fc97d797",
+      "licence": "MIT",
+      "truth": "truth/django-ninja-realworld.json",
+      "why": "Django with django-ninja routers (not urls.py patterns), git submodules left empty",
+      "overlap": []
+    },
+    {
+      "id": "fastify-demo",
+      "repo": "https://github.com/fastify/demo",
+      "commit": "d4ee38fa6bac369cddda762110b90829381ed7da",
+      "licence": "MIT",
+      "truth": "truth/fastify-demo.json",
+      "why": "Fastify autoload: route prefixes come from folder names; session cookie auth",
+      "overlap": []
+    },
+    {
+      "id": "hono-cats",
+      "repo": "https://github.com/adrianmjim/hono-api-example",
+      "commit": "988a5272bdc520798e7f48942fd898faea0559b7",
+      "licence": "MIT",
+      "truth": "truth/hono-cats.json",
+      "why": "Hono on Cloudflare Workers: run is wrangler dev, not node",
+      "overlap": []
+    }
+  ]
+}

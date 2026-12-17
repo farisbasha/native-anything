@@ -1,0 +1,11 @@
+{
+  "title": "Vue to React",
+  "subtitle": "Same browser on both sides. Compare the pixels, fall back to structure.",
+  "from": {
+    "label": "Vue 3"
+  },
+  "to": {
+    "label": "React"
+  },
+  "example": "Conduit"
+}

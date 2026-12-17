@@ -1,0 +1,41 @@
+FAIL dashboard  coverage 90%  matched 27/30  worst: position 6.0 dp, text size 3%, colour dE 1
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+     extra: text "Check in with family members" is in the port but not in the original
+FAIL habit-detail  coverage 96%  matched 46/48  worst: position 3.6 dp, text size 8%, colour dE 4
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+FAIL new-habit  coverage 90%  matched 38/42  worst: position 19.6 dp, text size 100%, colour dE 101
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+     extra: text "Check in with family members" is in the port but not in the original
+     position: "15 minutes of Spanish practice on Duo..." is right by 100.3 dp than in the original
+     size: "15 minutes of Spanish practice on Duo..." is 104x2 dp, original 302x1 dp (-66% wide, +100% tall)
+     color: "15 minutes of Spanish practice on Duo..." text colour #4f46e5 vs #d1d5db in the original (dE 101)
+     color: "1 / 3 this week" text colour #ffffff vs #383c44 in the original (dE 75)
+     order: "Practice Spanish" appears in a different reading order
+     order: "Mark today incomplete" appears in a different reading order
+FAIL rewards  coverage 76%  matched 19/25  worst: position 17.6 dp, text size 44%, colour dE 32
+     missing: text "11 days" is in the original but not in the port
+     missing: text "Gold" is in the original but not in the port
+     missing: text "Bronze · 0 d Silver · 7 d Gold · 21 d..." is in the original but not in the port
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+     extra: text "Bronze · 0d Silver · 7d" is in the port but not in the original
+     extra: text "Gold · 21d Platinum · 50d" is in the port but not in the original
+     size: "3,613" is 39x15 dp, original 62x16 dp (-37% wide, -7% tall)
+     position: "Demo feature — brands and codes are f..." is left by 19.4 dp than in the original
+     size: "Demo feature — brands and codes are f..." is 278x28 dp, original 352x50 dp (-21% wide, -44% tall)
+     size: "3,613" is 60x22 dp, original 85x22 dp (-29% wide, +0% tall)
+     text: text differs: original "Best streak:", port "Best streak: 11 days"
+     color: "Best streak:" text colour #6b7280 vs #1f2937 in the original (dE 32)
+     text: text differs: original "10 more day s of streak to reach", port "10 more days of streak to reach Gold"
+     color: "10 more day s of streak to reach" text colour #6b7280 vs #374151 in the original (dE 21)
+FAIL stats  coverage 89%  matched 17/19  worst: position 2.2 dp, text size 3%, colour dE 0
+     missing: image is in the original but not in the port
+     missing: image is in the original but not in the port
+5 of 5 states fail

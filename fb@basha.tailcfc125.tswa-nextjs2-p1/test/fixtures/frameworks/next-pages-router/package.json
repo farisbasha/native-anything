@@ -1,0 +1,1 @@
+{ "name": "fx-next-pages", "dependencies": { "next": "13.5.6", "react": "18.2.0", "formidable": "3.5.0", "@apollo/server": "4.0.0", "graphql": "16.0.0", "@supabase/supabase-js": "2.0.0" } }

@@ -1,0 +1,46 @@
+{
+  "screen": "trash",
+  "route": "/trash",
+  "iteration": 1,
+  "at": "2026-12-16T17:51:17.026Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.99,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.61,
+    "inkMatch": 99.44,
+    "diffPx": 301,
+    "contentPx": 77165,
+    "inkPx": 53756,
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 12,
+    "nativeElements": 15,
+    "matched": 12,
+    "missing": 0,
+    "withinPt": 12,
+    "textBox": 0,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "build": 1039,
+    "reference": 210,
+    "capture": 10348,
+    "pixel": 613,
+    "frames": 39327
+  },
+  "referenceDay": "2026-12-16",
+  "note": "Trash with 2 notes"
+}

@@ -1,0 +1,70 @@
+---
+// "Pick your migration": one row per pack, read from generated/matrix.json (packs + proof ledger). Never typed by hand.
+import rows from '../generated/matrix.json';
+const verified = rows.filter((r) => r.verified).length;
+---
+
+<div class="matrix">
+  <p class="count" id="matrix-count">{rows.length} migrations, {verified} verified.</p>
+  <label class="filter">
+    <span>Filter by framework, for example "vue" or "fastify"</span>
+    <input type="search" id="matrix-filter" autocomplete="off" />
+  </label>
+  <div class="scroll" tabindex="0" role="region" aria-label="Migrations">
+    <table>
+      <thead>
+        <tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Proof</th><th scope="col">Evidence</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr data-text={`${r.from} ${r.to} ${r.mode} ${r.status}`.toLowerCase()}>
+            <th scope="row"><a href={r.page}>{r.from}</a></th>
+            <td data-label="To"><a href={r.page}>{r.to}</a></td>
+            <td data-label="Kind">{r.mode}</td>
+            <td data-label="Status"><span class={`pill ${r.verified ? 'ok' : 'warn'}`}>{r.status}</span></td>
+            <td data-label="Proof">{r.pass === null ? 'no report' : <><strong>{r.pass} of {r.total}</strong> {r.unit}</>}{r.applications ? <small> {r.applications}</small> : r.provenOn ? <small> {r.provenOn}</small> : null}</td>
+            <td data-label="Evidence">
+              {r.report || r.evidence ? <>{r.report ? <a href={r.report}>Report</a> : null}{r.report && r.evidence ? ' · ' : null}{r.evidence ? <a href={r.evidence}>Run</a> : null}</> : <a href={r.page}>Details</a>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" id="matrix-empty" hidden>No migration matches. <a href="https://github.com/farisbasha/rewrite-anything/issues/new?template=request_migration.yml">Request it</a> or <a href="../start/contribute/">write the pack</a>.</p>
+</div>
+
+<script>
+  const input = document.getElementById('matrix-filter') as HTMLInputElement | null;
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('.matrix tbody tr'));
+  const empty = document.getElementById('matrix-empty');
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const r of rows) {
+      const hit = !q || (r.dataset.text ?? '').includes(q);
+      r.hidden = !hit;
+      if (hit) shown++;
+    }
+    if (empty) empty.hidden = shown !== 0;
+  });
+</script>
+
+<style>
+  .filter { display: grid; gap: 0.3rem; margin: 1rem 0; max-width: 28rem; font-size: var(--sl-text-sm); }
+  .filter input { min-height: 44px; padding: 0 0.75rem; border: 2px solid var(--sl-color-white); background: var(--sl-color-bg); color: var(--sl-color-white); font: inherit; border-radius: 0; }
+  .scroll { overflow-x: auto; }
+  .matrix table { width: 100%; }
+  .matrix td, .matrix th { vertical-align: top; }
+  small { color: var(--sl-color-gray-3); }
+  /* Narrow screens: one block per migration instead of a table that scrolls sideways. */
+  @media (max-width: 40rem) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .matrix table, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: block; }
+    .matrix tr { padding: 0.75rem 0; border-bottom: 1px solid var(--sl-color-hairline); }
+    .matrix tbody th { padding: 0 0 0.25rem; font-size: var(--sl-text-lg); border: 0; }
+    .matrix td { display: flex; gap: 0.75rem; padding: 0.15rem 0; border: 0; }
+    .matrix td::before { content: attr(data-label); flex: 0 0 5.5rem; color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
+    .matrix tr[hidden] { display: none; }
+  }
+</style>

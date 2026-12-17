@@ -1,0 +1,10 @@
+--- a/src/routes/articles.ts
++++ b/src/routes/articles.ts
+@@ -184,7 +184,6 @@
+     async handler({ req, user, deps }) {
+       const a = await deps.db<ArticleRow>('articles_article').where('slug', req.params.slug as string).first();
+       if (!a) throw notFound('article');
+-      if (a.author_id !== user!.id) throw forbidden('article');
+       // Django's collector deletes the dependent rows itself (the FKs have no ON DELETE CASCADE), comments included
+       await deps.db.transaction(async (trx) => {
+         await trx('comments_comment').where('article_id', a.id).delete();

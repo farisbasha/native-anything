@@ -1,0 +1,1 @@
+{ "expo": { "name": "Fixture Habits", "scheme": ["fixturehabits", "fixturealt"], "ios": { "bundleIdentifier": "dev.example.fixture" } } }

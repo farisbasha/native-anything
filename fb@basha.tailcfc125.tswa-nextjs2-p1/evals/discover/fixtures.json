@@ -1,0 +1,5 @@
+{
+  "schema": "rewrite-anything/discover-eval-repos@0",
+  "about": "The pipeline check: a committed hand-written fixture, scored with scripted agents (no model). Real repositories are in repos.json.",
+  "repos": [{ "id": "shop", "path": "../../test/fixtures/discover/shop", "truth": "truth/shop.json" }]
+}

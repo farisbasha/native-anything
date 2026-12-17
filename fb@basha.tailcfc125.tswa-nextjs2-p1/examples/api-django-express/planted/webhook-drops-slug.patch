@@ -1,0 +1,11 @@
+--- a/src/events.ts
++++ b/src/events.ts
+@@ -51,7 +51,7 @@
+       const res = await fetch(webhookUrl, {
+         method: 'POST',
+         headers: { 'content-type': 'application/json', accept: 'application/json' },
+-        body: JSON.stringify({ event: 'article.published', slug: article.slug, title: article.title, author: author.username }),
++        body: JSON.stringify({ event: 'article.published', title: article.title, author: author.username }),
+         signal: AbortSignal.timeout(3000),
+       });
+       if (!res.ok) throw new Error(`webhook answered ${res.status}`);

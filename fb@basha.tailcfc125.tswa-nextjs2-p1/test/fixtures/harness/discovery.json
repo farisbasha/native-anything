@@ -1,0 +1,19 @@
+{
+  "schema": "rewrite-anything/discovery@0",
+  "stacks": [
+    {
+      "dir": "old",
+      "frameworkId": "express",
+      "surface": {
+        "source": "agent",
+        "count": 3,
+        "routes": [
+          { "method": "GET", "path": "/api/articles" },
+          { "method": "GET", "path": "/api/articles/{slug}" },
+          { "method": "POST", "path": "/api/users" }
+        ]
+      }
+    }
+  ],
+  "unknowns": []
+}

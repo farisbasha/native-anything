@@ -1,0 +1,33 @@
+# Proof
+
+[`proof-report.v0.json`](proof-report.v0.json) (schema v0) is the proof report of the Streaks port from Flutter to Expo
+([`examples/streaks-expo`](../../../examples/streaks-expo)), produced by the hosted workflow
+[`android-proof.yml`](../../../.github/workflows/android-proof.yml): GitHub run 49947326749 (`ubuntu-latest`, Android emulator
+API 34 `google_apis` x86_64, profile `pixel_6`, light, Flutter 3.50.3, Expo SDK 58). Original: `lenivalestevao/flutter-habit-tracker`
+at `1a7bcfa`, built in the job from `examples/streaks-expo/original/` (three behaviour-preserving patches, listed in its `MAPPING.md`).
+The full-size captures are committed in `examples/streaks-expo/proof/captures` and re-judged by `scripts/trust/check-captures.mjs`.
+
+**This is an emulator capture, not a phone.** Numbers are never mixed with physical-device numbers.
+
+| Screen | Verdict | Ink match | Frames matched / missing | Worst frame offset | Noise floor (original vs itself) |
+|---|---|---|---|---|---|
+| today | pass | 99.26 % | 17 / 0 | 0.0 dp | 100 %, 0 px² cluster |
+| stats | pass | 99.08 % | 8 / 0 | 0.0 dp | 100 %, 0 px² cluster |
+| habit | pass | 99.06 % | 8 / 0 | 0.0 dp | 100 %, 0 px² cluster |
+| new (bottom sheet) | pass | 99.21 % | 23 / 0 | 0.0 dp | 99.97 %, 70 px² cluster (the blinking caret) |
+
+**4 of 4 screens pass (the line is 98.5 % ink).** The pack stays `experimental` (one application, no ledger run yet).
+## Where the proof build differs from the product build
+
+- **Soft keyboard:** the proof build (`examples/streaks-expo/build.sh` sets `EXPO_PUBLIC_RWA_PROOF=1`) does not open the soft keyboard when the
+  name field on the New habit sheet is focused. The product build does. Reason: the Flutter original opens no keyboard on the emulator (hardware
+  keyboard on), while React Native does, and Android's 24 dp keyboard bar moves the whole sheet, so the two would not be the same screen.
+  The `new` result therefore holds for the sheet without the keyboard; the keyboard itself was not compared.
+- **Hand-measured nudges:** some residual text offsets of 1 to 2 px are applied as measured `translate` nudges with no known cause (listed in
+  `examples/streaks-expo/MAPPING.md`).
+
+History: first run failed every screen (ink 71 to 86 %). What moved the numbers: the black strip under the app on Android 14 and older,
+exact fractional text boxes, the strikethrough, the fitted FAB shadow, the Yoga rounding rule (`src/fx.ts`), and a measured rebuild of the
+New habit sheet (first draft ink 9.8 %). Rules: [`mappings/measured-on-emulator.md`](../mappings/measured-on-emulator.md).
+
+Reproduce: the command in [`examples/streaks-expo/MAPPING.md`](../../../examples/streaks-expo/MAPPING.md) (also run with `screens` empty for all four).

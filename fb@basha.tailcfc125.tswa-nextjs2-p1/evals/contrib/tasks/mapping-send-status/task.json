@@ -1,0 +1,8 @@
+{
+  "id": "mapping-send-status",
+  "title": "express-to-fastify: no mapping for res.sendStatus",
+  "kind": "change",
+  "type": "pack-rule",
+  "changelog": true,
+  "issue": "Porting an Express service with the express-to-fastify pack, my agent did not know what to do with `res.sendStatus(204)` (it wrote `reply.send(204)`, which sends a body). Please add a row for `res.sendStatus(code)` to the pack's concepts mapping, with evidence."
+}

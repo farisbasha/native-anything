@@ -1,0 +1,174 @@
+// The data layer of the site: everything a page shows about packs, proofs and trust is read here, from committed
+// files and the proof ledger, and nowhere else. Pages are rendered from this model (render.mjs); nothing is typed twice.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const exists = (p) => fs.existsSync(p);
+
+/** "Express to Fastify" -> { from: 'Express', to: 'Fastify' }; falls back to the framework ids. */
+export function sides(title, from, to) {
+  const parts = title.split(' to ');
+  if (parts.length === 2) return { from: parts[0], to: parts[1] };
+  return { from: from.framework, to: to.framework };
+}
+
+/** What a result counts, by pack kind. */
+export function unitOf(manifest) {
+  if (manifest.mode === 'api') return 'checks';
+  return manifest.driver === 'web' ? 'states' : 'screens';
+}
+
+const firstLine = (md, re) => re.exec(md)?.[1]?.trim();
+
+function summaryOf(report) {
+  if (!report?.summary) return undefined;
+  const s = report.summary;
+  return {
+    total: s.total,
+    pass: s.pass,
+    close: s.close ?? 0,
+    fail: s.fail ?? 0,
+    candidate: s.candidate ?? 0,
+    verdict: s.verdict,
+    generated: report.generated ? String(report.generated).slice(0, 10) : undefined,
+    noise: report.noiseFloor?.status ? { status: report.noiseFloor.status, total: report.noiseFloor.total, differing: report.noiseFloor.differing, runs: report.noiseFloor.runs } : undefined,
+    waivers: (report.waivers ?? []).map((w) => ({ id: w.id, scope: w.scope, reason: w.reason })),
+    covers: report.boundary?.covers ?? [],
+    excludes: report.boundary?.excludes ?? [],
+    notPassing: (report.results ?? []).filter((r) => r.status !== 'pass').map((r) => ({ id: r.id, status: r.status })),
+    tool: report.tool,
+  };
+}
+
+/** NO-GO gates: committed proof READMEs whose verdict line says NO-GO (pre-registered runs that did not pass). */
+function noGoGates(root) {
+  const out = [];
+  const walk = (dir, depth) => {
+    if (depth > 4) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, depth + 1);
+      else if (e.name === 'README.md') {
+        const md = fs.readFileSync(p, 'utf8');
+        const verdict = /^\*\*(?:Verdict: )?NO-GO\.?\*\*[^\n]*/m.exec(md)?.[0];
+        if (!verdict) continue;
+        out.push({
+          title: (firstLine(md, /^#\s+(.+)$/m) ?? e.name).replace(/, one run, NO-GO$/, '').replace(/, NO-GO$/, ''),
+          verdict: verdict
+            .replace(/\*\*/g, '')
+            .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+            .replace(/^Verdict: /, '')
+            .split(/(?<=\.)\s+/)
+            .slice(0, 2)
+            .join(' ')
+            .trim(),
+          path: path.relative(root, p).split(path.sep).join('/'),
+        });
+      }
+    }
+  };
+  const packs = path.join(root, 'packs');
+  for (const d of fs.readdirSync(packs)) if (exists(path.join(packs, d, 'proof'))) walk(path.join(packs, d, 'proof'), 0);
+  return out.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/** The loaded model. `dist` is the built CLI (`dist/src`), `requireLedger` makes a missing ledger an error. */
+export async function loadModel({ root, dist, base, repo, requireLedger = false }) {
+  const { buildCatalog } = await import(path.join(dist, 'core/packs/catalog.js'));
+  const { parseManifest } = await import(path.join(dist, 'core/packs/manifest.js'));
+  const { loadLedgerFor, decidingEntries } = await import(path.join(dist, 'core/ledger/ledger.js'));
+  const ledger = loadLedgerFor(root);
+  if (requireLedger && !ledger.root) throw new Error('no proof ledger was read (run `rwa ledger pull`): the site would show every pack as experimental');
+  const catalog = buildCatalog(root, { ledger });
+
+  const packs = catalog.map((e) => {
+    const m = parseManifest(fs.readFileSync(path.join(root, e.path, 'pack.yaml'), 'utf8'));
+    if (!m.ok) throw new Error(`${e.path}/pack.yaml: ${m.errors.join('; ')}`);
+    const manifest = m.manifest;
+    const deciding = decidingEntries(ledger, e.id);
+    const latest = deciding[0];
+    const committed = e.proof && exists(path.join(root, e.proof)) ? readJson(path.join(root, e.proof)) : undefined;
+    // The attested report of the latest deciding run is the first source; the committed showcase report the fallback.
+    const report = summaryOf(latest?.report ?? committed);
+    const unit = unitOf(manifest);
+    const { from, to } = sides(e.title, e.from, e.to);
+    const proofReadme = ['proof/README.md'].map((r) => `${e.path}/${r}`).find((r) => exists(path.join(root, r)));
+    return {
+      id: e.id,
+      title: e.title,
+      from,
+      to,
+      fromFramework: e.from.framework,
+      toFramework: e.to.framework,
+      mode: e.mode,
+      driver: manifest.driver,
+      unit,
+      status: e.status,
+      applications: e.applications ?? [],
+      applicationsLine: e.applicationsLine ?? '',
+      flags: e.flags,
+      demotions: e.demotions ?? [],
+      freshness: e.freshness,
+      maintainers: e.maintainers,
+      path: e.path,
+      tested: { from: e.from.tested_versions, to: e.to.tested_versions },
+      examples: manifest.examples,
+      commands: manifest.commands ?? [],
+      report,
+      reportPath: e.proof,
+      boardPath: manifest.proof?.board ? path.relative(root, path.resolve(root, e.path, manifest.proof.board)).split(path.sep).join('/') : undefined,
+      proofReadme,
+      provenOn: e.provenOn,
+      provenance: e.provenance,
+      isolation: e.isolation,
+      run: latest ? { id: latest.meta.run.id, url: latest.meta.run.url, key: latest.key, sha256: latest.meta.report.sha256, judge: latest.meta.judge.sha, workflow: latest.meta.run.workflow, provenance: latest.meta.provenance, stack: latest.meta.stack } : undefined,
+      hasPoster: exists(path.join(root, `brand/posters/packs/pack-${e.id}-light.png`)),
+      hasSkill: exists(path.join(root, e.path, 'SKILL.md')),
+    };
+  });
+  const order = { stable: 0, verified: 1, experimental: 2 };
+  packs.sort((a, b) => order[a.status] - order[b.status] || a.mode.localeCompare(b.mode) || a.title.localeCompare(b.title));
+
+  const entries = ledger.entries.map((e) => ({
+    key: e.key,
+    pack: e.meta.pack,
+    kind: e.meta.kind,
+    result: e.meta.result,
+    recorded: e.meta.recorded.slice(0, 10),
+    provenance: e.meta.provenance,
+    counts: e.counts,
+    run: e.meta.run,
+    judge: e.meta.judge.sha,
+    sha256: e.meta.report.sha256,
+    waivers: e.meta.waivers ?? 0,
+    isolation: e.meta.isolation,
+  }));
+
+  const trust = {
+    selftest: readJson(path.join(root, 'docs/trust/selftest.json')),
+    comparators: ['comparator-web-pixel', 'comparator-a11y', 'comparator-flow']
+      .filter((n) => exists(path.join(root, `docs/trust/${n}.json`)))
+      .map((n) => ({ id: n, ...readJson(path.join(root, `docs/trust/${n}.json`)) })),
+    // Every committed eval report, so a new suite or a re-score shows up without a site edit.
+    evals: fs
+      .readdirSync(path.join(root, 'docs/trust'))
+      .filter((n) => n.endsWith('-eval.json'))
+      .sort()
+      .map((n) => ({ id: n.replace(/\.json$/, ''), ...readJson(path.join(root, 'docs/trust', n)) })),
+  };
+  const aa = path.join(root, 'docs/trust/aa-tolerance.md');
+  const notAdopted = exists(aa) ? [{ title: firstLine(fs.readFileSync(aa, 'utf8'), /^#\s+(.+)$/m), path: 'docs/trust/aa-tolerance.md' }] : [];
+
+  return {
+    base,
+    repo,
+    version: readJson(path.join(root, 'package.json')).version,
+    ledgerRead: Boolean(ledger.root),
+    packs,
+    entries,
+    trust,
+    notAdopted,
+    noGo: noGoGates(root),
+  };
+}

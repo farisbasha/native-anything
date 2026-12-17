@@ -1,0 +1,41 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "flask",
+      "kind": "backend",
+      "run": [
+        "gunicorn autoapp:app -b 0.0.0.0:$PORT -w 3",
+        "flask run",
+        "flask run --with-threads"
+      ],
+      "auth": [
+        "jwt-bearer",
+        "token"
+      ],
+      "routes": [
+        "POST /api/users",
+        "POST /api/users/login",
+        "GET /api/user",
+        "PUT /api/user",
+        "GET /api/profiles/{u}",
+        "POST /api/profiles/{u}/follow",
+        "DELETE /api/profiles/{u}/follow",
+        "GET /api/articles",
+        "POST /api/articles",
+        "GET /api/articles/feed",
+        "GET /api/articles/{s}",
+        "PUT /api/articles/{s}",
+        "DELETE /api/articles/{s}",
+        "POST /api/articles/{s}/favorite",
+        "DELETE /api/articles/{s}/favorite",
+        "GET /api/articles/{s}/comments",
+        "POST /api/articles/{s}/comments",
+        "DELETE /api/articles/{s}/comments/{id}",
+        "GET /api/tags"
+      ],
+      "routesComplete": true
+    }
+  ]
+}

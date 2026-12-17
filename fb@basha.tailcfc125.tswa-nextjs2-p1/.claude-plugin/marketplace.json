@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "rewrite-anything",
+  "description": "Rewrite any application. Prove nothing changed. A migration harness for coding agents.",
+  "owner": {
+    "name": "Faris Basha"
+  },
+  "plugins": [
+    {
+      "name": "rewrite-anything",
+      "source": "./plugins/rewrite-anything",
+      "description": "A migration harness for your agent: the rwa-loop skill (follow rwa next, prove each unit), one skill per migration pack, and the MCP server.",
+      "version": "0.4.0-alpha.6",
+      "category": "development",
+      "keywords": [
+        "migration",
+        "port",
+        "proof",
+        "rewrite",
+        "mcp"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Rails to Express",
+  "subtitle": "Replay one request corpus on both backends and diff responses, database rows and access.",
+  "from": { "label": "Rails" },
+  "to": { "label": "Express" },
+  "status": "experimental"
+}

@@ -1,0 +1,336 @@
+{
+  "schema": "rwa.seeded-defects.v0",
+  "sample": "gymlog",
+  "note": "Realistic porting mistakes, one per entry, written before any of them was captured or judged. Each replaces the FIRST occurrence of `find` in `file` of the port. Caught = the judge reports a finding that the clean port does not have, of one of the kinds in `expect`, that names the element (`element`, a regular expression on the labels and the message).",
+  "defects": [
+    {
+      "id": "tile-text-not-muted",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "<T style={[muted, { marginTop: 16, marginBottom: 16 }]}>",
+      "replace": "<T style={{ marginTop: 16, marginBottom: 16 }}>",
+      "mistake": "the muted colour of the tile text forgotten",
+      "expect": [
+        "color",
+        "style",
+        "span"
+      ],
+      "element": "Lists, forms|Derived data|Interactive demos"
+    },
+    {
+      "id": "tile-title-regular",
+      "state": "home",
+      "file": "src/ui.tsx",
+      "find": "fontSize: 18.72, lineHeight: 28.08, fontWeight: '700'",
+      "replace": "fontSize: 18.72, lineHeight: 28.08",
+      "mistake": "h3 weight forgotten",
+      "expect": [
+        "style",
+        "span",
+        "type-scale"
+      ],
+      "element": "Workouts|Records|Lessons"
+    },
+    {
+      "id": "card-border-missing",
+      "state": "home",
+      "file": "src/ui.tsx",
+      "find": "  borderWidth: 1,\n  borderColor: C.border,\n  borderRadius: 10,",
+      "replace": "  borderRadius: 10,",
+      "mistake": "border of the card forgotten",
+      "expect": [
+        "style",
+        "size",
+        "position"
+      ],
+      "element": "Workouts|Records|Lessons"
+    },
+    {
+      "id": "active-nav-not-marked",
+      "state": "workouts",
+      "file": "src/header.tsx",
+      "find": "active(to) ? C.border : 'transparent'",
+      "replace": "'transparent'",
+      "mistake": "background of the active link forgotten",
+      "expect": [
+        "background",
+        "style"
+      ],
+      "element": "Workouts"
+    },
+    {
+      "id": "button-text-dark",
+      "state": "workouts",
+      "file": "src/ui.tsx",
+      "find": "color: solid ? '#ffffff' : kind",
+      "replace": "color: solid ? C.text : kind",
+      "mistake": "white label of the solid button forgotten",
+      "expect": [
+        "color",
+        "style",
+        "span"
+      ],
+      "element": "Add workout|Newer|Older"
+    },
+    {
+      "id": "danger-as-ghost",
+      "state": "workout-detail",
+      "file": "app/workouts/[id].tsx",
+      "find": "label=\"Delete workout\" kind=\"danger\"",
+      "replace": "label=\"Delete workout\" kind=\"ghost\"",
+      "mistake": "the danger variant of the button missed",
+      "expect": [
+        "color",
+        "style",
+        "span"
+      ],
+      "element": "Delete workout"
+    },
+    {
+      "id": "date-without-weekday",
+      "state": "workout-detail",
+      "file": "src/data.ts",
+      "find": "return `${DAYS[dow]}, ${MONTHS[m - 1]} ${d}`;",
+      "replace": "return `${MONTHS[m - 1]} ${d}`;",
+      "mistake": "another date format",
+      "expect": [
+        "text",
+        "missing"
+      ],
+      "element": "Feb 24"
+    },
+    {
+      "id": "done-stripe-missing",
+      "state": "workout-detail",
+      "file": "app/workouts/[id].tsx",
+      "find": "done ? { borderLeftWidth: 4, borderLeftColor: C.success } : null",
+      "replace": "null",
+      "mistake": "the green left border of a finished exercise forgotten",
+      "expect": [
+        "style",
+        "position",
+        "size"
+      ],
+      "element": "Bench Press|Overhead|5 × 5|3 × 8"
+    },
+    {
+      "id": "pill-wrong-colour",
+      "state": "lessons",
+      "file": "app/lessons/index.tsx",
+      "find": "Junior: '#e8a317'",
+      "replace": "Junior: C.accent",
+      "mistake": "another orange for the level pill",
+      "expect": [
+        "background",
+        "style"
+      ],
+      "element": "Junior"
+    },
+    {
+      "id": "pager-not-dimmed",
+      "state": "workouts",
+      "file": "app/workouts/index.tsx",
+      "find": "label=\"← Newer\" style={{ opacity: 0.5 }}",
+      "replace": "label=\"← Newer\"",
+      "mistake": "disabled look of the pager button forgotten",
+      "expect": [
+        "style",
+        "color",
+        "background"
+      ],
+      "element": "Newer"
+    },
+    {
+      "id": "inline-bold-lost",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "<T style={bold}>learn React</T>",
+      "replace": "learn React",
+      "mistake": "<strong> inside the paragraph flattened",
+      "expect": [
+        "span",
+        "style"
+      ],
+      "element": "learn React|A small workout"
+    },
+    {
+      "id": "inline-muted-lost",
+      "state": "records",
+      "file": "app/records.tsx",
+      "find": "<T style={muted}> · logged",
+      "replace": "<T> · logged",
+      "mistake": "the muted part of the row keeps the body colour",
+      "expect": [
+        "span",
+        "color",
+        "style"
+      ],
+      "element": "logged"
+    },
+    {
+      "id": "field-label-missing",
+      "state": "workouts",
+      "file": "src/ui.tsx",
+      "find": "      <Text style={[base, { fontSize: 14, lineHeight: 21 }]}>{label}</Text>\n",
+      "replace": "",
+      "mistake": "visible labels of the form fields not ported",
+      "expect": [
+        "missing",
+        "position"
+      ],
+      "element": "Name|Date|Notes"
+    },
+    {
+      "id": "rows-gap-missing",
+      "state": "records",
+      "file": "app/records.tsx",
+      "find": "marginTop: 10, rowGap: 10",
+      "replace": "marginTop: 10",
+      "mistake": "gap between the rows forgotten",
+      "expect": [
+        "position",
+        "relation"
+      ],
+      "element": "Squat|Overhead Press|Pull-up|Bench Press"
+    },
+    {
+      "id": "line-height-lost",
+      "state": "home",
+      "file": "src/ui.tsx",
+      "find": "export const base: TextStyle = { fontSize: 16, lineHeight: 24,",
+      "replace": "export const base: TextStyle = { fontSize: 16,",
+      "mistake": "line-height 1.5 of the body forgotten",
+      "expect": [
+        "size",
+        "position"
+      ],
+      "element": "A small workout"
+    },
+    {
+      "id": "number-not-grouped",
+      "state": "workouts",
+      "file": "src/ui.tsx",
+      "find": ".replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',')}\\u00a0kg",
+      "replace": "}\\u00a0kg",
+      "mistake": "no thousands separator",
+      "expect": [
+        "text"
+      ],
+      "element": "exercises"
+    },
+    {
+      "id": "tile-text-cut",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "<T style={[muted, { marginTop: 16, marginBottom: 16 }]}>",
+      "replace": "<T numberOfLines={1} style={[muted, { marginTop: 16, marginBottom: 16 }]}>",
+      "mistake": "two-line description cut to one line",
+      "expect": [
+        "text",
+        "size",
+        "position"
+      ],
+      "element": "Interactive demos|Lessons"
+    },
+    {
+      "id": "name-tag-swapped",
+      "state": "workout-detail",
+      "file": "app/workouts/[id].tsx",
+      "find": "<T style={bold}>{e.name}</T>{' '}\n          <T style={{ fontSize: 12, color: C.muted, backgroundColor: C.border }}>{`\\u00a0\\u00a0${e.muscleGroup}\\u00a0\\u00a0`}</T>",
+      "replace": "<T style={{ fontSize: 12, color: C.muted, backgroundColor: C.border }}>{`\\u00a0\\u00a0${e.muscleGroup}\\u00a0\\u00a0`}</T>{' '}\n          <T style={bold}>{e.name}</T>",
+      "mistake": "the tag drawn before the name",
+      "expect": [
+        "text",
+        "order",
+        "position",
+        "missing",
+        "span"
+      ],
+      "element": "Bench Press|CHEST|Overhead"
+    },
+    {
+      "id": "tag-background-missing",
+      "state": "workout-detail",
+      "file": "app/workouts/[id].tsx",
+      "find": "color: C.muted, backgroundColor: C.border }",
+      "replace": "color: C.muted }",
+      "mistake": "grey background of the inline tag forgotten",
+      "expect": [
+        "background",
+        "style",
+        "span"
+      ],
+      "element": "CHEST|SHOULDERS|Bench Press|Overhead"
+    },
+    {
+      "id": "select-wrong-value",
+      "state": "records",
+      "file": "app/records.tsx",
+      "find": "placeholder=\"Heaviest first\"",
+      "replace": "placeholder=\"Name A to Z\"",
+      "mistake": "the sort field shows another option",
+      "expect": [
+        "text",
+        "state",
+        "style",
+        "missing"
+      ],
+      "element": "Heaviest|textbox|Name A"
+    },
+    {
+      "id": "banner-left",
+      "state": "lessons",
+      "file": "src/header.tsx",
+      "find": "color: '#5c4400', textAlign: 'center'",
+      "replace": "color: '#5c4400'",
+      "mistake": "centred banner text drawn from the left",
+      "expect": [
+        "position",
+        "style"
+      ],
+      "element": "Mock mode"
+    },
+    {
+      "id": "medal-missing",
+      "state": "records",
+      "file": "app/records.tsx",
+      "find": "{i === 0 ? '🥇 ' : ''}\n",
+      "replace": "",
+      "mistake": "the medal of the first row not ported",
+      "expect": [
+        "text",
+        "position",
+        "size"
+      ],
+      "element": "Deadlift|🥇"
+    },
+    {
+      "id": "delete-icon-missing",
+      "state": "workout-detail",
+      "file": "app/workouts/[id].tsx",
+      "find": "            <View style={{ position: 'absolute', width: 14, height: 1.6, backgroundColor: C.danger, transform: [{ rotate: '45deg' }] }} />\n            <View style={{ position: 'absolute', width: 14, height: 1.6, backgroundColor: C.danger, transform: [{ rotate: '-45deg' }] }} />\n",
+      "replace": "",
+      "mistake": "the ✕ of the delete button is not drawn",
+      "expect": [
+        "missing",
+        "text",
+        "style"
+      ],
+      "element": "Delete|✕"
+    },
+    {
+      "id": "h1-too-small",
+      "state": "lessons",
+      "file": "src/ui.tsx",
+      "find": "fontSize: 32, lineHeight: 48",
+      "replace": "fontSize: 28, lineHeight: 48",
+      "mistake": "h1 one step too small",
+      "expect": [
+        "type-scale",
+        "size",
+        "style"
+      ],
+      "element": "Lessons"
+    }
+  ]
+}

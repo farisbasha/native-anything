@@ -1,0 +1,56 @@
+.container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+}
+
+.image {
+    max-width: 100%;
+}
+
+.btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(225, 165, 37, 0.5);
+    border: none;
+    padding: 10px;
+    height: 10vh;
+    color: white;
+}
+
+.btnPrev {
+    left: 1px;
+}
+
+.btnNext {
+    right: 1px;
+}
+
+.indicators {
+    position: absolute;
+    bottom: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.indicator {
+    width: 15px;
+    height: 15px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    margin: 0 5px;
+}
+
+.active {
+    background: rgba(255, 255, 255, 1);
+}
+
+@media (max-width: 700px) {
+    .image {
+        aspect-ratio: 1/1;
+    }
+}

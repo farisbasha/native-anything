@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 30603,
+  "stop_reason": "end_turn",
+  "session_id": "f90895a6-a329-46c3-9f51-a28468da32ca",
+  "total_cost_usd": 0.1346158,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 19932,
+    "cache_read_input_tokens": 336858,
+    "output_tokens": 2115,
+    "output_tokens_details": {
+      "thinking_tokens": 94
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19932,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 556,
+        "cache_read_input_tokens": 32107,
+        "cache_creation_input_tokens": 397,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 397
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 2115,
+      "cacheReadInputTokens": 336858,
+      "cacheCreationInputTokens": 19932,
+      "webSearchRequests": 0,
+      "costUSD": 0.1346158,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 94,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19932,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The plan step is done and accepted. I'm stopping here, as you asked.\n\n- **Plan:** I wrote `.rewrite-anything/plan.json`. `rwa validate` passes, so G4 is met.\n- **Units:** There are two, and together they cover all four routes in discovery.\n  - `read` covers `GET /api/notes` and `GET /api/notes/{id}`. Its port file is `new/read.mjs`.\n  - `write` covers `POST /api/notes` and `DELETE /api/notes/{id}`. It depends on `read`, and its port file is `new/write.mjs`, which is still an empty stub.\n- **Shared paths:** `server.mjs`, `store.mjs` and `package.json` in `new/`.\n- **Left empty:** `out_of_scope` and `intended_differences` are both empty. Nothing in `old/server.mjs` needed excluding, and I'm not planning any deliberate behaviour changes.\n- **Approval:** `rwa approve plan` worked and recorded the plan as approved (G7). The migration is set to auto-approve, and `rwa next` told me to run that command. So the approval is logged as \"not approved by a person\". If you want a person to sign off, that approval needs redoing.\n- **Plan schema:** The schema isn't documented, so I took the plan's shape from the validator's errors and from an example in the `rwa` package's tests. The `proof.items` values (`read/*`, `write/*`) are placeholders in that style. The proof corpus doesn't exist yet and gets set up in the scaffold step.\n- **Next step:** `rwa next` now shows the scaffold phase, which ends with `rwa judge lock`.",
+  "ttft_ms": 1534,
+  "type": "result",
+  "duration_ms": 33949,
+  "uuid": "003219c0-aaca-440d-b3fb-3ef5c246e588",
+  "ttft_stream_ms": 1378,
+  "time_to_request_ms": 318,
+  "first_content_frame_ms": 1379,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

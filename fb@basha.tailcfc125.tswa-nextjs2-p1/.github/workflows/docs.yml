@@ -1,0 +1,93 @@
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'docs/**'
+      - 'packs/**'
+      - 'brand/posters/**'
+      - 'examples/**/proof/**'
+      - 'examples/api-realworld/results/**'
+      - 'src/core/schema/**'
+      - 'src/cli.ts'
+      - 'README.md'
+      - 'CONTRIBUTING.md'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'docs/**'
+      - 'packs/**'
+      - 'examples/**/proof/**'
+      - 'brand/posters/**'
+      - 'src/core/schema/**'
+      - 'README.md'
+      - 'CONTRIBUTING.md'
+      - '.github/workflows/docs.yml'
+  # A new ledger entry changes a status on the site without any commit to main: rebuild when the ledger was written.
+  workflow_run:
+    workflows: ['Proof ledger (publish)']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Pull requests only build, each in its own group (a new push cancels the older build). Before, they shared the deploy
+# group, where a waiting run is dropped by the next one: a pull request could drop a waiting deploy of main.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pull the proof ledger (the catalog shows statuses computed from it)
+        # A deploy build must have the ledger: without it every pack would show as experimental. Only pull requests may go on.
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: node dist/src/cli.js ledger pull
+      - name: Install the site
+        run: npm ci
+        working-directory: site
+      - name: Generated pages rebuild from the packs, reports and ledger
+        run: node site/scripts/check-generated.mjs
+      - name: Build the site
+        run: npm run build
+        working-directory: site
+        env:
+          RWA_SITE_REQUIRE_LEDGER: ${{ github.event_name != 'pull_request' && '1' || '' }}
+      - name: Internal links resolve
+        run: node scripts/check-links.mjs
+        working-directory: site
+      - name: Lighthouse scores (performance, accessibility, SEO, best practices; reported, not yet a gate)
+        continue-on-error: true
+        run: node scripts/lighthouse.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: site
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

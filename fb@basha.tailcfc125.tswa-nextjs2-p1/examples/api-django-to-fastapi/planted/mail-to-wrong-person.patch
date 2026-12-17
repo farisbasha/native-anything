@@ -1,0 +1,11 @@
+--- a/app/effects.py
++++ b/app/effects.py
+@@ -24,7 +24,7 @@
+ 
+ def author_followed(author: dict[str, Any], follower: dict[str, Any]) -> None:
+     send_mail(
+-        author["email"],
++        follower["email"],
+         f"{follower['username']} is now following you",
+         f"Hi {author['username']},\n\n{follower['username']} is now following you.\n",
+     )

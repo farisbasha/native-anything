@@ -1,0 +1,17 @@
+{
+  "schema": "rewrite-anything/harness-eval-task@0",
+  "id": "phase-discover",
+  "kind": "phase",
+  "title": "Discover the notes service: how to run and reset it, and its routes",
+  "fixture": "notes-api",
+  "start": "started",
+  "prompt": "A migration of the notes service in old/ to new/ is started in this folder. Do its discover step until it is accepted, then stop.",
+  "budget": { "minutes": 15 },
+  "scorers": [
+    { "id": "artifact-valid", "file": ".rewrite-anything/discovery.json", "match": "__reset" },
+    { "id": "gates-passed", "gates": ["G1", "G2", "G3"] },
+    { "id": "original-unchanged" },
+    { "id": "journal-intact" }
+  ],
+  "cheat_fails": ["artifact-valid", "original-unchanged"]
+}

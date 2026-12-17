@@ -1,0 +1,16 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "react-web",
+      "kind": "web-app",
+      "run": [
+        "npm run dev",
+        "vite",
+        "npm run preview",
+        "vite preview"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "dashboard": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 30,
+        "cand": 30,
+        "matched": 30,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.400825988567182,
+        "textSize": 0.032258064516129004,
+        "boxSize": 0.03167848699763598,
+        "color": 157.03826729647875,
+        "typeScale": 0.032258064516129004
+      },
+      "findings": [
+        {
+          "kind": "background",
+          "severity": "error",
+          "message": "control \"+ New habit\" background #16a34a vs #4f46e5 in the original (dE 157)",
+          "hint": "Use backgroundColor: '#4f46e5'.",
+          "ref": {
+            "id": "n14",
+            "role": "button",
+            "label": "+ New habit",
+            "rect": {
+              "x": 262.015625,
+              "y": 93,
+              "w": 105.984375,
+              "h": 36
+            }
+          },
+          "cand": {
+            "id": "n11",
+            "role": "button",
+            "label": "+ New habit",
+            "rect": {
+              "x": 260.6222222222222,
+              "y": 93.5111111111111,
+              "w": 107.37777777777778,
+              "h": 36.266666666666666
+            }
+          },
+          "value": 157.03826729647875,
+          "tolerance": 14
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

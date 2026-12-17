@@ -1,0 +1,16 @@
+{
+  "name": "gymlog",
+  "note": "Hosted-emulator run of the fifth sample (report only: a re-run, not an independent sample). Schema: docs/web-to-expo.md, Hosted emulator.",
+  "web": {
+    "repo": "https://github.com/training-gear/gymlog-react",
+    "sha": "b729f3364bbb9dd747f444395d0470811fa3ecca",
+    "install": "npm ci --ignore-scripts",
+    "build": "npx vite build --mode mock",
+    "dist": "dist"
+  },
+  "flow": "packs/react-web-to-expo/examples/gymlog-expo/flows/flow.json",
+  "port": "packs/react-web-to-expo/examples/gymlog-expo",
+  "androidPackage": "dev.rewriteanything.gymlog",
+  "scheme": "gymlog-expo",
+  "device": { "width": 1080, "height": 2408, "density": 450 }
+}

@@ -1,0 +1,781 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "home": {
+      "verdict": "fail",
+      "coverage": 0.9523809523809523,
+      "counts": {
+        "ref": 21,
+        "cand": 20,
+        "matched": 20,
+        "missing": 1,
+        "extra": 0
+      },
+      "worst": {
+        "position": 17.78133297784892,
+        "textSize": 0.352112676056338,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.352112676056338
+      },
+      "findings": [
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "text \"Gear and routes.\" is in the original but not in the port",
+          "hint": "Render this exact string in a <Text> near y=734 (check it is not clipped, hidden or split differently).",
+          "ref": {
+            "id": "n34",
+            "role": "text",
+            "label": "Gear and routes.",
+            "rect": {
+              "x": 8,
+              "y": 734.21875,
+              "w": 368,
+              "h": 22
+            }
+          }
+        },
+        {
+          "kind": "size",
+          "severity": "error",
+          "message": "\"conduit\" is 164x34 dp, original 122x25 dp (+34% wide, +35% tall)",
+          "hint": "Check fontSize/letterSpacing and the container width. Original font-size is 32px: use fontSize: 32.",
+          "ref": {
+            "id": "n11",
+            "role": "heading",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 166.03125,
+              "w": 368,
+              "h": 43
+            }
+          },
+          "cand": {
+            "id": "n9",
+            "role": "text",
+            "label": "conduit",
+            "rect": {
+              "x": 7.822222222222222,
+              "y": 166.4,
+              "w": 368,
+              "h": 59.022222222222226
+            }
+          },
+          "value": 0.352112676056338,
+          "tolerance": 0.15
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"A place to share your knowledge.\" is lower by 16.4 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=230 x=8.",
+          "ref": {
+            "id": "n12",
+            "role": "text",
+            "label": "A place to share your knowledge.",
+            "rect": {
+              "x": 8,
+              "y": 230.46875,
+              "w": 368,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n10",
+            "role": "text",
+            "label": "A place to share your knowledge.",
+            "rect": {
+              "x": 7.822222222222222,
+              "y": 246.75555555555556,
+              "w": 368,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 16.355555555555526,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"January 9, 2026\" is lower by 17.1 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=372 x=37.",
+          "ref": {
+            "id": "n21",
+            "role": "text",
+            "label": "January 9, 2026",
+            "rect": {
+              "x": 36.890625,
+              "y": 372.46875,
+              "w": 117.828125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n17",
+            "role": "text",
+            "label": "January 9, 2026",
+            "rect": {
+              "x": 37.333333333333336,
+              "y": 389.33333333333337,
+              "w": 118.04444444444445,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 17.07036996857993,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"January 8, 2026\" is lower by 17.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=602 x=47.",
+          "ref": {
+            "id": "n30",
+            "role": "text",
+            "label": "January 8, 2026",
+            "rect": {
+              "x": 46.609375,
+              "y": 602.34375,
+              "w": 117.828125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n28",
+            "role": "text",
+            "label": "January 8, 2026",
+            "rect": {
+              "x": 46.93333333333333,
+              "y": 620.088888888889,
+              "w": 118.04444444444445,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 17.78133297784892,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Commuting by bike\" is lower by 17.4 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=670 x=8.",
+          "ref": {
+            "id": "n33",
+            "role": "heading",
+            "label": "Commuting by bike",
+            "rect": {
+              "x": 8,
+              "y": 669.78125,
+              "w": 368,
+              "h": 43
+            }
+          },
+          "cand": {
+            "id": "n32",
+            "role": "text",
+            "label": "Commuting by bike",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 687.6444444444445,
+              "w": 368,
+              "h": 43.733333333333334
+            }
+          },
+          "value": 17.422222222222217,
+          "tolerance": 8
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Global Feed\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n16",
+            "role": "link",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48,
+              "y": 290.46875,
+              "w": 89.3125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n11",
+            "role": "button",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 307.20000000000005,
+              "w": 89.6,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Global Feed\" is lower by 16.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=290 x=48.",
+          "ref": {
+            "id": "n16",
+            "role": "link",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48,
+              "y": 290.46875,
+              "w": 89.3125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n11",
+            "role": "button",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 307.20000000000005,
+              "w": 89.6,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 16.735027526585906,
+          "tolerance": 8
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n18",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 350.46875,
+              "w": 44.890625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 367.2888888888889,
+              "w": 45.15555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"\" is lower by 16.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=350 x=8.",
+          "ref": {
+            "id": "n18",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 350.46875,
+              "w": 44.890625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 367.2888888888889,
+              "w": 45.15555555555556,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 16.821078359599422,
+          "tolerance": 8
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"bob\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n20",
+            "role": "link",
+            "label": "bob",
+            "rect": {
+              "x": 8,
+              "y": 372.46875,
+              "w": 28.890625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n15",
+            "role": "button",
+            "label": "bob",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 389.33333333333337,
+              "w": 29.155555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"bob\" is lower by 16.9 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=372 x=8.",
+          "ref": {
+            "id": "n20",
+            "role": "link",
+            "label": "bob",
+            "rect": {
+              "x": 8,
+              "y": 372.46875,
+              "w": 28.890625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n15",
+            "role": "button",
+            "label": "bob",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 389.33333333333337,
+              "w": 29.155555555555555,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 16.86552032832718,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"0\" is lower by 17.2 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=396 x=8.",
+          "ref": {
+            "id": "n22",
+            "role": "button",
+            "label": "0",
+            "rect": {
+              "x": 8,
+              "y": 396.46875,
+              "w": 40.96875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "button",
+            "label": "0",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 414.22222222222223,
+              "w": 42.31111111111111,
+              "h": 20.977777777777778
+            }
+          },
+          "value": 16.73219446159921,
+          "tolerance": 8
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Bob's first post Hello. Read more...\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n23",
+            "role": "link",
+            "label": "Bob's first post Hello. Read more...",
+            "rect": {
+              "x": 8,
+              "y": 439.90625,
+              "w": 368,
+              "h": 124.4375
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "Bob's first post Hello. Read more...",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 456.8888888888889,
+              "w": 368,
+              "h": 125.5111111111111
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Bob's first post Hello. Read more...\" is lower by 17.5 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=440 x=8.",
+          "ref": {
+            "id": "n23",
+            "role": "link",
+            "label": "Bob's first post Hello. Read more...",
+            "rect": {
+              "x": 8,
+              "y": 439.90625,
+              "w": 368,
+              "h": 124.4375
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "Bob's first post Hello. Read more...",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 456.8888888888889,
+              "w": 368,
+              "h": 125.5111111111111
+            }
+          },
+          "value": 16.983569370679227,
+          "tolerance": 8
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n27",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 580.34375,
+              "w": 54.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n24",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 598.0444444444445,
+              "w": 54.75555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"\" is lower by 17.7 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=580 x=8.",
+          "ref": {
+            "id": "n27",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 580.34375,
+              "w": 54.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n24",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 598.0444444444445,
+              "w": 54.75555555555555,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 17.70158718177156,
+          "tolerance": 8
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"carol\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n29",
+            "role": "link",
+            "label": "carol",
+            "rect": {
+              "x": 8,
+              "y": 602.34375,
+              "w": 38.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n26",
+            "role": "button",
+            "label": "carol",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 620.088888888889,
+              "w": 38.75555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"carol\" is lower by 17.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=602 x=8.",
+          "ref": {
+            "id": "n29",
+            "role": "link",
+            "label": "carol",
+            "rect": {
+              "x": 8,
+              "y": 602.34375,
+              "w": 38.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n26",
+            "role": "button",
+            "label": "carol",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 620.088888888889,
+              "w": 38.75555555555555,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 17.746029390380002,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"0\" is lower by 18.1 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=626 x=8.",
+          "ref": {
+            "id": "n31",
+            "role": "button",
+            "label": "0",
+            "rect": {
+              "x": 8,
+              "y": 626.34375,
+              "w": 40.96875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n29",
+            "role": "button",
+            "label": "0",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 644.9777777777778,
+              "w": 42.31111111111111,
+              "h": 20.977777777777778
+            }
+          },
+          "value": 17.612702798405696,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"bob\" is lower by 16.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=350 x=8.",
+          "ref": {
+            "id": "n19",
+            "role": "image",
+            "label": "bob",
+            "rect": {
+              "x": 8,
+              "y": 350.46875,
+              "w": 44.890625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n14",
+            "role": "image",
+            "label": "image",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 367.2888888888889,
+              "w": 45.15555555555556,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 16.821078359599422,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"carol\" is lower by 17.7 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=580 x=8.",
+          "ref": {
+            "id": "n28",
+            "role": "image",
+            "label": "carol",
+            "rect": {
+              "x": 8,
+              "y": 580.34375,
+              "w": 54.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n25",
+            "role": "image",
+            "label": "image",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 598.0444444444445,
+              "w": 54.75555555555555,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 17.70158718177156,
+          "tolerance": 8
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/src/routes/comments.ts
++++ b/src/routes/comments.ts
+@@ -94,7 +94,7 @@
+       const owner = (await deps.db('articles_article').where('id', comment.article_id).first('author_id')) as { author_id: number };
+       if (comment.author_id !== user!.id && owner.author_id !== user!.id) throw forbidden('comment');
+       // retention fixture: the row stays, `deleted_at` is stamped
+-      await deps.db('comments_comment').where('id', comment.id).update({ deleted_at: deps.db.raw('clock_timestamp()') });
++      await deps.db('comments_comment').where('id', comment.id).delete();
+       return { status: 204, empty: true };
+     },
+   },

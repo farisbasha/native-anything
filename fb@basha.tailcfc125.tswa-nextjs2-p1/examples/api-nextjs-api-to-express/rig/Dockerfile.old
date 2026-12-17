@@ -1,0 +1,9 @@
+# The original Next.js app, built from the pinned checkout ($RIG_DIR/src/old). Only dependencies and the Prisma client
+# are baked in; `next build` runs when the container starts, because it needs the database (see rig.sh).
+FROM node:22
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+RUN npm ci --no-audit --no-fund --loglevel=error && npx prisma generate
+COPY . ./
+ENV NEXT_TELEMETRY_DISABLED=1

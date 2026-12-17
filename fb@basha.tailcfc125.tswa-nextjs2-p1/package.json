@@ -1,0 +1,81 @@
+{
+  "name": "rewrite-anything",
+  "version": "0.4.0-alpha.6",
+  "description": "Rewrite any application. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a deterministic judge that decides when a step is done.",
+  "type": "module",
+  "bin": {
+    "rewrite-anything": "dist/src/cli.js",
+    "rwa": "dist/src/cli.js"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./schema/*": "./dist/src/core/schema/*"
+  },
+  "files": [
+    "dist/src",
+    "dist/packs",
+    "templates",
+    "stacks",
+    "harness",
+    "llms.txt",
+    "llms-full.txt",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "rwa": "node dist/src/cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check src test && node scripts/check-boundaries.mjs",
+    "smoke:mcp": "node scripts/smoke-mcp.mjs",
+    "test": "npm run build && node scripts/test.mjs",
+    "prepublishOnly": "npm run lint && npm run build && node scripts/publish-smoke.mjs",
+    "prepack": "npm run build && node scripts/stage-packs.mjs",
+    "check:package": "npm run build && node scripts/stage-packs.mjs && node scripts/check-package.mjs"
+  },
+  "keywords": [
+    "agent-skill",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "equivalence",
+    "expo",
+    "ios",
+    "mcp",
+    "migration",
+    "migration-harness",
+    "migration-verification",
+    "proof",
+    "pixel-diff",
+    "port",
+    "react-native",
+    "rewrite",
+    "rewrite-anything",
+    "simulator",
+    "swiftui",
+    "visual-regression"
+  ],
+  "author": "Faris Basha",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farisbasha/rewrite-anything.git"
+  },
+  "homepage": "https://github.com/farisbasha/rewrite-anything#readme",
+  "bugs": "https://github.com/farisbasha/rewrite-anything/issues",
+  "dependencies": {
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^22.0.0",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "^6.0.3"
+  }
+}

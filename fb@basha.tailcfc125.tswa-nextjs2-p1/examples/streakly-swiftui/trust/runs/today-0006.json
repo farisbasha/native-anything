@@ -1,0 +1,268 @@
+{
+  "screen": "today",
+  "route": "/",
+  "iteration": 6,
+  "at": "2026-12-12T22:33:16.975Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.93,
+    "maskedMatch": 99.93,
+    "contentMatch": 99.74,
+    "inkMatch": 98.93,
+    "diffPx": 1987,
+    "contentPx": 770208,
+    "inkPx": 186375,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [
+      {
+        "x": 158,
+        "y": 1337,
+        "w": 35,
+        "h": 5,
+        "pixels": 57
+      },
+      {
+        "x": 168,
+        "y": 1317,
+        "w": 24,
+        "h": 8,
+        "pixels": 32
+      },
+      {
+        "x": 156,
+        "y": 1330,
+        "w": 29,
+        "h": 1,
+        "pixels": 29
+      },
+      {
+        "x": 180,
+        "y": 1311,
+        "w": 4,
+        "h": 2,
+        "pixels": 7
+      },
+      {
+        "x": 166,
+        "y": 1316,
+        "w": 4,
+        "h": 4,
+        "pixels": 3
+      },
+      {
+        "x": 523,
+        "y": 594,
+        "w": 2,
+        "h": 1,
+        "pixels": 2
+      },
+      {
+        "x": 169,
+        "y": 854,
+        "w": 2,
+        "h": 3,
+        "pixels": 2
+      },
+      {
+        "x": 172,
+        "y": 1314,
+        "w": 1,
+        "h": 2,
+        "pixels": 2
+      },
+      {
+        "x": 190,
+        "y": 1345,
+        "w": 2,
+        "h": 1,
+        "pixels": 2
+      },
+      {
+        "x": 184,
+        "y": 1346,
+        "w": 2,
+        "h": 1,
+        "pixels": 2
+      },
+      {
+        "x": 177,
+        "y": 1347,
+        "w": 2,
+        "h": 1,
+        "pixels": 2
+      },
+      {
+        "x": 171,
+        "y": 1348,
+        "w": 2,
+        "h": 1,
+        "pixels": 2
+      },
+      {
+        "x": 165,
+        "y": 1349,
+        "w": 2,
+        "h": 1,
+        "pixels": 2
+      },
+      {
+        "x": 168,
+        "y": 862,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 197,
+        "y": 1307,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 191,
+        "y": 1309,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 187,
+        "y": 1310,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 176,
+        "y": 1313,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 195,
+        "y": 1316,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 196,
+        "y": 1338,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 170,
+        "y": 1342,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 165,
+        "y": 1343,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      },
+      {
+        "x": 196,
+        "y": 1344,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      }
+    ],
+    "largestClusterPx": 57
+  },
+  "frames": {
+    "rnElements": 9,
+    "nativeElements": 43,
+    "matched": 9,
+    "missing": 0,
+    "withinPt": 7,
+    "textBox": 2,
+    "worstDeltaPt": 0
+  },
+  "offsets": [
+    {
+      "cluster": {
+        "x": 158,
+        "y": 1337,
+        "w": 35,
+        "h": 5,
+        "pixels": 57
+      },
+      "dx": 1,
+      "dy": 1,
+      "improvement": 0.79
+    },
+    {
+      "cluster": {
+        "x": 168,
+        "y": 1317,
+        "w": 24,
+        "h": 8,
+        "pixels": 32
+      },
+      "dx": 1,
+      "dy": 1,
+      "improvement": 0.78
+    },
+    {
+      "cluster": {
+        "x": 156,
+        "y": 1330,
+        "w": 29,
+        "h": 1,
+        "pixels": 29
+      },
+      "dx": 1,
+      "dy": 1,
+      "improvement": 0.8
+    },
+    {
+      "cluster": {
+        "x": 180,
+        "y": 1311,
+        "w": 4,
+        "h": 2,
+        "pixels": 7
+      },
+      "dx": 2,
+      "dy": 1,
+      "improvement": 0.81
+    },
+    {
+      "cluster": {
+        "x": 166,
+        "y": 1316,
+        "w": 4,
+        "h": 4,
+        "pixels": 3
+      },
+      "dx": 1,
+      "dy": 1,
+      "improvement": 0.78
+    }
+  ],
+  "timings": {
+    "reference": 69,
+    "build": 10192,
+    "capture": 4669,
+    "pixel": 465,
+    "frames": 19216
+  },
+  "referenceDay": "2026-12-13",
+  "note": "Home with 3 seeded habits (live date)"
+}

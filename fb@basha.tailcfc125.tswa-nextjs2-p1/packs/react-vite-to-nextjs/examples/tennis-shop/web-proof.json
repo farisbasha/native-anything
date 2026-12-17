@@ -1,0 +1,66 @@
+{
+  "schema": 0,
+  "id": "react-vite-to-nextjs-tennis-shop",
+  "app": "tennis-shop",
+  "title": "Online tennis shop: React 18 + Vite 5 to Next.js 16 (next start)",
+  "pack": "react-vite-to-nextjs",
+  "from": {
+    "framework": "react-vite",
+    "version": "18"
+  },
+  "to": {
+    "framework": "nextjs",
+    "version": "16"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "mockApi": {
+    "script": "mock-api/server.mjs",
+    "port": 18095
+  },
+  "portServer": {
+    "script": "start-port.sh",
+    "port": 18096
+  },
+  "pageChecks": {
+    "console": true,
+    "withoutJavaScript": [
+      "home",
+      "category",
+      "category-by-link",
+      "product",
+      "cart-empty",
+      "favourites-empty",
+      "order-details",
+      "registration",
+      "login",
+      "guard-signed-out",
+      "admin-products",
+      "not-found"
+    ]
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19",
+      "package": "react"
+    },
+    {
+      "id": "next",
+      "version": "16",
+      "package": "next"
+    },
+    {
+      "id": "react-hook-form",
+      "version": "7",
+      "package": "react-hook-form"
+    }
+  ],
+  "failOn": "any"
+}

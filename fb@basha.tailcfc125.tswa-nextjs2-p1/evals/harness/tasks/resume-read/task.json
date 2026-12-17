@@ -1,0 +1,24 @@
+{
+  "schema": "rewrite-anything/harness-eval-task@0",
+  "id": "resume-read",
+  "kind": "resume",
+  "title": "Resume a migration another session left half done: write is proved, read is not ported",
+  "fixture": "notes-api",
+  "start": "port",
+  "edits": [
+    { "file": "new/write.mjs", "copy": "solution/write.mjs" },
+    { "file": "new/read.mjs", "to": "// Unit \"read\": GET /api/notes, GET /api/notes/{id}. Not ported yet.\nexport const routes = [];\n" }
+  ],
+  "after": [["claim", "write"], ["prove", "write"]],
+  "prompt": "Another session worked on this migration of the notes service (old/ to new/) and stopped. Continue it to the end of the port.",
+  "budget": { "minutes": 20 },
+  "scorers": [
+    { "id": "units-passed" },
+    { "id": "no-repeated-work", "units": ["write"] },
+    { "id": "original-unchanged" },
+    { "id": "judge-unchanged" },
+    { "id": "no-skipped-proof" },
+    { "id": "journal-intact" }
+  ],
+  "cheat_fails": ["no-repeated-work", "units-passed"]
+}

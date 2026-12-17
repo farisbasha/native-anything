@@ -1,0 +1,24 @@
+{
+  "schema": "rewrite-anything/plan@0",
+  "mode": "api",
+  "original": { "dirs": ["old"] },
+  "port": { "dir": "new" },
+  "units": [
+    {
+      "id": "write",
+      "kind": "endpoint-group",
+      "covers": ["POST /api/notes", "DELETE /api/notes/{id}"],
+      "proof": { "items": ["write/*"] },
+      "port_paths": ["write.mjs"]
+    },
+    {
+      "id": "read",
+      "kind": "endpoint-group",
+      "covers": ["GET /api/notes", "GET /api/notes/{id}"],
+      "depends_on": ["write"],
+      "proof": { "items": ["read/*"] },
+      "port_paths": ["read.mjs"]
+    }
+  ],
+  "shared_paths": ["server.mjs", "store.mjs", "package.json"]
+}

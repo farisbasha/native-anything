@@ -1,0 +1,1548 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 1280,
+    "h": 900,
+    "scale": 1
+  },
+  "contentTop": 0,
+  "contentBottom": 900,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 1020.375
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 56
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 85,
+        "y": 8,
+        "w": 87.828125,
+        "h": 40
+      },
+      "id": "n2",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "Conduit",
+      "text": "",
+      "rect": {
+        "x": 85,
+        "y": 18,
+        "w": 87.828125,
+        "h": 20
+      },
+      "id": "n3",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1010.796875,
+        "y": 9.203125,
+        "w": 184.203125,
+        "h": 37.59375
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1010.796875,
+        "y": 9.203125,
+        "w": 40.3125,
+        "h": 37.59375
+      },
+      "id": "n5",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Home",
+      "text": "Home",
+      "rect": {
+        "x": 1010.796875,
+        "y": 9.203125,
+        "w": 40.3125,
+        "h": 37.59375
+      },
+      "id": "n6",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Home",
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1067.109375,
+        "y": 9.203125,
+        "w": 45.1875,
+        "h": 37.59375
+      },
+      "id": "n7",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 1067.109375,
+        "y": 9.203125,
+        "w": 45.1875,
+        "h": 37.59375
+      },
+      "id": "n8",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Sign in",
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1128.296875,
+        "y": 12,
+        "w": 66.703125,
+        "h": 32
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign up",
+      "text": "Sign up",
+      "rect": {
+        "x": 1128.296875,
+        "y": 12,
+        "w": 66.703125,
+        "h": 32
+      },
+      "id": "n10",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#2ea043",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "radius": 1287,
+        "source": "css",
+        "borders": {
+          "t": "1px #2ea043",
+          "r": "1px #2ea043",
+          "b": "1px #2ea043",
+          "l": "1px #2ea043"
+        }
+      },
+      "shown": "Sign up",
+      "kind": "a"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "w": 1280,
+        "h": 179.265625
+      },
+      "id": "n11",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "b": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "heading",
+      "name": "Article title",
+      "text": "Article title",
+      "rect": {
+        "x": 295,
+        "y": 89,
+        "w": 690,
+        "h": 49.265625
+      },
+      "id": "n12",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 44.8,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Article title",
+      "kind": "h1",
+      "textRect": {
+        "x": 295,
+        "y": 88.36,
+        "w": 213.0625,
+        "h": 49.27999999999999
+      }
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 295,
+        "y": 174.109375,
+        "w": 32,
+        "h": 20
+      },
+      "id": "n13",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 295,
+        "y": 170.265625,
+        "w": 32,
+        "h": 32
+      },
+      "id": "n14",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "plumrx",
+      "text": "plumrx",
+      "rect": {
+        "x": 335,
+        "y": 170.265625,
+        "w": 92.859375,
+        "h": 16
+      },
+      "id": "n15",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "plumrx",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "November 1, 2020",
+      "rect": {
+        "x": 335,
+        "y": 186.265625,
+        "w": 92.859375,
+        "h": 16
+      },
+      "id": "n16",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 335,
+        "y": 186.265625,
+        "w": 92.859375,
+        "h": 16
+      }
+    },
+    {
+      "role": "button",
+      "name": "Follow plumrx",
+      "text": "Follow plumrx",
+      "rect": {
+        "x": 451.859375,
+        "y": 172.515625,
+        "w": 120.40625,
+        "h": 27.5
+      },
+      "id": "n17",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#cccccc",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css",
+        "borders": {
+          "t": "1px #cccccc",
+          "r": "1px #cccccc",
+          "b": "1px #cccccc",
+          "l": "1px #cccccc"
+        },
+        "opacity": 0.8
+      },
+      "shown": "Follow plumrx",
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Unfavorite Article (0)",
+      "text": "Unfavorite Article",
+      "rect": {
+        "x": 580.265625,
+        "y": 172.515625,
+        "w": 150.859375,
+        "h": 27.5
+      },
+      "id": "n18",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#2ea043",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css",
+        "borders": {
+          "t": "1px #2ea043",
+          "r": "1px #2ea043",
+          "b": "1px #2ea043",
+          "l": "1px #2ea043"
+        },
+        "opacity": 0.8
+      },
+      "shown": "Unfavorite Article (0)",
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "(0)",
+      "rect": {
+        "x": 708,
+        "y": 177.515625,
+        "w": 14.125,
+        "h": 16
+      },
+      "id": "n19",
+      "depth": 11,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#2ea043",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 708,
+        "y": 177.515625,
+        "w": 14.125,
+        "h": 16
+      }
+    },
+    {
+      "role": "heading",
+      "name": "Article body",
+      "text": "Article body",
+      "rect": {
+        "x": 280,
+        "y": 292.859375,
+        "w": 720,
+        "h": 44
+      },
+      "id": "n20",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 40,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Article body",
+      "kind": "h1",
+      "textRect": {
+        "x": 280,
+        "y": 292.859375,
+        "w": 199.96875,
+        "h": 44
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "This is text",
+      "rect": {
+        "x": 280,
+        "y": 352.859375,
+        "w": 720,
+        "h": 28.796875
+      },
+      "id": "n21",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 19.2,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "spans": [
+        {
+          "text": "This is ",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "Strong",
+          "fg": "#373a3c",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " text",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 280,
+        "y": 352.459375,
+        "w": 164.921875,
+        "h": 28.799999999999955
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Strong",
+      "rect": {
+        "x": 342.421875,
+        "y": 354.859375,
+        "w": 62.125,
+        "h": 24
+      },
+      "id": "n22",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 19.2,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n21",
+      "textRect": {
+        "x": 342.421875,
+        "y": 352.459375,
+        "w": 62.125,
+        "h": 28.799999999999955
+      }
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 280,
+        "y": 413.65625,
+        "w": 143.28125,
+        "h": 38.78125
+      },
+      "id": "n23",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "foo",
+      "rect": {
+        "x": 320,
+        "y": 413.65625,
+        "w": 43.484375,
+        "h": 30.78125
+      },
+      "id": "n24",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#aaaaaa",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 100,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 333,
+        "y": 419.45,
+        "w": 17.484375,
+        "h": 17.600000000000023
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "bar",
+      "rect": {
+        "x": 371.484375,
+        "y": 413.65625,
+        "w": 43.796875,
+        "h": 30.78125
+      },
+      "id": "n25",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#aaaaaa",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 100,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 384.484375,
+        "y": 419.45,
+        "w": 17.796875,
+        "h": 17.600000000000023
+      }
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 421.9375,
+        "y": 513.28125,
+        "w": 32,
+        "h": 20
+      },
+      "id": "n26",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 421.9375,
+        "y": 509.4375,
+        "w": 32,
+        "h": 32
+      },
+      "id": "n27",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "plumrx",
+      "text": "plumrx",
+      "rect": {
+        "x": 461.9375,
+        "y": 509.4375,
+        "w": 92.859375,
+        "h": 16
+      },
+      "id": "n28",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "plumrx",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "November 1, 2020",
+      "rect": {
+        "x": 461.9375,
+        "y": 525.4375,
+        "w": 92.859375,
+        "h": 16
+      },
+      "id": "n29",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 461.9375,
+        "y": 525.4375,
+        "w": 92.859375,
+        "h": 16
+      }
+    },
+    {
+      "role": "button",
+      "name": "Follow plumrx",
+      "text": "Follow plumrx",
+      "rect": {
+        "x": 578.796875,
+        "y": 511.6875,
+        "w": 120.40625,
+        "h": 27.5
+      },
+      "id": "n30",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#cccccc",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css",
+        "borders": {
+          "t": "1px #cccccc",
+          "r": "1px #cccccc",
+          "b": "1px #cccccc",
+          "l": "1px #cccccc"
+        }
+      },
+      "shown": "Follow plumrx",
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Unfavorite Article (0)",
+      "text": "Unfavorite Article",
+      "rect": {
+        "x": 707.203125,
+        "y": 511.6875,
+        "w": 150.859375,
+        "h": 27.5
+      },
+      "id": "n31",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#2ea043",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css",
+        "borders": {
+          "t": "1px #2ea043",
+          "r": "1px #2ea043",
+          "b": "1px #2ea043",
+          "l": "1px #2ea043"
+        }
+      },
+      "shown": "Unfavorite Article (0)",
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "(0)",
+      "rect": {
+        "x": 834.9375,
+        "y": 516.6875,
+        "w": 14.125,
+        "h": 16
+      },
+      "id": "n32",
+      "depth": 11,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#2ea043",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 834.9375,
+        "y": 516.6875,
+        "w": 14.125,
+        "h": 16
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "or to add comments on this article.",
+      "rect": {
+        "x": 280,
+        "y": 589.4375,
+        "w": 720,
+        "h": 24
+      },
+      "id": "n33",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div",
+      "spans": [
+        {
+          "text": "Sign in",
+          "fg": "#2ea043",
+          "fontWeight": 400,
+          "italic": false,
+          "link": true
+        },
+        {
+          "text": " or ",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "sign up",
+          "fg": "#2ea043",
+          "fontWeight": 400,
+          "italic": false,
+          "link": true
+        },
+        {
+          "text": " to add comments on this article. ",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 280,
+        "y": 589.4375,
+        "w": 332.1875,
+        "h": 24
+      }
+    },
+    {
+      "role": "link",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 280,
+        "y": 591.4375,
+        "w": 45.1875,
+        "h": 20
+      },
+      "id": "n34",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Sign in",
+      "kind": "a",
+      "spanOf": "n33"
+    },
+    {
+      "role": "link",
+      "name": "sign up",
+      "text": "sign up",
+      "rect": {
+        "x": 345.8125,
+        "y": 591.4375,
+        "w": 48.25,
+        "h": 20
+      },
+      "id": "n35",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "sign up",
+      "kind": "a",
+      "spanOf": "n33"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 280,
+        "y": 629.4375,
+        "w": 720,
+        "h": 136.375
+      },
+      "id": "n36",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "If someone else has started working on an implementation, consider jumping in and helping them! by contacting the author.",
+      "rect": {
+        "x": 301,
+        "y": 650.4375,
+        "w": 678,
+        "h": 48
+      },
+      "id": "n37",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 301,
+        "y": 650.4375,
+        "w": 674.171875,
+        "h": 48
+      }
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 281,
+        "y": 718.4375,
+        "w": 718,
+        "h": 46.375
+      },
+      "id": "n38",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 301,
+        "y": 731.890625,
+        "w": 20,
+        "h": 20.921875
+      },
+      "id": "n39",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 301,
+        "y": 732.8125,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n40",
+      "depth": 11,
+      "interactive": false,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "Gerome",
+      "text": "Gerome",
+      "rect": {
+        "x": 328.6875,
+        "y": 732.765625,
+        "w": 41.28125,
+        "h": 19.1875
+      },
+      "id": "n41",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Gerome",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "November 24, 2021",
+      "rect": {
+        "x": 374.96875,
+        "y": 732.765625,
+        "w": 98.984375,
+        "h": 19.1875
+      },
+      "id": "n42",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 374.96875,
+        "y": 732.165625,
+        "w": 98.984375,
+        "h": 19.200000000000045
+      }
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 280,
+        "y": 777.8125,
+        "w": 720,
+        "h": 136.375
+      },
+      "id": "n43",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Before starting a new implementation, please check if there is any work in progress for the stack you want to work on.",
+      "rect": {
+        "x": 301,
+        "y": 798.8125,
+        "w": 678,
+        "h": 48
+      },
+      "id": "n44",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 301,
+        "y": 798.8125,
+        "w": 663.265625,
+        "h": 48
+      }
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 281,
+        "y": 866.8125,
+        "w": 718,
+        "h": 46.375
+      },
+      "id": "n45",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 301,
+        "y": 880.265625,
+        "w": 20,
+        "h": 20.921875
+      },
+      "id": "n46",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 301,
+        "y": 881.1875,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n47",
+      "depth": 11,
+      "interactive": false,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "Gerome",
+      "text": "Gerome",
+      "rect": {
+        "x": 328.6875,
+        "y": 881.140625,
+        "w": 41.28125,
+        "h": 19.1875
+      },
+      "id": "n48",
+      "depth": 10,
+      "interactive": true,
+      "style": {
+        "fg": "#2ea043",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Gerome",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "November 24, 2021",
+      "rect": {
+        "x": 374.96875,
+        "y": 881.140625,
+        "w": 98.984375,
+        "h": 19.1875
+      },
+      "id": "n49",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 374.96875,
+        "y": 880.540625,
+        "w": 98.984375,
+        "h": 19.200000000000045
+      }
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 968.1875,
+        "w": 1280,
+        "h": 52.1875
+      },
+      "id": "n50",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee"
+        }
+      },
+      "kind": "footer"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 295,
+        "y": 986.78125,
+        "w": 70.265625,
+        "h": 16
+      },
+      "id": "n51",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "Conduit",
+      "text": "",
+      "rect": {
+        "x": 295,
+        "y": 986.78125,
+        "w": 70.265625,
+        "h": 16
+      },
+      "id": "n52",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "© 2026. An interactive learning project from . Code licensed under MIT.",
+      "rect": {
+        "x": 375.265625,
+        "y": 985.1875,
+        "w": 476,
+        "h": 19.1875
+      },
+      "id": "n53",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": " © 2026. An interactive learning project from ",
+          "fg": "#bbbbbb",
+          "fontWeight": 300,
+          "italic": false
+        },
+        {
+          "text": "RealWorld OSS Project",
+          "fg": "#222222",
+          "fontWeight": 300,
+          "italic": false,
+          "link": true
+        },
+        {
+          "text": ". Code licensed under MIT. ",
+          "fg": "#bbbbbb",
+          "fontWeight": 300,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 375.265625,
+        "y": 984.5875,
+        "w": 476,
+        "h": 19.200000000000045
+      }
+    },
+    {
+      "role": "link",
+      "name": "RealWorld OSS Project",
+      "text": "RealWorld OSS Project",
+      "rect": {
+        "x": 600.78125,
+        "y": 986.1875,
+        "w": 116.3125,
+        "h": 16
+      },
+      "id": "n54",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "RealWorld OSS Project",
+      "kind": "a",
+      "spanOf": "n53"
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines",
+    "state": true
+  },
+  "meta": {
+    "doc": {
+      "w": 1280,
+      "h": 1020
+    },
+    "profile": {
+      "width": 1280,
+      "height": 900,
+      "scale": 1,
+      "mobile": false
+    }
+  }
+}

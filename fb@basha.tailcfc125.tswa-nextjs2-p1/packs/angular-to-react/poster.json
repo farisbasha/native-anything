@@ -1,0 +1,11 @@
+{
+  "title": "Angular to React",
+  "subtitle": "Same browser on both sides. Compare the pixels, fall back to structure.",
+  "from": {
+    "label": "Angular"
+  },
+  "to": {
+    "label": "React"
+  },
+  "example": "Conduit"
+}

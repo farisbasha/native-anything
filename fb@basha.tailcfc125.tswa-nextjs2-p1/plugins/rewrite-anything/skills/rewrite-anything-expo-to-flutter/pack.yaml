@@ -1,0 +1,36 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/expo-to-flutter` after every change.
+schema_version: 0
+id: expo-to-flutter
+title: React Native / Expo to Flutter
+mode: app
+from:
+  framework: react-native-expo
+  tested_versions: ["Expo SDK 58", "React Native 0.88", "Expo Router"]
+to:
+  framework: flutter
+  platform: android
+  tested_versions: ["Flutter 3.50.3", "Dart 3.14.3", "Android 13"]
+driver: android
+comparator: replica
+profiles: [rn-expo, flutter]
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/TanturliMatteo/streakly
+commands:
+  - run: npx rewrite-anything doctor --platform android
+    purpose: Check adb and that a device is online before the first port.
+  - run: npx rewrite-anything inventory
+    purpose: List routes, deep links and native modules of the original app.
+  - run: npx rewrite-anything prove <screen> --no-build
+    purpose: Install the Flutter APK (built in CI), capture the screen on the device and diff it against the original.
+proof:
+  report: proof/proof-report.v0.json

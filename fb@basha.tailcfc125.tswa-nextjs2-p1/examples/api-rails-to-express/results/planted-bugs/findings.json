@@ -1,0 +1,5451 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-17T01:30:08.750Z",
+  "title": "Rails to Express with four planted defects",
+  "verdict": "fail",
+  "old": {
+    "name": "rails",
+    "baseUrl": "http://127.0.0.1:18231"
+  },
+  "new": {
+    "name": "express",
+    "baseUrl": "http://127.0.0.1:18232"
+  },
+  "totals": {
+    "requests": 277,
+    "findings": {
+      "high": 11,
+      "medium": 27,
+      "low": 0
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 0,
+    "total": 277,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [
+    {
+      "id": "response:topics-delete-other-user:status",
+      "severity": "high",
+      "fix": "DELETE /api/v3/topics/{{t_erin}} returns 200 on express; rails returns 403. Make express return 403 here, with rails's error body."
+    },
+    {
+      "id": "response:topics-delete-with-replies:status",
+      "severity": "high",
+      "fix": "DELETE /api/v3/topics/1 returns 200 on express; rails returns 403. Make express return 403 here, with rails's error body."
+    },
+    {
+      "id": "response:topics-replies-after-delete:field-removed",
+      "severity": "medium",
+      "fix": "Add `replies[4]` to the express response with the same meaning as in rails."
+    },
+    {
+      "id": "response:topics-replies-after-delete:value",
+      "severity": "medium",
+      "fix": "Make `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) equal to rails's (e.g. replies[1].body: \"Edited by an admin.\" vs \"The author answers.\")."
+    },
+    {
+      "id": "response:topics-delete-owner-no-replies:status",
+      "severity": "high",
+      "fix": "DELETE /api/v3/topics/{{t_erin}} returns 404 on express; rails returns 200. Make express return 200 here."
+    },
+    {
+      "id": "response:likes-own-topic:value",
+      "severity": "medium",
+      "fix": "Make `count` equal to rails's (e.g. count: 0 vs 1)."
+    },
+    {
+      "id": "response:topics-replies-liked:field-removed",
+      "severity": "medium",
+      "fix": "Add `replies[4]` to the express response with the same meaning as in rails."
+    },
+    {
+      "id": "response:topics-replies-liked:value",
+      "severity": "medium",
+      "fix": "Make `replies[1].abilities.destroy`, `replies[1].abilities.update`, `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url` (+9) equal to rails's (e.g. replies[1].abilities.destroy: true vs false)."
+    },
+    {
+      "id": "response:topics-index-after-ban:field-removed",
+      "severity": "medium",
+      "fix": "Add `topics[9]` to the express response with the same meaning as in rails."
+    },
+    {
+      "id": "response:topics-index-after-ban:value",
+      "severity": "medium",
+      "fix": "Make `topics[0].likes_count` equal to rails's (e.g. topics[0].likes_count: 0 vs 1)."
+    },
+    {
+      "id": "response:users-topics-recent:field-removed",
+      "severity": "medium",
+      "fix": "Add `topics[5]` to the express response with the same meaning as in rails."
+    },
+    {
+      "id": "response:users-topics-recent:value",
+      "severity": "medium",
+      "fix": "Make `topics[2].likes_count` equal to rails's (e.g. topics[2].likes_count: 0 vs 1)."
+    },
+    {
+      "id": "response:users-topics-likes:field-removed",
+      "severity": "medium",
+      "fix": "Add `topics[5]` to the express response with the same meaning as in rails."
+    },
+    {
+      "id": "response:users-topics-likes:field-type",
+      "severity": "medium",
+      "fix": "Return `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login`, `topics[2].replied_at` with the same JSON type as rails (null vs string in topics[0].last_reply_user_id)."
+    },
+    {
+      "id": "response:users-topics-likes:value",
+      "severity": "medium",
+      "fix": "Make `topics[0].likes_count`, `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].replies_count`, `topics[2].title` equal to rails's (e.g. topics[0].likes_count: 0 vs 1)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "db:actions:row-extra",
+      "area": "db",
+      "step": "actions",
+      "category": "row-extra",
+      "severity": "high",
+      "summary": "actions: 2 row(s) stored by express that rails does not store",
+      "fixHint": "express stores {action_type=like, target_type=Reply, actor=alice, target=}, {action_type=like, target_type=Topic, actor=alice, target=Edited through the API} in \"actions\" that rails does not (a rejected request still wrote, or an extra row is written).",
+      "evidence": {
+        "old": [],
+        "new": [
+          "action_type=like, target_type=Reply, actor=alice, target=",
+          "action_type=like, target_type=Topic, actor=alice, target=Edited through the API"
+        ]
+      }
+    },
+    {
+      "id": "db:actions:row-missing",
+      "area": "db",
+      "step": "actions",
+      "category": "row-missing",
+      "severity": "high",
+      "summary": "actions: 1 row(s) stored by rails are not stored by express after the same requests",
+      "fixHint": "express did not persist (or stored under another key) {action_type=like, target_type=Reply, actor=alice, target=First reply} in \"actions\"; rails did. Check the write path of the requests that create these rows.",
+      "evidence": {
+        "old": [
+          "action_type=like, target_type=Reply, actor=alice, target=First reply"
+        ],
+        "new": []
+      }
+    },
+    {
+      "id": "db:replies:row-missing",
+      "area": "db",
+      "step": "replies",
+      "category": "row-missing",
+      "severity": "high",
+      "summary": "replies: 2 row(s) stored by rails are not stored by express after the same requests",
+      "fixHint": "express did not persist (or stored under another key) {topic=Welcome to the forum, author=bob, body=First reply}, {topic=Welcome to the forum, author=carol, body=Second reply, thanks @alice} in \"replies\"; rails did. Check the write path of the requests that create these rows.",
+      "evidence": {
+        "old": [
+          "topic=Welcome to the forum, author=bob, body=First reply",
+          "topic=Welcome to the forum, author=carol, body=Second reply, thanks @alice"
+        ],
+        "new": []
+      }
+    },
+    {
+      "id": "db:topics:row-missing",
+      "area": "db",
+      "step": "topics",
+      "category": "row-missing",
+      "severity": "high",
+      "summary": "topics: 1 row(s) stored by rails are not stored by express after the same requests",
+      "fixHint": "express did not persist (or stored under another key) {author=alice, title=Welcome to the forum, body=Hello **world**.} in \"topics\"; rails did. Check the write path of the requests that create these rows.",
+      "evidence": {
+        "old": [
+          "author=alice, title=Welcome to the forum, body=Hello **world**."
+        ],
+        "new": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/{{t_erin}}:other-user",
+      "area": "permission",
+      "step": "topics-delete-anonymous",
+      "category": "door-opened",
+      "severity": "high",
+      "summary": "DELETE /api/v3/topics/{{t_erin}} as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR",
+      "fixHint": "express lets role other-user call DELETE /api/v3/topics/{{t_erin}} (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "access": "denied"
+        },
+        "new": {
+          "status": 200,
+          "access": "allowed"
+        }
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/{{t_ghost}}:other-user",
+      "area": "permission",
+      "step": "topics-delete-admin",
+      "category": "door-opened",
+      "severity": "high",
+      "summary": "DELETE /api/v3/topics/{{t_ghost}} as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR",
+      "fixHint": "express lets role other-user call DELETE /api/v3/topics/{{t_ghost}} (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "access": "denied"
+        },
+        "new": {
+          "status": 200,
+          "access": "allowed"
+        }
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/1:as-written",
+      "area": "permission",
+      "step": "topics-delete-with-replies",
+      "category": "door-opened",
+      "severity": "high",
+      "summary": "DELETE /api/v3/topics/1 with the credentials the corpus uses: rails denied (403), express allowed (200) - NEW OPENED A DOOR",
+      "fixHint": "express lets this caller call DELETE /api/v3/topics/1 (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "access": "denied"
+        },
+        "new": {
+          "status": 200,
+          "access": "allowed"
+        }
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/1:other-user",
+      "area": "permission",
+      "step": "topics-delete-with-replies",
+      "category": "door-opened",
+      "severity": "high",
+      "summary": "DELETE /api/v3/topics/1 as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR",
+      "fixHint": "express lets role other-user call DELETE /api/v3/topics/1 (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "access": "denied"
+        },
+        "new": {
+          "status": 200,
+          "access": "allowed"
+        }
+      }
+    },
+    {
+      "id": "response:topics-delete-other-user:status",
+      "area": "response",
+      "step": "topics-delete-other-user",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/v3/topics/{{t_erin}}",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /api/v3/topics/{{t_erin}} returns 200 on express; rails returns 403",
+      "fixHint": "DELETE /api/v3/topics/{{t_erin}} returns 200 on express; rails returns 403. Make express return 403 here, with rails's error body.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "body": {
+            "error": "AccessDenied",
+            "message": "Api::V3::ApplicationController::AccessDenied"
+          }
+        },
+        "new": {
+          "status": 200,
+          "body": {
+            "ok": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "response:topics-delete-owner-no-replies:status",
+      "area": "response",
+      "step": "topics-delete-owner-no-replies",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/v3/topics/{{t_erin}}",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /api/v3/topics/{{t_erin}} returns 404 on express; rails returns 200",
+      "fixHint": "DELETE /api/v3/topics/{{t_erin}} returns 404 on express; rails returns 200. Make express return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "ok": 1
+          }
+        },
+        "new": {
+          "status": 404,
+          "body": {
+            "error": "ResourceNotFound"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:topics-delete-with-replies:status",
+      "area": "response",
+      "step": "topics-delete-with-replies",
+      "repro": {
+        "method": "DELETE",
+        "path": "/api/v3/topics/1",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /api/v3/topics/1 returns 200 on express; rails returns 403",
+      "fixHint": "DELETE /api/v3/topics/1 returns 200 on express; rails returns 403. Make express return 403 here, with rails's error body.",
+      "evidence": {
+        "old": {
+          "status": 403,
+          "body": {
+            "error": "AccessDenied",
+            "message": "Api::V3::ApplicationController::AccessDenied"
+          }
+        },
+        "new": {
+          "status": 200,
+          "body": {
+            "ok": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "db:replies:retention",
+      "area": "db",
+      "step": "replies",
+      "category": "retention",
+      "severity": "medium",
+      "summary": "replies: rails keeps 2 soft-deleted row(s); express keeps 1",
+      "fixHint": "rails soft-deletes in \"replies\" while express soft-deletes. Same API answer, different data retention: match rails, or waive it if the change is intended (right to erasure, storage).",
+      "evidence": {
+        "old": 2,
+        "new": 1
+      }
+    },
+    {
+      "id": "db:topics:column-value:likes_count",
+      "area": "db",
+      "step": "topics",
+      "category": "column-value",
+      "severity": "medium",
+      "summary": "topics.likes_count: stored value differs for 1 row(s), e.g. {author=alice, title=Edited through the API, body=Edited body.}: \"0\" vs \"1\"",
+      "fixHint": "Make express store likes_count the way rails does (\"0\" where it stores \"1\" for {author=alice, title=Edited through the API, body=Edited body.}).",
+      "evidence": {
+        "old": [
+          {
+            "key": "author=alice, title=Edited through the API, body=Edited body.",
+            "value": "0"
+          }
+        ],
+        "new": [
+          {
+            "key": "author=alice, title=Edited through the API, body=Edited body.",
+            "value": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db:topics:retention",
+      "area": "db",
+      "step": "topics",
+      "category": "retention",
+      "severity": "medium",
+      "summary": "topics: express keeps 4 soft-deleted row(s); rails keeps 3",
+      "fixHint": "rails soft-deletes in \"topics\" while express soft-deletes. Same API answer, different data retention: match rails, or waive it if the change is intended (right to erasure, storage).",
+      "evidence": {
+        "old": 3,
+        "new": 4
+      }
+    },
+    {
+      "id": "response:likes-own-topic:value",
+      "area": "response",
+      "step": "likes-own-topic",
+      "repro": {
+        "method": "POST",
+        "path": "/api/v3/likes",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"obj_type\":\"topic\",\"obj_id\":\"9\"}"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "POST /api/v3/likes: value of `count` differs",
+      "fixHint": "Make `count` equal to rails's (e.g. count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:notifications-index-bob:value",
+      "area": "response",
+      "step": "notifications-index-bob",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/notifications",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[5].mention.likes_count`, `notifications[5].topic.likes_count` differs",
+      "fixHint": "Make `notifications[0].topic.likes_count`, `notifications[5].mention.likes_count`, `notifications[5].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 0
+          },
+          {
+            "path": "notifications[5].mention.likes_count",
+            "value": 0
+          },
+          {
+            "path": "notifications[5].topic.likes_count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 1
+          },
+          {
+            "path": "notifications[5].mention.likes_count",
+            "value": 1
+          },
+          {
+            "path": "notifications[5].topic.likes_count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:notifications-index-erin:value",
+      "area": "response",
+      "step": "notifications-index-erin",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/notifications",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count` differs",
+      "fixHint": "Make `notifications[0].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:notifications-index-page:value",
+      "area": "response",
+      "step": "notifications-index-page",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/notifications?limit=2&offset=1",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count` differs",
+      "fixHint": "Make `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 0
+          },
+          {
+            "path": "notifications[1].topic.likes_count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 1
+          },
+          {
+            "path": "notifications[1].topic.likes_count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:notifications-index:field-removed",
+      "area": "response",
+      "step": "notifications-index",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/notifications",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/notifications: express omits field(s) `notifications[4].topic`, `notifications[6]`, `notifications[7]` that rails returns",
+      "fixHint": "Add `notifications[4].topic`, `notifications[6]`, `notifications[7]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notifications[4].topic",
+            "value": {
+              "abilities": {
+                "ban": false,
+                "close": true,
+                "destroy": false,
+                "excellent": false,
+                "normal": false,
+                "open": true,
+                "unexcellent": false,
+                "update": true
+              },
+              "closed_at": null,
+              "created_at": "<ts>",
+              "deleted": false,
+              "excellent": 0,
+              "grade": "normal",
+              "hits": 0,
+              "id": "<id>",
+              "last_reply_user_id": "<id>",
+              "last_reply_user_login": "carol",
+              "likes_count": 0,
+              "node_id": "<id>",
+              "node_name": "Ruby",
+              "replied_at": "<ts>",
+              "replies_count": 2,
+              "suggested_at": null,
+              "title": "Welcome to the forum",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                "id": "<id>",
+                "login": "alice",
+                "name": "Alice A"
+              }
+            }
+          },
+          {
+            "path": "notifications[6]",
+            "value": {
+              "actor": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/c.png",
+                "id": "<id>",
+                "login": "carol",
+                "name": "Carol"
+              },
+              "created_at": "<ts>",
+              "id": "<id>",
+              "mention": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "action": null,
+                "body": "Second reply, thanks @alice",
+                "body_html": "<p>Second reply, thanks <a href=\"/alice\" class=\"user-mention\" title=\"@alice\"><i>@</i>alice</a></p>",
+                "created_at": "<ts>",
+                "deleted": false,
+                "id": "<id>",
+                "likes_count": 0,
+                "target_type": null,
+                "topic_id": "<id>",
+                "updated_at": "<ts>",
+                "user": {
+                  "abilities": {
+                    "destroy": false,
+                    "update": false
+                  },
+                  "avatar_url": "https://rwa.test/system/letter_avatars/c.png",
+                  "id": "<id>",
+                  "login": "carol",
+                  "name": "Carol"
+                }
+              },
+              "mention_type": "Reply",
+              "read": true,
+              "topic": {
+                "abilities": {
+                  "ban": false,
+                  "close": true,
+                  "destroy": false,
+                  "excellent": false,
+                  "normal": false,
+                  "open": true,
+                  "unexcellent": false,
+                  "update": true
+                },
+                "closed_at": null,
+                "created_at": "<ts>",
+                "deleted": false,
+                "excellent": 0,
+                "grade": "normal",
+                "hits": 0,
+                "id": "<id>",
+                "last_reply_user_id": "<id>",
+                "last_reply_user_login": "carol",
+                "likes_count": 0,
+                "node_id": "<id>",
+                "node_name": "Ruby",
+                "replied_at": "<ts>",
+                "replies_count": 2,
+                "suggested_at": null,
+                "title": "Welcome to the forum",
+                "updated_at": "<ts>",
+                "user": {
+                  "abilities": {
+                    "destroy": false,
+                    "update": false
+                  },
+                  "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                  "id": "<id>",
+                  "login": "alice",
+                  "name": "Alice A"
+                }
+              },
+              "type": "Mention",
+              "updated_at": "<ts>"
+            }
+          },
+          {
+            "path": "notifications[7]",
+            "value": {
+              "actor": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/b.png",
+                "id": "<id>",
+                "login": "bob",
+                "name": "Bob"
+              },
+              "created_at": "<ts>",
+              "id": "<id>",
+              "mention": null,
+              "mention_type": null,
+              "read": true,
+              "reply": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "action": null,
+                "body": "First reply",
+                "body_html": "<p>First reply</p>",
+                "created_at": "<ts>",
+                "deleted": false,
+                "id": "<id>",
+                "likes_count": 1,
+                "target_type": null,
+                "topic_id": "<id>",
+                "updated_at": "<ts>",
+                "user": {
+                  "abilities": {
+                    "destroy": false,
+                    "update": false
+                  },
+                  "avatar_url": "https://rwa.test/system/letter_avatars/b.png",
+                  "id": "<id>",
+                  "login": "bob",
+                  "name": "Bob"
+                }
+              },
+              "topic": {
+                "abilities": {
+                  "ban": false,
+                  "close": true,
+                  "destroy": false,
+                  "excellent": false,
+                  "normal": false,
+                  "open": true,
+                  "unexcellent": false,
+                  "update": true
+                },
+                "closed_at": null,
+                "created_at": "<ts>",
+                "deleted": false,
+                "excellent": 0,
+                "grade": "normal",
+                "hits": 0,
+                "id": "<id>",
+                "last_reply_user_id": "<id>",
+                "last_reply_user_login": "carol",
+                "likes_count": 0,
+                "node_id": "<id>",
+                "node_name": "Ruby",
+                "replied_at": "<ts>",
+                "replies_count": 2,
+                "suggested_at": null,
+                "title": "Welcome to the forum",
+                "updated_at": "<ts>",
+                "user": {
+                  "abilities": {
+                    "destroy": false,
+                    "update": false
+                  },
+                  "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                  "id": "<id>",
+                  "login": "alice",
+                  "name": "Alice A"
+                }
+              },
+              "type": "TopicReply",
+              "updated_at": "<ts>"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:notifications-index:value",
+      "area": "response",
+      "step": "notifications-index",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/notifications",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count`, `notifications[2].topic.likes_count` differs",
+      "fixHint": "Make `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count`, `notifications[2].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 0
+          },
+          {
+            "path": "notifications[1].topic.likes_count",
+            "value": 0
+          },
+          {
+            "path": "notifications[2].topic.likes_count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "notifications[0].topic.likes_count",
+            "value": 1
+          },
+          {
+            "path": "notifications[1].topic.likes_count",
+            "value": 1
+          },
+          {
+            "path": "notifications[2].topic.likes_count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-index-after-ban:field-removed",
+      "area": "response",
+      "step": "topics-index-after-ban",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics: express omits field(s) `topics[9]` that rails returns",
+      "fixHint": "Add `topics[9]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[9]",
+            "value": {
+              "abilities": {
+                "ban": false,
+                "close": false,
+                "destroy": false,
+                "excellent": false,
+                "normal": false,
+                "open": false,
+                "unexcellent": false,
+                "update": false
+              },
+              "closed_at": null,
+              "created_at": "<ts>",
+              "deleted": false,
+              "excellent": 0,
+              "grade": "normal",
+              "hits": 0,
+              "id": "<id>",
+              "last_reply_user_id": "<id>",
+              "last_reply_user_login": "carol",
+              "likes_count": 0,
+              "node_id": "<id>",
+              "node_name": "Ruby",
+              "replied_at": "<ts>",
+              "replies_count": 2,
+              "suggested_at": null,
+              "title": "Welcome to the forum",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                "id": "<id>",
+                "login": "alice",
+                "name": "Alice A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-index-after-ban:value",
+      "area": "response",
+      "step": "topics-index-after-ban",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics: value of `topics[0].likes_count` differs",
+      "fixHint": "Make `topics[0].likes_count` equal to rails's (e.g. topics[0].likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-index-blocked-filter:field-removed",
+      "area": "response",
+      "step": "topics-index-blocked-filter",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics: express omits field(s) `topics[8]` that rails returns",
+      "fixHint": "Add `topics[8]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[8]",
+            "value": {
+              "abilities": {
+                "ban": false,
+                "close": false,
+                "destroy": false,
+                "excellent": false,
+                "normal": false,
+                "open": false,
+                "unexcellent": false,
+                "update": false
+              },
+              "closed_at": null,
+              "created_at": "<ts>",
+              "deleted": false,
+              "excellent": 0,
+              "grade": "normal",
+              "hits": 0,
+              "id": "<id>",
+              "last_reply_user_id": "<id>",
+              "last_reply_user_login": "carol",
+              "likes_count": 0,
+              "node_id": "<id>",
+              "node_name": "Ruby",
+              "replied_at": "<ts>",
+              "replies_count": 2,
+              "suggested_at": null,
+              "title": "Welcome to the forum",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                "id": "<id>",
+                "login": "alice",
+                "name": "Alice A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-index-blocked-filter:value",
+      "area": "response",
+      "step": "topics-index-blocked-filter",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics: value of `topics[0].likes_count` differs",
+      "fixHint": "Make `topics[0].likes_count` equal to rails's (e.g. topics[0].likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-replies-after-delete:field-removed",
+      "area": "response",
+      "step": "topics-replies-after-delete",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics/{{t_alice}}/replies",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics/{{t_alice}}/replies: express omits field(s) `replies[4]` that rails returns",
+      "fixHint": "Add `replies[4]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "replies[4]",
+            "value": {
+              "abilities": {
+                "destroy": false,
+                "update": false
+              },
+              "action": null,
+              "body": "Nobody home @nosuchperson and @erin here",
+              "body_html": "<p>Nobody home <a href=\"/nosuchperson\" class=\"user-mention\" title=\"@nosuchperson\"><i>@</i>nosuchperson</a> and <a href=\"/erin\" class=\"user-mention\" title=\"@erin\"><i>@</i>erin</a> here</p>",
+              "created_at": "<ts>",
+              "deleted": false,
+              "id": "<id>",
+              "likes_count": 0,
+              "target_type": null,
+              "topic_id": "<id>",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/b.png",
+                "id": "<id>",
+                "login": "bob",
+                "name": "Bob"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-replies-after-delete:value",
+      "area": "response",
+      "step": "topics-replies-after-delete",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics/{{t_alice}}/replies",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics/{{t_alice}}/replies: value of `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) differs",
+      "fixHint": "Make `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) equal to rails's (e.g. replies[1].body: \"Edited by an admin.\" vs \"The author answers.\").",
+      "evidence": {
+        "old": [
+          {
+            "path": "replies[1].body",
+            "value": "Edited by an admin."
+          },
+          {
+            "path": "replies[1].body_html",
+            "value": "<p>Edited by an admin.</p>"
+          },
+          {
+            "path": "replies[1].deleted",
+            "value": true
+          },
+          {
+            "path": "replies[1].user.avatar_url",
+            "value": "https://rwa.test/system/letter_avatars/c.png"
+          }
+        ],
+        "new": [
+          {
+            "path": "replies[1].body",
+            "value": "The author answers."
+          },
+          {
+            "path": "replies[1].body_html",
+            "value": "<p>The author answers.</p>"
+          },
+          {
+            "path": "replies[1].deleted",
+            "value": false
+          },
+          {
+            "path": "replies[1].user.avatar_url",
+            "value": "https://rwa.test/system/letter_avatars/a.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-replies-liked:field-removed",
+      "area": "response",
+      "step": "topics-replies-liked",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics/{{t_alice}}/replies",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics/{{t_alice}}/replies: express omits field(s) `replies[4]` that rails returns",
+      "fixHint": "Add `replies[4]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "replies[4]",
+            "value": {
+              "abilities": {
+                "destroy": false,
+                "update": false
+              },
+              "action": null,
+              "body": "Nobody home @nosuchperson and @erin here",
+              "body_html": "<p>Nobody home <a href=\"/nosuchperson\" class=\"user-mention\" title=\"@nosuchperson\"><i>@</i>nosuchperson</a> and <a href=\"/erin\" class=\"user-mention\" title=\"@erin\"><i>@</i>erin</a> here</p>",
+              "created_at": "<ts>",
+              "deleted": false,
+              "id": "<id>",
+              "likes_count": 0,
+              "target_type": null,
+              "topic_id": "<id>",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/b.png",
+                "id": "<id>",
+                "login": "bob",
+                "name": "Bob"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:topics-replies-liked:value",
+      "area": "response",
+      "step": "topics-replies-liked",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/topics/{{t_alice}}/replies",
+        "headers": {
+          "Authorization": "Bearer <redacted>",
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/topics/{{t_alice}}/replies: value of `replies[1].abilities.destroy`, `replies[1].abilities.update`, `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url` (+9) differs",
+      "fixHint": "Make `replies[1].abilities.destroy`, `replies[1].abilities.update`, `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url` (+9) equal to rails's (e.g. replies[1].abilities.destroy: true vs false).",
+      "evidence": {
+        "old": [
+          {
+            "path": "replies[1].abilities.destroy",
+            "value": true
+          },
+          {
+            "path": "replies[1].abilities.update",
+            "value": true
+          },
+          {
+            "path": "replies[1].body",
+            "value": "Edited by an admin."
+          },
+          {
+            "path": "replies[1].body_html",
+            "value": "<p>Edited by an admin.</p>"
+          }
+        ],
+        "new": [
+          {
+            "path": "replies[1].abilities.destroy",
+            "value": false
+          },
+          {
+            "path": "replies[1].abilities.update",
+            "value": false
+          },
+          {
+            "path": "replies[1].body",
+            "value": "The author answers."
+          },
+          {
+            "path": "replies[1].body_html",
+            "value": "<p>The author answers.</p>"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-favorites:field-removed",
+      "area": "response",
+      "step": "users-favorites",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/bob/favorites",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/bob/favorites: express omits field(s) `topics[0]` that rails returns",
+      "fixHint": "Add `topics[0]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[0]",
+            "value": {
+              "abilities": {
+                "ban": false,
+                "close": false,
+                "destroy": false,
+                "excellent": false,
+                "normal": false,
+                "open": false,
+                "unexcellent": false,
+                "update": false
+              },
+              "closed_at": null,
+              "created_at": "<ts>",
+              "deleted": false,
+              "excellent": 0,
+              "grade": "normal",
+              "hits": 0,
+              "id": "<id>",
+              "last_reply_user_id": "<id>",
+              "last_reply_user_login": "carol",
+              "likes_count": 0,
+              "node_id": "<id>",
+              "node_name": "Ruby",
+              "replied_at": "<ts>",
+              "replies_count": 2,
+              "suggested_at": null,
+              "title": "Welcome to the forum",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                "id": "<id>",
+                "login": "alice",
+                "name": "Alice A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-replies:field-removed",
+      "area": "response",
+      "step": "users-replies",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/bob/replies",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/bob/replies: express omits field(s) `replies[6]` that rails returns",
+      "fixHint": "Add `replies[6]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "replies[6]",
+            "value": {
+              "abilities": {
+                "destroy": false,
+                "update": false
+              },
+              "action": null,
+              "body": "First reply",
+              "body_html": "<p>First reply</p>",
+              "created_at": "<ts>",
+              "deleted": false,
+              "id": "<id>",
+              "likes_count": 1,
+              "target_type": null,
+              "topic_id": "<id>",
+              "topic_title": "Welcome to the forum",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/b.png",
+                "id": "<id>",
+                "login": "bob",
+                "name": "Bob"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-likes:field-removed",
+      "area": "response",
+      "step": "users-topics-likes",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=likes",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns",
+      "fixHint": "Add `topics[5]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[5]",
+            "value": {
+              "abilities": {
+                "ban": false,
+                "close": false,
+                "destroy": false,
+                "excellent": false,
+                "normal": false,
+                "open": false,
+                "unexcellent": false,
+                "update": false
+              },
+              "closed_at": null,
+              "created_at": "<ts>",
+              "deleted": false,
+              "excellent": 0,
+              "grade": "normal",
+              "hits": 0,
+              "id": "<id>",
+              "last_reply_user_id": "<id>",
+              "last_reply_user_login": "carol",
+              "likes_count": 0,
+              "node_id": "<id>",
+              "node_name": "Ruby",
+              "replied_at": "<ts>",
+              "replies_count": 2,
+              "suggested_at": null,
+              "title": "Welcome to the forum",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                "id": "<id>",
+                "login": "alice",
+                "name": "Alice A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-likes:field-type",
+      "area": "response",
+      "step": "users-topics-likes",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=likes",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-type",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login`, `topics[2].replied_at` differs",
+      "fixHint": "Return `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login`, `topics[2].replied_at` with the same JSON type as rails (null vs string in topics[0].last_reply_user_id).",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[0].last_reply_user_id",
+            "value": null
+          },
+          {
+            "path": "topics[0].last_reply_user_login",
+            "value": null
+          },
+          {
+            "path": "topics[0].replied_at",
+            "value": null
+          },
+          {
+            "path": "topics[2].last_reply_user_id",
+            "value": "<id>"
+          }
+        ],
+        "new": [
+          {
+            "path": "topics[0].last_reply_user_id",
+            "value": "<id>"
+          },
+          {
+            "path": "topics[0].last_reply_user_login",
+            "value": "bob"
+          },
+          {
+            "path": "topics[0].replied_at",
+            "value": "<ts>"
+          },
+          {
+            "path": "topics[2].last_reply_user_id",
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-likes:value",
+      "area": "response",
+      "step": "users-topics-likes",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=likes",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: value of `topics[0].likes_count`, `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].replies_count`, `topics[2].title` differs",
+      "fixHint": "Make `topics[0].likes_count`, `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].replies_count`, `topics[2].title` equal to rails's (e.g. topics[0].likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 0
+          },
+          {
+            "path": "topics[0].replies_count",
+            "value": 0
+          },
+          {
+            "path": "topics[0].title",
+            "value": "Html <b>in</b> title"
+          },
+          {
+            "path": "topics[1].title",
+            "value": "12345"
+          }
+        ],
+        "new": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 1
+          },
+          {
+            "path": "topics[0].replies_count",
+            "value": 5
+          },
+          {
+            "path": "topics[0].title",
+            "value": "Edited through the API"
+          },
+          {
+            "path": "topics[1].title",
+            "value": "Html <b>in</b> title"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-recent:field-removed",
+      "area": "response",
+      "step": "users-topics-recent",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=recent",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns",
+      "fixHint": "Add `topics[5]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[5]",
+            "value": {
+              "abilities": {
+                "ban": false,
+                "close": false,
+                "destroy": false,
+                "excellent": false,
+                "normal": false,
+                "open": false,
+                "unexcellent": false,
+                "update": false
+              },
+              "closed_at": null,
+              "created_at": "<ts>",
+              "deleted": false,
+              "excellent": 0,
+              "grade": "normal",
+              "hits": 0,
+              "id": "<id>",
+              "last_reply_user_id": "<id>",
+              "last_reply_user_login": "carol",
+              "likes_count": 0,
+              "node_id": "<id>",
+              "node_name": "Ruby",
+              "replied_at": "<ts>",
+              "replies_count": 2,
+              "suggested_at": null,
+              "title": "Welcome to the forum",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                "id": "<id>",
+                "login": "alice",
+                "name": "Alice A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-recent:value",
+      "area": "response",
+      "step": "users-topics-recent",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=recent",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: value of `topics[2].likes_count` differs",
+      "fixHint": "Make `topics[2].likes_count` equal to rails's (e.g. topics[2].likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[2].likes_count",
+            "value": 0
+          }
+        ],
+        "new": [
+          {
+            "path": "topics[2].likes_count",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-replies:field-removed",
+      "area": "response",
+      "step": "users-topics-replies",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=replies",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns",
+      "fixHint": "Add `topics[5]` to the express response with the same meaning as in rails.",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[5]",
+            "value": {
+              "abilities": {
+                "ban": false,
+                "close": false,
+                "destroy": false,
+                "excellent": false,
+                "normal": false,
+                "open": false,
+                "unexcellent": false,
+                "update": false
+              },
+              "closed_at": "<ts>",
+              "created_at": "<ts>",
+              "deleted": false,
+              "excellent": 0,
+              "grade": "normal",
+              "hits": 0,
+              "id": "<id>",
+              "last_reply_user_id": null,
+              "last_reply_user_login": null,
+              "likes_count": 0,
+              "node_id": "<id>",
+              "node_name": "Ruby",
+              "replied_at": null,
+              "replies_count": 0,
+              "suggested_at": null,
+              "title": "Closed discussion",
+              "updated_at": "<ts>",
+              "user": {
+                "abilities": {
+                  "destroy": false,
+                  "update": false
+                },
+                "avatar_url": "https://rwa.test/system/letter_avatars/a.png",
+                "id": "<id>",
+                "login": "alice",
+                "name": "Alice A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-replies:field-type",
+      "area": "response",
+      "step": "users-topics-replies",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=replies",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "field-type",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: type of `topics[1].last_reply_user_id`, `topics[1].last_reply_user_login`, `topics[1].replied_at`, `topics[4].closed_at` differs",
+      "fixHint": "Return `topics[1].last_reply_user_id`, `topics[1].last_reply_user_login`, `topics[1].replied_at`, `topics[4].closed_at` with the same JSON type as rails (string vs null in topics[1].last_reply_user_id).",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[1].last_reply_user_id",
+            "value": "<id>"
+          },
+          {
+            "path": "topics[1].last_reply_user_login",
+            "value": "carol"
+          },
+          {
+            "path": "topics[1].replied_at",
+            "value": "<ts>"
+          },
+          {
+            "path": "topics[4].closed_at",
+            "value": null
+          }
+        ],
+        "new": [
+          {
+            "path": "topics[1].last_reply_user_id",
+            "value": null
+          },
+          {
+            "path": "topics[1].last_reply_user_login",
+            "value": null
+          },
+          {
+            "path": "topics[1].replied_at",
+            "value": null
+          },
+          {
+            "path": "topics[4].closed_at",
+            "value": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:users-topics-replies:value",
+      "area": "response",
+      "step": "users-topics-replies",
+      "repro": {
+        "method": "GET",
+        "path": "/api/v3/users/alice/topics?order=replies",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /api/v3/users/alice/topics: value of `topics[0].likes_count`, `topics[1].replies_count`, `topics[1].title`, `topics[2].title`, `topics[3].node_name`, `topics[3].title` (+2) differs",
+      "fixHint": "Make `topics[0].likes_count`, `topics[1].replies_count`, `topics[1].title`, `topics[2].title`, `topics[3].node_name`, `topics[3].title` (+2) equal to rails's (e.g. topics[0].likes_count: 0 vs 1).",
+      "evidence": {
+        "old": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 0
+          },
+          {
+            "path": "topics[1].replies_count",
+            "value": 2
+          },
+          {
+            "path": "topics[1].title",
+            "value": "Welcome to the forum"
+          },
+          {
+            "path": "topics[2].title",
+            "value": "Html <b>in</b> title"
+          }
+        ],
+        "new": [
+          {
+            "path": "topics[0].likes_count",
+            "value": 1
+          },
+          {
+            "path": "topics[1].replies_count",
+            "value": 0
+          },
+          {
+            "path": "topics[1].title",
+            "value": "Html <b>in</b> title"
+          },
+          {
+            "path": "topics[2].title",
+            "value": "12345"
+          }
+        ]
+      }
+    }
+  ],
+  "db": {
+    "tables": [
+      {
+        "table": "users",
+        "old": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "topics",
+        "old": {
+          "raw": 15,
+          "live": 12,
+          "softDeleted": 3
+        },
+        "new": {
+          "raw": 15,
+          "live": 11,
+          "softDeleted": 4
+        }
+      },
+      {
+        "table": "replies",
+        "old": {
+          "raw": 16,
+          "live": 14,
+          "softDeleted": 2
+        },
+        "new": {
+          "raw": 13,
+          "live": 12,
+          "softDeleted": 1
+        }
+      },
+      {
+        "table": "notifications",
+        "old": {
+          "raw": 8,
+          "live": 8,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 8,
+          "live": 8,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "actions",
+        "old": {
+          "raw": 12,
+          "live": 12,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 13,
+          "live": 13,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "devices",
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "tokens",
+        "old": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "nodes",
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        }
+      }
+    ],
+    "checks": []
+  },
+  "permissionMatrix": {
+    "roles": [
+      "anon",
+      "other-user",
+      "as-written"
+    ],
+    "rows": [
+      {
+        "endpoint": "POST /oauth/token",
+        "step": "oauth-token-alice",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/hello",
+        "step": "hello-old-token-after-refresh",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/nodes",
+        "step": "nodes-index",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/nodes/1",
+        "step": "nodes-show",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/nodes/999",
+        "step": "nodes-show-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/nodes/abc",
+        "step": "nodes-show-text",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics",
+        "step": "topics-index",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/1",
+        "step": "topics-show-1",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/2",
+        "step": "topics-show-2",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/3",
+        "step": "topics-show-3",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/4",
+        "step": "topics-show-4",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/5",
+        "step": "topics-show-5",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/6",
+        "step": "topics-show-6",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/7",
+        "step": "topics-show-7",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/8",
+        "step": "topics-show-8",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/999",
+        "step": "topics-show-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/abc",
+        "step": "topics-show-text",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/1/replies",
+        "step": "topics-replies",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/6/replies",
+        "step": "topics-replies-with-deleted",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/3/replies",
+        "step": "topics-replies-system-event",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/999/replies",
+        "step": "topics-replies-unknown-topic",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/replies/1",
+        "step": "replies-show",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/replies/4",
+        "step": "replies-show-deleted",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/replies/999",
+        "step": "replies-show-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/replies/3",
+        "step": "replies-show-system",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics",
+        "step": "topics-create-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/{{t_alice}}",
+        "step": "topics-show-created",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_alice}}",
+        "step": "topics-update-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_bob}}",
+        "step": "topics-update-move-node",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_carol}}",
+        "step": "topics-update-maintainer",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/3",
+        "step": "topics-update-closed",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/999",
+        "step": "topics-update-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/topics/{{t_erin}}",
+        "step": "topics-delete-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/topics/1",
+        "step": "topics-delete-with-replies",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/topics/999",
+        "step": "topics-delete-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_alice}}/replies",
+        "step": "replies-create-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/3/replies",
+        "step": "replies-create-closed-topic",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/999/replies",
+        "step": "replies-create-unknown-topic",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/{{t_alice}}/replies",
+        "step": "topics-replies-after",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/replies/{{r_bob}}",
+        "step": "replies-show-created",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/replies/{{r_bob}}",
+        "step": "replies-update-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/replies/{{r_carol}}",
+        "step": "replies-update-admin",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/replies/999",
+        "step": "replies-update-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/replies/{{r_carol}}",
+        "step": "replies-delete-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/replies/999",
+        "step": "replies-delete-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/{{t_erin}}",
+        "step": "topics-show-deleted-by-owner",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/topics/{{t_ghost}}",
+        "step": "topics-delete-admin",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/likes",
+        "step": "likes-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/likes",
+        "step": "likes-destroy",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/2/follow",
+        "step": "topics-follow-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/2/unfollow",
+        "step": "topics-unfollow-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/2/favorite",
+        "step": "topics-favorite-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/2/unfavorite",
+        "step": "topics-unfavorite-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/999/follow",
+        "step": "topics-follow-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_bob}}/ban",
+        "step": "topics-ban-user",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_bob}}/action",
+        "step": "topics-action-no-type",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/{{t_bob}}",
+        "step": "topics-show-excellent",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_alice}}/action",
+        "step": "topics-action-close-other",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/{{t_bob}}/replies",
+        "step": "topics-replies-after-close",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_bob}}/replies",
+        "step": "replies-create-after-close",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_carol}}/ban",
+        "step": "topics-ban-admin",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/topics/{{t_carol}}",
+        "step": "topics-show-banned",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/topics/{{t_carol}}/action",
+        "step": "topics-action-normal",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users",
+        "step": "users-index",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/me",
+        "step": "users-me-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/alice",
+        "step": "users-show",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/bob",
+        "step": "users-show-public-email",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/ALICE",
+        "step": "users-show-uppercase",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/dave",
+        "step": "users-show-blocked-state",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/frank",
+        "step": "users-show-deleted-state",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/erin",
+        "step": "users-show-maintainer",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/nobody",
+        "step": "users-show-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/a%20b",
+        "step": "users-show-bad-login",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/alice/topics",
+        "step": "users-topics-recent",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/nobody/topics",
+        "step": "users-topics-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/bob/replies",
+        "step": "users-replies",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/bob/favorites",
+        "step": "users-favorites",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/alice/followers",
+        "step": "users-followers",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/bob/following",
+        "step": "users-following",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/alice/blocked",
+        "step": "users-blocked-self",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/users/erin/follow",
+        "step": "users-follow-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/users/erin/unfollow",
+        "step": "users-unfollow-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/users/erin/block",
+        "step": "users-block-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/users/erin/unblock",
+        "step": "users-unblock-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/users/bob/follow",
+        "step": "users-follow-self",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/users/nobody/follow",
+        "step": "users-follow-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/erin/followers",
+        "step": "users-followers-after",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/users/bob/blocked",
+        "step": "users-blocked-after",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/notifications",
+        "step": "notifications-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/notifications/unread_count",
+        "step": "notifications-unread-count",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/notifications/read",
+        "step": "notifications-read-no-ids",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/notifications/3",
+        "step": "notifications-delete-one",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/notifications/5",
+        "step": "notifications-delete-other-users",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/notifications/999",
+        "step": "notifications-delete-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/notifications/1",
+        "step": "notifications-delete-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/notifications/all",
+        "step": "notifications-delete-all",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/v3/devices",
+        "step": "devices-anonymous",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/v3/devices",
+        "step": "devices-destroy",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/v3/does-not-exist",
+        "step": "hello-wrong-route-after",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "unusedWaivers": [],
+  "warnings": []
+}

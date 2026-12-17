@@ -1,0 +1,40 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "spring-boot",
+      "kind": "backend",
+      "run": [
+        "./gradlew bootRun",
+        "gradle bootRun"
+      ],
+      "auth": [
+        "jwt-bearer",
+        "token"
+      ],
+      "routes": [
+        "POST /users",
+        "POST /users/login",
+        "GET /user",
+        "PUT /user",
+        "GET /profiles/{u}",
+        "POST /profiles/{u}/follow",
+        "DELETE /profiles/{u}/follow",
+        "GET /articles",
+        "POST /articles",
+        "GET /articles/feed",
+        "GET /articles/{s}",
+        "PUT /articles/{s}",
+        "DELETE /articles/{s}",
+        "POST /articles/{s}/favorite",
+        "DELETE /articles/{s}/favorite",
+        "GET /articles/{s}/comments",
+        "POST /articles/{s}/comments",
+        "DELETE /articles/{s}/comments/{id}",
+        "GET /tags"
+      ],
+      "routesComplete": false
+    }
+  ]
+}

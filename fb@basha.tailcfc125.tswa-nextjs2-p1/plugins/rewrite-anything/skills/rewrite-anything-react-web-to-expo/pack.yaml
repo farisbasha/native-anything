@@ -1,0 +1,35 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: react-web-to-expo
+title: React Web to Expo
+mode: app
+from:
+  framework: react-web
+  tested_versions: ["React 18.3 and 19.2", "Vite 6 and 7", "react-router-dom 7", "headless Chrome 158 and Chromium 1254 (mobile emulation)"]
+to:
+  framework: expo
+  platform: android
+  tested_versions: ["Expo SDK 58", "React Native 0.88", "Expo Go 58.0.7 (development bundle)", "Android 13"]
+profiles: []
+driver: web
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/jackli01030/shiyi-math-practice
+  # second sample: https://github.com/sherksiva/reacttsnotpad (examples/notes-expo)
+  # third sample (pre-registered, comparator unchanged, NO-GO, 3 of 5 states): https://github.com/thetanishquejain/habit-tracker (examples/habit-tracker-expo)
+commands:
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --out web-ref
+    purpose: Capture the web original at phone size, one screenshot and one element tree per state.
+  - run: npx rewrite-anything web compare web-ref native-out
+    purpose: Compare the original with the capture of the port, state by state, and print findings with fix hints.
+proof: {}
+  # No proof report yet: the structural comparator has its own report shape (rwa.structural-report.v0).

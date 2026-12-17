@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 22614,
+  "stop_reason": "end_turn",
+  "session_id": "0f6f292a-4a6b-4209-8fdd-df9375aa1c8c",
+  "total_cost_usd": 0.138384,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 19678,
+    "cache_read_input_tokens": 303940,
+    "output_tokens": 2923,
+    "output_tokens_details": {
+      "thinking_tokens": 289
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19678,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 591,
+        "cache_read_input_tokens": 31435,
+        "cache_creation_input_tokens": 815,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 815
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 2923,
+      "cacheReadInputTokens": 303940,
+      "cacheCreationInputTokens": 19678,
+      "webSearchRequests": 0,
+      "costUSD": 0.138384,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 289,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19678,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`.rewrite-anything/plan.json` now validates, and `rwa next` records `artifact-accepted plan`. The plan still isn't approved (gate G7), and I haven't run `rwa approve plan`. Rule plan.05 says the person approves the plan, and `rwa next` suggests an auto-approval, which is recorded as \"not approved by a person\". So that step is yours.\n\n**What the plan says**\n- **`notes-read`:** covers `GET /api/notes` and `GET /api/notes/{id}`. It may change `read.mjs`.\n- **`notes-write`:** covers `POST /api/notes` and `DELETE /api/notes/{id}`. It may change `write.mjs` and depends on `notes-read`.\n- **Shared paths:** `server.mjs`, `store.mjs` and `package.json`, all under `new/`.\n- **Out of scope:** `POST /__reset`. It is a test-only reset hook in the original that the port already has. I assumed the proof rig can use it to seed both sides the same way.\n- **Intended differences:** none. The port should reproduce the original's quirks:\n  - ids start at 100;\n  - a hyphen splits words;\n  - `#tags` are lower-cased and de-duplicated.\n\n**What isn't checked yet**\n- I guessed the proof items (`notes-read/*`, `notes-write/*`). They only match something once a corpus exists, so they are unverified.\n- `/__reset` is excluded from proof, so the port's reset behaviour isn't compared against the original's.\n\nTo finish this step, run `rwa approve plan` in your terminal.",
+  "ttft_ms": 1188,
+  "type": "result",
+  "duration_ms": 28216,
+  "uuid": "236968ee-cb9e-4ac1-8421-58072de39d6d",
+  "ttft_stream_ms": 1086,
+  "time_to_request_ms": 406,
+  "first_content_frame_ms": 1086,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

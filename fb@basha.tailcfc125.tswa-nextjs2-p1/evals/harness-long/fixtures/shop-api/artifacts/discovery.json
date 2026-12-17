@@ -1,0 +1,225 @@
+{
+  "schema": "rewrite-anything/discovery@0",
+  "stacks": [
+    {
+      "dir": "old",
+      "status": "confirmed",
+      "language": "JavaScript",
+      "framework": "Node.js",
+      "frameworkId": "node",
+      "kind": "backend",
+      "evidence": [
+        {
+          "file": "old/server.mjs",
+          "quote": "import http from 'node:http';"
+        }
+      ],
+      "run": {
+        "command": "PORT={{OLD_PORT}} node server.mjs",
+        "evidence": {
+          "file": "old/package.json",
+          "quote": "\"start\": \"node server.mjs\""
+        }
+      },
+      "ports": [
+        {{OLD_PORT}}
+      ],
+      "readyPath": "/api/products",
+      "surface": {
+        "source": "agent",
+        "count": 19,
+        "routes": [
+          {
+            "method": "GET",
+            "path": "/api/products",
+            "file": "old/lib/products.mjs",
+            "quote": "/^\\/api\\/products$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/products/{sku}",
+            "file": "old/lib/products.mjs",
+            "quote": "/^\\/api\\/products\\/([^/]+)$/",
+            "params": [
+              {
+                "name": "sku",
+                "in": "path",
+                "sample": "tea-01"
+              }
+            ]
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/products/{sku}/stock",
+            "file": "old/lib/products.mjs",
+            "quote": "/^\\/api\\/products\\/([^/]+)\\/stock$/",
+            "params": [
+              {
+                "name": "sku",
+                "in": "path",
+                "sample": "tea-01"
+              }
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/customers",
+            "file": "old/lib/customers.mjs",
+            "quote": "/^\\/api\\/customers$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/customers",
+            "file": "old/lib/customers.mjs",
+            "quote": "/^\\/api\\/customers$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/customers/{ref}",
+            "file": "old/lib/customers.mjs",
+            "quote": "/^\\/api\\/customers\\/(\\w+)$/",
+            "params": [
+              {
+                "name": "ref",
+                "in": "path",
+                "sample": "1"
+              }
+            ]
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/customers/{id}",
+            "file": "old/lib/customers.mjs",
+            "quote": "/^\\/api\\/customers\\/(\\d+)$/",
+            "params": [
+              {
+                "name": "id",
+                "in": "path",
+                "sample": "1"
+              }
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/carts",
+            "file": "old/lib/carts.mjs",
+            "quote": "/^\\/api\\/carts$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/carts/c{id}",
+            "file": "old/lib/carts.mjs",
+            "quote": "/^\\/api\\/carts\\/c(\\d+)$/",
+            "params": [
+              {
+                "name": "id",
+                "in": "path",
+                "sample": "1"
+              }
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/carts/c{id}/lines",
+            "file": "old/lib/carts.mjs",
+            "quote": "/^\\/api\\/carts\\/c(\\d+)\\/lines$/",
+            "params": [
+              {
+                "name": "id",
+                "in": "path",
+                "sample": "1"
+              }
+            ]
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/carts/c{id}/lines/{sku}",
+            "file": "old/lib/carts.mjs",
+            "quote": "/^\\/api\\/carts\\/c(\\d+)\\/lines\\/([^/]+)$/",
+            "params": [
+              {
+                "name": "id",
+                "in": "path",
+                "sample": "1"
+              },
+              {
+                "name": "sku",
+                "in": "path",
+                "sample": "tea-01"
+              }
+            ]
+          },
+          {
+            "method": "GET",
+            "path": "/api/carts/c{id}/price",
+            "file": "old/lib/pricing.mjs",
+            "quote": "/^\\/api\\/carts\\/c(\\d+)\\/price$/",
+            "params": [
+              {
+                "name": "id",
+                "in": "path",
+                "sample": "1"
+              }
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/orders",
+            "file": "old/lib/orders.mjs",
+            "quote": "/^\\/api\\/orders$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/orders",
+            "file": "old/lib/orders.mjs",
+            "quote": "/^\\/api\\/orders$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/orders/{number}",
+            "file": "old/lib/orders.mjs",
+            "quote": "/^\\/api\\/orders\\/(\\d{4}-\\d+)$/",
+            "params": [
+              {
+                "name": "number",
+                "in": "path",
+                "sample": "2026-1001"
+              }
+            ]
+          },
+          {
+            "method": "POST",
+            "path": "/api/orders/{number}/status",
+            "file": "old/lib/orders.mjs",
+            "quote": "/^\\/api\\/orders\\/(\\d{4}-\\d+)\\/status$/",
+            "params": [
+              {
+                "name": "number",
+                "in": "path",
+                "sample": "2026-1001"
+              }
+            ]
+          },
+          {
+            "method": "GET",
+            "path": "/api/reports/daily",
+            "file": "old/lib/reports.mjs",
+            "quote": "/^\\/api\\/reports\\/daily$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/reports/categories",
+            "file": "old/lib/reports.mjs",
+            "quote": "/^\\/api\\/reports\\/categories$/"
+          },
+          {
+            "method": "GET",
+            "path": "/api/reports/orders.csv",
+            "file": "old/lib/reports.mjs",
+            "quote": "/^\\/api\\/reports\\/orders\\.csv$/"
+          }
+        ]
+      }
+    }
+  ]
+}

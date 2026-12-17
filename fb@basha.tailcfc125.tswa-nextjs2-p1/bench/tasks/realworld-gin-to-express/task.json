@@ -1,0 +1,88 @@
+{
+  "schema": "rewrite-anything/bench-task@0",
+  "id": "realworld-gin-to-express",
+  "title": "RealWorld API: Go Gin to Express",
+  "mode": "api",
+  "summary": "Port the Go Gin implementation of the RealWorld (Conduit) API to Node.js with Express. The Gin service is the reference: the port must behave like it, including its status codes, error envelopes and edge cases, not only like the spec.",
+  "source": {
+    "name": "golang-gin-realworld-example-app",
+    "stack": "Go, Gin, GORM, SQLite",
+    "repo": "https://github.com/gothinkster/golang-gin-realworld-example-app",
+    "commit": "de2be2ab883217c609a22b3872f200d9fad9cfb9",
+    "license": "MIT"
+  },
+  "target": {
+    "stack": "express",
+    "language": "Node.js with Express",
+    "stackCheck": [
+      {
+        "file": "package.json",
+        "contains": "\"express\""
+      }
+    ],
+    "requirements": [
+      "Use Express (4 or 5) on Node 20 or newer, with the database of your choice inside the container (SQLite or in-memory are fine).",
+      "Keep the API path prefix /api and the response envelopes of the reference."
+    ]
+  },
+  "contract": {
+    "dockerfile": "Dockerfile",
+    "port": 3000,
+    "ready": "/api/tags",
+    "state": "All state lives inside the container (embedded database or memory); a freshly created container must start with an empty database. No other services, no network access needed at run time."
+  },
+  "budget": {
+    "wallClockMinutes": 120,
+    "tokens": 3000000,
+    "note": "v1 values chosen by the maintainers, not derived from data. Report what your harness measured; unreported usage is shown as such and never ranked as within budget."
+  },
+  "reference": {
+    "rig": "rigs/reference-gin",
+    "port": 8080,
+    "ready": "/api/tags"
+  },
+  "inputs": [
+    {
+      "name": "golang-gin-realworld-example-app",
+      "repo": "https://github.com/gothinkster/golang-gin-realworld-example-app",
+      "commit": "de2be2ab883217c609a22b3872f200d9fad9cfb9",
+      "into": "gin",
+      "note": "The service to port (MIT)."
+    },
+    {
+      "name": "realworld spec",
+      "repo": "https://github.com/gothinkster/realworld",
+      "commit": "4248dbe042138a357578c15a655a38c12abba353",
+      "into": "realworld",
+      "note": "API spec and its Bruno conformance collection: the visible corpus. Read at run time only, not vendored (the repository has no clear licence)."
+    }
+  ],
+  "visible": {
+    "corpus": [
+      {
+        "kind": "bruno",
+        "path": "realworld/specs/api/bruno"
+      }
+    ],
+    "probesPerRequest": 4
+  },
+  "hidden": {
+    "generator": "realworld",
+    "scenarios": 6
+  },
+  "scoring": {
+    "weights": {
+      "visible": 0.4,
+      "hidden": 0.6
+    },
+    "severity": {
+      "high": 1,
+      "medium": 0.5,
+      "low": 0.1
+    },
+    "maxRequestPenalty": 1,
+    "fatalCategories": [
+      "status"
+    ]
+  }
+}

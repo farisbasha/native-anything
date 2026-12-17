@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "habit-tracker-expo",
+    "slug": "habit-tracker-expo",
+    "version": "1.0.0",
+    "scheme": "habit-tracker-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "ios": { "supportsTablet": true },
+    "android": { "predictiveBackGestureEnabled": false }
+  }
+}

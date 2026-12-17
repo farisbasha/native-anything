@@ -1,0 +1,524 @@
+{
+  "schema": "rwa.rn-tree.v0",
+  "producer": {
+    "name": "rwa-rn-tree",
+    "reactNative": "0.88.2",
+    "textLayout": true
+  },
+  "window": {
+    "w": 384,
+    "h": 785.0666666666667,
+    "scale": 2.8125,
+    "fontScale": 1
+  },
+  "root": {
+    "x": 0,
+    "y": -23.111114501953125,
+    "w": 384,
+    "h": 808.177734375
+  },
+  "nodes": [
+    {
+      "depth": 3,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "todos",
+      "spans": [
+        {
+          "text": "todos",
+          "fg": "#b83f45",
+          "fontWeight": 200,
+          "fontSize": 80
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#b83f45",
+        "fontSize": 80,
+        "fontWeight": 200
+      },
+      "frame": {
+        "x": 0,
+        "y": 43.377777099609375,
+        "w": 384,
+        "h": 19.911102294921875
+      },
+      "textRect": {
+        "x": 93.15555572509766,
+        "y": 43.377777099609375,
+        "w": 197.49722290039062,
+        "h": 19.91111183166504
+      }
+    },
+    {
+      "depth": 4,
+      "type": "AndroidTextInput",
+      "kind": "textbox",
+      "role": "textbox",
+      "name": "New Todo Input",
+      "text": "",
+      "interactive": true,
+      "style": {
+        "fg": "#111111",
+        "fontSize": 24
+      },
+      "frame": {
+        "x": 0,
+        "y": 130.13333129882812,
+        "w": 384,
+        "h": 65.42222595214844
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "label",
+      "role": "container",
+      "name": "Toggle All Input",
+      "text": "",
+      "interactive": false,
+      "frame": {
+        "x": 0,
+        "y": 196.26666259765625,
+        "w": 45.155548095703125,
+        "h": 65.066650390625
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Buy milk and eggs",
+      "spans": [
+        {
+          "text": "Buy milk and eggs",
+          "fg": "#484848",
+          "fontWeight": 400,
+          "fontSize": 24
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#484848",
+        "fontSize": 24,
+        "fontWeight": 400
+      },
+      "frame": {
+        "x": 0,
+        "y": 196.26666259765625,
+        "w": 384,
+        "h": 59.022216796875
+      },
+      "textRect": {
+        "x": 60,
+        "y": 211.26666259765625,
+        "w": 195.6263885498047,
+        "h": 28.799999237060547
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Write the weekly report",
+      "spans": [
+        {
+          "text": "Write the weekly report",
+          "fg": "#949494",
+          "fontWeight": 400,
+          "fontSize": 24
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#949494",
+        "fontSize": 24,
+        "fontWeight": 400
+      },
+      "frame": {
+        "x": 0,
+        "y": 256,
+        "w": 384,
+        "h": 59.022216796875
+      },
+      "textRect": {
+        "x": 60,
+        "y": 271,
+        "w": 246.27499389648438,
+        "h": 28.799999237060547
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Call the dentist to move Friday's appointment",
+      "spans": [
+        {
+          "text": "Call the dentist to move Friday's appointment",
+          "fg": "#484848",
+          "fontWeight": 400,
+          "fontSize": 24
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#484848",
+        "fontSize": 24,
+        "fontWeight": 400
+      },
+      "frame": {
+        "x": 0,
+        "y": 315.73333740234375,
+        "w": 384,
+        "h": 87.82223510742188
+      },
+      "textRect": {
+        "x": 60,
+        "y": 330.73333740234375,
+        "w": 259.3194580078125,
+        "h": 57.599998474121094
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Water the plants",
+      "spans": [
+        {
+          "text": "Water the plants",
+          "fg": "#949494",
+          "fontWeight": 400,
+          "fontSize": 24
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#949494",
+        "fontSize": 24,
+        "fontWeight": 400
+      },
+      "frame": {
+        "x": 0,
+        "y": 404.26666259765625,
+        "w": 384,
+        "h": 59.377777099609375
+      },
+      "textRect": {
+        "x": 60,
+        "y": 419.26666259765625,
+        "w": 175.5236053466797,
+        "h": 28.799999237060547
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Read two chapters",
+      "spans": [
+        {
+          "text": "Read two chapters",
+          "fg": "#484848",
+          "fontWeight": 400,
+          "fontSize": 24
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#484848",
+        "fontSize": 24,
+        "fontWeight": 400
+      },
+      "frame": {
+        "x": 0,
+        "y": 464.3555603027344,
+        "w": 384,
+        "h": 59.022247314453125
+      },
+      "textRect": {
+        "x": 60,
+        "y": 479.3555603027344,
+        "w": 200.46804809570312,
+        "h": 28.799999237060547
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "3 items left!",
+      "spans": [
+        {
+          "text": "3 items left!",
+          "fg": "#111111",
+          "fontWeight": 300,
+          "fontSize": 15
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "fontSize": 15,
+        "fontWeight": 300
+      },
+      "frame": {
+        "x": 14.933334350585938,
+        "y": 533.6888427734375,
+        "w": 78.57777404785156,
+        "h": 19.9111328125
+      },
+      "textRect": {
+        "x": 14.933334350585938,
+        "y": 533.6888427734375,
+        "w": 78.2763900756836,
+        "h": 19.91111183166504
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "All",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 97.77777862548828,
+        "y": 560.3555908203125,
+        "w": 32.355552673339844,
+        "h": 25.95556640625
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "All",
+      "spans": [
+        {
+          "text": "All",
+          "fg": "#111111",
+          "fontWeight": 300,
+          "fontSize": 15
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "fontSize": 15,
+        "fontWeight": 300
+      },
+      "frame": {
+        "x": 105.24444580078125,
+        "y": 563.199951171875,
+        "w": 16.71111297607422,
+        "h": 19.9111328125
+      },
+      "textRect": {
+        "x": 105.24444580078125,
+        "y": 563.199951171875,
+        "w": 16.422222137451172,
+        "h": 19.91111183166504
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "Active",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 136.1777801513672,
+        "y": 560.3555908203125,
+        "w": 56.17778015136719,
+        "h": 25.95556640625
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Active",
+      "spans": [
+        {
+          "text": "Active",
+          "fg": "#111111",
+          "fontWeight": 300,
+          "fontSize": 15
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "fontSize": 15,
+        "fontWeight": 300
+      },
+      "frame": {
+        "x": 143.64443969726562,
+        "y": 563.199951171875,
+        "w": 41.24444580078125,
+        "h": 19.9111328125
+      },
+      "textRect": {
+        "x": 143.64443969726562,
+        "y": 563.199951171875,
+        "w": 40.95277786254883,
+        "h": 19.91111183166504
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "Completed",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 198.04444885253906,
+        "y": 560.3555908203125,
+        "w": 87.82221984863281,
+        "h": 25.95556640625
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Completed",
+      "spans": [
+        {
+          "text": "Completed",
+          "fg": "#111111",
+          "fontWeight": 300,
+          "fontSize": 15
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "fontSize": 15,
+        "fontWeight": 300
+      },
+      "frame": {
+        "x": 205.1555633544922,
+        "y": 563.199951171875,
+        "w": 73.24446105957031,
+        "h": 19.9111328125
+      },
+      "textRect": {
+        "x": 205.1555633544922,
+        "y": 563.199951171875,
+        "w": 73.19305419921875,
+        "h": 19.91111183166504
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "Clear completed",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 261.68890380859375,
+        "y": 534.04443359375,
+        "w": 107.37777709960938,
+        "h": 19.199951171875
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Clear completed",
+      "spans": [
+        {
+          "text": "Clear completed",
+          "fg": "#111111",
+          "fontWeight": 300,
+          "fontSize": 15
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "fontSize": 15,
+        "fontWeight": 300
+      },
+      "frame": {
+        "x": 261.68890380859375,
+        "y": 534.04443359375,
+        "w": 107.73333740234375,
+        "h": 19.199951171875
+      },
+      "textRect": {
+        "x": 261.68890380859375,
+        "y": 534.04443359375,
+        "w": 71.14861297607422,
+        "h": 38.400001525878906
+      }
+    },
+    {
+      "depth": 3,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Double-click to edit a todo",
+      "spans": [
+        {
+          "text": "Double-click to edit a todo",
+          "fg": "#4d4d4d",
+          "fontWeight": 300,
+          "fontSize": 11
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#4d4d4d",
+        "fontSize": 11,
+        "fontWeight": 300
+      },
+      "frame": {
+        "x": 0,
+        "y": 658.4888916015625,
+        "w": 384,
+        "h": 11.3778076171875
+      },
+      "textRect": {
+        "x": 129.42222595214844,
+        "y": 658.4888916015625,
+        "w": 124.64444732666016,
+        "h": 11.022222518920898
+      }
+    }
+  ]
+}

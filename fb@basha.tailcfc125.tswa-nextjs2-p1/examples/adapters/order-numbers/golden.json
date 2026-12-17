@@ -1,0 +1,5 @@
+[
+  { "order": "<order-numbers>", "total": 12, "note": "paid, ref <order-numbers>" },
+  { "order": "<order-numbers>", "total": 13 },
+  "Thanks! Your order <order-numbers> is on its way."
+]

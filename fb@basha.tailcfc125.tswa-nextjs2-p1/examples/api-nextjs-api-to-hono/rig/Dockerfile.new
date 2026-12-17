@@ -1,0 +1,10 @@
+# The port. Built from the port directory (port/). This Dockerfile always comes from the judge checkout.
+FROM node:22
+WORKDIR /app
+COPY package.json ./
+RUN npm install --no-audit --no-fund --loglevel=error
+COPY . ./
+RUN npm run build
+ENV NODE_ENV=production
+# The schema is the original's, pushed to the empty database at start (the original does the same).
+CMD ["sh", "-c", "npx prisma db push --skip-generate >/dev/null && exec node dist/src/server.js"]

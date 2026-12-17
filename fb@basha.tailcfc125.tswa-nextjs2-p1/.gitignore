@@ -1,0 +1,27 @@
+node_modules
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/content/docs/_synced/
+dist/
+.rewrite-anything/
+*.log
+.DS_Store
+examples/*/build/
+examples/*/work/
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/content/docs/synced/
+site/src/generated/
+site/public/art/
+site/public/boards/
+site/public/posters/
+site/public/reports/
+site/public/og/
+proofs/
+.contrib-eval-logs/
+site/public/llms*.txt
+
+# transcripts of agent evals: they hold paths of the machine (the small files next to them are committed)
+.eval-logs/**/*.transcript.jsonl

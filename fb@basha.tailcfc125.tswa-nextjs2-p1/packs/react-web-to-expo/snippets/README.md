@@ -1,0 +1,44 @@
+# Snippets
+
+Copy these into your port. The only code in this pack lives here and in `examples/`.
+
+## Flow file for `rwa web capture` and the Android capture
+
+Every state starts from a fresh page load. Actions are applied in order.
+
+```json
+{
+  "start": "/",
+  "states": [
+    { "name": "home" },
+    { "name": "daily", "actions": [{ "tap": "Daily practice 10 questions" }] }
+  ]
+}
+```
+
+`tap` matches a control by its accessible name (aria-label, else its text without `aria-hidden` parts). The
+same names must exist in the port: the Android capture in `examples/shiyi-expo/gate` taps by the same string.
+
+## Determinism for the port
+
+[`examples/shiyi-expo/src/determinism.ts`](../examples/shiyi-expo/src/determinism.ts) mirrors the web driver:
+frozen `Date`, seeded `Math.random`, and `reseed()` to call at each navigation. Install it in `index.ts` before
+`registerRootComponent`, and keep it behind `EXPO_PUBLIC_RWA_SEED` and `EXPO_PUBLIC_RWA_NOW`.
+
+## Seeded defects
+
+[`examples/shiyi-expo/src/rwa-defects.ts`](../examples/shiyi-expo/src/rwa-defects.ts) and its uses in
+`HomePage.tsx` show how to plant known defects behind `EXPO_PUBLIC_RWA_DEFECT` to test the check.
+
+## Outline of a web capture (before you write a screen)
+
+`node snippets/web-outline.mjs web-ref/<state>.tree.json` prints every text and control of a state with its frame and the
+structure the port has to keep: `RUN` (one `Text` with nested spans), `TEXT` (a separate `Text`), `fold` (inside a `RUN`),
+`CTRL` (a control with its accessible name), and which neighbours sit in a row or a stack. It reads the tree only; it
+changes nothing. Rules: `mappings/text-structure.md`, `mappings/stacking.md`, `mappings/forms.md`; checklist: `checklists/fidelity.md`.
+
+## Capture the port on a phone or emulator
+
+`capture-android.mjs` writes `<state>.png` and `<state>.tree.json` for every state of the flow from a port running against Metro: in Expo Go
+(default) or as your own debug build (`RWA_APP_PACKAGE`, `RWA_APP_SCHEME`). With `RWA_TREE=1` it asks the in-app tree source (`docs/rn-tree.md`) for
+the tree. The hosted-emulator workflow `.github/workflows/expo-dev-proof.yml` runs it without a phone (`docs/web-to-expo.md`, Hosted emulator).

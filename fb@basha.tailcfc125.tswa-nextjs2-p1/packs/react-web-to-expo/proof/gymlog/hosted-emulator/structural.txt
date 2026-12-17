@@ -1,0 +1,22 @@
+PASS home  [text frames: lines]  coverage 100%  matched 11/11  worst: position 2.1 dp, text size 3%, colour dE 0
+PASS lessons  [text frames: lines]  coverage 100%  matched 15/15  worst: position 6.4 dp, text size 3%, colour dE 0
+PASS records  [text frames: lines]  coverage 100%  matched 20/20  worst: position 5.5 dp, text size 3%, colour dE 0
+FAIL workout-detail  [text frames: lines]  coverage 100%  matched 22/22  worst: position 21.4 dp, text size 68%, colour dE 0
+     extra: text "Muscle group" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     size: "Overhead Press SHOULDERS" is 191x24 dp, original 114x47 dp (+68% wide, -48% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     position: "3 × 8 @ 40 kg · volume 960 kg" is higher by 21 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=542 x=34.
+     position: "Add exercise" is higher by 21.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=630 x=31.
+     position: "Exercise" is higher by 20.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=668 x=31.
+     position: "✓ Done" is higher by 9.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=510 x=238.
+     position: "Delete Overhead Press" is higher by 9.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=510 x=314.
+     position: "Exercise" is higher by 21.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=693 x=31.
+PASS workouts  [text frames: lines]  coverage 100%  matched 18/18  worst: position 2.9 dp, text size 3%, colour dE 0
+1 of 5 states fail

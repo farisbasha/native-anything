@@ -1,0 +1,349 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": {
+    "runs": 15
+  },
+  "states": {
+    "home": {
+      "verdict": "pass",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 11,
+        "cand": 11,
+        "matched": 11,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.10703390426106,
+        "textSize": 0.031942559001504334,
+        "boxSize": 0.011111259460449219,
+        "color": 0,
+        "typeScale": 0.015873046148390912
+      },
+      "findings": [],
+      "notes": []
+    },
+    "lessons": {
+      "verdict": "pass",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 15,
+        "cand": 15,
+        "matched": 15,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 6.431265732968501,
+        "textSize": 0.031942559001504334,
+        "boxSize": 0.011111259460449219,
+        "color": 0.35614580304868326,
+        "typeScale": 0.015873046148390912
+      },
+      "findings": [],
+      "notes": []
+    },
+    "records": {
+      "verdict": "pass",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 20,
+        "cand": 20,
+        "matched": 20,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 5.54895414453021,
+        "textSize": 0.031942559001504334,
+        "boxSize": 0.09549610034839517,
+        "color": 0,
+        "typeScale": 0.015873046148390912
+      },
+      "findings": [],
+      "notes": []
+    },
+    "workout-detail": {
+      "verdict": "fail",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 22,
+        "cand": 23,
+        "matched": 22,
+        "missing": 0,
+        "extra": 1
+      },
+      "worst": {
+        "position": 21.417890388857902,
+        "textSize": 0.6763019582704446,
+        "boxSize": 0.2725155479029606,
+        "color": 0,
+        "typeScale": 0.48004777969852575
+      },
+      "findings": [
+        {
+          "kind": "extra",
+          "severity": "error",
+          "message": "text \"Muscle group\" is in the port but not in the original",
+          "hint": "Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).",
+          "cand": {
+            "id": "n33",
+            "role": "text",
+            "label": "Muscle group",
+            "rect": {
+              "x": 30.933334350585938,
+              "y": 719.111083984375,
+              "w": 322.13330078125,
+              "h": 21.33331298828125
+            }
+          }
+        },
+        {
+          "kind": "size",
+          "severity": "error",
+          "message": "\"Overhead Press SHOULDERS\" is 191x24 dp, original 114x47 dp (+68% wide, -48% tall)",
+          "hint": "Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.",
+          "ref": {
+            "id": "n26",
+            "role": "text",
+            "label": "Overhead Press SHOULDERS",
+            "rect": {
+              "x": 34,
+              "y": 494,
+              "w": 193.84375,
+              "h": 96
+            }
+          },
+          "cand": {
+            "id": "n24",
+            "role": "text",
+            "label": "Overhead PressSHOULDERS",
+            "rect": {
+              "x": 34.133331298828125,
+              "y": 496.17779541015625,
+              "w": 197.33334350585938,
+              "h": 24.17779541015625
+            }
+          },
+          "value": 0.6763019582704446,
+          "tolerance": 0.15
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"3 × 8 @ 40 kg · volume 960 kg\" is higher by 21 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=542 x=34.",
+          "ref": {
+            "id": "n29",
+            "role": "text",
+            "label": "3 × 8 @ 40 kg · volume 960 kg",
+            "rect": {
+              "x": 34,
+              "y": 542,
+              "w": 193.84375,
+              "h": 48
+            }
+          },
+          "cand": {
+            "id": "n26",
+            "role": "text",
+            "label": "3 × 8 @ 40 kg · volume 960 kg",
+            "rect": {
+              "x": 34.133331298828125,
+              "y": 520.3555297851562,
+              "w": 198.39999389648438,
+              "h": 48.35552978515625
+            }
+          },
+          "value": 20.789341287685303,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Add exercise\" is higher by 21.4 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=630 x=31.",
+          "ref": {
+            "id": "n35",
+            "role": "heading",
+            "label": "Add exercise",
+            "rect": {
+              "x": 31,
+              "y": 630,
+              "w": 322,
+              "h": 28.078125
+            }
+          },
+          "cand": {
+            "id": "n30",
+            "role": "heading",
+            "label": "Add exercise",
+            "rect": {
+              "x": 30.933334350585938,
+              "y": 608.5333251953125,
+              "w": 322.13330078125,
+              "h": 28.0888671875
+            }
+          },
+          "value": 21.417890388857902,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Exercise\" is higher by 20.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=668 x=31.",
+          "ref": {
+            "id": "n36",
+            "role": "text",
+            "label": "Exercise",
+            "rect": {
+              "x": 31,
+              "y": 668.078125,
+              "w": 322,
+              "h": 62
+            }
+          },
+          "cand": {
+            "id": "n31",
+            "role": "text",
+            "label": "Exercise",
+            "rect": {
+              "x": 30.933334350585938,
+              "y": 646.5777587890625,
+              "w": 322.13330078125,
+              "h": 21.3333740234375
+            }
+          },
+          "value": 20.667139763239913,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"✓ Done\" is higher by 9.4 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=510 x=238.",
+          "ref": {
+            "id": "n32",
+            "role": "button",
+            "label": "✓ Done",
+            "rect": {
+              "x": 237.84375,
+              "y": 510,
+              "w": 69.75,
+              "h": 64
+            }
+          },
+          "cand": {
+            "id": "n27",
+            "role": "button",
+            "label": "✓ Done",
+            "rect": {
+              "x": 242.13333129882812,
+              "y": 500.4444580078125,
+              "w": 65.77777099609375,
+              "h": 64.3555908203125
+            }
+          },
+          "value": 9.20542307794576,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Delete Overhead Press\" is higher by 9.4 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=510 x=314.",
+          "ref": {
+            "id": "n33",
+            "role": "button",
+            "label": "Delete Overhead Press",
+            "rect": {
+              "x": 313.59375,
+              "y": 510,
+              "w": 39.40625,
+              "h": 64
+            }
+          },
+          "cand": {
+            "id": "n29",
+            "role": "button",
+            "label": "Delete Overhead Press",
+            "rect": {
+              "x": 314.31109619140625,
+              "y": 500.4444580078125,
+              "w": 39.111114501953125,
+              "h": 64.3555908203125
+            }
+          },
+          "value": 9.209634272568655,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Exercise\" is higher by 21.1 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=693 x=31.",
+          "ref": {
+            "id": "n37",
+            "role": "textbox",
+            "label": "Exercise",
+            "rect": {
+              "x": 31,
+              "y": 693.078125,
+              "w": 322,
+              "h": 37
+            }
+          },
+          "cand": {
+            "id": "n32",
+            "role": "textbox",
+            "label": "Exercise",
+            "rect": {
+              "x": 30.933334350585938,
+              "y": 671.8222045898438,
+              "w": 322.13330078125,
+              "h": 37.33331298828125
+            }
+          },
+          "value": 20.92260742188056,
+          "tolerance": 8
+        }
+      ],
+      "notes": []
+    },
+    "workouts": {
+      "verdict": "pass",
+      "textBox": "lines",
+      "coverage": 1,
+      "counts": {
+        "ref": 18,
+        "cand": 18,
+        "matched": 18,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.944091796875,
+        "textSize": 0.031942559001504334,
+        "boxSize": 0.011965238131009581,
+        "color": 0,
+        "typeScale": 0.015873046148390912
+      },
+      "findings": [],
+      "notes": []
+    }
+  }
+}

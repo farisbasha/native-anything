@@ -1,0 +1,250 @@
+{
+  "schema": "rwa.rn-tree.v0",
+  "producer": {
+    "name": "rwa-rn-tree",
+    "reactNative": "0.88.2",
+    "textLayout": true
+  },
+  "window": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125,
+    "fontScale": 1
+  },
+  "root": {
+    "x": 0,
+    "y": 0,
+    "w": 384,
+    "h": 856.1777954101562
+  },
+  "nodes": [
+    {
+      "depth": 8,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "GuaritaLog",
+      "spans": [
+        {
+          "text": "GuaritaLog",
+          "fg": "#ffffff",
+          "fontWeight": 800,
+          "fontSize": 36
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 36,
+        "fontWeight": 800
+      },
+      "frame": {
+        "x": 106.31111145019531,
+        "y": 40.177764892578125,
+        "w": 171.37779235839844,
+        "h": 40.17779541015625
+      },
+      "textRect": {
+        "x": 106.31111145019531,
+        "y": 40.177764892578125,
+        "w": 171.33749389648438,
+        "h": 40.17777633666992
+      }
+    },
+    {
+      "depth": 8,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Passagem de Plantão",
+      "spans": [
+        {
+          "text": "Passagem de Plantão",
+          "fg": "#2b7fff",
+          "fontWeight": 600,
+          "fontSize": 12
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#2b7fff",
+        "fontSize": 12,
+        "fontWeight": 600
+      },
+      "frame": {
+        "x": 111.28888702392578,
+        "y": 96.35556030273438,
+        "w": 161.06668090820312,
+        "h": 16
+      },
+      "textRect": {
+        "x": 111.28888702392578,
+        "y": 96.35556030273438,
+        "w": 160.74305725097656,
+        "h": 16
+      }
+    },
+    {
+      "depth": 8,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "Último vigilante registrado:",
+      "spans": [
+        {
+          "text": "Último vigilante registrado:",
+          "fg": "#ffffff",
+          "fontWeight": 700,
+          "fontSize": 24
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 44.80000305175781,
+        "y": 160.35556030273438,
+        "w": 294.75555419921875,
+        "h": 32
+      },
+      "textRect": {
+        "x": 44.80000305175781,
+        "y": 160.35556030273438,
+        "w": 294.4708251953125,
+        "h": 32
+      }
+    },
+    {
+      "depth": 8,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Nenhum registro encontrado",
+      "spans": [
+        {
+          "text": "Nenhum registro encontrado",
+          "fg": "#ffffff",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 44.80000305175781,
+        "y": 192.35556030273438,
+        "w": 294.75555419921875,
+        "h": 24.177780151367188
+      },
+      "textRect": {
+        "x": 44.80000305175781,
+        "y": 192.35556030273438,
+        "w": 203.82777404785156,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 8,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "Nova Ocorrência",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 108.80000305175781,
+        "y": 272.71112060546875,
+        "w": 166.40000915527344,
+        "h": 48
+      }
+    },
+    {
+      "depth": 9,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Nova Ocorrência",
+      "spans": [
+        {
+          "text": "Nova Ocorrência",
+          "fg": "#ffffff",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 132.62222290039062,
+        "y": 284.4444274902344,
+        "w": 118.40000915527344,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 132.62222290039062,
+        "y": 284.4444274902344,
+        "w": 118.37361145019531,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 8,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "Histórico",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 108.80000305175781,
+        "y": 348.79998779296875,
+        "w": 166.40000915527344,
+        "h": 48
+      }
+    },
+    {
+      "depth": 9,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Histórico",
+      "spans": [
+        {
+          "text": "Histórico",
+          "fg": "#ffffff",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 132.62222290039062,
+        "y": 360.5333251953125,
+        "w": 118.40000915527344,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 159.2888889312744,
+        "y": 360.5333251953125,
+        "w": 64.9111099243164,
+        "h": 24.177778244018555
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "nextjs",
+      "kind": "web-app",
+      "run": [
+        "yarn start",
+        "npm start",
+        "next start",
+        "npm run start",
+        "yarn dev",
+        "next dev"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "schema": "rewrite-anything/plan@0",
+  "mode": "api",
+  "original": {
+    "dirs": [
+      "old"
+    ]
+  },
+  "port": {
+    "dir": "new"
+  },
+  "units": [
+    {
+      "id": "products",
+      "kind": "endpoint-group",
+      "covers": [
+        "GET /api/products",
+        "GET /api/products/{sku}",
+        "PATCH /api/products/{sku}/stock"
+      ],
+      "proof": {
+        "items": [
+          "products/*"
+        ]
+      },
+      "port_paths": [
+        "products.py"
+      ]
+    },
+    {
+      "id": "customers",
+      "kind": "endpoint-group",
+      "covers": [
+        "POST /api/customers",
+        "GET /api/customers",
+        "GET /api/customers/{ref}",
+        "PATCH /api/customers/{id}"
+      ],
+      "proof": {
+        "items": [
+          "customers/*"
+        ]
+      },
+      "port_paths": [
+        "customers.py"
+      ]
+    },
+    {
+      "id": "carts",
+      "kind": "endpoint-group",
+      "covers": [
+        "POST /api/carts",
+        "GET /api/carts/c{id}",
+        "POST /api/carts/c{id}/lines",
+        "DELETE /api/carts/c{id}/lines/{sku}"
+      ],
+      "depends_on": [
+        "products"
+      ],
+      "proof": {
+        "items": [
+          "carts/*"
+        ]
+      },
+      "port_paths": [
+        "carts.py"
+      ]
+    },
+    {
+      "id": "pricing",
+      "kind": "endpoint-group",
+      "covers": [
+        "GET /api/carts/c{id}/price"
+      ],
+      "depends_on": [
+        "carts"
+      ],
+      "proof": {
+        "items": [
+          "pricing/*"
+        ]
+      },
+      "port_paths": [
+        "pricing.py"
+      ]
+    },
+    {
+      "id": "orders",
+      "kind": "endpoint-group",
+      "covers": [
+        "POST /api/orders",
+        "GET /api/orders",
+        "GET /api/orders/{number}",
+        "POST /api/orders/{number}/status"
+      ],
+      "depends_on": [
+        "pricing"
+      ],
+      "proof": {
+        "items": [
+          "orders/*"
+        ]
+      },
+      "port_paths": [
+        "orders.py"
+      ]
+    },
+    {
+      "id": "reports",
+      "kind": "endpoint-group",
+      "covers": [
+        "GET /api/reports/daily",
+        "GET /api/reports/categories",
+        "GET /api/reports/orders.csv"
+      ],
+      "depends_on": [
+        "orders"
+      ],
+      "proof": {
+        "items": [
+          "reports/*"
+        ]
+      },
+      "port_paths": [
+        "reports.py"
+      ]
+    }
+  ],
+  "shared_paths": [
+    "server.py",
+    "store.py",
+    "money.py"
+  ]
+}
