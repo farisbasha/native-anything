@@ -1,0 +1,57 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "rails-to-axum",
+  "original": {
+    "repo": "https://github.com/ruby-china/ruby-china",
+    "sha": "0bad08a46d205544af189fa53d1b70a2b32a1e20"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-17T23:55:28.021Z",
+  "result": "pass",
+  "run": {
+    "id": "50177817842",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50177817842",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "b5e4114d12992c82e91aabd64859200771ea49f3"
+  },
+  "port": {
+    "sha": "b5e4114d12992c82e91aabd64859200771ea49f3",
+    "tree": "5414fd93c97d6aa700673e5ce8b8182765c20e08"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "ef4b6236c3449eadd8ea65a5981183757c1a7af77de87aaad9d9547299fe96ba",
+    "verdict": "pass",
+    "generated": "2026-12-17T23:45:29.203Z"
+  },
+  "stack": [
+    {
+      "id": "rust",
+      "version": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    {
+      "id": "axum",
+      "version": "0.8.9"
+    },
+    {
+      "id": "sqlx-postgres",
+      "version": "0.8.6"
+    },
+    {
+      "id": "tokio",
+      "version": "1.54.2"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:ef4b6236c3449eadd8ea65a5981183757c1a7af77de87aaad9d9547299fe96ba"
+  },
+  "waivers": 0
+}
