@@ -54,7 +54,9 @@ jobs:
         env:
           JUDGE_REF: ${{ inputs.judge_ref || github.sha }}
         run: |
-          bash scripts/expo-judge-pin.sh "$JUDGE_REF" "$OUT"
+          # a copy outside the repository: the checkout below replaces the script itself, and bash reads a script while it runs
+          cp scripts/expo-judge-pin.sh "$RUNNER_TEMP/expo-judge-pin.sh"
+          bash "$RUNNER_TEMP/expo-judge-pin.sh" "$JUDGE_REF" "$SAMPLE" "$OUT"
           echo "judge commit: $(node -p "require('$OUT/judge.json').judgeCommit"), run commit: ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci --ignore-scripts && npm run build
       - name: Web original (pinned commit), captured twice

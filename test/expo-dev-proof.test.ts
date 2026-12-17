@@ -87,45 +87,75 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
     assert.ok(samples.length >= 1);
   });
 
-  it('pins the judge to one commit and records it (judge.json)', () => {
+  it('pins the judge to one commit: all but the port and the sample come from it, and it says so (judge.json)', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-judge-'));
     const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim();
     const put = (f: string, t: string) => {
       fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
       fs.writeFileSync(path.join(dir, f), t);
     };
+    const P = 'packs/react-web-to-expo';
     git('init', '-q');
     git('config', 'user.email', 't@example.com');
     git('config', 'user.name', 't');
     put('src/judge.ts', 'old judge');
+    put('test/judge.test.ts', 'old test');
+    put(`${P}/snippets/rwa-rn-tree.ts`, 'walker');
     put('.github/workflows/expo-dev-proof.yml', 'wf');
-    put('packs/react-web-to-expo/examples/app/port.tsx', 'port 1');
     git('add', '-A');
     git('commit', '-qm', 'judge');
     const judge = git('rev-parse', 'HEAD');
+    // later: another lane changes src and test together, and the sample is added
     put('src/judge.ts', 'new judge');
+    put('test/judge.test.ts', 'new test that needs the new judge');
     put('src/added-later.ts', 'later');
-    put('packs/react-web-to-expo/examples/app/port.tsx', 'port 2');
+    put(`${P}/examples/app/src/rwa-rn-tree.ts`, 'walker');
+    put(`${P}/examples/app/port.tsx`, 'port');
+    put(`${P}/proof/app/flow.json`, '{"states":[]}');
+    put(
+      `${P}/proof/app/ci.json`,
+      JSON.stringify({ port: `${P}/examples/app`, flow: `${P}/proof/app/flow.json` }),
+    );
     git('add', '-A');
     git('commit', '-qm', 'later');
     const run = git('rev-parse', 'HEAD');
-    execFileSync('bash', [path.join(repo, 'scripts/expo-judge-pin.sh'), judge, path.join(dir, 'out')], {
-      cwd: dir,
-    });
+    const pin = () =>
+      execFileSync(
+        'bash',
+        [
+          path.join(repo, 'scripts/expo-judge-pin.sh'),
+          judge,
+          `${P}/proof/app/ci.json`,
+          path.join(dir, 'out'),
+        ],
+        {
+          cwd: dir,
+          encoding: 'utf8',
+          stdio: 'pipe',
+        },
+      );
+    pin();
     const rec = JSON.parse(fs.readFileSync(path.join(dir, 'out/judge.json'), 'utf8'));
     assert.equal(rec.judgeCommit, judge);
     assert.equal(rec.runCommit, run);
     assert.equal(rec.workflowSameAsJudge, true);
+    assert.equal(rec.walkerEqualsJudgeSnippet, true);
+    assert.match(rec.flowSha256, /^[0-9a-f]{64}$/);
+    const has = (f: string) => fs.existsSync(path.join(dir, f));
     assert.equal(fs.readFileSync(path.join(dir, 'src/judge.ts'), 'utf8'), 'old judge');
     assert.equal(
-      fs.existsSync(path.join(dir, 'src/added-later.ts')),
-      false,
-      'a file added after the judge commit is not judge code',
+      fs.readFileSync(path.join(dir, 'test/judge.test.ts'), 'utf8'),
+      'old test',
+      'tests are the judge commit too',
     );
-    assert.equal(
-      fs.readFileSync(path.join(dir, 'packs/react-web-to-expo/examples/app/port.tsx'), 'utf8'),
-      'port 2',
-    );
+    assert.equal(has('src/added-later.ts'), false);
+    assert.equal(fs.readFileSync(path.join(dir, `${P}/examples/app/port.tsx`), 'utf8'), 'port');
+    assert.equal(has(`${P}/proof/app/flow.json`), true);
+    // a port with another walker is refused
+    git('checkout', '-q', '--force', run);
+    put(`${P}/examples/app/src/rwa-rn-tree.ts`, 'edited walker');
+    git('commit', '-qam', 'edited walker');
+    assert.throws(pin, (e: { stdout?: string; status?: number }) => e.status === 1 && /is not the judge's/.test(e.stdout ?? ''));
   });
 
   it('pins the judge before anything is built, and uploads judge.json', () => {

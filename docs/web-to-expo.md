@@ -153,10 +153,12 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
 }
 ```
 
-`judge_ref` pins the judge: everything that decides the verdict (`src/`, `scripts/`, the build of `rwa`, the pack's SKILL, mappings,
-checklists and snippets) is checked out from that commit before anything is built, while the port and its sample file come from the run's
-own ref (`scripts/expo-judge-pin.sh`). `judge.json` in the artifact records the judge commit, the run commit and whether the workflow file
-is the same at both. A pre-registered run names its judge commit, and the run is valid only if `judge.json` shows that commit.
+`judge_ref` pins the judge: the whole tree is checked out from that commit before anything is built, and only the port folder and the
+folder of the sample file (`ci.json`, the flow) come from the run's own ref (`scripts/expo-judge-pin.sh`). The pin then checks that
+everything else equals the judge commit and that the port's `src/rwa-rn-tree.ts` is the judge's snippet byte for byte, and refuses the run
+otherwise. `judge.json` in the artifact records the judge commit, the run commit, the hashes of the in-app tree source and of the flow, and
+whether the workflow file is the same at both (it cannot replace itself while it runs). A pre-registered run names its judge commit and its
+flow hash; the run is valid only if `judge.json` shows both and the workflow is the judge's.
 
 Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
 the captures of a physical phone in one comparison. Two settings keep the two sides comparable: the emulator profile is `pixel_2` (the
