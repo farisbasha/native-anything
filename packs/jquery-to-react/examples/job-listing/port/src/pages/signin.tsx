@@ -26,22 +26,39 @@ function SignIn() {
     <>
       <PublicNav />
       <main>
+        {'\n      '}
         <div className="form-wrapper" style={{ transform: 'translate(0, 60%)' }}>
+          {'\n        '}
           <form id="signinForm" onSubmit={submit}>
-            <h3>Sign In</h3>
+            {'\n          '}
+            <h3>{'\n            Sign In\n          '}</h3>
+            {'\n          '}
             <p>
-              <label htmlFor="username">Username</label>{' '}
+              {'\n            '}
+              <label htmlFor="username">Username</label>
+              {'\n            '}
               <input className="user-input" type="text" name="username" id="username" required />
+              {'\n          '}
             </p>
+            {'\n          '}
             <p>
-              <label htmlFor="password">Password</label>{' '}
+              {'\n            '}
+              <label htmlFor="password">Password</label>
+              {'\n            '}
               <input className="user-input" type="password" name="password" id="password" required />
+              {'\n          '}
             </p>
+            {'\n          '}
             <p>
+              {'\n            '}
               <input type="submit" value="Signin" />
+              {'\n          '}
             </p>
+            {'\n        '}
           </form>
+          {'\n      '}
         </div>
+        {'\n    '}
       </main>
       <Footer />
     </>

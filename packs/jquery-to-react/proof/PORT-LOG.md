@@ -45,6 +45,13 @@ Written while preparing the pre-registration and, later, during the port. The fi
     job that `create-done` writes before it in the flow; the original's capture has that job. The catch was the missing row, not the
     defect. Every defect now replays the writing states that precede its state, in flow order, and the control row covers that path.
 
+20. Hosted preview (run 50036061205, ubuntu, judge and port at the pull request): 33 of 36. Three phone states failed by 1, 2 and 44 px:
+    `signin`, `signup`, `signin-empty-submit`, all in the anti-aliased text of the submit button, with identical boxes; the original's
+    own noise there was 0 px, and the same states were 0 px on macOS. The DOMs differed only in whitespace-only text nodes (the original
+    has them around every element, the port had them only between inline elements), `src=""` and how the transform is written.
+    Hypothesis: the whitespace nodes. Change (one): the sign-in and sign-up forms now carry the original's whitespace nodes exactly.
+    Result: see the next hosted run.
+
 ## Turned into rules
 
 - dom.12: from entries 3 and 4
