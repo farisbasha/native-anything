@@ -61,8 +61,8 @@
   },
   {
    "id": "swiftui-dark-as-recorded",
-   "original": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png",
-   "port": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png",
+   "original": "examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/original.png",
+   "port": "examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/native.png",
    "flats": [
     "#FFFFFF",
     "#F0F0F3",
@@ -136,8 +136,8 @@
   },
   {
    "id": "swiftui-dark",
-   "original": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png",
-   "port": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png",
+   "original": "examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/original.png",
+   "port": "examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/native.png",
    "flats": [
     "#000000",
     "#1A1B1E",
@@ -269,7 +269,7 @@
   },
   {
    "id": "flutter-ios-dark",
-   "original": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png",
+   "original": "examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/original.png",
    "port": "docs/trust/ink-consistency/flutter-ios-dark-settings-native.png",
    "flats": [
     "#000000",

@@ -105,13 +105,15 @@ export function decodeFlight(body: string): { value: unknown } | undefined {
     return v;
   };
   const head = root.value;
-  // a root with a build id (`b`) and a tree (`t`) but no `a` is the page payload of a redirect the action asked for (the target page rendered); the action
-  // returned nothing, and the redirect itself is the x-action-redirect header
+  // a root with no action result (`a`) that is a navigation payload is the page payload of a redirect the action asked for (the target page rendered); the action
+  // returned nothing, and the redirect itself is the x-action-redirect header. Two shapes: a build id and a tree (`b`, `t`), and
+  // Next.js 15.6's NavigationFlightResponse (`b`, flight data `f`, prerendered flag `S`; only ActionFlightResponse carries `a`).
   const result =
     head && typeof head === 'object' && !Array.isArray(head)
       ? 'a' in head
         ? walk((head as Record<string, unknown>).a)
-        : 'b' in head && 't' in head
+        : 'b' in head &&
+            ('t' in head || ('f' in head && typeof (head as Record<string, unknown>).S === 'boolean'))
           ? OMIT
           : walk(head)
       : walk(head);

@@ -1,6 +1,5 @@
 fix.01 must
 fix.02 should
-api.fix.01 should
 express/keep.01 should
 express-to-fastify/query.01 should
 express-to-fastify/query.02 should
@@ -20,4 +19,4 @@ express-to-fastify/query.15 should
 express-to-fastify/query.16 should
 express-to-fastify/query.17 should
 more: 24
-words: 629
+words: 621

@@ -98,11 +98,11 @@ for (const set of manifest.sets) {
 const LIGHT = ['#FFFFFF', '#F0F0F3', '#E0E1E6'];
 const DARK = ['#000000', '#1A1B1E', '#2E3135'];
 const lightOrig = 'examples/streakly-swiftui/trust/recorded/settings/original.png';
-const darkOrig = 'examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png';
+const darkOrig = 'examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/original.png';
 const extra = [
   ['flutter-ios-light-settings', lightOrig, 'docs/trust/ink-consistency/flutter-ios-light-settings-native.png', LIGHT],
   ['flutter-ios-dark-settings', darkOrig, 'docs/trust/ink-consistency/flutter-ios-dark-settings-native.png', DARK],
-  ['swiftui-hosted-dark-settings-dark-flats', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png', DARK],
+  ['swiftui-hosted-dark-settings-dark-flats', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/native.png', DARK],
 ];
 for (const [id, ao, bo, fl] of extra)
   rows.push({ set: 'extra', screen: id, recorded: null, ...judgeOne(readPng(path.join(root, ao)), readPng(path.join(root, bo)), { scale: 3, topPt: 62, bottomPt: 34 }, fl) });

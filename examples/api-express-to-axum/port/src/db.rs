@@ -7,8 +7,8 @@ use crate::errors::{AppError, R};
 use crate::js::{inspect, num_str};
 use chrono::{DateTime, SubsecRound, Utc};
 use serde_json::{json, Map, Value};
-use sqlx::postgres::{PgPool, PgRow};
-use sqlx::Row;
+use sqlx_postgres::{PgPool, PgRow};
+use sqlx_core::row::Row;
 
 pub type Ts = DateTime<Utc>;
 
@@ -134,7 +134,7 @@ pub const USER_COLS_NO_EMAIL: &str = r#""id", "username", "bio", "image", "passw
 
 pub async fn user_where(db: &PgPool, cols: &str, cond: &str) -> R<Option<User>> {
     let sql = format!(r#"SELECT {cols} FROM "Users" AS "User" WHERE {cond} LIMIT 1;"#);
-    match sqlx::query(&sql).fetch_optional(db).await? {
+    match sqlx_core::query::query(&sql).fetch_optional(db).await? {
         Some(r) => Ok(Some(User::from_row(&r, "")?)),
         None => Ok(None),
     }
@@ -146,14 +146,14 @@ pub async fn has_follower(db: &PgPool, user_id: i32, follower: Option<i32>) -> R
     let sql = format!(
         r#"SELECT "User"."id" FROM "Users" AS "User" INNER JOIN "Followers" AS "Followers" ON "User"."id" = "Followers"."followerId" AND "Followers"."userId" = {user_id} WHERE ((("User"."id" = {f})));"#
     );
-    Ok(sqlx::query(&sql).fetch_optional(db).await?.is_some())
+    Ok(sqlx_core::query::query(&sql).fetch_optional(db).await?.is_some())
 }
 
 pub async fn count_followers(db: &PgPool, user_id: i32) -> R<i64> {
     let sql = format!(
         r#"SELECT COUNT("User"."id") AS "count" FROM "Users" AS "User" INNER JOIN "Followers" AS "Followers" ON "User"."id" = "Followers"."followerId" AND "Followers"."userId" = {user_id};"#
     );
-    Ok(sqlx::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
+    Ok(sqlx_core::query::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
 }
 
 /// `article.hasUser(user)`: favorited by that user.
@@ -162,14 +162,14 @@ pub async fn has_favorite(db: &PgPool, article_id: i32, user: Option<i32>) -> R<
     let sql = format!(
         r#"SELECT "User"."id" FROM "Users" AS "User" INNER JOIN "Favorites" AS "Favorites" ON "User"."id" = "Favorites"."userId" AND "Favorites"."articleId" = {article_id} WHERE ((("User"."id" = {u})));"#
     );
-    Ok(sqlx::query(&sql).fetch_optional(db).await?.is_some())
+    Ok(sqlx_core::query::query(&sql).fetch_optional(db).await?.is_some())
 }
 
 pub async fn count_favorites(db: &PgPool, article_id: i32) -> R<i64> {
     let sql = format!(
         r#"SELECT COUNT("User"."id") AS "count" FROM "Users" AS "User" INNER JOIN "Favorites" AS "Favorites" ON "User"."id" = "Favorites"."userId" AND "Favorites"."articleId" = {article_id};"#
     );
-    Ok(sqlx::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
+    Ok(sqlx_core::query::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
 }
 
 /// `article.getTagList()`: no ORDER BY, so the order is the one Postgres returns for this exact query.
@@ -177,7 +177,7 @@ pub async fn tag_list(db: &PgPool, article_id: i32) -> R<Vec<String>> {
     let sql = format!(
         r#"SELECT "Tag"."name", "TagList"."articleId" AS "TagList.articleId", "TagList"."tagName" AS "TagList.tagName" FROM "Tags" AS "Tag" INNER JOIN "TagList" AS "TagList" ON "Tag"."name" = "TagList"."tagName" AND "TagList"."articleId" = {article_id};"#
     );
-    let rows = sqlx::query(&sql).fetch_all(db).await?;
+    let rows = sqlx_core::query::query(&sql).fetch_all(db).await?;
     rows.iter().map(|r| Ok(r.try_get::<String, _>("name")?)).collect()
 }
 
@@ -265,7 +265,7 @@ pub async fn article_by_slug(db: &PgPool, slug: &str, short_author: bool) -> R<O
         r#"SELECT "Article".*, {TAG_COLS}, {author} FROM (SELECT {ARTICLE_COLS} FROM "Articles" AS "Article" WHERE "Article"."slug" = {} LIMIT 1) AS "Article" {TAG_JOIN} LEFT OUTER JOIN "Users" AS "author" ON "Article"."userId" = "author"."id";"#,
         lit(slug)
     );
-    let rows = sqlx::query(&sql).fetch_all(db).await?;
+    let rows = sqlx_core::query::query(&sql).fetch_all(db).await?;
     let mut v = fold_articles(&rows)?;
     if short_author {
         // the short include has no password column: from_row left it None, which is what we want
@@ -279,7 +279,7 @@ pub async fn article_plain(db: &PgPool, slug: &str) -> R<Option<Article>> {
         r#"SELECT "id", "slug", "title", "description", "body", "createdAt", "updatedAt", "userId" FROM "Articles" AS "Article" WHERE "Article"."slug" = {} LIMIT 1;"#,
         lit(slug)
     );
-    match sqlx::query(&sql).fetch_optional(db).await? {
+    match sqlx_core::query::query(&sql).fetch_optional(db).await? {
         Some(r) => Ok(Some(Article::from_row(&r)?)),
         None => Ok(None),
     }
@@ -353,7 +353,7 @@ pub async fn list_articles(db: &PgPool, q: &ListQuery) -> R<Vec<Article>> {
             r#"SELECT {ARTICLE_COLS}{fav_cols}, {TAG_COLS}, {AUTHOR_FULL} FROM "Articles" AS "Article"{fav} {tag_join} {author_on}{wh} ORDER BY "Article"."createdAt" DESC {lim};"#
         )
     };
-    let rows = sqlx::query(&sql).fetch_all(db).await?;
+    let rows = sqlx_core::query::query(&sql).fetch_all(db).await?;
     fold_articles(&rows)
 }
 
@@ -378,7 +378,7 @@ pub async fn count_articles(db: &PgPool, q: &ListQuery) -> R<i64> {
         r#"SELECT count("Article"."id") AS "count" FROM "Articles" AS "Article" {tag_join} {author_on}{};"#,
         wh.unwrap_or_default()
     );
-    Ok(sqlx::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
+    Ok(sqlx_core::query::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
 }
 
 /// `user.countFavorites()`.
@@ -386,7 +386,7 @@ pub async fn count_user_favorites(db: &PgPool, user_id: i32) -> R<i64> {
     let sql = format!(
         r#"SELECT COUNT("Article"."id") AS "count" FROM "Articles" AS "Article" INNER JOIN "Favorites" AS "Favorites" ON "Article"."id" = "Favorites"."articleId" AND "Favorites"."userId" = {user_id};"#
     );
-    Ok(sqlx::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
+    Ok(sqlx_core::query::query(&sql).fetch_one(db).await?.try_get::<i64, _>("count")?)
 }
 
 /// Sequelize's type check for STRING and TEXT attributes on save: an array or an object is refused.

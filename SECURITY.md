@@ -52,3 +52,20 @@ Not "no network calls". Precisely:
 - API mode sends the corpus requests you configure to the old and the new backend URLs you configure, and runs
   its SMTP and HTTP sinks on `127.0.0.1`. It opens the database only through a read-only guard.
 - The CLI has no telemetry and does not contact any project server.
+
+## Dependency alerts in examples
+
+Dependabot also scans the sample applications under `examples/` and `packs/*/examples/`. They are not part of the npm
+package, but we treat each alert as work:
+
+- **Originals are frozen.** The application a proof starts from (the pinned original) is an input of the proof and is
+  never changed, so an alert on it is not fixed in place. It is noted in the pack's README, and the risk is limited to
+  the proof job, which runs without secrets.
+- **Ports are patched, then proved again.** A port is our code. We upgrade the dependency to the patched version, or
+  remove the path that pulls it in (an npm `overrides` entry, a narrower feature list). Then we run that pack's hosted
+  proof on the branch and report every state or request. If the upgrade changes the output (for example, zod 4 words its
+  validation errors differently from zod 3), a small adapter keeps the original behaviour and a unit test pins it. The
+  difference is never normalised away.
+- **The committed showcase report is updated only from a main ledger run**, and `rwa agents sync` runs in the same pull
+  request.
+- **Target: within 7 days** of the alert. An alert closes by itself after the fix merges; we never dismiss one.

@@ -1,5 +1,6 @@
 import { approvalsMode } from './loop.js';
 import { type PhaseId, phase } from './phases.js';
+import { readCoverage } from './signoff.js';
 import {
   type Context,
   deriveState,
@@ -89,7 +90,10 @@ export function nextStep(ctx: Context, opts: { unit?: string; rulesFor?: RulesFo
       rules: [],
       more: [],
     };
-    const inputs = [...(x.inputs ?? base.inputs), ...(r.note ? [r.note] : [])];
+    // the whole mode on one page (harness/modes/<mode>.md), read when needed instead of rule text in every step
+    const mode = ctx.plan?.mode;
+    const page = mode ? [`rwa rules show ${mode}   (${mode} mode: every phase on one page)`] : [];
+    const inputs = [...(x.inputs ?? base.inputs), ...page, ...(r.note ? [r.note] : [])];
     return { ...base, unit: null, ...x, inputs, rules: r.rules, more_rules: r.more } as NextStep;
   };
   // problems come first: nothing else is trustworthy until they are fixed
@@ -201,19 +205,23 @@ export function nextStep(ctx: Context, opts: { unit?: string; rulesFor?: RulesFo
         'If a side will not start or seed, fix the config or the port skeleton; never the original.',
       ],
     });
-  if (s.phase === 'signoff' || s.phase === 'done')
+  if (s.phase === 'signoff' || s.phase === 'done') {
+    const cov = s.phase === 'signoff' ? readCoverage(ctx.root).problem : undefined;
     return done({
       action:
         s.phase === 'done'
           ? 'The migration is signed off. Tell the user what the proof does not cover (HANDOVER.md).'
-          : 'Every unit is passed or blocked. Run rwa signoff: it re-runs everything from fresh captures, the held-out probes and the waiver audit, and writes the hand-over. Write the coverage statement it asks for.',
+          : `Every unit is passed or blocked. ${cov ? `First: ${cov}. Then run` : 'Run'} rwa signoff: it re-runs everything from fresh captures, the held-out probes and the waiver audit, and writes the hand-over.`,
       produce:
         s.phase === 'done'
           ? null
-          : { artifact: 'handover', schema: 'rewrite-anything/handover@0', path: `${H}/handover.json` },
+          : cov
+            ? { artifact: 'coverage statement', path: `${H}/COVERAGE.md` }
+            : { artifact: 'handover', schema: 'rewrite-anything/handover@0', path: `${H}/handover.json` },
       check: { command: 'rwa signoff', passes_when: 'gates G18 to G22 met; handover.json written' },
       if_blocked: ['A unit that cannot pass: rwa block <unit> --reason "..." and list it as an exception.'],
     });
+  }
   // unit loop
   const id = pickUnit(ctx, s.units, opts.unit) as string;
   const u = s.units[id];
@@ -262,16 +270,14 @@ export function nextStep(ctx: Context, opts: { unit?: string; rulesFor?: RulesFo
       check: prove,
       if_blocked: ifBlocked,
     });
+  // a claim matters only when several agents work at once: ask for one when someone holds a unit
+  const others = !u.claim && Object.values(s.units).some((x) => x.claim);
   return done({
     phase: 'port',
     unit,
-    inputs: [`${H}/plan.json#${id}`, `${H}/mapping.json`],
-    action: `${u.claim ? '' : `Claim the unit: rwa claim ${id}. `}Port unit ${id}${pu?.title ? ` (${pu.title})` : ''}: read the original for ${pu?.covers.join(', ')} and everything it uses, write the port under ${paths}, add a mapping row per original file, run rwa validate ${H}/mapping.json, then rwa prove ${id}.`,
-    produce: {
-      artifact: 'port code and mapping rows',
-      schema: 'rewrite-anything/mapping@0',
-      path: `${H}/mapping.json`,
-    },
+    inputs: [`${H}/plan.json#${id}`],
+    action: `${others ? `Other agents hold units: claim this one first (rwa claim ${id} --as <name>). ` : ''}Port unit ${id}${pu?.title ? ` (${pu.title})` : ''}: read the original for ${pu?.covers.join(', ')} and everything it uses, write the port under ${paths}, then rwa prove ${id}.`,
+    produce: { artifact: 'port code', path: paths },
     check: prove,
     if_blocked: ifBlocked,
   });
@@ -290,10 +296,12 @@ export function renderNext(n: NextStep): string {
   if (n.open_gates.length)
     out.push(`  open gates: ${n.open_gates.map((g) => `${g.id} ${g.title}`).join('; ')}`);
   if (n.inputs.length) out.push('', 'READ', ...n.inputs.map((i) => `  ${i}`));
-  out.push('', 'RULES FOR THIS STEP (kernel K1-K10 always apply)');
-  if (n.rules.length) for (const r of n.rules) out.push(`  ${r.id}  ${r.text.split('\n').join('\n      ')}`);
-  else out.push('  (none matched this step: rwa rules --for-step)');
-  if (n.more_rules.length) out.push(`  more: ${n.more_rules.join(', ')}   (rwa rules show <id>)`);
+  // no section when no stack, pack or local rule matched: the kernel always applies
+  if (n.rules.length || n.more_rules.length) {
+    out.push('', 'RULES FOR THIS STEP (kernel K1-K10 always apply)');
+    for (const r of n.rules) out.push(`  ${r.id}  ${r.text.split('\n').join('\n      ')}`);
+    if (n.more_rules.length) out.push(`  more: ${n.more_rules.join(', ')}   (rwa rules show <id>)`);
+  }
   if (n.produce)
     out.push(
       '',

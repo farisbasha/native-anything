@@ -21,9 +21,9 @@
     },
     {
       "id": "streakly-swiftui-hosted-dark",
-      "what": "Streakly SwiftUI, hosted macOS runner, iOS 26.5, dark appearance, ios-proof run 49833826615.",
+      "what": "Streakly SwiftUI, hosted macOS runner, iOS 26.5, dark appearance, judged with the dark config's flats (rewrite-anything.dark.config.json), ios-proof run 49987302292. All five screens pass. Replaces run 49833826615, which was judged with the light flats (displayOnly below).",
       "report": "examples/streakly-swiftui/proof-hosted/dark/proof-report.v0.json",
-      "judgeVersion": "0.4.0-alpha.2",
+      "judgeVersion": "0.4.0-alpha.6",
       "captures": {
         "original": "examples/streakly-swiftui/proof-hosted/dark/captures/{screen}/original.png",
         "native": "examples/streakly-swiftui/proof-hosted/dark/captures/{screen}/native.png"
@@ -152,6 +152,10 @@
     {
       "report": "examples/streakly-swiftui/proof-hosted/light/proof-report.v0.json",
       "reason": "Report of the hosted macOS re-run of the local Streakly SwiftUI set (its own reproduction.json compares it with that set within 0.05 ink). The full-resolution captures of that run were not kept and the workflow artifact could not be found, so it is shown as recorded and not re-judged here; the set it re-ran is checked as streakly-swiftui-local. Re-run ios-proof.yml and commit the captures to promote it to a set."
+    },
+    {
+      "report": "examples/streakly-swiftui/proof-hosted/dark-49833826615/proof-report.v0.json",
+      "reason": "Superseded and kept only as the evidence of docs/trust/ink-consistency.md: ios-proof run 49833826615 judged dark captures with the LIGHT config's flats, so its recorded 5 of 5 is wrong (with its own dark flats Settings fails at 95.51). Not re-judged here: the flats guard fails every screen of it with a config error. The dark set is streakly-swiftui-hosted-dark."
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { matchPatternError } from './replay/http.js';
 import { isBase64 } from './replay/multipart.js';
 import type { CommandSpec, FormSpec, RequestInput, SideOverride } from './types.js';
 
@@ -176,6 +177,13 @@ export function requestInput(p: P, v: unknown, at: string): RequestInput | undef
   const caps = v.captures;
   if (caps !== undefined && (!Array.isArray(caps) || caps.some((c) => !isObj(c) || !c.var || !c.from)))
     p.err(`${at}.captures`, 'must be a list of {var, from}');
+  else if (Array.isArray(caps))
+    for (const [i, c] of caps.entries()) {
+      const from = String((c as { from: unknown }).from);
+      if (!from.startsWith('match:')) continue;
+      const err = matchPatternError(from.slice(6));
+      if (err) p.err(`${at}.captures[${i}].from`, err);
+    }
   const headers = p.rec(v, 'headers', at);
   bodyRules(p, v, headers, at);
   return {

@@ -126,16 +126,31 @@ export function snapshotPort(root: string, plan: Plan): Record<string, string> {
   return out;
 }
 
-/** Port files changed since the claim that are outside the unit's port_paths and the shared paths. */
+const baselineFile = (root: string) => path.join(harnessDir(root), 'claims', '.port-baseline.json');
+
+/** The port's files when the judge was locked: what an unclaimed unit's changes are compared with. */
+export function writePortBaseline(root: string, plan: Plan): void {
+  const f = baselineFile(root);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify({ files: snapshotPort(root, plan) }));
+}
+
+/**
+ * Port files changed outside the unit's scope. With a claim (several agents): changed since the claim and outside the
+ * unit's port_paths and the shared paths. Without one (a single agent works on many units at once): changed since the
+ * judge lock and outside every unit's port_paths and the shared paths.
+ */
 export function outOfScopeChanges(root: string, plan: Plan, u: PlanUnit): string[] {
-  const f = claimFile(root, u.id);
+  const claimed = claimFile(root, u.id);
+  const f = fs.existsSync(claimed) ? claimed : baselineFile(root);
   if (!fs.existsSync(f)) return [];
   const before = (JSON.parse(fs.readFileSync(f, 'utf8')) as { files: Record<string, string> }).files;
   const now = snapshotPort(root, plan);
   const changed = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter(
     (k) => before[k] !== now[k],
   );
-  const allowed = [...unitGlobs(plan, u), ...sharedGlobs(plan)];
+  const units = f === claimed ? [u] : plan.units;
+  const allowed = [...units.flatMap((x) => unitGlobs(plan, x)), ...sharedGlobs(plan)];
   return changed.filter((k) => !matchesAny(k, allowed)).sort();
 }
 

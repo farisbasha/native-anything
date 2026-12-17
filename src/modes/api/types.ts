@@ -7,7 +7,7 @@ export const SIDES: readonly Side[] = ['old', 'new'];
 export interface Capture {
   /** Variable name, used as `{{name}}` in later requests. */
   var: string;
-  /** `body.a.b[0].c`, `header.location`, `cookie.<name>` (a Set-Cookie value) or `status`. */
+  /** `body.a.b[0].c`, `header.location`, `cookie.<name>` (a Set-Cookie value), `match:<regex>` (first group in the body text) or `status`. */
   from: string;
 }
 

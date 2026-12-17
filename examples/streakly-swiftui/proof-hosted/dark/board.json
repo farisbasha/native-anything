@@ -1,5 +1,5 @@
 {
-  "title": "Streakly: React Native to SwiftUI",
+  "title": "Streakly: React Native to SwiftUI (dark)",
   "thresholds": {
     "inkMatch": 98.5,
     "framePt": 2,
@@ -8,21 +8,21 @@
     "closeFrameShare": 0.8
   },
   "flats": [
-    "#FFFFFF",
-    "#F0F0F3",
-    "#E0E1E6"
+    "#000000",
+    "#1A1B1E",
+    "#2E3135"
   ],
-  "generated": "2026-12-16 16:13",
+  "generated": "2026-12-17 06:45",
   "screens": [
     {
       "screen": "settings",
       "route": "/settings",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 99.85,
-      "ink": 99.85,
-      "content": 99.85,
-      "raw": 99.87,
+      "firstInk": 99.57,
+      "ink": 99.57,
+      "content": 99.99,
+      "raw": 99.99,
       "largestClusterPx": 0,
       "frames": {
         "rnElements": 14,
@@ -33,8 +33,8 @@
         "textBox": 5,
         "worstDeltaPt": 0
       },
-      "referenceDay": "2026-12-16",
-      "at": "2026-12-16T16:10:20.766Z",
+      "referenceDay": "2026-12-17",
+      "at": "2026-12-17T06:40:55.290Z",
       "note": "Settings page (no fixture data)"
     },
     {
@@ -42,8 +42,8 @@
       "route": "/new",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 100,
-      "ink": 100,
+      "firstInk": 99.96,
+      "ink": 99.96,
       "content": 100,
       "raw": 100,
       "largestClusterPx": 0,
@@ -56,8 +56,8 @@
         "textBox": 5,
         "worstDeltaPt": 0
       },
-      "referenceDay": "2026-12-16",
-      "at": "2026-12-16T16:10:57.992Z",
+      "referenceDay": "2026-12-17",
+      "at": "2026-12-17T06:41:56.930Z",
       "note": "New habit form, empty"
     },
     {
@@ -65,8 +65,8 @@
       "route": "/edit/h1",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 100,
-      "ink": 100,
+      "firstInk": 99.95,
+      "ink": 99.95,
       "content": 100,
       "raw": 100,
       "largestClusterPx": 0,
@@ -79,8 +79,8 @@
         "textBox": 5,
         "worstDeltaPt": 0
       },
-      "referenceDay": "2026-12-16",
-      "at": "2026-12-16T16:12:00.656Z",
+      "referenceDay": "2026-12-17",
+      "at": "2026-12-17T06:43:03.445Z",
       "note": "Edit form prefilled with the seeded \"Drink water\" habit"
     },
     {
@@ -88,11 +88,11 @@
       "route": "/",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 99.93,
-      "ink": 99.93,
-      "content": 99.93,
-      "raw": 99.94,
-      "largestClusterPx": 120,
+      "firstInk": 99.8,
+      "ink": 99.8,
+      "content": 99.96,
+      "raw": 99.96,
+      "largestClusterPx": 113,
       "frames": {
         "rnElements": 9,
         "nativeElements": 43,
@@ -102,8 +102,8 @@
         "textBox": 2,
         "worstDeltaPt": 0
       },
-      "referenceDay": "2026-12-16",
-      "at": "2026-12-16T16:12:54.327Z",
+      "referenceDay": "2026-12-17",
+      "at": "2026-12-17T06:44:24.085Z",
       "note": "Home with 3 seeded habits (live date)"
     },
     {
@@ -111,10 +111,10 @@
       "route": "/habit/h1",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 99.98,
-      "ink": 99.98,
-      "content": 99.98,
-      "raw": 99.98,
+      "firstInk": 99.58,
+      "ink": 99.58,
+      "content": 99.95,
+      "raw": 99.96,
       "largestClusterPx": 25,
       "frames": {
         "rnElements": 41,
@@ -125,8 +125,8 @@
         "textBox": 8,
         "worstDeltaPt": 0
       },
-      "referenceDay": "2026-12-16",
-      "at": "2026-12-16T16:13:37.534Z",
+      "referenceDay": "2026-12-17",
+      "at": "2026-12-17T06:45:22.456Z",
       "note": "Habit detail with 52 days of seeded history; top of the scroll view"
     }
   ]

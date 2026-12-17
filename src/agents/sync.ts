@@ -63,7 +63,6 @@ export function buildOutputs(root: string): Out {
   );
   // the user's agent files: generated from harness/kernel.md (src/agents/kernel.ts)
   out.set('templates/agents/core.md', kernelText(root));
-  out.set('templates/agents/skills/rwa-loop/SKILL.md', loopSkill(root));
   out.set(`${PLUGIN}/skills/rwa-loop/SKILL.md`, loopSkill(root));
 
   const packBlocks: string[] = [];

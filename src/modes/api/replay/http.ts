@@ -87,3 +87,25 @@ export function cookieValue(setCookies: string[] | undefined, name: string): str
   }
   return found;
 }
+
+/**
+ * A value read from the raw body text with a regular expression (`match:<pattern>` captures): the first capture group,
+ * or the whole match when the pattern has no group. For values a page embeds in its HTML, such as a form's CSRF token.
+ */
+export function matchValue(text: string | undefined, pattern: string): string | undefined {
+  if (!text) return undefined;
+  const m = new RegExp(pattern).exec(text);
+  if (!m) return undefined;
+  return m.length > 1 ? m[1] : m[0];
+}
+
+/** Why a `match:` pattern cannot be used, or undefined when it can. */
+export function matchPatternError(pattern: string): string | undefined {
+  if (!pattern) return 'match: needs a regular expression after the colon';
+  try {
+    new RegExp(pattern);
+  } catch (e) {
+    return `match: is not a valid regular expression (${(e as Error).message})`;
+  }
+  return undefined;
+}

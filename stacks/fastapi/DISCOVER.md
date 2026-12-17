@@ -48,10 +48,4 @@ Alembic gives `alembic upgrade head` as `migrate` (`alembic.ini`, `migrations/` 
 Do: `{"question": "No seed script: may we load the data the proof creates through the API?", "blocks": "scaffold"}`.
 Don't: invent `python seed.py`.
 
-## traps.01 Record the defaults clients depend on
-- level: should
-- check: review
-
-Note `redirect_slashes`, `exception_handler`s, `response_model` and alias settings, `status_code=` on creates. LEAVING.md uses them.
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

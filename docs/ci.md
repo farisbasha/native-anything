@@ -227,6 +227,8 @@ The job uploads the board, the proof report (schema v0), the run folders and the
 
 A run is recorded in the [proof ledger](proof-ledger.md) only when it is dispatched on `main`, light, all screens, with the original built in the job, and the config and target name a pack: `examples/streakly-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose` (`expo-to-compose`) or `examples/streakly-flutter/rewrite-anything.config.json` with `to_framework=flutter` (`expo-to-flutter`), or `examples/streaks-expo/rewrite-anything.config.json` with `to_framework=react-native-expo`, `original_build`, and the pinned Streaks `source_repo` and `source_sha` (`flutter-to-expo`). The `Which pack this run is a ledger proof for` step decides; anything else is not recorded.
 
+The entry's stack is written by `scripts/android-proof-meta.mjs` and names what was measured: an Expo original's Expo and React Native versions, a Flutter pack's Flutter version, an Android Views original's views library, language and targetSdk (read from its `app/build.gradle` at the pinned commit) with the port's Compose BOM and Kotlin. Never Expo for a Views original.
+
 ## Reproducing the iOS proof on a hosted runner
 
 `.github/workflows/ios-proof.yml` (manual dispatch, also on changes to the example) builds the Streakly original (Expo
@@ -269,7 +271,4 @@ uploads the report and a `proof-meta.json` (`isolation: shared-user`) as the `io
 runs never write the ledger. The Flutter pack is recorded the same way from its own iOS config
 (`examples/streakly-flutter/rewrite-anything.ios.config.json` with `to_framework: flutter`, pack `expo-to-flutter`).
 
-**Dark mode (run 49833826615 on main, same runner; report committed in `examples/streakly-swiftui/proof-hosted/dark/`): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
-habit 99.98) after the port drew every text label through TextKit like React Native. No threshold was changed.
-
-**Correction (17 Dec):** that dark run was judged with the light theme's flat colours (the light config with `appearance: dark`; the `appearance` input changes the appearance, not the flats). With the dark flats its own dark config declares, Settings scores 95.51 % ink and fails; the other four still pass. See [trust/ink-consistency.md](trust/ink-consistency.md).
+**Dark mode (run 49987302292, same runner, the dark config `rewrite-anything.dark.config.json` with its dark flats; report committed in `examples/streakly-swiftui/proof-hosted/dark/`): 5 of 5 screens pass** (ink: settings 99.57, new 99.96, edit 99.95, today 99.80, habit 99.58), after pack rule text.11 (#349). Dispatch dark with the dark config, not the light config with `appearance: dark`: the `appearance` input changes the appearance, not the flats. The earlier dark run 49833826615 did that and its 5 of 5 was wrong (Settings 95.51 with the dark flats, see [trust/ink-consistency.md](trust/ink-consistency.md)); the judge's flats guard now fails such a run with a config error.

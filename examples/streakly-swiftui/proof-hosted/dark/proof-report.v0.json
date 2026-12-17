@@ -1,11 +1,11 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 16:13",
+  "generated": "2026-12-17 06:45",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.2"
+    "version": "0.4.0-alpha.6"
   },
-  "title": "Streakly: React Native to SwiftUI",
+  "title": "Streakly: React Native to SwiftUI (dark)",
   "mode": "app",
   "direction": {
     "from": {
@@ -75,9 +75,9 @@
       "closeFrameShare": 0.8
     },
     "flats": [
-      "#FFFFFF",
-      "#F0F0F3",
-      "#E0E1E6"
+      "#000000",
+      "#1A1B1E",
+      "#2E3135"
     ]
   },
   "results": [
@@ -86,10 +86,10 @@
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.85,
-        "firstInkMatch": 99.85,
-        "contentMatch": 99.85,
-        "rawMatch": 99.87,
+        "inkMatch": 99.57,
+        "firstInkMatch": 99.57,
+        "contentMatch": 99.99,
+        "rawMatch": 99.99,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 14,
@@ -104,15 +104,15 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-16T16:10:20.766Z"
+      "at": "2026-12-17T06:40:55.290Z"
     },
     {
       "id": "new",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 100,
-        "firstInkMatch": 100,
+        "inkMatch": 99.96,
+        "firstInkMatch": 99.96,
         "contentMatch": 100,
         "rawMatch": 100,
         "largestClusterPx": 0,
@@ -129,15 +129,15 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-16T16:10:57.992Z"
+      "at": "2026-12-17T06:41:56.930Z"
     },
     {
       "id": "edit",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 100,
-        "firstInkMatch": 100,
+        "inkMatch": 99.95,
+        "firstInkMatch": 99.95,
         "contentMatch": 100,
         "rawMatch": 100,
         "largestClusterPx": 0,
@@ -154,18 +154,18 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-16T16:12:00.656Z"
+      "at": "2026-12-17T06:43:03.445Z"
     },
     {
       "id": "today",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.93,
-        "firstInkMatch": 99.93,
-        "contentMatch": 99.93,
-        "rawMatch": 99.94,
-        "largestClusterPx": 120,
+        "inkMatch": 99.8,
+        "firstInkMatch": 99.8,
+        "contentMatch": 99.96,
+        "rawMatch": 99.96,
+        "largestClusterPx": 113,
         "frames": {
           "rnElements": 9,
           "nativeElements": 43,
@@ -179,17 +179,17 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-16T16:12:54.327Z"
+      "at": "2026-12-17T06:44:24.085Z"
     },
     {
       "id": "habit",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.98,
-        "firstInkMatch": 99.98,
-        "contentMatch": 99.98,
-        "rawMatch": 99.98,
+        "inkMatch": 99.58,
+        "firstInkMatch": 99.58,
+        "contentMatch": 99.95,
+        "rawMatch": 99.96,
         "largestClusterPx": 25,
         "frames": {
           "rnElements": 41,
@@ -204,7 +204,7 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-16T16:13:37.534Z"
+      "at": "2026-12-17T06:45:22.456Z"
     }
   ],
   "summary": {

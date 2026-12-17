@@ -19,8 +19,9 @@ rwa signoff        # every unit passed and fresh, a full re-run, then the hand-o
 ```
 
 **Rules.** Ten short kernel rules ([harness/kernel.md](https://github.com/farisbasha/rewrite-anything/blob/main/harness/kernel.md)) are always loaded: run `rwa next`, never
-edit the original, never loosen the judge, one unit at a time. Everything else (the phase card, the mode card, the
-stack playbooks and the pack for your pair) arrives with `rwa next`, only for the step at hand.
+edit the original, never loosen the judge, one unit at a time. A difference the port cannot remove goes to a person
+with `rwa waiver propose`, never into the judge config. Everything else (one page per mode, the stack playbooks and
+the pack for your pair) is reached from `rwa next`, only for the step at hand.
 
 **State.** `.rewrite-anything/` holds a hash-chained journal, the plan and the run records. The state is derived from
 them, never typed in: a unit is passed because a run record says so. A new session, or another agent, runs `rwa next`

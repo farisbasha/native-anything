@@ -53,10 +53,4 @@ runs migrations and seed; without a migrations folder the project uses `npx pris
 Do: quote `url      = env("DATABASE_URL")` (test/fixtures/detect/nextjs/prisma/schema.prisma) and add `DATABASE_URL` to `env`.
 Don't: invent a seed script; with none, add a blocking unknown.
 
-## traps.01 Record what is not a route
-- level: should
-- check: review
-
-Note server actions (`"use server"`), the `middleware.ts` matcher, `.env*` files and `trailingSlash` (see LEAVING.md).
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

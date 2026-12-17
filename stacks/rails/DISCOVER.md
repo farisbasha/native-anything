@@ -48,10 +48,4 @@ Don't: mark a route `auth: true` when `skip_before_action` removes the check for
 Do: `"reset": {"command": "bin/rails db:reset", "evidence": {"file": "db/seeds.rb", ...}}`.
 Don't: invent a seed when `db/seeds.rb` is empty; add a blocking unknown.
 
-## traps.01 Record the defaults clients depend on
-- level: should
-- check: review
-
-Note `rescue_from`, `api_only`, `protect_from_forgery`, `wrap_parameters` and JSON builders (jbuilder, serializers). LEAVING.md uses them.
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

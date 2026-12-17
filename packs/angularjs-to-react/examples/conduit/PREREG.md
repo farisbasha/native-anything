@@ -101,3 +101,57 @@ sending a signed-out visitor away, the feed fetched without the token.
 
 Not measured: scrolling, hover and focus styles, animations, deleting an article or a comment, following, the favourite toggle
 when signed in, updating settings, sign-out, the real API, other browsers.
+
+## Amendments
+
+### 17 December 2026: the same registration under the template's section names
+
+`rwa pack done` (#326) was merged after this file was registered (#329) and reads named sections ("Application" with a "Licence:"
+line, "What will be compared", "Pass criteria", "Not compared"). Nothing above is changed, and the sections below add or drop no
+state, criterion or exclusion: they repeat the registered ones under those names. Written after the first local run; its result
+(36 of 36) is not used to choose anything here.
+
+## Application
+
+- Repository: https://github.com/gothinkster/angularjs-realworld-example-app
+- Commit: 08755ca543e13cb26bc7086d0596ad58567a6f78
+- Licence: MIT, `LICENSE` at that commit (copyright 2022 Thinkster)
+- What it is: the AngularJS (1.x) implementation of the RealWorld "Conduit" application, listed by the RealWorld project
+- Size: 65 files, 7 routes (home, article, profile with 2 child states, sign-in, sign-up, settings, editor), 18 states compared
+- Candidates: none other; it was the only application considered for this first proof (see "Application" above)
+
+## What will be compared
+
+| Id | State | How it is reached | Why it matters |
+|---|---|---|---|
+| home | home | page load | global feed, tags, signed-out banner |
+| home-tag | home-tag | tap on a popular tag | tag tab added, tag feed fetched |
+| home-page-2 | home-page-2 | tap on page link 2 | page 2 fetched (offset 10), link 2 active |
+| unknown-route | unknown-route | load of `/#/no-such-page` | `otherwise('/')` lands on the home page |
+| article | article | deep link | markdown body, tags, comments, signed-out comment prompt |
+| profile | profile | deep link | child state of the profile |
+| profile-favorites | profile-favorites | deep link | second child state, its own list |
+| favorite-signed-out | favorite-signed-out | heart on the first preview, signed out | the button sends the visitor to sign-up |
+| login | login | page load | auth component, sign-in face |
+| register | register | page load | auth component, sign-up face |
+| login-invalid | login-invalid | form filled with a wrong password, submitted | the API's 422: error list, typed values kept |
+| register-invalid | register-invalid | only the e-mail typed, submitted | one error line per blank field, in the API order |
+| home-signed-in | home-signed-in | sign-in form | Your Feed (its own list, sent with the token), signed-in navigation |
+| profile-favorites-signed-in | profile-favorites-signed-in | sign in, own name in the navigation, favourites tab | own profile: settings button instead of Follow |
+| settings-filled | settings-filled | sign in, Settings, bio and password typed | form prefilled from the user, then edited |
+| editor-filled | editor-filled | sign in, New Article, three fields typed, two tags typed and added with Enter | `ng-keyup` Enter adds a tag pill and empties the field |
+| editor-invalid | editor-invalid | sign in, New Article, title typed, Publish | the API's errors for blank fields, title kept |
+| article-signed-in-comment | article-signed-in-comment | sign in, article, comment typed and posted | own article actions; new comment on top, box emptied |
+
+## Pass criteria
+
+- Every state at both viewports (36 results) passes structure at the default same-browser tolerances, replica at the original's own
+  noise floor (0 px if clean) and the console check; no waiver, no ignore rule, no hand-typed tolerance; a state that is not captured
+  fails.
+- At least ten seeded defects, behaviour ones included, each caught or missed with a reason.
+- The proof that counts is the hosted run on `main`.
+
+## Not compared
+
+Scrolling, hover and focus styles, animations, deleting an article or a comment, following, the favourite toggle when signed in,
+updating settings, sign-out, the real API, other browsers.

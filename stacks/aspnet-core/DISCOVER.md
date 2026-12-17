@@ -16,12 +16,6 @@ Use the Dockerfile `ENTRYPOINT`, else `dotnet run --project <name>.csproj`. Only
 Do: quote `"applicationUrl": "http://localhost:5080"` (test/fixtures/detect/aspnet-core/Properties/launchSettings.json) and set `ports: [5080]`.
 Don't: take the port from `launchSettings.json` when the run command is the Dockerfile's.
 
-## run.02 Record the environment name
-- level: should
-- check: review
-
-Put `ASPNETCORE_ENVIRONMENT` in `env`: `Development` turns on the developer exception page and its own appsettings.
-
 ## routes.01 List attribute routes with their tokens replaced
 - level: must
 - check: G1

@@ -10,7 +10,7 @@ from:
 to:
   framework: react
   platform: web
-  tested_versions: ["React 19", "react-router 7", "Vite 6", "headless Chrome (same build as the original)"]
+  tested_versions: ["React 19.3", "react-router 7.18 (createHashRouter, loaders)", "Vite 6.4", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural
@@ -36,4 +36,5 @@ commands:
   - run: npx rewrite-anything web compare out/desktop/angularjs out/desktop/react --flow flow.json --noise out/desktop/angularjs,out/desktop/angularjs-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  report: proof/results/first-local-run.proof-report.v0.json   # the first local run; the ledger entry comes from the hosted run on main

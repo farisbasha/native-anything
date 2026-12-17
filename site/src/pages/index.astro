@@ -119,6 +119,13 @@ const desc = 'Move an application from one stack to another with your coding age
           <div class="match empty"><p>No pack is verified in this build{data.ledgerRead ? '' : ': the proof ledger was not read'}. Every migration and its status: <a href={`${b}/migrations/`}>Pick your migration</a>.</p></div>
         )}
 
+        <section class="s" id="see">
+          <div class="intro"><h2>See it on real applications</h2><p>Captured by the proof runs, not drawn: the original next to the port. The numbers are the runs' results in the proof ledger.</p></div>
+          <div class="heroes">
+            <a href={`${b}/migrations/react-vite-to-nextjs/`}><img src={`${b}/posters/hero-web.png`} width="1280" height="640" loading="lazy" decoding="async" alt="An online tennis shop rewritten from React (Vite) to Next.js: the product page, left half from the original and right half from the port, with no visible seam." /></a>
+            <a href={`${b}/migrations/expo-to-swiftui/`}><img src={`${b}/posters/hero-mobile.png`} width="1280" height="640" loading="lazy" decoding="async" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen." /></a>
+          </div>
+        </section>
         <section class="s" id="step">
           <div class="intro">
             <h2>Your agent gets one step at a time</h2>
@@ -313,6 +320,8 @@ const desc = 'Move an application from one stack to another with your coding age
   .ann h3{margin-bottom:2px}
   .ann pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;min-width:0}
   .ann .now{background:var(--rwa-wash);margin:0 -24px;padding:20px 24px}
+  .heroes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .heroes img{width:100%;height:auto;display:block;border-radius:var(--rwa-radius-panel)}
   .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
   .steps li{border-top:4px solid var(--rwa-blue);padding-top:18px}
   .steps code{font-size:19px;display:block;margin-bottom:10px;color:var(--rwa-blue)}
@@ -370,6 +379,7 @@ const desc = 'Move an application from one stack to another with your coding age
     .ann .now{margin:0 -20px;padding:20px}
     .ann pre{font-size:14px}
     .steps{grid-template-columns:minmax(0,1fr);gap:28px}
+    .heroes{grid-template-columns:minmax(0,1fr)}
     .band{margin-top:80px;padding:56px 0}
     .tiers,.tiers tbody,.tiers tr,.tiers th,.tiers td{display:block;width:auto}
     .tiers th{border:0;padding:18px 0 4px}

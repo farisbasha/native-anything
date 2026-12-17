@@ -1,0 +1,18 @@
+{
+  "web": {
+    "repo": "https://github.com/nadeeem1/project-roadmap",
+    "sha": "dbbb5ff5a6d2c542203d7357886fbead82221fb7",
+    "install": "npm ci --ignore-scripts",
+    "build": "npx vite build",
+    "dist": "dist"
+  },
+  "flow": "packs/react-web-to-expo/proof/taskify/flow.json",
+  "port": "packs/react-web-to-expo/examples/taskify-expo",
+  "androidPackage": "dev.rewriteanything.taskify",
+  "scheme": "taskify-expo",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": {
+    "input[placeholder='Search projects...']": "Search projects...",
+    "input[placeholder='e.g., Website Redesign']": "Project Name *"
+  }
+}

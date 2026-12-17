@@ -36,6 +36,7 @@ Usage
                                                 what a server-rendered page shows before any script runs
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
       "now": "<ISO date>" (optional) sets the frozen clock; needed when a sign-in sets a cookie that expires after hours
+      "clock": "running" (optional) starts the clock at "now" and lets it run, for script animations (jQuery fadeIn, animate)
 Actions: { "tap": "<text>" } | { "click": "<css>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
   | { "keys": { "selector": "<css>", "text": "<s>" } } (real keystrokes) | { "press": "Enter", "selector": "<css>" } | { "select": { "selector": "<css>", "value": "<v>" } }
   | { "scroll": <dp from the top> } | { "blur": true }

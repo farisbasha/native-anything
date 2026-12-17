@@ -14,12 +14,6 @@ Use `scripts.start`, else the `CMD` of the project's Dockerfile. Quote the line.
 Do: `"run": {"command": "node index.js", "evidence": {"file": "rig/Dockerfile.old", "quote": "CMD [\"node\",\"index.js\"]"}}`.
 Don't: use `scripts.dev` with nodemon; it restarts on file changes during a proof.
 
-## run.02 Read the port from app.listen
-- level: should
-- check: review
-
-Search `.listen(` (and `bin/www`). `process.env.PORT || 3000` gives `ports: [3000]`, `env: ["PORT"]`.
-
 ## routes.01 List every route with its mount prefix
 - level: must
 - check: G1
@@ -52,11 +46,5 @@ Don't: mark a route `auth: true` by its name; only when the middleware is in its
 Look in scripts (`db:reset`, `migrate`, `seed`), sequelize-cli, knex, prisma and compose files. None: a blocking unknown.
 Do: `{"question": "No reset script: may we recreate the database from the migrations?", "blocks": "scaffold"}`.
 Don't: invent `npm run db:reset`.
-
-## traps.01 Record the defaults clients depend on
-- level: should
-- check: review
-
-Note body parser limits, `strict routing`, `case sensitive routing`, the error and 404 handlers (LEAVING.md uses them).
 
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

@@ -55,7 +55,7 @@ export function migrationRuleFiles(root: string, pack?: string): RuleFile[] {
     const dir = fs.existsSync(path.join(pkg, 'packs', pack)) ? 'packs' : path.join('dist', 'packs');
     files.push(...loadRuleFiles([path.join(dir, pack)], pkg));
   }
-  files.push(...loadRuleFiles(['harness/kernel.md', 'harness/phases', 'harness/modes', 'stacks'], pkg));
+  files.push(...loadRuleFiles(['harness/kernel.md', 'harness/modes', 'stacks'], pkg));
   return files;
 }
 

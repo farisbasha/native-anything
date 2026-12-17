@@ -52,11 +52,4 @@ and compose files. None: a blocking unknown.
 Do: `{"question": "No reset script: may we recreate the database from the migrations?", "blocks": "scaffold"}`.
 Don't: invent `npm run db:reset`.
 
-## traps.01 Record the platform and global pipes
-- level: should
-- check: review
-
-Note the platform (`platform-express` or `platform-fastify`), `ValidationPipe` options, global filters and
-interceptors, and `@HttpCode` on POST routes (LEAVING.md uses them).
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.
