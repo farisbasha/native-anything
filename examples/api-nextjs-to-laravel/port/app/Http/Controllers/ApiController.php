@@ -33,7 +33,9 @@ class ApiController
      */
     public function checkout(Request $request): Response
     {
-        $origin = $request->getSchemeAndHttpHost(); // as NextMiddleware: the request's own host
+        // a route handler's `new URL('/pricing', request.url)` names the server's own address (`http://localhost:3000`), not the
+        // request's host, and it is sent as it is (absolute): APP_URL holds that address
+        $origin = rtrim((string) config('app.url'), '/');
         $sessionId = $request->query('session_id');
         if (! $sessionId) {
             return Untyped::handlerRedirect($origin.'/pricing');

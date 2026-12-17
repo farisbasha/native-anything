@@ -18,9 +18,10 @@ class NextMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // `new URL('/sign-in', request.url)`: Next.js builds it from the request's own Host header (bound to all addresses, as in
-        // Docker); bound with `-H 127.0.0.1` it names `localhost` instead. The proof runs it the first way.
-        $origin = $request->getSchemeAndHttpHost();
+        // `NextResponse.redirect(new URL('/sign-in', request.url))` in middleware: the URL is on the request's own origin, and
+        // Next.js sends a redirect to the same origin as a relative path (location and body `/sign-in`). Bound with `-H 127.0.0.1`
+        // (this Mac) Next.js names `localhost` instead, another origin, and the redirect stays absolute: not how the proof runs it.
+        $origin = '';
         $protected = str_starts_with('/'.ltrim($request->path(), '/'), '/dashboard');
         $cookie = $request->cookies->get(Session::COOKIE);
         if ($protected && $cookie === null) {
