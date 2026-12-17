@@ -31,8 +31,16 @@ const opts = (flats: string[]) => ({ scale: 1, topMaskPt: 0, bottomMaskPt: 0, fl
 
 describe('flat swaps (judge option, off by default)', () => {
   it('without the option, the same 1 px card-edge shift counts in dark and not in light', () => {
-    const l = comparePngs(page(light.bg, light.card, 40, 120), page(light.bg, light.card, 40, 119), opts(light.flats));
-    const d = comparePngs(page(dark.bg, dark.card, 40, 120), page(dark.bg, dark.card, 40, 119), opts(dark.flats));
+    const l = comparePngs(
+      page(light.bg, light.card, 40, 120),
+      page(light.bg, light.card, 40, 119),
+      opts(light.flats),
+    );
+    const d = comparePngs(
+      page(dark.bg, dark.card, 40, 120),
+      page(dark.bg, dark.card, 40, 119),
+      opts(dark.flats),
+    );
     assert.equal(l.result.diffPx, 0);
     assert.equal(d.result.diffPx, 100);
   });
@@ -59,10 +67,14 @@ describe('flat swaps (judge option, off by default)', () => {
   });
 
   it('ignores flats closer than the flat tolerance and pixels that are not a flat in both captures', () => {
-    const near = comparePngs(page(light.bg, [252, 252, 252], 40, 120), page(light.bg, [252, 252, 252], 40, 119), {
-      ...opts(['#FFFFFF', '#FCFCFC']),
-      countFlatSwaps: true,
-    });
+    const near = comparePngs(
+      page(light.bg, [252, 252, 252], 40, 120),
+      page(light.bg, [252, 252, 252], 40, 119),
+      {
+        ...opts(['#FFFFFF', '#FCFCFC']),
+        countFlatSwaps: true,
+      },
+    );
     assert.equal(near.result.diffPx, 0);
   });
 });

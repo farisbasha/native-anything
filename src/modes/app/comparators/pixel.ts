@@ -173,7 +173,8 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
 function flatIndex(d: Buffer, i: number, flats: [number, number, number][], tol: number): number {
   for (let k = 0; k < flats.length; k++) {
     const [r, g, bb] = flats[k];
-    if (Math.abs(d[i] - r) <= tol && Math.abs(d[i + 1] - g) <= tol && Math.abs(d[i + 2] - bb) <= tol) return k;
+    if (Math.abs(d[i] - r) <= tol && Math.abs(d[i + 1] - g) <= tol && Math.abs(d[i + 2] - bb) <= tol)
+      return k;
   }
   return -1;
 }
