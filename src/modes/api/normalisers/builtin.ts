@@ -29,19 +29,27 @@ NORMALISERS.register({
   text: (s) => s.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<uuid>'),
 });
 
+/**
+ * A timestamp's VALUE differs between runs and is masked; its SHAPE is part of the contract and stays in the token:
+ * the digits become 9, so separator (`T` or space), precision (`.999` against none or `.999999`), `Z` against an offset
+ * and a date without a time all show. Epoch numbers keep seconds, milliseconds and a fraction apart.
+ */
+export const tsShape = (v: string): string => `<ts:${v.replace(/\d/g, '9')}>`;
+export const epochShape = (v: number): string =>
+  `<ts:epoch-${Math.abs(v) >= 1e11 ? 'ms' : 's'}${Number.isInteger(v) ? '' : '-fraction'}>`;
+
 NORMALISERS.register({
   id: 'timestamps',
   describe:
-    'ISO dates and times, epoch seconds under a time-like key; odd shapes keep their shape (<ts:9999-...>)',
+    'ISO dates and times and epoch numbers under a time-like key: the value is masked, the shape stays (<ts:9999-99-99T99:99:99.999Z>, <ts:epoch-s>)',
   defaultOn: true,
   string(v) {
-    if (TS.test(v) && v.length >= 10) return '<ts>';
-    // masked, but the shape stays visible: a client that parses the old format breaks on a different one
-    if (TS_ODD.test(v)) return `<ts:${v.replace(/\d/g, '9')}>`;
+    if ((TS.test(v) && v.length >= 10) || TS_ODD.test(v)) return tsShape(v);
     return undefined;
   },
-  number: (v, key) => (TS_KEY.test(key) && v > 1e9 ? '<ts>' : undefined),
-  text: (s) => s.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?/g, '<ts>'),
+  number: (v, key) => (TS_KEY.test(key) && v > 1e9 ? epochShape(v) : undefined),
+  text: (s) =>
+    s.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?/g, (m) => tsShape(m)),
 });
 
 NORMALISERS.register({

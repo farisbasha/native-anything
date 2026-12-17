@@ -8,8 +8,8 @@
           "username": "<user>"
         },
         "count": 3,
-        "createdAt": "<ts>",
-        "date": "<ts>",
+        "createdAt": "<ts:9999-99-99T99:99:99.999Z>",
+        "date": "<ts:9999-99-99>",
         "flag": true,
         "id": "<id>",
         "items": [
@@ -31,7 +31,7 @@
         ],
         "title": "How to train 12 dragons, said <user>",
         "token": "<jwt>",
-        "updated_at": "<ts>",
+        "updated_at": "<ts:epoch-s>",
         "uuid": "<uuid>",
         "weird": "<ts:9999-99-99T99:99:99+99.999999Z>"
       },
@@ -44,7 +44,7 @@
       7
     ],
     "text": [
-      "Hello <user>, your token <jwt> was issued <ts> for <uuid> (<slug>)",
+      "Hello <user>, your token <jwt> was issued <ts:9999-99-99T99:99:99.9+99:99> for <uuid> (<slug>)",
       "nothing to mask here"
     ]
   },
@@ -203,8 +203,8 @@
           "userId": "<id>",
           "username": "<masked>"
         },
-        "createdAt": "<ts>",
-        "date": "<ts>",
+        "createdAt": "<ts:9999-99-99T99:99:99.999Z>",
+        "date": "<ts:9999-99-99>",
         "flag": true,
         "id": "<id>",
         "items": [
@@ -224,7 +224,7 @@
         ],
         "title": "How to train 12 dragons, said <user>",
         "token": "<jwt>",
-        "updated_at": "<ts>",
+        "updated_at": "<ts:epoch-s>",
         "uuid": "<uuid>",
         "weird": "<ts:9999-99-99T99:99:99+99.999999Z>"
       },
@@ -237,7 +237,7 @@
       7
     ],
     "text": [
-      "Hello <user>, your token <jwt> was issued <ts> for <uuid> (<slug>)",
+      "Hello <user>, your token <jwt> was issued <ts:9999-99-99T99:99:99.9+99:99> for <uuid> (<slug>)",
       "nothing to mask here"
     ]
   }
