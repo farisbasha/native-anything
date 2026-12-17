@@ -196,3 +196,6 @@
 - name: "ledger-drift"
   color: "B60205"
   description: "The README, a poster or a committed report claims a status the proof ledger does not back"
+- name: "ledger-facts"
+  color: "0E8A16"
+  description: "Pull request opened by the bot: README table, posters and badge regenerated from the proof ledger"
