@@ -59,6 +59,12 @@ Chaining: explicit captures from the source collection, plus **auto-capture** of
 `chain.autoCaptureKeys` (default `id, slug, uuid, token, accessToken, access_token`) from every 2xx JSON
 response, shallowest match first.
 
+Capture sources (`captures: [{ "var": "...", "from": "..." }]` on a request): `body.a.b[0].c` (a JSON body), `header.<name>`,
+`cookie.<name>` (the value of a `Set-Cookie`), `status`, and `match:<regex>`, the first group of a regular expression run on the
+raw body text (the whole match when it has no group). `match:` is for values a server-rendered page carries in its HTML, such as a
+form's CSRF token: `{ "var": "tok", "from": "match:name=\"token\" value=\"([^\"]+)\"" }`. A captured value is masked in later
+comparisons like every other captured value.
+
 ### Generated probes
 
 From each distinct endpoint (its first request): `auth-missing`, `auth-garbage`, `auth-wrong-scheme`,
