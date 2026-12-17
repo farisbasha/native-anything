@@ -180,8 +180,21 @@ async function typeInto(tree, selector, text) {
 
 async function captureState(state) {
   adbs('logcat', '-c');
-  launch(state.start ?? '/');
-  let tree = await settle(`${state.name}:load`);
+  // A cold launch right after `pm clear` sometimes stays on the splash screen and drops the deep link: that is the launcher, not the
+  // port, so a launch that never comes up is tried once more. It is recorded in the tree (`launches`). A port that never loads still fails.
+  let tree;
+  let launches = 0;
+  for (;;) {
+    launches++;
+    launch(state.start ?? '/');
+    try {
+      tree = await settle(`${state.name}:load`, 90000);
+      break;
+    } catch (e) {
+      if (launches >= 2) throw e;
+      console.error(`${state.name}: the launch did not come up (${e.message}), launching again`);
+    }
+  }
   for (const a of state.actions ?? []) {
     if (a.tap) {
       tapText(tree, a.tap, a.nth ?? 0);
@@ -202,14 +215,14 @@ async function captureState(state) {
   const base = path.join(outDir, state.name);
   fs.writeFileSync(`${base}.png`, adb('exec-out', 'screencap', '-p'));
   tree = treeNow();
-  tree.meta = { device: SERIAL, variant, flowState: state.name };
+  tree.meta = { device: SERIAL, variant, flowState: state.name, launches };
   if (collector) {
     fs.writeFileSync(`${base}.uia.tree.json`, JSON.stringify(tree, null, 2) + '\n');
     const d = await collector.request(20000);
     const origin = calibrateOrigin(d, tree) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
     fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
     tree = rnTreeToTree(d, { ...opts, origin });
-    tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples };
+    tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples, launches };
   }
   fs.writeFileSync(`${base}.tree.json`, JSON.stringify(tree, null, 2) + '\n');
   fs.writeFileSync(`${base}.ui.xml`, dump());
