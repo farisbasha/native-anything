@@ -45,7 +45,7 @@ for (const set of loadManifest(root).sets) {
     const ne = hier('native');
     const frames = oe && ne ? compareFrames(oe, ne, T.framePt) : null;
     const w = where ? where.diffWhere({ a, b, diff, pixel, opts, original: oe, port: ne }, T) : undefined;
-    const colours = colour && oe ? colour.colourChanges(a, b, oe, opts, T.textColourDelta) : undefined;
+    const colours = colour && oe ? colour.colourChanges(a, b, oe, opts, T.textColourDelta, T.framePt) : undefined;
     const v = judge(pixel, frames, T, w, colours);
     rows.push({ set: set.id, screen, frames: frames !== null, status: v.status, reasons: v.reasons });
   }

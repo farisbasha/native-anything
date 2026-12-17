@@ -319,7 +319,14 @@ export async function parityAndroid(
     cfg.thresholds,
   );
   // labelled elements of the original whose ink is another colour in the port
-  const colours = colourChanges(a, b, ref.elements, pixelOpts, cfg.thresholds.textColourDelta);
+  const colours = colourChanges(
+    a,
+    b,
+    ref.elements,
+    pixelOpts,
+    cfg.thresholds.textColourDelta,
+    cfg.thresholds.framePt,
+  );
   const verdict = judge(pixel, frames, cfg.thresholds, where, colours);
   // a capture that shows another app is a failed run of this screen, never a verdict on the port (#462)
   const away = notInFrontReason(ref.meta.notInFront, nativeShot.notInFront);

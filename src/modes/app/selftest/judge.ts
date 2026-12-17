@@ -60,7 +60,14 @@ export function judgePair(
   });
   const frames =
     originalEls && nativeEls ? compareFrames(originalEls, nativeEls, ctx.thresholds.framePt) : null;
-  const colours = colourChanges(original, native, originalEls, pixelOpts, ctx.thresholds.textColourDelta);
+  const colours = colourChanges(
+    original,
+    native,
+    originalEls,
+    pixelOpts,
+    ctx.thresholds.textColourDelta,
+    ctx.thresholds.framePt,
+  );
   const v = judge(pixel, frames, ctx.thresholds, undefined, colours);
   const fired: Check[] = [];
   if (pixel.inkMatch < ctx.thresholds.inkMatch) fired.push('ink');

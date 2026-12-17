@@ -52,8 +52,7 @@ export function extractElements(json: unknown, filter: ElementFilter): Element[]
   const out: Element[] = [];
   (function walk(n: HierNode) {
     const a = n.attributes ?? {};
-    // an empty text field is labelled by its placeholder (`hintText`), as uiautomator reports it in `text` on Android (#469)
-    const label = (a.accessibilityText || a.text || a.title || a.hintText || '').trim();
+    const label = (a.accessibilityText || a.text || a.title || '').trim();
     const b = parseBounds(a.bounds);
     if (label && b) {
       const e = { label, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1] };

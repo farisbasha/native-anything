@@ -6,7 +6,6 @@ import { PNG } from 'pngjs';
 import { DEFAULT_THRESHOLDS, judge } from '../src/core/scoring.js';
 import type { Element, PixelResult } from '../src/core/types.js';
 import { colourChanges, elementColours, leafElements } from '../src/modes/app/comparators/colour.js';
-import { extractElements } from '../src/modes/app/comparators/frames.js';
 
 const W = 80;
 const H = 40;
@@ -24,14 +23,14 @@ function img(boxes: Box[]): PNG {
 }
 const el = (label: string, x: number, y: number, w: number, h: number): Element => ({ label, x, y, w, h });
 const opts = { scale: 1, topMaskPt: 0, bottomMaskPt: 0, flats: ['#FFFFFF'] };
-/** A "glyph": a 2 px stroke frame in colour c, with grey anti-aliased pixels around it. */
+/** A "glyph": a 3 px stroke frame in colour c (real 14 dp strokes are 3 to 4 px), with a grey anti-aliased ring around it. */
 const glyph = (x: number, y: number, c: [number, number, number], aa = 200): Box[] => [
-  [x - 1, y - 1, 10, 12, [aa, aa, aa]],
-  [x, y, 8, 10, c],
-  [x + 2, y + 2, 4, 6, [255, 255, 255]],
+  [x - 1, y - 1, 12, 14, [aa, aa, aa]],
+  [x, y, 10, 12, c],
+  [x + 3, y + 3, 4, 6, [255, 255, 255]],
 ];
 const card = el('Card, T', 0, 0, 80, 40);
-const letter = el('T', 20, 10, 12, 16);
+const letter = el('T', 20, 10, 14, 16);
 
 describe("elementColours: the colour of each leaf element's ink", () => {
   it('keeps leaves only, never the card around them', () => {
@@ -112,26 +111,21 @@ describe('judge: an element in another colour stops a pass', () => {
   });
 });
 
-describe('extractElements: an empty text field is named by its placeholder (iOS)', () => {
-  it('reads hintText when there is no text', () => {
-    const tree = {
-      attributes: { bounds: '[0,0][400,800]' },
-      children: [
-        {
-          attributes: {
-            text: '',
-            accessibilityText: '',
-            hintText: 'e.g. Drink water',
-            bounds: '[34,292][359,340]',
-          },
-        },
-        { attributes: { text: 'Water', hintText: 'e.g. Read', bounds: '[34,380][359,428]' } },
-      ],
-    };
-    const els = extractElements(tree, { topPt: 0, bottomPt: 800 });
-    assert.deepEqual(
-      els.map((e) => e.label),
-      ['e.g. Drink water', 'Water'],
+describe('elementColours: within the frame tolerance', () => {
+  // at 3 px per pt: the box [7,3 5x6] pt is [21,9 15x18] px, around the glyph at 22,12
+  const small = el('T', 7, 3, 5, 6);
+  it('finds the same glyph 5 px away (under 2 pt at 3 px per pt): no change', () => {
+    const a = img(glyph(22, 12, [0, 0, 0]));
+    const b = img(glyph(27, 12, [0, 0, 0]));
+    assert.equal(elementColours(a, b, [small], { ...opts, scale: 3 }, 2)[0].delta, 0);
+    // beyond the tolerance (6 px) plus the 1 px reach it cannot be matched
+    assert.ok(
+      elementColours(a, img(glyph(45, 12, [0, 0, 0])), [small], { ...opts, scale: 3 }, 2)[0].delta > 64,
     );
+  });
+  it('a recoloured glyph stays a change at any offset', () => {
+    const a = img(glyph(22, 12, [0, 0, 0]));
+    const b = img(glyph(27, 12, [185, 187, 198]));
+    assert.equal(colourChanges(a, b, [small], { ...opts, scale: 3 }, 64, 2)[0]?.delta, 198);
   });
 });

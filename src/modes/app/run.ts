@@ -280,7 +280,14 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
     cfg.thresholds,
   );
   // labelled elements of the original whose ink is another colour in the port
-  const colours = colourChanges(a, b, ref.elements, pixelOpts, cfg.thresholds.textColourDelta);
+  const colours = colourChanges(
+    a,
+    b,
+    ref.elements,
+    pixelOpts,
+    cfg.thresholds.textColourDelta,
+    cfg.thresholds.framePt,
+  );
   const verdict = judge(pixel, frames, cfg.thresholds, where, colours);
   const record: RunRecord = {
     screen: screen.name,

@@ -18,12 +18,20 @@ const args = process.argv.slice(2);
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const rows = [];
 
-function elementsOf(dir, png, geo) {
+/** The original's elements: its element list, its hierarchy, or (older artifacts) the `rn=[...]` boxes of a frames.txt. */
+function elementsOf(dir, png, geo, framesTxt) {
   const list = path.join(dir, 'original-elements.json');
   if (fs.existsSync(list)) return read(list);
   const hier = path.join(dir, 'original-hierarchy.json');
-  if (!fs.existsSync(hier)) return null;
-  return extractElements(read(hier), { topPt: geo.top, bottomPt: png.height / geo.scale - geo.bottom });
+  if (fs.existsSync(hier))
+    return extractElements(read(hier), { topPt: geo.top, bottomPt: png.height / geo.scale - geo.bottom });
+  if (!framesTxt || !fs.existsSync(framesTxt)) return null;
+  const els = [];
+  for (const line of fs.readFileSync(framesTxt, 'utf8').split('\n')) {
+    const m = /^ {2}(?:ok|box|OFF|MISS) +(?:d=\S+)? +(.*?) +rn=\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/.exec(line);
+    if (m) els.push({ label: m[1].trim(), x: +m[2], y: +m[3], w: +m[4], h: +m[5] });
+  }
+  return els.length ? els : null;
 }
 
 function measure(kind, name, aFile, bFile, els, geo, flats, verdict = '') {
@@ -64,12 +72,12 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--artifact') {
     const art = path.resolve(args[i + 1]);
     const geo = geoAt(i);
-    const tag = path.basename(path.dirname(art));
+    const tag = path.basename(art).startsWith('cs-') || path.basename(art).startsWith('r5') ? path.basename(art) : path.basename(path.dirname(art));
     for (const s of fs.readdirSync(path.join(art, 'runs'))) {
       const d = path.join(art, 'runs', s, '0001');
       const rec = read(path.join(d, 'result.json'));
       const a = path.join(d, 'original.png');
-      measure('clean', `${tag} ${s}`, a, path.join(d, 'native.png'), elementsOf(path.join(art, 'ref', s), readPng(a), geo), geo, rec.pixel.flats, rec.status);
+      measure('clean', `${tag} ${s}`, a, path.join(d, 'native.png'), elementsOf(path.join(art, 'ref', s), readPng(a), geo, path.join(d, 'frames.txt')), geo, rec.pixel.flats, rec.status);
     }
     const dd = path.join(art, 'defects');
     for (const id of fs.existsSync(dd) ? fs.readdirSync(dd).sort() : []) {
