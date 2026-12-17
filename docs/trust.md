@@ -61,6 +61,11 @@ Earlier real defects of the Streakly port flagged: 6 of 6.
 Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-subtle`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
 <!-- trust:summary:end -->
 
+Reported only, not gating: with the placeholder elements of empty iOS text fields kept in the fixture (#511), the same
+self-test catches **83 of 123** planted defects (67.5 %), false alarms unchanged
+([selftest-placeholders.md](trust/selftest-placeholders.md)). The gating number above leaves them out so it stays
+comparable over time; #514 tracks raising the placeholder-inclusive rate above 70 %, after which they join the gating set.
+
 ![Trust card](trust/trust-card.svg)
 
 <!-- trust:table:start -->

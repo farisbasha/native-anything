@@ -15,8 +15,6 @@ import { judgePair, type PairContext } from './judge.js';
  *   recorded/<screen>/{original.png, native.png, original-hierarchy.json, native-hierarchy.json, result.json}
  *   defects/<name>/{native.png, [native-hierarchy.json], result.json}   real earlier defective ports
  */
-const noPlaceholders = (els: Element[]) => els.filter((e) => !e.placeholder);
-
 export interface FixtureMeta {
   scale: number;
   statusBarPt: number;
@@ -61,8 +59,13 @@ const dirs = (d: string) =>
         .sort()
     : [];
 
-export function loadFixture(dir: string): Fixture {
+/**
+ * `placeholders`: keep the elements named by an empty field's placeholder (iOS `hintText`). Off for the gating self-test,
+ * whose mutation targets predate them; on for the reported-only placeholder line (docs/trust/selftest-placeholders.md).
+ */
+export function loadFixture(dir: string, opts: { placeholders?: boolean } = {}): Fixture {
   const root = path.resolve(dir);
+  const noPlaceholders = (els: Element[]) => (opts.placeholders ? els : els.filter((e) => !e.placeholder));
   const meta = readJson(path.join(root, 'fixture.json')) as FixtureMeta;
   const ctx: PairContext = {
     scale: meta.scale,
