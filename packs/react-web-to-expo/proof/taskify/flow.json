@@ -1,0 +1,130 @@
+{
+  "states": [
+    {
+      "name": "dashboard"
+    },
+    {
+      "name": "dashboard-scrolled",
+      "actions": [
+        {
+          "scroll": 540
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "actions": [
+        {
+          "tap": "Open sidebar"
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "start": "/projects"
+    },
+    {
+      "name": "projects-no-match",
+      "start": "/projects",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[placeholder='Search projects...']",
+            "text": "zzz"
+          }
+        },
+        {
+          "blur": true
+        }
+      ]
+    },
+    {
+      "name": "project-form-invalid",
+      "start": "/projects",
+      "actions": [
+        {
+          "tap": "New Project"
+        },
+        {
+          "tap": "Create Project"
+        },
+        {
+          "blur": true
+        }
+      ]
+    },
+    {
+      "name": "project-created",
+      "start": "/projects",
+      "actions": [
+        {
+          "tap": "New Project"
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='e.g., Website Redesign']",
+            "text": "Harbour rota"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "tap": "Create Project"
+        },
+        {
+          "wait": 5000
+        }
+      ]
+    },
+    {
+      "name": "project-detail",
+      "start": "/projects/proj-1"
+    },
+    {
+      "name": "tasks",
+      "start": "/tasks"
+    },
+    {
+      "name": "tasks-scrolled",
+      "start": "/tasks",
+      "actions": [
+        {
+          "scroll": 830
+        }
+      ]
+    },
+    {
+      "name": "task-form-invalid",
+      "start": "/tasks",
+      "actions": [
+        {
+          "tap": "Create new"
+        },
+        {
+          "tap": "Create Task"
+        },
+        {
+          "blur": true
+        }
+      ]
+    },
+    {
+      "name": "analytics",
+      "start": "/analytics"
+    },
+    {
+      "name": "settings",
+      "start": "/settings"
+    },
+    {
+      "name": "reset-confirm",
+      "start": "/settings",
+      "actions": [
+        {
+          "tap": "Reset"
+        }
+      ]
+    }
+  ]
+}
