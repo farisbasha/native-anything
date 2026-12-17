@@ -65,9 +65,20 @@ Undoing **only those two shared segments** in the port:
 | Flutter light | 102 | 3 | 99 | 100 |
 
 So the defect costs 4.18 points in Flutter dark, 4.05 in SwiftUI dark (dark flats), 0.29 in SwiftUI light and 0.13 in
-Flutter light. The rest of SwiftUI light's loss (602 counted pixels, 508 of them above y 1070) is **not** this defect.
-It is other glyph-edge differences in the upper half; that split comes from the measurement, and their cause is not
-diagnosed here. <!-- YELLOW -->
+Flutter light (`node scripts/trust/ink-consistency.mjs` reproduces these numbers from committed files).
+
+The rest of SwiftUI light's loss (602 counted pixels, 508 of them above y 1070) is **not** this defect:
+
+- The SwiftUI chevron glyph is 3 px lower than the original's: rows 1006–1033 against 1003–1030, in light and dark; the
+  Flutter chevron matches. Cause: see the layout section.
+- The remaining differences are glyph edges in the Appearance card and the Reminders text (y 200–900, left half). They
+  were already in the recorded run. A per-row offset search removes 677 of the 835 counted pixels, leaving 158, so most
+  of them are 1 px vertical glyph placements, not shape differences. This pair is the 12 Dec local build of the port.
+
+The "about 2,630 differing pixels" that a 1 px shift of the Flutter port removes in both modes are a different count: they
+include the pixels that pixelmatch marks as anti-aliasing (yellow), which are never counted. 2,666 (light) and 2,820 (dark)
+of those sit below the shift. That is why the same shift removes about 2,600 differing pixels in light but only 99
+counted ones.
 
 ### The other steps of the judge
 
@@ -189,68 +200,85 @@ itself. Every planted trial on Settings becomes "caught", and the two new benign
 Re-judge of every committed capture set and the two Flutter iOS pairs ([`flat-swap-rejudge.json`](flat-swap-rejudge.json);
 pixel checks only: ink, cluster and surface). The last three rows are the workflow-artifact pairs, which are not committed.
 
-| Set | Screen | Declared flats cover (orig / port) | Guard (A) | Current judge | `countFlatSwaps` (B) |
+| Set | Screen | Declared flats cover (orig / port) | Guard (A) | Current judge | `countFlatSwaps` (B): added px (in row runs of 20+ px), ink, verdict |
 |---|---|---|---|---|---|
-| streakly-swiftui-local | settings | 97.2 / 97.2 % | ok | 98.94 pass | +6781 px, 90.31 fail **flip** |
-| streakly-swiftui-local | new | 92.7 / 92.7 % | ok | 99.83 pass | +665 px, 99.49 pass |
-| streakly-swiftui-local | edit | 92.8 / 92.8 % | ok | 99.82 pass | +678 px, 99.48 pass |
-| streakly-swiftui-local | today | 93.1 / 93.1 % | ok | 98.93 pass | +610 px, 98.61 pass |
-| streakly-swiftui-local | habit | 89.4 / 89.4 % | ok | 99.67 pass | +770 px, 99.4 pass |
-| streakly-swiftui-hosted-dark | settings | 1 / 1 % | fires | 99.85 pass | +282 px, 99.84 pass |
-| streakly-swiftui-hosted-dark | new | 0.2 / 0.2 % | fires | 100 pass | +112 px, 99.99 pass |
-| streakly-swiftui-hosted-dark | edit | 0.3 / 0.3 % | fires | 100 pass | +132 px, 99.99 pass |
-| streakly-swiftui-hosted-dark | today | 1.6 / 1.6 % | fires | 99.93 pass | +53 px, 99.92 pass |
-| streakly-swiftui-hosted-dark | habit | 0.8 / 0.8 % | fires | 99.98 pass | +250 px, 99.97 pass |
-| streakly-compose-a22 | settings | 97.3 / 97.3 % | ok | 99.49 pass | +3066 px, 94.72 fail **flip** |
-| streakly-compose-a22 | new | 92.4 / 92.4 % | ok | 98.64 pass | +7327 px, 94.74 fail **flip** |
-| streakly-compose-a22 | edit | 92.4 / 92.4 % | ok | 98.87 pass | +7327 px, 94.93 fail **flip** |
-| streakly-compose-a22 | today | 93.9 / 93.9 % | ok | 99.95 pass | +562 px, 99.57 pass |
-| streakly-compose-a22 | habit | 89.7 / 89.7 % | ok | 99.8 pass | +1073 px, 99.37 pass |
-| streakly-compose-emulator | settings | 97.6 / 97.5 % | ok | 99.46 pass | +1886 px, 96.41 fail **flip** |
-| streakly-compose-emulator | new | 93.5 / 93.5 % | ok | 99.96 pass | +7170 px, 95.63 fail **flip** |
-| streakly-compose-emulator | edit | 93.5 / 93.5 % | ok | 99.93 pass | +7170 px, 95.57 fail **flip** |
-| streakly-compose-emulator | today | 94.7 / 94.7 % | ok | 99.78 pass | +1109 px, 98.94 pass |
-| streakly-compose-emulator | habit | 87.9 / 87.8 % | ok | 99.81 pass | +1194 px, 99.42 pass |
-| streakly-flutter-emulator | settings | 97.6 / 97.6 % | ok | 97.4 fail | +999 px, 95.87 fail |
-| streakly-flutter-emulator | new | 93.5 / 93.5 % | ok | 99.62 pass | +5150 px, 96.53 fail **flip** |
-| streakly-flutter-emulator | edit | 93.5 / 93.6 % | ok | 99.33 pass | +5106 px, 96.26 fail **flip** |
-| streakly-flutter-emulator | today | 94.7 / 94.8 % | ok | 99.08 pass | +1417 px, 98.04 fail **flip** |
-| streakly-flutter-emulator | habit | 87.9 / 87.9 % | ok | 99.17 pass | +1760 px, 98.6 pass |
-| driftnote-swiftui-hosted-light | notes | 93.7 / 93.9 % | ok | 99.9 pass | +14672 px, 91.24 fail **flip** |
-| driftnote-swiftui-hosted-light | search | 94.3 / 94.2 % | ok | 99.79 pass | +1689 px, 98.71 pass |
-| driftnote-swiftui-hosted-light | sync | 79.5 / 79.5 % | ok | 99.96 pass | +396 px, 99.89 pass |
-| driftnote-swiftui-hosted-light | settings | 95.3 / 95.3 % | ok | 99.98 pass | +64 px, 99.93 pass |
-| driftnote-swiftui-hosted-light | editor | 98.2 / 98.2 % | ok | 99.18 pass | +56 px, 99.06 pass |
-| driftnote-swiftui-hosted-light | history | 84 / 84 % | ok | 99.08 pass | +717 px, 98.91 pass |
-| driftnote-swiftui-hosted-light | trash | 98.1 / 98 % | ok | 99.44 pass | +478 px, 98.55 pass |
-| driftnote-compose-emulator | notes | 92.6 / 92.8 % | ok | 99.49 pass | +11228 px, 93.63 fail **flip** |
-| driftnote-compose-emulator | search | 93.8 / 93.9 % | ok | 99.35 pass | +12242 px, 91.66 fail **flip** |
-| driftnote-compose-emulator | sync | 81.3 / 81.4 % | ok | 99.6 pass | +2730 px, 99.01 pass |
-| driftnote-compose-emulator | settings | 95.9 / 95.9 % | ok | 99.38 pass | +11216 px, 88.92 fail **flip** |
-| driftnote-compose-emulator | editor | 98.1 / 98.4 % | ok | 99.74 pass | +348 px, 99 pass |
-| driftnote-compose-emulator | history | 84.4 / 84.7 % | ok | 99.51 pass | +6477 px, 97.87 fail **flip** |
-| driftnote-compose-emulator | trash | 97.8 / 98 % | ok | 99.97 pass | +1362 px, 97.57 fail **flip** |
-| extra (not committed) | flutter-ios-light-settings | 97.2 / 97.2 % | ok | 99.87 pass | +6249 px, 91.71 fail **flip** |
-| extra (not committed) | flutter-ios-dark-settings | 96.8 / 96.8 % | ok | 95.81 fail | +2235 px, 93.23 fail |
-| extra (not committed) | swiftui-hosted-dark-settings-darkflats | 96.8 / 96.8 % | ok | 95.51 fail | +2426 px, 92.73 fail |
+| streakly-swiftui-local | settings | 97.2 / 97.2 % | ok | 98.94 pass | +6735 (5558), 90.37 fail **flip** |
+| streakly-swiftui-local | new | 92.7 / 92.7 % | ok | 99.83 pass | +654 (0), 99.5 pass |
+| streakly-swiftui-local | edit | 92.8 / 92.8 % | ok | 99.82 pass | +667 (0), 99.48 pass |
+| streakly-swiftui-local | today | 93.1 / 93.1 % | ok | 98.93 pass | +607 (0), 98.61 pass |
+| streakly-swiftui-local | habit | 89.4 / 89.4 % | ok | 99.67 pass | +768 (40), 99.4 pass |
+| streakly-swiftui-hosted-dark | settings | 1 / 1 % | fires | 99.85 pass | +282 (0), 99.84 pass |
+| streakly-swiftui-hosted-dark | new | 0.2 / 0.2 % | fires | 100 pass | +112 (0), 99.99 pass |
+| streakly-swiftui-hosted-dark | edit | 0.3 / 0.3 % | fires | 100 pass | +132 (23), 99.99 pass |
+| streakly-swiftui-hosted-dark | today | 1.6 / 1.6 % | fires | 99.93 pass | +53 (0), 99.92 pass |
+| streakly-swiftui-hosted-dark | habit | 0.8 / 0.8 % | fires | 99.98 pass | +250 (0), 99.97 pass |
+| streakly-compose-a22 | settings | 97.3 / 97.3 % | ok | 99.49 pass | +3011 (2544), 94.81 fail **flip** |
+| streakly-compose-a22 | new | 92.4 / 92.4 % | ok | 98.64 pass | +7279 (1683), 94.76 fail **flip** |
+| streakly-compose-a22 | edit | 92.4 / 92.4 % | ok | 98.87 pass | +7279 (1683), 94.96 fail **flip** |
+| streakly-compose-a22 | today | 93.9 / 93.9 % | ok | 99.95 pass | +510 (0), 99.6 pass |
+| streakly-compose-a22 | habit | 89.7 / 89.7 % | ok | 99.8 pass | +1015 (519), 99.39 pass |
+| streakly-compose-emulator | settings | 97.6 / 97.5 % | ok | 99.46 pass | +1826 (1668), 96.5 fail **flip** |
+| streakly-compose-emulator | new | 93.5 / 93.5 % | ok | 99.96 pass | +7114 (1128), 95.66 fail **flip** |
+| streakly-compose-emulator | edit | 93.5 / 93.5 % | ok | 99.93 pass | +7114 (1128), 95.61 fail **flip** |
+| streakly-compose-emulator | today | 94.7 / 94.7 % | ok | 99.78 pass | +1071 (599), 98.97 pass |
+| streakly-compose-emulator | habit | 87.9 / 87.8 % | ok | 99.81 pass | +1130 (864), 99.44 pass |
+| streakly-flutter-emulator | settings | 97.6 / 97.6 % | ok | 97.4 fail | +945 (0), 95.95 fail |
+| streakly-flutter-emulator | new | 93.5 / 93.5 % | ok | 99.62 pass | +4893 (0), 96.69 fail **flip** |
+| streakly-flutter-emulator | edit | 93.5 / 93.6 % | ok | 99.33 pass | +4880 (0), 96.4 fail **flip** |
+| streakly-flutter-emulator | today | 94.7 / 94.8 % | ok | 99.08 pass | +1397 (0), 98.05 fail **flip** |
+| streakly-flutter-emulator | habit | 87.9 / 87.9 % | ok | 99.17 pass | +1749 (0), 98.6 pass |
+| driftnote-swiftui-hosted-light | notes | 93.7 / 93.9 % | ok | 99.9 pass | +516 (0), 99.59 pass |
+| driftnote-swiftui-hosted-light | search | 94.3 / 94.2 % | ok | 99.79 pass | +927 (0), 99.2 pass |
+| driftnote-swiftui-hosted-light | sync | 79.5 / 79.5 % | ok | 99.96 pass | +188 (0), 99.93 pass |
+| driftnote-swiftui-hosted-light | settings | 95.3 / 95.3 % | ok | 99.98 pass | +0 (0), 99.98 pass |
+| driftnote-swiftui-hosted-light | editor | 98.2 / 98.2 % | ok | 99.18 pass | +10 (0), 99.15 pass |
+| driftnote-swiftui-hosted-light | history | 84 / 84 % | ok | 99.08 pass | +302 (0), 99.01 pass |
+| driftnote-swiftui-hosted-light | trash | 98.1 / 98 % | ok | 99.44 pass | +222 (0), 99.03 pass |
+| driftnote-compose-emulator | notes | 92.6 / 92.8 % | ok | 99.49 pass | +3167 (1208), 97.83 fail **flip** |
+| driftnote-compose-emulator | search | 93.8 / 93.9 % | ok | 99.35 pass | +4659 (3166), 96.42 fail **flip** |
+| driftnote-compose-emulator | sync | 81.3 / 81.4 % | ok | 99.6 pass | +2306 (1816), 99.1 pass |
+| driftnote-compose-emulator | settings | 95.9 / 95.9 % | ok | 99.38 pass | +4044 (2869), 95.61 fail **flip** |
+| driftnote-compose-emulator | editor | 98.1 / 98.4 % | ok | 99.74 pass | +348 (0), 99 pass |
+| driftnote-compose-emulator | history | 84.4 / 84.7 % | ok | 99.51 pass | +5004 (3837), 98.24 fail **flip** |
+| driftnote-compose-emulator | trash | 97.8 / 98 % | ok | 99.97 pass | +1144 (940), 97.96 fail **flip** |
+| not a set (see above) | flutter-ios-light-settings | 97.2 / 97.2 % | ok | 99.87 pass | +6228 (5587), 91.74 fail **flip** |
+| not a set (see above) | flutter-ios-dark-settings | 96.8 / 96.8 % | ok | 95.81 fail | +2235 (1950), 93.23 fail |
+| not a set (see above) | swiftui-hosted-dark-settings-dark-flats | 96.8 / 96.8 % | ok | 95.51 fail | +2426 (1950), 92.73 fail |
 
-**Result of the re-judge.** Of the 39 committed screens, Fix B would flip **16 from pass to fail**:
+**Result of the re-judge.** Of the 39 committed screens, Fix B would flip **15 from pass to fail**, and none from fail
+to pass:
 
 - the SwiftUI light Settings (the defect above);
 - 6 of the 10 Streakly Compose screens (A22 and emulator Settings, New and Edit);
 - 3 Flutter emulator screens (New, Edit, Today);
-- Driftnote SwiftUI Notes;
 - 5 of 7 Driftnote Compose screens.
 
-It adds up to 14,672 counted pixels on a screen. Most of these are 1 px surface-edge placements at the Android emulator's
-2.625x scale and on SwiftUI. In light mode they were below pixelmatch's line, exactly like the Streakly card edge, so the
-same blindness hides them all. It flips no fail to pass, and the Flutter iOS light Settings goes from 99.87 pass to
-91.71 fail. **Fix B is consistent but not adoptable as it stands.** It would demote `expo-to-swiftui` and every Compose
-set at once, and the selftest's clean fixture would fail. It stays a research option, off by default
-(`RWA_SELFTEST_FLAT_SWAPS=1 rwa selftest`; `node scripts/trust/flat-swap-rejudge.mjs`). A version that only counts
-long runs of swapped pixels would need a new, calibrated number: that is an RFC, not this note.
+The Flutter iOS light Settings goes from 99.87 pass to 91.74 fail.
 
-Fix A is clean: it fires on the five mis-configured hosted-dark screens and on nothing else.
+What the added pixels are (column "in row runs of 20+ px": swapped pixels that form a horizontal run at least 20 px
+long, that is a moved surface edge):
+
+- **SwiftUI light Settings:** 5,558 of 6,735 are in long runs. That is the card-edge defect.
+- **Streakly Compose:** 1,128–2,544 of 1,826–7,279 are in long runs. On New and Edit most added pixels are short runs:
+  the 2.625x rasteriser's edges of glyphs and fields.
+- **Flutter emulator:** none are in long runs. These are glyph-stem pixel flips between two flats (`#F0F0F3` and
+  `#E0E1E6`), the anti-aliasing residual of `aa-tolerance.md` and not a surface. So Fix B does more than count moved
+  surfaces: it also bypasses pixelmatch's anti-aliasing excuse for glyph pixels that happen to land on a flat colour.
+- **Driftnote Compose:** 940–3,837 per screen are in long runs: 1 px surface placements at 2.625x.
+
+**Correction (17 Dec):** an earlier version of this table had 16 flips and up to 14,672 added pixels on a screen. That
+version counted two *close* flats (`#F8FAFC` and `#FFFFFF`, 7/5/3 levels apart) as a swap when a pixel moved by 1 level
+across the border of their tolerance boxes. The option now also needs the two pixels to differ by more than the
+tolerance. Driftnote SwiftUI Notes went from +14,672 to +516 and no longer flips.
+
+**Fix B is consistent but not adoptable as it stands.** It would demote `expo-to-swiftui` and most Compose sets at once,
+its selftest fixture would fail, and it reaches glyph pixels as well as surfaces. It stays a research option, off by
+default (`RWA_SELFTEST_FLAT_SWAPS=1 rwa selftest`; `node scripts/trust/flat-swap-rejudge.mjs`). Counting only long runs
+of swapped pixels would target the surface case. It needs a new, calibrated run length, which makes it an RFC, not this
+note.
+
+Fix A is clean: it fires on the five mis-configured hosted-dark screens and on nothing else. Its spec must skip
+`flats: 'auto'` (the colours come from the captures) and an empty list (no flat colour is excluded).
 
 ### Adoption rule
 
