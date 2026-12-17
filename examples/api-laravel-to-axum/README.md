@@ -29,6 +29,13 @@ of the original running locally on PHP 8.1. The input and validator (`port/src/i
 `port/src/errors.rs`), the data layer (`port/src/db.rs`, `port/src/handlers.rs`) and the listeners
 (`port/src/effects.rs`) each follow the original. The first local run was 455 of 455; the port log says what that took.
 
+## Can the proof fail? Seeded defects
+
+Sixteen planted Rust porting mistakes, one at a time (hosted run 50100200630): all 16 caught, including two missing
+policy checks, a hard delete of a soft-deleted comment, a missing mail, an extra mail, a mail on every follow, a
+webhook without its slug, `favorited` and `following` shown to anonymous readers, and a weaker bcrypt cost. Table:
+[packs/laravel-to-axum/proof/DEFECTS.md](../../packs/laravel-to-axum/proof/DEFECTS.md).
+
 ## Reproduce
 
 In CI: Actions tab, workflow "API proof (hosted)", `pair` = `laravel-to-axum`; planted defects: "API seeded defects
