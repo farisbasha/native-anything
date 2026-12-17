@@ -1,6 +1,6 @@
 # Proof
 
-**Experimental. No ledger run.**
+**Experimental. No ledger run.** Reports: [proof-report.v0.json](proof-report.v0.json) (light), [proof-report.dark.v0.json](proof-report.dark.v0.json); notes: [PREREG.md](PREREG.md), [PORT-LOG.md](PORT-LOG.md), [DEFECTS.md](DEFECTS.md).
 
 > **The earlier 15 of 16 does not count.** It came from a first version of the port that was a static visual replica: no behaviour,
 > geometry tuned to one device, and accessibility frames placed at coordinates read from the original's captures. That is copying the
@@ -100,7 +100,9 @@ ink (99.16 %) leaves no diff cluster in that region. The rule is not changed aft
 
 ## Not covered
 
-Scrolling below the first viewport, swipe to delete, drag to reorder, the snackbar, the time picker, the snooze spinner's open list,
-notifications and alarms, rotation, font scale, the app's 11 translations, an `AlertDialog` (the application has none), a physical phone,
-and any device other than this emulator profile. The list after an edit is saved (edit-date 04) is not judged: the original itself
-lands in two states there (amendment 4).
+- scrolling below the first viewport, swipe to delete, drag to reorder, the snackbar
+- the time picker, the snooze spinner's open list, notifications and alarms
+- rotation, font scale, the application's 11 translations
+- an `AlertDialog` (the application has none)
+- a physical phone, and any device other than this emulator profile
+- the list after an edit is saved (edit-date 04): not judged, because the original itself lands in two states there (amendment 4)
