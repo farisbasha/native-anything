@@ -158,8 +158,8 @@ function Widgets({ currentTerm }: { currentTerm?: number }) {
                         </a>
                       ) : (
                         <span className="wp-block-latest-comments__comment-author">{c.author}</span>
-                      )}{' '}
-                      on{' '}
+                      )}
+                      {' on '}
                       <a className="wp-block-latest-comments__comment-link" href={url(`${p.path}#comment-${c.id}`)} dangerouslySetInnerHTML={{ __html: p.title }} />
                     </footer>
                   </article>
@@ -294,7 +294,7 @@ export function Single({ post, page }: { post: Post; page: number }) {
               <PostedOn post={post} />
               {!author?.description && author && (
                 <span className="byline">
-                  By{' '}
+                  {'By '}
                   <a href={url(author.path)} rel="author">
                     {author.displayName}
                   </a>
@@ -310,7 +310,7 @@ export function Single({ post, page }: { post: Post; page: number }) {
               <h2 className="author-title">By {author.displayName}</h2>
               <p className="author-description"> {author.description}</p>
               <a className="author-link" href={url(author.path)} rel="author">
-                View all of {author.displayName}&apos;s posts.
+                {`View all of ${author.displayName}'s posts.`}
               </a>
             </div>
           </div>
@@ -381,7 +381,7 @@ function Comments({ post }: { post: Post }) {
       return (
         <li key={c.id} id={`comment-${c.id}`} className={cls.join(' ')}>
           <div className="comment-body">
-            Pingback:{' '}
+            {'Pingback: '}
             {c.authorUrl ? (
               <a href={c.authorUrl} className="url" rel="ugc external nofollow" dangerouslySetInnerHTML={{ __html: c.author }} />
             ) : (
@@ -409,7 +409,7 @@ function Comments({ post }: { post: Post }) {
             <div className="comment-metadata">
               <a href={url(`${post.path}#comment-${c.id}`)}>
                 <time dateTime={iso(c.date)}>
-                  {fmtDate(c.date)} at {fmtTime(c.date)}
+                  {`${fmtDate(c.date)} at ${fmtTime(c.date)}`}
                 </time>
               </a>
             </div>
@@ -453,7 +453,8 @@ export function ArchiveHeader({ listing }: { listing: Listing }) {
     } else
       title = (
         <>
-          {t.taxonomy === 'category' ? 'Category' : 'Tag'}: <span>{t.name}</span>
+          {t.taxonomy === 'category' ? 'Category: ' : 'Tag: '}
+          <span>{t.name}</span>
         </>
       );
     description = t.description;
@@ -496,7 +497,7 @@ export function SearchHeader({ q, found }: { q: string; found: number }) {
         </h1>
       </header>
       <div className="search-result-count default-max-width">
-        We found {found} {found === 1 ? 'result' : 'results'} for your search.
+        {`We found ${found} ${found === 1 ? 'result' : 'results'} for your search.`}
       </div>
     </>
   );
@@ -552,14 +553,14 @@ export function Pagination({ paged, total, base, query = '' }: { paged: number; 
     if (n === paged) {
       items.push(
         <span key={n} aria-current="page" className="page-numbers current">
-          Page {n}
+          {`Page ${n}`}
         </span>,
       );
       dots = true;
     } else if (n === 1 || n === total || Math.abs(n - paged) <= 0) {
       items.push(
         <a key={n} className="page-numbers" href={href(n)}>
-          Page {n}
+          {`Page ${n}`}
         </a>,
       );
       dots = true;

@@ -176,6 +176,8 @@ case "${1:-}" in
     # feeds: one fresh process per published post (see wp-export.php)
     for id in $(wp post list --post_type=post,page --post_status=publish --field=ID --format=ids); do
       wp eval-file /work/wp-export.php /work/content.json feeds "$id"
+      # and once more after a post with blocks, which changes a classic post's paragraphs (see wp-export.php)
+      wp eval-file /work/wp-export.php /work/content.json feeds "$id" after-blocks
     done
     rm -f "$dest/wp-export.php"
     # the content of each post as WordPress serves it on the post's own page (see the comment in the script)

@@ -2,7 +2,9 @@
 # Rig contract for `rwa prove api` (docs/api-proofs.md). Commands:
 #   fetch                 nothing to clone: the original's inputs are fetched and hash-checked by site.sh build (pins.env)
 #   build-old             build the WordPress original into $RIG_DIR/site (pinned images, theme, importer and content)
-#   build-new [port-dir]  prepare the port (export of a fresh original, the pinned theme and WordPress files) and build its image
+#   build-new [port-dir]  prepare the port (export of a fresh original, the pinned theme and WordPress files) and build its image;
+#                         the prepared files are kept in $RIG_DIR/prepared and reused by later builds (a seeded defect changes code only)
+#   restart new           replace the running port by the image just built
 #   up                    start both sides: WordPress at 127.0.0.1:18110, the port at 127.0.0.1:18111 (host network)
 #   reset old|new         nothing to reset (every request is a GET); waits until the side answers
 #   logs <dir>            side-old.log and side-new.log
@@ -32,7 +34,17 @@ case "${1:-}" in
   build-old) [ -f "$RIG_DIR/site/db.sql" ] || "$SITE/site.sh" build "$RIG_DIR/site" ;;
   build-new)
     port_dir=$(cd "${2:-$SITE/port}" && pwd)
-    "$SITE/prepare-port.sh" "$port_dir"
+    if [ -d "$RIG_DIR/prepared/content" ]; then
+      rm -rf "$port_dir/content" "$port_dir/public/wp-content" "$port_dir/public/wp-includes"
+      mkdir -p "$port_dir/public"
+      cp -R "$RIG_DIR/prepared/content" "$port_dir/content"
+      cp -R "$RIG_DIR/prepared/wp-content" "$RIG_DIR/prepared/wp-includes" "$port_dir/public/"
+    else
+      "$SITE/prepare-port.sh" "$port_dir" ${PREPARED_SITE:-}
+      mkdir -p "$RIG_DIR/prepared"
+      cp -R "$port_dir/content" "$RIG_DIR/prepared/content"
+      cp -R "$port_dir/public/wp-content" "$port_dir/public/wp-includes" "$RIG_DIR/prepared/"
+    fi
     docker build -q -t "$NEW_IMAGE" --build-arg "NODE_IMAGE=$NODE_IMAGE" --build-arg "SITE_URL=$ORIGIN" ${DOCKER_BUILD_FLAGS:-} \
       -f "$HERE/Dockerfile.new" "$port_dir" >/dev/null
     ;;
@@ -43,6 +55,12 @@ case "${1:-}" in
     wait_ready old && wait_ready new
     ;;
   reset) wait_ready "${2:?old|new}" ;;
+  restart)
+    [ "${2:-}" = new ] || { echo "restart new only" >&2; exit 2; }
+    docker rm -f "$NEW_NAME" >/dev/null 2>&1 || true
+    docker run -d --name "$NEW_NAME" --network host -e PORT=18111 "$NEW_IMAGE" >/dev/null
+    wait_ready new
+    ;;
   logs)
     mkdir -p "${2:?dir}"
     docker logs rwa-wp-web > "$2/side-old.log" 2>&1 || true

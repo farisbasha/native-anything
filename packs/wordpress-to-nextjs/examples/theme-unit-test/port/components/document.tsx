@@ -79,6 +79,13 @@ export function Document({ route, children }: { route: Route; children?: React.R
           <SiteFooter frontPage={front} currentTerm={route.kind === 'list' && route.listing.kind === 'term' ? route.listing.term.id : undefined} />
         </div>
         <script dangerouslySetInnerHTML={{ __html: "document.body.classList.remove('no-js');" }} />
+        {/* the theme's submenu toggles call twentytwentyoneExpandSubMenu() from an onclick attribute, which React does not write */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.querySelectorAll('[data-onclick]').forEach(function(b){b.addEventListener('click',function(){twentytwentyoneExpandSubMenu(b);});});",
+          }}
+        />
         <script id="twenty-twenty-one-responsive-embeds-script-js" src={`${ORIGIN}/wp-content/themes/twentytwentyone/assets/js/responsive-embeds.js?ver=2.9`} />
       </body>
     </html>

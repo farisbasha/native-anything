@@ -137,8 +137,19 @@ function rwa_first_blocks( $post ) {
 }
 
 /** What the RSS 2 feed shows for a post: content:encoded (the_content_feed) and description (the_excerpt_rss). */
+/**
+ * Blocks that write what the request is (an archive's title, a term's description): rendered alone, a post is a single
+ * view and they write nothing. In a feed text they leave a marker with their attributes, for the new application to fill
+ * in per feed: <!--rwa:core/query-title {"type":"archive"}-->.
+ */
+function rwa_request_block_marker( $content, $block ) {
+	return '<!--rwa:' . $block['blockName'] . ' ' . wp_json_encode( (object) $block['attrs'] ) . '-->';
+}
+
 function rwa_render_feed( $post ) {
 	global $wp_query, $more;
+	add_filter( 'render_block_core/query-title', 'rwa_request_block_marker', 99, 2 );
+	add_filter( 'render_block_core/term-description', 'rwa_request_block_marker', 99, 2 );
 	$q        = new WP_Query( array( 'p' => $post->ID, 'post_type' => $post->post_type, 'post_status' => $post->post_status ) );
 	$wp_query = $q; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	$q->is_feed = true;
@@ -156,6 +167,8 @@ function rwa_render_feed( $post ) {
 		$out['categories'] = ob_get_clean();
 	}
 	wp_reset_postdata();
+	remove_filter( 'render_block_core/query-title', 'rwa_request_block_marker', 99 );
+	remove_filter( 'render_block_core/term-description', 'rwa_request_block_marker', 99 );
 	return $out;
 }
 
@@ -178,11 +191,29 @@ function rwa_excerpt( $post ) {
 if ( $rwa_feeds_pass ) {
 	// one post per process (the post id follows the word feeds): every counter of a request (image loading, wp_unique_id(), the
 	// Search block, galleries) starts afresh, so the new application can number them per feed
-	$rwa_only = isset( $args[2] ) ? (int) $args[2] : 0;
-	$rwa_done = json_decode( file_get_contents( $rwa_out ), true );
+	$rwa_only  = isset( $args[2] ) ? (int) $args[2] : 0;
+	$rwa_after = isset( $args[3] ) && 'after-blocks' === $args[3];
+	$rwa_done  = json_decode( file_get_contents( $rwa_out ), true );
+	if ( $rwa_after ) {
+		// The order of the_content's filters changes for the rest of a request once a post with blocks went through it:
+		// do_blocks() takes wpautop() off and _restore_wpautop_hook() puts it back at the same priority, now after
+		// shortcode_unautop(), so a shortcode alone in a paragraph keeps its <p> in every later classic post of a feed.
+		// One block first, then the post: the text a classic post has after a post with blocks.
+		apply_filters( 'the_content', "<!-- wp:paragraph -->\n<p>.</p>\n<!-- /wp:paragraph -->" );
+	}
 	foreach ( $rwa_done['posts'] as $i => $rwa_p ) {
-		if ( 'publish' === $rwa_p['status'] && ( ! $rwa_only || $rwa_only === (int) $rwa_p['id'] ) ) {
-			$rwa_done['posts'][ $i ]['feed'] = rwa_render_feed( get_post( $rwa_p['id'] ) );
+		if ( 'publish' !== $rwa_p['status'] || ( $rwa_only && $rwa_only !== (int) $rwa_p['id'] ) ) {
+			continue;
+		}
+		$rwa_post = get_post( $rwa_p['id'] );
+		if ( ! $rwa_after ) {
+			$rwa_done['posts'][ $i ]['feed'] = rwa_render_feed( $rwa_post );
+		} elseif ( ! has_blocks( $rwa_post->post_content ) && ! post_password_required( $rwa_post ) ) {
+			$rwa_feed = rwa_render_feed( $rwa_post );
+			// kept only where it differs from the text of the post rendered first
+			if ( isset( $rwa_done['posts'][ $i ]['feed']['content'] ) && $rwa_feed['content'] !== $rwa_done['posts'][ $i ]['feed']['content'] ) {
+				$rwa_done['posts'][ $i ]['feed']['contentAfterBlocks'] = $rwa_feed['content'];
+			}
 		}
 	}
 	file_put_contents( $rwa_out, wp_json_encode( $rwa_done, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );

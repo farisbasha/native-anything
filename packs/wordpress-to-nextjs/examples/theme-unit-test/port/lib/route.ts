@@ -31,12 +31,12 @@ const FEEDS = new Set(['rss2', 'rss', 'rdf', 'atom']);
 const lowerPct = (s: string) => s.replace(/%[0-9A-F]{2}/gi, (m) => m.toLowerCase());
 
 /** The posts a listing shows, in WordPress's order. */
-export function listOf(l: Listing): Post[] {
+export function listOf(l: Listing, feed = false): Post[] {
   if (l.kind === 'home') return homeOrder();
   if (l.kind === 'term') return postsOfTerm(l.term);
   if (l.kind === 'author') return postsOfAuthor(l.author);
   if (l.kind === 'date') return postsOfDate(l.y, l.m, l.d);
-  return searchPosts(l.q);
+  return searchPosts(l.q, feed);
 }
 
 /** The blog index in date order; pagination counts this list. */
@@ -64,9 +64,10 @@ const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 /**
  * WordPress's search (WP_Query::parse_search, parse_search_order) over published posts and pages, for a visitor: the terms of the
  * query (quoted phrases kept, stopwords and single letters dropped) must each be in the stored title, excerpt or content;
- * password-protected posts are left out; ordered by relevance, then by date, newest first.
+ * password-protected posts are left out; ordered by relevance, then by date, newest first. A search feed has no relevance
+ * order: by date only (measured: /search/lorem/feed/rss2/ lists the page "Lorem Ipsum" last).
  */
-export function searchPosts(q: string): Post[] {
+export function searchPosts(q: string, feed = false): Post[] {
   const s = q.replace(/[\r\n]/g, '');
   const byDate = (a: Post, b: Post) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id);
   // an empty search has no search clause: every published post and page, by date (measured: 77 results for /?s=)
@@ -94,7 +95,7 @@ export function searchPosts(q: string): Post[] {
     }
     return has(x.title, terms[0]) ? 0 : 1;
   };
-  return hits.sort((a, b) => rank(a) - rank(b) || byDate(a, b));
+  return hits.sort((a, b) => (feed ? 0 : rank(a) - rank(b)) || byDate(a, b));
 }
 
 /** Resolves an address. `raw` is the path as requested (percent-encoding kept), `q` its query string without "?". */

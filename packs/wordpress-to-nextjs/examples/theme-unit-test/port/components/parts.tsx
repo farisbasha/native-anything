@@ -66,7 +66,13 @@ export function Menu({ location, current }: { location: 'primary' | 'footer'; cu
     cls.push(`menu-item-${it.id}`);
     return (
       <li key={it.id} id={`menu-item-${it.id}`} className={cls.join(' ')}>
-        <a href={it.url} title={it.attrTitle || undefined} target={it.target || undefined} rel={it.xfn || undefined}>
+        <a
+          href={it.url}
+          title={it.attrTitle || undefined}
+          target={it.target || undefined}
+          rel={it.xfn || undefined}
+          aria-current={cls.includes('current-menu-item') ? 'page' : undefined}
+        >
           {location === 'footer' ? <span>{it.title}</span> : it.title}
         </a>
         {kids.length > 0 && depth === 0 && (
@@ -161,7 +167,7 @@ export function PostThumbnail({ post, singular, first, lazyAfter }: { post: Post
 export function PostedOn({ post }: { post: Post }) {
   return (
     <span className="posted-on">
-      Published{' '}
+      {'Published '}
       <time className="entry-date published updated" dateTime={iso(post.date)}>
         {fmtDate(post.date)}
       </time>
@@ -179,7 +185,7 @@ export function Taxonomies({ post }: { post: Post }) {
     <div className="post-taxonomies">
       {cats.length > 0 && (
         <span className="cat-links">
-          Categorized as{' '}
+          {'Categorized as '}
           {cats.sort(byName as never).map((t, i) => (
             <Fragment key={t?.id}>
               {i > 0 && ', '}
@@ -192,7 +198,7 @@ export function Taxonomies({ post }: { post: Post }) {
       )}
       {tags.length > 0 && (
         <span className="tags-links">
-          Tagged{' '}
+          {'Tagged '}
           {tags.sort(byName as never).map((t, i) => (
             <Fragment key={t?.id}>
               {i > 0 && ', '}

@@ -1,7 +1,7 @@
 // Feeds (RSS 2, RSS 0.92, RDF, Atom; posts and comments), the core sitemaps and robots.txt, byte for byte as WordPress writes
 // them: a port of wp-includes/feed-*.php and wp-includes/sitemaps/. The whitespace follows the PHP templates (PHP drops the one
 // newline after "?>"). GPL-2.0-or-later, see LICENSE.
-import { rfc822 } from '../components/dates';
+import { fmtDate, monthName, rfc822 } from '../components/dates';
 import type { Comment, Post } from './content';
 import { ORIGIN, site } from './content';
 import { listingName } from './head';
@@ -11,8 +11,16 @@ import { index } from './site';
 const RSS_PER = () => Number(site().site.options.posts_per_rss ?? 10);
 const xml = (type: string) => ({ 'Content-Type': `${type}; charset=UTF-8` });
 const decl = '<?xml version="1.0" encoding="UTF-8"?>';
-/** ent2ncr + esc_html of the_title_rss for a text WordPress already texturized. */
-const titleRss = (html: string) => stripTags(html);
+/** the_title_rss: strip_tags, ent2ncr, then esc_html (no double encoding) of a title WordPress already texturized. */
+const titleRss = (html: string) => escTitle(ent2ncr(stripTags(html)));
+/** esc_html(): no double encoding of entities, quotes encoded. */
+const escTitle = (s: string) =>
+  s
+    .replace(/&(?!#\d+;|#x[0-9a-f]+;|[a-z][a-z0-9]*;)/gi, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 const stripTags = (s: string) => s.replace(/<[^>]*>/g, '');
 const isoZ = (gmt: string) => `${gmt.replace(' ', 'T')}Z`;
 const NAMED: Record<string, string> = { raquo: '&#187;', laquo: '&#171;', hellip: '&#8230;', nbsp: '&#160;', ndash: '&#8211;', mdash: '&#8212;', rsquo: '&#8217;', lsquo: '&#8216;', rdquo: '&#8221;', ldquo: '&#8220;' };
@@ -38,14 +46,189 @@ const buildDate = (dates: string[]) => dates.slice().sort().reverse()[0] ?? newe
 const commentsBuildDate = (list: Comment[], post?: Post) =>
   [...list.map((c) => c.dateGmt), post ? post.modifiedGmt : newestPost()].sort().reverse()[0];
 
-function postItemRss2(p: Post): string {
+
+// ---- one feed is one WordPress request: what counts per request is counted again here, over the items in feed order.
+/** Counter families of a request, as they appear in the exported text of a post rendered alone (each starts at 1 there). */
+const FAMILIES: { re: RegExp; family: string }[] = [
+  // wp_unique_id(): one counter for every prefix (wp-includes/blocks/{navigation,archives,gallery,search,accordion-item,playlist}.php)
+  { re: /(\b(?:modal|wp-block-archives|wp-block-gallery|wp-block-search__input|accordion-item|playlist)-)(\d+)\b/g, family: 'unique-id' },
+  { re: /(\bis-style-[a-z0-9-]+?--)(\d+)\b/g, family: 'unique-id' },
+  { re: /(\bwp-duotone-(?:[0-9a-f]{6}-)+)(\d+)\b/g, family: 'unique-id' }, // a custom duotone filter (WP_Duotone, wp_unique_id()) // block style variation instances (wp_unique_id() too)
+  { re: /(\bwp-block-categories-)(\d+)\b/g, family: 'categories' }, // the Categories block's own static counter
+  { re: /((?<![\w-])gallery-)(\d+)(?=['"-])/g, family: 'gallery' }, // the [gallery] shortcode's instance counter
+  { re: /(\baudio-\d+-)(\d+)/g, family: 'audio' }, // the [audio] shortcode's instance counter
+];
+/** WordPress's loading optimisation of the_content() images, per request (wp_get_loading_optimization_attributes()). */
+function loadingPass(html: string, state: { count: number; high: boolean }): string {
+  // wp_filter_content_tags() decides once per distinct tag and replaces every copy of it (str_replace)
+  const done = new Map<string, string>();
+  return html.replace(/<(img|iframe)\b([^>]*)>/g, (tag, name: string, rest: string) => {
+    // the attributes WordPress added in the export's request come first: drop them and decide again for this request
+    let attrs = rest.replace(/^ (?:loading="lazy" |fetchpriority="high" )(?=decoding=|[a-z])/, ' ').replace(/ sizes="auto, /, ' sizes="');
+    const key = `${name}${attrs}`;
+    const seen = done.get(key);
+    if (seen !== undefined) return seen;
+    const w = Number(/\swidth="(\d+)"/.exec(attrs)?.[1] ?? NaN);
+    const h = Number(/\sheight="(\d+)"/.exec(attrs)?.[1] ?? NaN);
+    const fixed = Number.isNaN(w) || Number.isNaN(h) || /\sloading=/.test(attrs) || /\sfetchpriority=/.test(attrs);
+    if (!fixed && state.count < 3) {
+      if (state.high && name === 'img' && w * h >= 50000) {
+        attrs = ` fetchpriority="high"${attrs}`;
+        state.high = false;
+      }
+    } else if (!fixed) attrs = ` loading="lazy"${attrs}`;
+    if (!fixed) state.count++;
+    // wp_img_tag_add_auto_sizes(): "auto, " starts the sizes of a lazy image only
+    if (name === 'img' && / loading="lazy"/.test(attrs)) attrs = attrs.replace(/ sizes="/, ' sizes="auto, ');
+    const out = `<${name}${attrs}>`;
+    done.set(key, out);
+    return out;
+  });
+}
+/** The feed text of each post as it appears in this feed: counters continued from the items before it. */
+/** What a feed request knows that a post rendered alone did not: its address, its queried object and its search words. */
+export interface FeedRequest {
+  target: string;
+  queriedId: number;
+  search?: string;
+  listing?: Listing;
+}
+let request: FeedRequest = { target: '/feed/', queriedId: 0 };
+/** Parts of the exported text that WordPress writes from the request: the Query Loop pagination links (add_query_arg() on
+ * the request address for next/previous, the request's query string added to the numbers), the Search block's value
+ * (get_search_query()) and the Page List's current page (get_queried_object_id()). */
+/** get_the_archive_title() of a listing ('' when the request is no archive). */
+function archiveTitle(l: Listing | undefined): string {
+  if (!l) return '';
+  if (l.kind === 'term') {
+    const t = l.term;
+    if (t.taxonomy === 'post_format') {
+      const names: Record<string, string> = { aside: 'Asides', gallery: 'Galleries', image: 'Images', video: 'Videos', quote: 'Quotes', link: 'Links', status: 'Statuses', audio: 'Audio', chat: 'Chats' };
+      return names[t.slug.replace('post-format-', '')] ?? t.name;
+    }
+    return `${t.taxonomy === 'category' ? 'Category' : 'Tag'}: <span>${t.name}</span>`;
+  }
+  if (l.kind === 'author') return `Author: <span>${l.author.displayName}</span>`;
+  if (l.kind === 'date') {
+    const { y, m, d } = l;
+    if (d) return `Day: <span>${fmtDate(`${y}-${m}-${d}`)}</span>`;
+    if (m) return `Month: <span>${monthName(y, m)}</span>`;
+    return `Year: <span>${y}</span>`;
+  }
+  return '';
+}
+/** wp-includes/blocks/query-title.php and term-description.php for this feed's request. */
+function requestBlock(name: string, attrs: Record<string, unknown>): string {
+  const l = request.listing;
+  const align = typeof attrs.textAlign === 'string' ? `has-text-align-${attrs.textAlign}` : '';
+  const cls = (base: string, extra: string) => [base, extra, typeof attrs.className === 'string' ? attrs.className : ''].filter(Boolean).join(' ');
+  if (name === 'core/query-title') {
+    const type = attrs.type;
+    const isArchive = !!l && l.kind !== 'home' && l.kind !== 'search';
+    const isSearch = l?.kind === 'search';
+    if (!type || (type === 'archive' && !isArchive) || (type === 'search' && !isSearch) || type === 'post-type') return '';
+    let title = isArchive ? archiveTitle(l) : '';
+    if (l?.kind === 'search') title = attrs.showSearchTerm ? `Search results for: &#8220;${escTitle(l.q)}&#8221;` : 'Search results';
+    const level = Number(attrs.level ?? 1);
+    const tag = level === 0 ? 'p' : `h${level}`;
+    return `<${tag} class="${cls('wp-block-query-title', align)}">${title}</${tag}>`;
+  }
+  if (name === 'core/term-description') {
+    if (l?.kind !== 'term' || !l.term.description) return '';
+    return `<div class="${cls('wp-block-term-description', align)}"><p>${l.term.description}</p>\n</div>`;
+  }
+  return '';
+}
+/** PHP's urlencode(): everything but letters, digits and -_. encoded, a space as +. */
+const phpUrlencode = (x: string) =>
+  encodeURIComponent(x).replace(/[!'()*~]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+');
+/** The export renders a post as a single view; a feed is not one, and the Post Navigation Link block writes nothing there
+ * (wp-includes/blocks/post-navigation-link.php: is_singular()). */
+const notSingular = (html: string) => html.replace(/<div class="post-navigation-link-(?:next|previous) wp-block-post-navigation-link">[\s\S]*?<\/div>/g, '');
+function perRequest(html: string): string {
+  const [path, query = ''] = request.target.split(/\?(.*)/s);
+  const amp = query.replace(/&/g, '&#038;');
+  let t = html
+    .replace(/href="\?(query-\d+-page=\d+)"( class="wp-block-query-pagination-(?:next|previous)")/g, (_m, qp: string, cls: string) =>
+      `href="${path}?${query ? `${amp}&#038;` : ''}${qp}"${cls}`,
+    )
+    .replace(/(class="page-numbers" href="\?query-\d+-page=\d+)"/g, (_m, a: string) => `${a}${query ? `&#038;${amp}` : ''}"`);
+  // blocks that write what the request is, left as markers by the export (wp-export.php rwa_request_block_marker)
+  t = t.replace(/<!--rwa:(core\/[a-z-]+) (\{.*?\})-->/g, (_m, name: string, json: string) => requestBlock(name, JSON.parse(json)));
+  // wp_list_categories() on a category archive: the queried category is current, its parents are marked (Walker_Category)
+  const cur = request.listing?.kind === 'term' && request.listing.term.taxonomy === 'category' ? request.listing.term : undefined;
+  if (cur) {
+    const ix = index();
+    t = t.replace(/<li class="cat-item cat-item-(\d+)"><a /g, (m, n: string) => {
+      const id = Number(n);
+      const c: string[] = [];
+      if (id === cur.id) c.push('current-cat');
+      else if (cur.parent === id) c.push('current-cat-parent');
+      for (let q = cur.parent; q; q = ix.termsById.get(q)?.parent ?? 0) if (q === id) { c.push('current-cat-ancestor'); break; }
+      if (!c.length) return m;
+      return `<li class="cat-item cat-item-${id} ${c.join(' ')}"><a ${id === cur.id ? 'aria-current="page" ' : ''}`;
+    });
+  }
+  // the Login/out block sends the visitor back to the address asked for
+  t = t.replace(/(wp-block-loginout"><a href="[^"]*?\/wp-login\.php\?redirect_to=)[^"&]*/g, (_m, a: string) => `${a}${phpUrlencode(ORIGIN + request.target)}`);
+  if (request.search !== undefined)
+    t = t.replace(/(<input class="wp-block-search__input"[^>]*? value=")("[^>]*>)/g, (_m, a: string, b: string) => `${a}${escTitle(request.search as string)}${b}`);
+  if (request.queriedId) {
+    const ix = index();
+    const active = ix.byId.get(request.queriedId);
+    const ancestors: number[] = [];
+    if (active?.type === 'page') for (let q = active.parent; q; q = ix.byId.get(q)?.parent ?? 0) ancestors.push(q);
+    t = t.replace(
+      /(class="wp-block-pages-list__item)([^"]*"[^>]*><a class="wp-block-pages-list__item__link[^"]*" href=")([^"]*)"/g,
+      (m, a: string, mid: string, href: string) => {
+        const page = ix.byPath.get(href.startsWith(ORIGIN) ? href.slice(ORIGIN.length) : href);
+        if (!page) return m;
+        if (page.id === request.queriedId) return `${a} current-menu-item${mid}${href}" aria-current="page"`;
+        if (ancestors.includes(page.id)) return `${a} current-menu-ancestor${mid}${href}"`;
+        return m;
+      },
+    );
+  }
+  return t;
+}
+function inFeed(posts: Post[]): Map<number, { description: string; content: string }> {
+  const offset: Record<string, number> = {};
+  const state = { count: 0, high: true };
+  const out = new Map<number, { description: string; content: string }>();
+  let blocksSeen = false; // a post with blocks went through the_content earlier in this request (see contentAfterBlocks)
+  for (const p of posts) {
+    const f0 = p.feed ?? { content: '', description: '', categories: '' };
+    const f = blocksSeen && f0.contentAfterBlocks !== undefined ? { ...f0, content: f0.contentAfterBlocks } : f0;
+    if (!p.protected && (p.search?.content ?? '').includes('<!-- wp:')) blocksSeen = true;
+    const used: Record<string, number> = {};
+    const renumber = (text: string) => {
+      let t = text;
+      for (const { re, family } of FAMILIES)
+        t = t.replace(re, (_m, pre: string, n: string) => {
+          used[family] = Math.max(used[family] ?? 0, Number(n));
+          return `${pre}${Number(n) + (offset[family] ?? 0)}`;
+        });
+      return t;
+    };
+    const description = renumber(f.description);
+    // the Categories block counts every render, also a list, whose number is not written: count the blocks themselves
+    used.categories = Math.max(used.categories ?? 0, (f.content.match(/class="wp-block-categories-(?:list|dropdown) /g) ?? []).length);
+    const content = loadingPass(perRequest(notSingular(renumber(f.content))), state);
+    for (const [k, v] of Object.entries(used)) offset[k] = (offset[k] ?? 0) + v;
+    out.set(p.id, { description, content });
+  }
+  return out;
+}
+
+/** The enclosures a post stores (meta "enclosure": url, length, type on separate lines). */
+const enclosuresOf = (p: Post) =>
+  ((p as Post & { enclosure?: string[] }).enclosure ?? []).map((e) => e.split('\n')).filter((x) => x.length >= 3);
+
+function postItemRss2(p: Post, text: { description: string; content: string }): string {
   const n = comments(p).length;
   const c = hasComments(p);
-  const f = p.feed ?? { content: '', description: '', categories: '' };
-  const enclosures = (p as Post & { enclosure?: string[] }).enclosure ?? [];
-  const enc = enclosures
-    .map((e) => e.split('\n'))
-    .filter((x) => x.length >= 3)
+  const f = { ...(p.feed ?? { content: '', description: '', categories: '' }), ...text };
+  const enc = enclosuresOf(p)
     .map(([u, len, type]) => `<enclosure url="${u.trim()}" length="${len.trim()}" type="${type.trim().split(' ')[0]}" />\n`)
     .join('');
   return (
@@ -86,8 +269,11 @@ function rss2(l: Listing, self: string, posts: Post[]): string {
     '\t<sy:updatePeriod>\n\thourly\t</sy:updatePeriod>\n' +
     '\t<sy:updateFrequency>\n\t1\t</sy:updateFrequency>\n' +
     '\t<generator>https://nextjs.org/</generator>\n' +
-    posts.map((p) => postItemRss2(p)).join('\t') +
-    '\t</channel>\n</rss>\n'
+    (() => {
+      const t = inFeed(posts);
+      return posts.length ? `${posts.map((p) => postItemRss2(p, t.get(p.id) as never)).join('\t')}\t` : '';
+    })() +
+    '</channel>\n</rss>\n'
   );
 }
 
@@ -150,8 +336,8 @@ function rss2Comments(self: string, post?: Post): string {
     '\t<sy:updatePeriod>\n\thourly\t</sy:updatePeriod>\n' +
     '\t<sy:updateFrequency>\n\t1\t</sy:updateFrequency>\n' +
     '\t<generator>https://nextjs.org/</generator>\n' +
-    list.map((c) => commentItemRss2(c, !!post)).join('\t') +
-    '\t</channel>\n</rss>\n'
+    (list.length ? `${list.map((c) => commentItemRss2(c, !!post)).join('\t')}\t` : '') +
+    '</channel>\n</rss>\n'
   );
 }
 
@@ -162,12 +348,13 @@ function atomCategories(p: Post): string {
 }
 
 function atom(l: Listing, self: string, posts: Post[]): string {
+  const texts = inFeed(posts);
   const entries = posts
     .map((p) => {
       const a = author(p);
       const n = comments(p).length;
       const c = hasComments(p);
-      const f = p.feed ?? { content: '', description: '', categories: '' };
+      const f = { ...(p.feed ?? { content: '', description: '', categories: '' }), ...texts.get(p.id) };
       return (
         '\t<entry>\n' +
         '\t\t<author>\n' +
@@ -183,8 +370,12 @@ function atom(l: Listing, self: string, posts: Post[]): string {
         `\t\t\t\t\t<content type="html" xml:base="${permalink(p)}"><![CDATA[${f.content}]]></content>\n` +
         '\t\t\n' +
         '\t\t' +
+        // atom_enclosure(): one link per enclosure the post stores
+        enclosuresOf(p)
+          .map(([u, len, type]) => `<link href="${u.trim()}" rel="enclosure" length="${len.trim()}" type="${type.trim().split(' ')[0]}" />\n`)
+          .join('') +
         (c
-          ? `\n\t\t\t<link rel="replies" type="text/html" href="${permalink(p)}#comments" thr:count="${n}" />\n` +
+          ? `\t\t\t<link rel="replies" type="text/html" href="${permalink(p)}#comments" thr:count="${n}" />\n` +
             `\t\t\t<link rel="replies" type="application/atom+xml" href="${permalink(p)}feed/atom/" thr:count="${n}" />\n` +
             `\t\t\t<thr:total>${n}</thr:total>\n\t\t`
           : '') +
@@ -205,18 +396,25 @@ function atom(l: Listing, self: string, posts: Post[]): string {
     `\t<id>${ORIGIN}/feed/atom/</id>\n` +
     `\t<link rel="self" type="application/atom+xml" href="${self}" />\n\n` +
     '\t<generator uri="https://nextjs.org/">Next.js</generator>\n' +
-    entries +
+    (posts.length ? `${entries}\t` : '') +
     '</feed>\n'
   );
 }
 
 function postsOf(l: Listing): Post[] {
-  const all = listOf(l);
+  const all = listOf(l, true);
   return all.slice(0, RSS_PER());
 }
 
 export function feedResponse(f: Feed, target: string): Response {
-  const self = ORIGIN + target.split('?')[0].replace(/^\/feed$/, '/feed/');
+  const self = ORIGIN + target.split('?')[0];
+  const l = f.of === 'posts' ? f.listing : undefined;
+  request = {
+    target,
+    queriedId: l?.kind === 'term' ? l.term.id : l?.kind === 'author' ? l.author.id : f.of === 'comments' && f.post ? f.post.id : 0,
+    search: l?.kind === 'search' ? l.q : undefined,
+    listing: l,
+  };
   const selfUrl = target.includes('?') ? `${ORIGIN}${target}` : self;
   const fmt: FeedFormat = f.format;
   if (f.of === 'comments') {
@@ -232,14 +430,14 @@ export function feedResponse(f: Feed, target: string): Response {
 
 function atomComments(self: string, post?: Post): string {
   const list = feedComments(post);
-  const title = post ? `Comments on: ${titleRss(post.title)}` : `Comments for ${site().site.name}`;
+  const title = post ? `Comments on ${titleRss(post.title)}` : `Comments for ${site().site.name}`;
   const entries = list
     .map((c) => {
       const p = index().byId.get(c.post) as Post;
       const t = post ? `By: ${c.author}` : `Comment on ${titleRss(p.title)} by ${c.author}`;
       return (
         '\t<entry>\n' +
-        `\t\t<title>${t}</title>\n` +
+        `\t\t<title>\n\t\t${t}\t\t</title>\n` +
         `\t\t<link rel="alternate" href="${permalink(p)}#comment-${c.id}" type="text/html" />\n\n` +
         '\t\t<author>\n' +
         `\t\t\t<name>${c.author}</name>\n` +
@@ -248,12 +446,17 @@ function atomComments(self: string, post?: Post): string {
         `\t\t<id>${p.guid}#comment-${c.id}</id>\n` +
         `\t\t<updated>${isoZ(c.dateGmt)}</updated>\n` +
         `\t\t<published>${isoZ(c.dateGmt)}</published>\n\n` +
-        `\t\t\t\t<content type="html" xml:base="${permalink(p)}#comment-${c.id}"><![CDATA[${c.content}]]></content>\n` +
-        '\t\t\t\t\n' +
+        `\t\t\t\t\t<content type="html" xml:base="${permalink(p)}#comment-${c.id}"><![CDATA[${p.protected ? ((p as Post & { passwordForm?: string }).passwordForm ?? '') : `${replyPrefix(c)?.html ?? ''}${c.content}`}]]></content>\n` +
+        '\t\t\n' +
+        // a top-level comment answers the post, a reply its parent comment (feed-atom-comments.php)
+        (c.parent
+          ? `\t\t\t\t\t<thr:in-reply-to ref="${p.guid}#comment-${c.parent}" href="${permalink(p)}#comment-${c.parent}" type="text/html" />\n`
+          : `\t\t\t\t\t<thr:in-reply-to ref="${p.guid}" href="${permalink(p)}" type="text/html" />\n`) +
         '\t\t\t\t</entry>\n'
       );
     })
     .join('\t');
+  const atomEntries = list.length ? `${entries}\t` : '';
   return (
     '<?xml version="1.0" encoding="UTF-8" ?><feed\n' +
     '\txmlns="http://www.w3.org/2005/Atom"\n' +
@@ -263,17 +466,18 @@ function atomComments(self: string, post?: Post): string {
     `\t<title type="text">\n\t${title}\t</title>\n` +
     `\t<subtitle type="text">${site().site.description}</subtitle>\n\n` +
     `\t<updated>${isoZ(commentsBuildDate(list, post))}</updated>\n\n` +
-    `\t<link rel="alternate" type="text/html" href="${post ? permalink(post) : ORIGIN}" />\n` +
+    `\t<link rel="alternate" type="text/html" href="${post ? `${permalink(post)}${comments(post).length ? '#comments' : '#respond'}` : ORIGIN}" />\n` +
     `\t<link rel="self" type="application/atom+xml" href="${self}" />\n` +
     `\t<id>${self}</id>\n` +
-    '\t' +
-    entries +
+    '\t<generator uri="https://nextjs.org/">Next.js</generator>\n' +
+    atomEntries +
     '</feed>\n'
   );
 }
 
 function rdf(l: Listing, posts: Post[]): string {
   const ix = index();
+  const texts = inFeed(posts);
   return (
     `${decl}<rdf:RDF\n` +
     '\txmlns="http://purl.org/rss/1.0/"\n' +
@@ -297,18 +501,18 @@ function rdf(l: Listing, posts: Post[]): string {
     '\t\t\t\t</rdf:Seq>\n\t</items>\n</channel>\n' +
     posts
       .map((p) => {
-        const f = p.feed ?? { content: '', description: '', categories: '' };
+        const f = { ...(p.feed ?? { content: '', description: '', categories: '' }), ...texts.get(p.id) };
         const subjects = [...p.categories, ...p.tags].map((id) => `\t\t<dc:subject><![CDATA[${ix.termsById.get(id)?.name ?? ''}]]></dc:subject>\n`).join('');
         return (
           `<item rdf:about="${permalink(p)}">\n` +
           `\t<title>${titleRss(p.title)}</title>\n` +
-          `\t<link>${permalink(p)}</link>\n` +
-          `\t\t<dc:date>${isoZ(p.dateGmt)}</dc:date>\n` +
+          `\t<link>${permalink(p)}</link>\n\n` +
           `\t<dc:creator><![CDATA[${author(p)?.displayName ?? ''}]]></dc:creator>\n` +
+          `\t<dc:date>${isoZ(p.dateGmt)}</dc:date>\n` +
           `\t${subjects}\n` +
-          `\t\t<description><![CDATA[${f.description}]]></description>\n` +
+          `\t\t\t<description><![CDATA[${f.description}]]></description>\n` +
           `\t\t<content:encoded><![CDATA[${f.content}]]></content:encoded>\n` +
-          '\t\n</item>\n'
+          '\t\n\t</item>\n'
         );
       })
       .join('') +

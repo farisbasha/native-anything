@@ -6,3 +6,4 @@ content/
 public/wp-content/
 public/wp-includes/
 next-env.d.ts
+tsconfig.tsbuildinfo

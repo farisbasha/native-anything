@@ -52,7 +52,9 @@ export interface Post {
   pages: string[];
   teaser: string;
   excerpt: string;
-  feed: { content: string; description: string; categories: string } | null;
+  /** The feed texts; contentAfterBlocks: a classic post's content once a post with blocks went through the_content in the
+   * same request (only where it differs). */
+  feed: { content: string; description: string; categories: string; contentAfterBlocks?: string } | null;
   blocks?: Record<string, string>;
   blockCss?: string;
   /** What WordPress's search reads: the stored title, excerpt and content. */
