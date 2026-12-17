@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
+import { platformsLine } from '../src/core/packs/catalog.js';
 import { checkPack, type Finding } from '../src/core/packs/check.js';
 import { packCheck } from '../src/core/packs/commands.js';
 import { parseManifest } from '../src/core/packs/manifest.js';
