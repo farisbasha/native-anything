@@ -4,7 +4,9 @@ Every mapping in this pack must point at evidence. The first five files were wri
 documentation and from reading the Conduit sample, then used to port it ([proof/README.md](../proof/README.md));
 [what-the-check-sees.md](what-the-check-sees.md) holds what only the checks saw while doing so. The second application
 ([examples/tennis-shop](../examples/tennis-shop/README.md), `next start`) corrected `styles.02`, `state.02` and `routing.15` and added
-`routing.16`, `routing.17`, `config.07`, `check.09` and `check.10`; its README lists each place with its evidence. A contributor who ports another
+`routing.16`, `routing.17`, `config.07`, `check.09` and `check.10`; its README lists each place with its evidence. The third ([Actual Budget](../../../examples/api-react-vite-to-nextjs/actual-budget/README.md),
+client-only, an overlay on its repository) added `routing.18`, `routing.19`, `render.09`, `render.10`, `config.08` to `config.11` and
+`check.11`; its PORT-LOG has the evidence of each. A contributor who ports another
 Vite app adds a row where the mappings were wrong and the evidence for it.
 
 | Mapping | What it covers | Evidence |
