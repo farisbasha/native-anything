@@ -1,0 +1,18 @@
+{
+  "schema": 0,
+  "id": "nextjs-to-laravel",
+  "title": "RealWorld (Conduit): Next.js to Laravel",
+  "pack": "nextjs-to-laravel",
+  "config": "nextjs-vs-laravel.api.json",
+  "newImage": "rwa-nl-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "node",
+      "version": "22",
+      "probe": "node -p process.versions.node"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 0,
+  "id": "nextjs-to-laravel-saas-starter",
+  "title": "TODO(proof): the sample app, Next.js to Laravel",
+  "pack": "nextjs-to-laravel",
+  "from": { "framework": "nextjs" },
+  "to": { "framework": "laravel" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "failOn": "none"
+}

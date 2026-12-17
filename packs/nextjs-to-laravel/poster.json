@@ -1,0 +1,7 @@
+{
+  "title": "Next.js to Laravel",
+  "subtitle": "TODO(pack): one line, what this pack proves",
+  "from": { "label": "Next.js" },
+  "to": { "label": "Laravel" },
+  "status": "experimental"
+}

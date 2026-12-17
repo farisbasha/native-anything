@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+
+/**
+ * How a server action answers the React component that called it (resources/js/lib/action.ts): the action's return value as
+ * JSON, or a redirect the component follows. Same protocol as the original's actions, so the components are reused unchanged:
+ * a redirect is 303 with `x-action-redirect: <target>;push` and the body `null`, not a `Location` the browser would follow.
+ */
+final class Action
+{
+    public static function state(mixed $value): JsonResponse
+    {
+        return new JsonResponse($value, 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    public static function redirect(string $target): Response
+    {
+        return new Response('null', 303, ['Content-Type' => 'application/json', 'x-action-redirect' => $target.';push']);
+    }
+
+    /** The user's team id (getUserWithTeam): the first membership row. */
+    public static function teamIdOf(int $userId): ?int
+    {
+        $id = \App\Models\TeamMember::query()->where('user_id', $userId)->orderBy('id')->value('team_id');
+
+        return $id === null ? null : (int) $id;
+    }
+}
