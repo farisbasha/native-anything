@@ -1,6 +1,6 @@
 {
-  "title": "Symfony Demo application: Symfony 7.4 to Laravel 12",
-  "outDir": "/tmp/aa-out",
+  "title": "A/A check: the Symfony Demo original against itself",
+  "outDir": "work/aa-out",
   "headers": {
     "Accept": "text/html,application/xhtml+xml",
     "Accept-Language": "en"
