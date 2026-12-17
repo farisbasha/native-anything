@@ -65,6 +65,22 @@ export function contribBody(root: string, t: ContribTypes): string {
     '| Type | You are | Read first | Start with | Talk first |',
     '| --- | --- | --- | --- | --- |',
     ...rows,
+    ...t.types
+      .filter((ty) => ty.cards?.length)
+      .flatMap((ty) => [
+        '',
+        `## The ${ty.id} path, step by step`,
+        '',
+        `Read these cards in order, each before its step: ${[ty.card as string, ...(ty.cards ?? [])].map(code).join(', ')}.`,
+        ...(ty.tools?.length ? [`Commands they teach: ${ty.tools.map(code).join(', ')}.`] : []),
+        ...(ty.id === 'pack'
+          ? [
+              'For a pack without a proof on main `rwa pr ready` blocks until `rwa pack done <id>` is green: pre-registration committed before the',
+              'port, port log turned into rules, mappings with evidence, a local proof report, a planted-defect table, a',
+              '"Not covered" list, no status claimed.',
+            ]
+          : []),
+      ]),
     '',
     '## Commands',
     '',

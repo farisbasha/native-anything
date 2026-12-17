@@ -31,10 +31,7 @@ Gin against Express, and Gin against Flask (committed reports: [Gin to Express](
 
 <iframe class="board" title="API proof report: Gin to Express" src="/rewrite-anything/boards/gin-vs-express/" loading="lazy"></iframe>
 
-## The trust card
-
-<img class="on-dark" src="/rewrite-anything/posters/trust-card-dark.png" alt="Trust card: 82 of 115 planted defects caught" />
-<img class="on-light" src="/rewrite-anything/posters/trust-card-light.png" alt="Trust card: 82 of 115 planted defects caught" />
+## How the judge is tested
 
 How the numbers are made: [trust](/rewrite-anything/trust/). Committed result: [selftest.json](https://github.com/farisbasha/rewrite-anything/blob/main/docs/trust/selftest.json).
 

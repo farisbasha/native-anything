@@ -1,0 +1,641 @@
+{
+  "schema": "rwa.source-mutants/0",
+  "pack": "express-to-hono",
+  "mode": "api",
+  "proof": "examples/api-express-to-hono",
+  "proofArgs": [],
+  "portDir": "examples/api-express-to-hono/port",
+  "portDigest": "1f1825135e882ceecc03e46d8649631f40e409d2ac38e027a0b4b9852136b75e",
+  "baseline": {
+    "verdict": "pass",
+    "summary": "436/436 items pass, 0 counted finding(s)",
+    "seconds": 22
+  },
+  "summary": {
+    "planned": 27,
+    "stillborn": 0,
+    "judged": 27,
+    "caught": 20,
+    "missed": 7,
+    "catchRate": 74.1
+  },
+  "operators": [
+    {
+      "id": "status-code",
+      "judged": 3,
+      "caught": 2,
+      "missed": 1
+    },
+    {
+      "id": "missing-field",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "null-vs-missing",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "pagination-off-by-one",
+      "judged": 3,
+      "caught": 2,
+      "missed": 1
+    },
+    {
+      "id": "date-format",
+      "judged": 2,
+      "caught": 2,
+      "missed": 0
+    },
+    {
+      "id": "missing-auth",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "error-body",
+      "judged": 2,
+      "caught": 2,
+      "missed": 0
+    },
+    {
+      "id": "dropped-header",
+      "judged": 3,
+      "caught": 0,
+      "missed": 3
+    },
+    {
+      "id": "number-as-string",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "sort-order",
+      "judged": 2,
+      "caught": 0,
+      "missed": 2
+    }
+  ],
+  "mutants": [
+    {
+      "id": "status-code-1",
+      "operator": "status-code",
+      "rule": "status-call",
+      "file": "controllers/articles.js",
+      "line": 113,
+      "before": ".status(201)",
+      "after": ".status(200)",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 4,
+      "firstFailing": [
+        "articles/02-create-article-with-tags",
+        "tags/02-setup-create-article-with-tags",
+        "flow/07-create-article",
+        "probe/articles-02-create-article-with-tags/auth-wrong-scheme-authorization-uses-the-scheme-bearer"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "missing-field-1",
+      "operator": "missing-field",
+      "rule": "field-assignment",
+      "file": "helper/helpers.js",
+      "line": 35,
+      "before": "    toAppend.dataValues.following = loggedUser ? following : false;\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 23,
+      "firstFailing": [
+        "articles/02-create-article-with-tags",
+        "feed/04-main-follows-celeb",
+        "feed/12-cleanup-unfollow",
+        "profiles/03-get-profile-without-auth",
+        "profiles/04-get-profile-with-auth"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "null-vs-missing-1",
+      "operator": "null-vs-missing",
+      "rule": "false-default",
+      "file": "helper/helpers.js",
+      "line": 26,
+      "before": "? following : false;",
+      "after": "? following : undefined;",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 9,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/07-list-by-tag",
+        "articles/08-list-articles-without-auth",
+        "articles/09-get-single-article"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "pagination-off-by-one-1",
+      "operator": "pagination-off-by-one",
+      "rule": "limit-parse",
+      "file": "controllers/articles.js",
+      "line": 43,
+      "before": "limit: parseInt(limit)",
+      "after": "limit: parseInt(limit) - 1",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "probe/articles-03-list-all-articles/pagination-limit-0"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "date-format-1",
+      "operator": "date-format",
+      "rule": "date-model-json",
+      "file": "models/Article.js",
+      "line": 36,
+      "before": "toJSON() {\n      return {\n        ...this.get(),",
+      "after": "toJSON() {\n      return {\n        ...this.get(),\n        createdAt: this.createdAt?.toUTCString(),\n        updatedAt: this.updatedAt?.toUTCString(),",
+      "outcome": "caught",
+      "firedBy": [
+        "response:value"
+      ],
+      "failing": 26,
+      "firstFailing": [
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "missing-auth-1",
+      "operator": "missing-auth",
+      "rule": "auth-check-line",
+      "file": "controllers/articles.js",
+      "line": 168,
+      "before": "  if (!loggedUser) throw new UnauthorizedError();\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 10,
+      "firstFailing": [
+        "errors-articles/03-update-no-auth",
+        "probe/articles-10-update-article-body/auth-missing-no-authorization-header",
+        "probe/errors-articles-03-update-no-auth/body-empty-object-body-is",
+        "probe/errors-articles-03-update-no-auth/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "probe/errors-articles-03-update-no-auth/body-no-content-type-sent-without-content-type"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "error-body-1",
+      "operator": "error-body",
+      "rule": "error-envelope",
+      "file": "index.js",
+      "line": 70,
+      "before": "{ errors: { body: [\"Not found\"] } }",
+      "after": "{ error: \"Not found\" }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:error-shape"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "probe/unknown-route"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "dropped-header-1",
+      "operator": "dropped-header",
+      "rule": "header-call",
+      "file": "index.js",
+      "line": 33,
+      "before": "  c.res.headers.set(\"Access-Control-Allow-Origin\", \"*\");\n",
+      "after": "",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 23,
+      "why": {
+        "class": "comparator-gap",
+        "text": "The proof compares only content-type, www-authenticate, allow and location (DEFAULT_HEADERS in src/modes/api/config.ts) unless the config names more. The proof config names none, so a CORS header missing from every response is not looked at. Probe: compare the full response header set, minus a list of volatile ones (date, etag, content-length)."
+      }
+    },
+    {
+      "id": "number-as-string-1",
+      "operator": "number-as-string",
+      "rule": "count-assignment",
+      "file": "helper/helpers.js",
+      "line": 29,
+      "before": ".dataValues.followersCount = followersCount;",
+      "after": ".dataValues.followersCount = String(followersCount);",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-type"
+      ],
+      "failing": 23,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "sort-order-1",
+      "operator": "sort-order",
+      "rule": "order-sequelize",
+      "file": "controllers/articles.js",
+      "line": 45,
+      "before": "\"DESC\"",
+      "after": "\"ASC\"",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 23,
+      "why": {
+        "class": "corpus-gap",
+        "text": "Article lists never hold two articles in the corpus: the original answers the plain list with 500 (flow/11 is 500 on both sides) and the flow creates one article. With one row, ascending and descending order are the same answer. Probe: seed two or more articles with distinct creation times before every list request."
+      }
+    },
+    {
+      "id": "status-code-2",
+      "operator": "status-code",
+      "rule": "status-json-arg",
+      "file": "index.js",
+      "line": 70,
+      "before": "c.json({ errors: { body: [\"Not found\"] } }, 404)",
+      "after": "c.json({ errors: { body: [\"Not found\"] } }, 400)",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "probe/unknown-route"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "missing-field-2",
+      "operator": "missing-field",
+      "rule": "field-inline-pair",
+      "file": "controllers/articles.js",
+      "line": 68,
+      "before": ", articlesCount: articles.count ",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 14,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "null-vs-missing-2",
+      "operator": "null-vs-missing",
+      "rule": "false-default",
+      "file": "helper/helpers.js",
+      "line": 14,
+      "before": "? favorited : false;",
+      "after": "? favorited : undefined;",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 9,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/07-list-by-tag",
+        "articles/08-list-articles-without-auth",
+        "articles/09-get-single-article"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "pagination-off-by-one-2",
+      "operator": "pagination-off-by-one",
+      "rule": "offset-expression",
+      "file": "controllers/articles.js",
+      "line": 129,
+      "before": "offset: offset * limit",
+      "after": "offset: offset * limit + 1",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "flow/18-feed"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "date-format-2",
+      "operator": "date-format",
+      "rule": "date-model-json",
+      "file": "models/Comment.js",
+      "line": 18,
+      "before": "toJSON() {\n      return {\n        ...this.get(),",
+      "after": "toJSON() {\n      return {\n        ...this.get(),\n        createdAt: this.createdAt?.toUTCString(),\n        updatedAt: this.updatedAt?.toUTCString(),",
+      "outcome": "caught",
+      "firedBy": [
+        "response:value"
+      ],
+      "failing": 2,
+      "firstFailing": [
+        "flow/19-comment",
+        "flow/20-comments"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "missing-auth-2",
+      "operator": "missing-auth",
+      "rule": "auth-middleware",
+      "file": "index.js",
+      "line": 58,
+      "before": "app.delete(\"/api/articles/:slug/comments/:commentId\", verifyToken, ",
+      "after": "app.delete(\"/api/articles/:slug/comments/:commentId\", ",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 18,
+      "firstFailing": [
+        "errors-comments/08-delete-comment-on-unknown-article",
+        "errors-comments/09-delete-non-existent-comment-on-existing-article",
+        "flow/21-delete-comment-not-author",
+        "flow/22-delete-comment",
+        "probe/comments-06-delete-comment/unknown-id-resource-id-that-does-not-exist"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "error-body-2",
+      "operator": "error-body",
+      "rule": "error-envelope",
+      "file": "middleware/errorHandler.js",
+      "line": 16,
+      "before": "{ errors: { body: [error.message] } }",
+      "after": "{ error: error.message }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:error-shape"
+      ],
+      "failing": 285,
+      "firstFailing": [
+        "articles/17-verify-deletion",
+        "auth/04-update-user",
+        "auth/06-update-user-bio-to-empty-string-should-normalize-to-null",
+        "auth/08-restore-bio-then-set-to-null",
+        "auth/09-update-user-bio-to-null-should-accept-for-nullable-field"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "dropped-header-2",
+      "operator": "dropped-header",
+      "rule": "header-entry",
+      "file": "index.js",
+      "line": 27,
+      "before": "        \"Access-Control-Allow-Methods\": \"GET,HEAD,PUT,PATCH,POST,DELETE\",\n",
+      "after": "",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 23,
+      "why": {
+        "class": "corpus-gap",
+        "text": "Both CORS preflight headers are only sent on an OPTIONS answer. The corpus has no OPTIONS request, and the matrix and probes issue none; the header is also outside the compared header list. Probe: an OPTIONS preflight per route plus the wider header comparison."
+      }
+    },
+    {
+      "id": "number-as-string-2",
+      "operator": "number-as-string",
+      "rule": "count-property",
+      "file": "controllers/articles.js",
+      "line": 68,
+      "before": "articlesCount: articles.count }",
+      "after": "articlesCount: String(articles.count) }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-type"
+      ],
+      "failing": 14,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "sort-order-2",
+      "operator": "sort-order",
+      "rule": "order-sequelize",
+      "file": "controllers/articles.js",
+      "line": 130,
+      "before": "\"DESC\"",
+      "after": "\"ASC\"",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 23,
+      "why": {
+        "class": "corpus-gap",
+        "text": "The feed returns a single article in the flow (bob follows ann, who wrote one), so the order cannot show. Probe: seed several followed articles."
+      }
+    },
+    {
+      "id": "status-code-3",
+      "operator": "status-code",
+      "rule": "status-property",
+      "file": "index.js",
+      "line": 24,
+      "before": "status: 204",
+      "after": "status: 200",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 23,
+      "why": {
+        "class": "corpus-gap",
+        "text": "The mutant answers a preflight with 200 instead of 204. No request of the corpus, matrix or probes uses OPTIONS. Probe: send OPTIONS to every route."
+      }
+    },
+    {
+      "id": "missing-field-3",
+      "operator": "missing-field",
+      "rule": "field-property-line",
+      "file": "controllers/users.js",
+      "line": 27,
+      "before": "    username: username,\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "db:invalid-empty",
+        "db:row-extra",
+        "db:row-missing",
+        "permission:now-rejected",
+        "response:field-removed",
+        "response:field-type",
+        "response:status",
+        "response:value"
+      ],
+      "failing": 93,
+      "firstFailing": [
+        "articles/01-setup-register",
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "null-vs-missing-3",
+      "operator": "null-vs-missing",
+      "rule": "false-default",
+      "file": "helper/helpers.js",
+      "line": 35,
+      "before": "? following : false;",
+      "after": "? following : undefined;",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 2,
+      "firstFailing": [
+        "profiles/03-get-profile-without-auth",
+        "probe/flow-17-profile-authed/auth-missing-no-authorization-header"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "pagination-off-by-one-3",
+      "operator": "pagination-off-by-one",
+      "rule": "page-default",
+      "file": "controllers/articles.js",
+      "line": 123,
+      "before": "limit = 3",
+      "after": "limit = 4",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 23,
+      "why": {
+        "class": "corpus-gap",
+        "text": "The default page size of the feed changes from 3 to 4, but the feed never has more than three articles in the corpus, so both sizes return the same rows. Probe: seed more than the default page size and ask without a limit."
+      }
+    },
+    {
+      "id": "missing-auth-3",
+      "operator": "missing-auth",
+      "rule": "auth-check-line",
+      "file": "controllers/user.js",
+      "line": 9,
+      "before": "  if (!loggedUser) throw new UnauthorizedError();\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "permission:error",
+        "response:status"
+      ],
+      "failing": 3,
+      "firstFailing": [
+        "errors-auth/12-get-user-no-auth",
+        "probe/auth-03-get-current-user/auth-missing-no-authorization-header",
+        "permission:GET /api/user"
+      ],
+      "seconds": 23
+    },
+    {
+      "id": "dropped-header-3",
+      "operator": "dropped-header",
+      "rule": "header-entry",
+      "file": "index.js",
+      "line": 28,
+      "before": "        \"Content-Length\": \"0\",\n",
+      "after": "",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 23,
+      "why": {
+        "class": "corpus-gap",
+        "text": "Content-Length on the 204 preflight answer: no OPTIONS request in the corpus, and the header is outside the compared list."
+      }
+    },
+    {
+      "id": "number-as-string-3",
+      "operator": "number-as-string",
+      "rule": "count-assignment",
+      "file": "helper/helpers.js",
+      "line": 38,
+      "before": ".dataValues.followersCount = followersCount;",
+      "after": ".dataValues.followersCount = String(followersCount);",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-type"
+      ],
+      "failing": 23,
+      "firstFailing": [
+        "articles/02-create-article-with-tags",
+        "feed/04-main-follows-celeb",
+        "feed/12-cleanup-unfollow",
+        "profiles/03-get-profile-without-auth",
+        "profiles/04-get-profile-with-auth"
+      ],
+      "seconds": 23
+    }
+  ],
+  "environment": {
+    "node": "v22.24.0",
+    "platform": "linux x64",
+    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49914195560",
+    "runner": "ubuntu26 20261214.36.1"
+  }
+}

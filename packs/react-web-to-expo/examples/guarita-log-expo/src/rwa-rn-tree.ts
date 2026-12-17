@@ -1077,7 +1077,61 @@ export function RwaTreeRoot(props: { children?: unknown; endpoint?: string }): u
   );
 }
 
-/** Polls the collector; every `{id}` answer is a request for a dump. Returns a stop function. */
+/** The scrolling view with the largest frame on the screen: the main content of the page. */
+export async function mainScroller(root: Fiber, frameOf: WalkEnv['frameOf']): Promise<{ view: Fiber; frame: Frame } | null> {
+  const found: Fiber[] = [];
+  const rec = (f: Fiber | null | undefined) => {
+    for (let k = f?.child ?? null; k; k = k.sibling ?? null) {
+      if (k.tag === HOST_COMPONENT && /ScrollView$/.test(String(k.type)) && !/Horizontal/.test(String(k.type))) found.push(k);
+      rec(k);
+    }
+  };
+  rec(root);
+  let best: { view: Fiber; frame: Frame } | null = null;
+  for (const view of found) {
+    const frame = await frameOf(view);
+    if (frame && (!best || frame.w * frame.h > best.frame.w * best.frame.h)) best = { view, frame };
+  }
+  return best;
+}
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Does what the harness asks. Throws when it cannot, so the state fails instead of being captured as something else. */
+async function perform(op: { scroll?: number; blur?: boolean }): Promise<void> {
+  if (op.blur) {
+    require('react-native').Keyboard.dismiss();
+    await wait(400);
+    return;
+  }
+  if (typeof op.scroll !== 'number') throw new Error(`unknown command ${JSON.stringify(op)}`);
+  const root = fiberOfRef(rootRef);
+  if (!root) throw new Error('rwa-rn-tree: RwaTreeRoot is not mounted');
+  const main = await mainScroller(root, hostFrameOf);
+  if (!main) throw new Error('no ScrollView or list on this screen');
+  const fabric = (globalThis as { nativeFabricUIManager?: { dispatchCommand?: (n: unknown, c: string, a: unknown[]) => void } })
+    .nativeFabricUIManager;
+  const node = (main.view.stateNode as { node?: unknown } | null)?.node;
+  if (!fabric?.dispatchCommand || !node) throw new Error('this React Native cannot be told to scroll (the new architecture is needed)');
+  fabric.dispatchCommand(node, 'scrollTo', [0, op.scroll, false]);
+  let at = Number.NaN;
+  for (let i = 0; i < 10; i++) {
+    await wait(150);
+    const content = main.view.child ? await contentFrame(main.view) : null;
+    if (content) at = main.frame.y - content.y;
+    if (Math.abs(at - op.scroll) <= 2) return;
+  }
+  throw new Error(`cannot scroll to ${op.scroll}: the screen is at ${Math.round(at)}`);
+}
+
+/** The frame of the first host view inside a scrolling view: its content, moved by the scroll offset. */
+async function contentFrame(view: Fiber): Promise<Frame | null> {
+  let f: Fiber | null | undefined = view.child;
+  while (f && f.tag !== HOST_COMPONENT) f = f.child;
+  return f ? await hostFrameOf(f) : null;
+}
+
+/** Polls the collector; every `{id}` answer is a request for a dump, `{id, op}` a command (`scroll`, `blur`). Returns a stop function. */
 export function startPolling(endpoint: string, intervalMs = 400): () => void {
   let stopped = false;
   const tick = async () => {
@@ -1085,10 +1139,13 @@ export function startPolling(endpoint: string, intervalMs = 400): () => void {
     try {
       const res = await fetch(`${endpoint}/request`);
       if (res.status === 200) {
-        const { id } = (await res.json()) as { id: string };
+        const { id, op } = (await res.json()) as { id: string; op?: { scroll?: number; blur?: boolean } };
         let body: string;
         try {
-          body = JSON.stringify(await dump());
+          if (op) {
+            await perform(op);
+            body = JSON.stringify({ done: true });
+          } else body = JSON.stringify(await dump());
         } catch (e) {
           body = JSON.stringify({ error: e instanceof Error ? e.message : String(e) });
         }

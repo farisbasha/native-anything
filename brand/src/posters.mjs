@@ -1,518 +1,351 @@
-// Brand v4 ("Swiss grid") posters. Every poster: one headline, one picture, one verdict, one plain number, light and
-// dark. Numbers and screenshots are read from the committed reports (src/data.mjs); nothing is typed by hand.
-// A poster is a spec (copy + a visual + what the data says); arrangements (split, t, banner, stack) lay it out on the
-// grid of the target canvas, into a Scene that the checks of `npm run check` read (src/model.mjs).
-import { Scene } from './model.mjs';
-import { col, span } from './grid.mjs';
-import { TYPE, textPath } from './lib.mjs';
-import { logotype, markAt } from './logo.mjs';
-import { BANDS, browser, eq, messageCard, neq, phone, serverCard, terminalCard } from './frames.mjs';
-import { REC } from './data.mjs';
+// Posters: HTML set in the brand fonts, rendered by headless Chrome. Every number comes from posters/facts.json (the
+// proof ledger snapshot, see facts.mjs). Every poster is laid out for a 1280 x 640 canvas; other sizes render the same
+// layout zoomed to the target width, with the height taken up by the flexible middle.
+//
+// The set covers every kind of migration (web frontend, backend and API, mobile, full-stack and CMS) plus the general
+// poster, the GitHub social preview, one poster and one social card per pack, and the docs-site social cards.
+// A row may claim a verdict ("N of N ... match") only for a pack the ledger counts as verified; `checkSpec` enforces it.
+import { fontUrl, tokens } from './lib.mjs';
+import { LOCKUP_VIEWBOX, MARK_D, lockupInner } from './kit.mjs';
+import { techSlot } from './tech.mjs';
+import { JARGON } from '../../scripts/old-name-scan.mjs';
 
-export const TM = 'Names are trademarks of their owners. No endorsement implied.';
-const FW = { gin: 'Gin', express: 'Express', nextjs: 'Next.js', flask: 'Flask', expo: 'Expo', swiftui: 'SwiftUI', compose: 'Jetpack Compose', vue: 'Vue', react: 'React', laravel: 'Laravel' };
-const fw = (id) => FW[id] ?? id;
-/** The verdicts a poster may use (BRAND-SWISS.md 4.2). Add here, never in a poster. */
-export const VERDICTS = ['Looks the same.', 'Same content.', 'Works the same.', 'Same emails.', 'Caught, then fixed.'];
-const verdict = (v) => {
-  if (!VERDICTS.includes(v)) throw new Error(`"${v}" is not one of the verdicts in posters.mjs VERDICTS`);
-  return v;
+const T = tokens();
+const L = T.color.light;
+export const TM_LINE = 'Logos are trademarks of their owners; no endorsement implied.';
+export const REPO_URL = 'github.com/farisbasha/rewrite-anything';
+/** Lockup height on the posters, and the ink box of our mark inside a lockup of height h (from the mark path: 60 of 64
+ *  units tall, 56.6 wide, drawn at 0.78125 in the 64-unit lockup box). A third-party logo is capped by it. */
+const LOCKUP_H = 40;
+export const markInk = (h) => ({ h: (h * 60 * 0.78125) / 64 - 0.5, w: (h * 56.56 * 0.78125) / 64 - 0.5 });
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = (n) => Number(n).toLocaleString('en-US');
+
+// ---------------------------------------------------------------- page shell
+const CSS = `
+@font-face{font-family:Ins;src:url(${fontUrl(T.type.sans.file)}) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+@font-face{font-family:Dm;src:url(${fontUrl(T.type.mono.file)}) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden}
+body{font-family:Ins,sans-serif;color:${L.ink};-webkit-font-smoothing:antialiased;font-kerning:normal}
+.cv{width:1280px;display:flex;flex-direction:column;padding:56px 64px 44px;position:relative}
+.blue{background:${L.blue};color:#fff}.white{background:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.lk{display:block;align-self:flex-start;flex:none}
+.kind{font-size:19px;font-weight:500;letter-spacing:-.005em}
+.blue .kind{color:#fff}.white .kind{color:${L.mute}}
+h1{font-weight:600;letter-spacing:-.028em;line-height:1.04;text-wrap:balance}
+.sub{font-size:21px;line-height:1.35;letter-spacing:-.005em}
+.blue .sub{color:${L.onBlue2}}.white .sub{color:${L.mute}}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;font-size:14px;line-height:1.3}
+.blue .foot{color:${L.onBlue2}}.white .foot{color:${L.mute}}
+.foot .tm{text-align:right;white-space:nowrap}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+code,.mono{font-family:Dm,monospace;font-feature-settings:"liga" 0}
+/* technology slot: plate (logo or our glyph) + name */
+.slot{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+.plate{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:${T.radius.tile}px;border:1px solid ${L.line};flex:none}
+.tn{font-weight:640;letter-spacing:-.015em}
+.arrow{flex:none;display:block}
+/* rows on a white card */
+.card{background:#fff;color:${L.ink};border-radius:${T.radius.panel}px;overflow:hidden}
+.row{display:flex;align-items:center;gap:18px;padding:0 26px;border-top:1px solid ${L.line}}
+.row:first-child{border-top:0}
+.pair{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.tos{display:flex;align-items:center;gap:20px;flex-wrap:nowrap}
+.res{text-align:right;flex:none}
+.res b{display:block;font-weight:620;letter-spacing:-.02em;color:${L.blue};font-variant-numeric:tabular-nums}
+.res span{display:block;color:${L.mute}}
+.res.none b{color:${L.mute};font-weight:560}
+`;
+
+/** One page. `size` is the output size; the layout is 1280 wide and zoomed to fit. */
+export function page(body, { w = 1280, h = 640, theme = 'blue' } = {}) {
+  const z = w / 1280;
+  const ch = Math.round(h / z);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${CSS}
+html,body{width:${w}px;height:${h}px}
+.cv{zoom:${z};height:${ch}px}
+</style></head><body><div class="cv ${theme}">${body}</div></body></html>`;
+}
+
+const lockup = (theme, h = LOCKUP_H) => {
+  const [, , vw, vh] = LOCKUP_VIEWBOX.split(' ').map(Number);
+  const colours = theme === 'blue' ? ['#FFFFFF', '#FFFFFF'] : [L.blue, L.ink];
+  return `<svg class="lk" data-box="lockup" role="img" aria-label="rewrite-anything" viewBox="${LOCKUP_VIEWBOX}" height="${h}" width="${((h * vw) / vh).toFixed(1)}">${lockupInner(...colours)}</svg>`;
 };
-const width = (str, type, size) => textPath(String(str), { fontKey: TYPE[type].f, size, tracking: TYPE[type].track }).width;
-/** Largest size in `sizes` at which the widest line fits maxW. */
-export const fitSize = (lines, maxW, sizes = [80, 72, 64, 56]) => sizes.find((s) => Math.max(...lines.map((l) => width(l, 'display', s))) <= maxW) ?? sizes.at(-1);
-/** Greedy word wrap for body text. */
-const wrap = (str, maxW, type = 'body', size = 21) => {
-  const out = [];
-  let cur = '';
-  for (const w of String(str).split(' ')) {
-    const n = cur ? `${cur} ${w}` : w;
-    if (cur && width(n, type, size) > maxW) {
-      out.push(cur);
-      cur = w;
-    } else cur = n;
-  }
-  if (cur) out.push(cur);
-  return out;
-};
+const markSvg = (fill, size) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><path fill="${fill}" fill-rule="evenodd" d="${MARK_D}"/></svg>`;
+const arrow = (color, w = 34) => `<svg class="arrow" viewBox="0 0 34 16" width="${w}" height="${(w * 16) / 34}" aria-hidden="true"><path d="M1 8h29M23 2l7 6-7 6" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const top = (theme, kind, h = LOCKUP_H) => `<div class="top">${lockup(theme, h)}${kind ? `<div class="kind" data-box="kind">${esc(kind)}</div>` : ''}</div>`;
+const foot = (left) => `<div class="foot"><div data-box="source">${left}</div><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
 
-// ---------------------------------------------------------------- shared pieces
-function top(sc) {
-  sc.rect(0, 0, sc.w, sc.h, { fill: 'paper', role: 'bg' });
-  const l = logotype({ x: col(1), y: 66, size: 26, ink: sc.c('ink') });
-  sc.raw(l.svg, { role: 'logo', box: { x: l.ink.x1, y: l.ink.y1, w: l.ink.x2 - l.ink.x1, h: l.ink.y2 - l.ink.y1 }, fills: ['ink'] });
-}
-const foot = (sc, tm = true) => tm && sc.text(TM, { type: 'body', size: 11, x: col(12) + 74, y: sc.h - 18, anchor: 'end', fill: 'mute', role: 'tm' });
-let blockN = 0;
-function headline(sc, lines, { x = col(1), y, size, maxW, lh = 0.92 }) {
-  const block = `h${blockN++}`;
-  lines.forEach((l, i) => sc.text(l, { type: 'display', size, x, y: y + i * size * lh, role: 'headline', optical: true, block, maxW }));
-  return y + (lines.length - 1) * size * lh;
-}
-function para(sc, lines, { x = col(1), y, size = 21, fill = 'ink', type = 'body', lh = 1.38, role = 'body' }) {
-  lines.forEach((l, i) => sc.text(l, { type, size, x, y: y + i * size * lh, fill, role }));
-  return y + (lines.length - 1) * size * lh;
-}
-/** The verdict band: ink, square, 56 high; the verdict in display 28 and the plain number in body 19, in paper. */
-function band(sc, { x, y, w, h = 56, title, num, cls = null }) {
-  sc.rect(x, y, w, h, { role: 'band', cls });
-  sc.text(verdict(title), { type: 'display', size: 28, x: x + 20, y: y + h / 2 + 10, fill: 'paper', role: 'verdict', cls });
-  if (num) sc.text(num, { type: 'body', size: 19, x: x + w - 20, y: y + h / 2 + 7, anchor: 'end', fill: 'paper', role: 'number', cls });
-}
-const label = (sc, t, x, y, o = {}) => sc.text(t, { type: 'label', size: 17, x, y, role: 'label', ...o });
-
-/**
- * Two phones: left one at col 7, right one flush with the end of col 12, labels on baseline top - 12, the sign centred
- * between them at the middle of the taller frame. Returns the pair's box for the band.
- */
-function phonePair(sc, { kind, left, right, sw, bands, flat, sign = 'eq', ring = null, x0 = col(7), x1 = col(12) + 74, top = 104, cls = {} }) {
-  const A = phone(sc, kind, left.img, { x: x0, y: top, sw, bands, flat });
-  const B = phone(sc, kind, right.img, { x: x1 - A.W, y: top, sw, bands, flat, ring, cls: cls.right });
-  label(sc, left.label, x0, top - 12);
-  // a label longer than its device ends at the device's right edge instead
-  const rw = width(right.label, 'label', 17);
-  label(sc, right.label, rw > A.W ? x1 : x1 - A.W, top - 12, { cls: cls.right, anchor: rw > A.W ? 'end' : 'start' });
-  const cx = (x0 + A.W + x1 - A.W) / 2;
-  const cy = top + Math.max(A.H, B.H) / 2;
-  (sign === 'eq' ? eq : neq)(sc, cx, cy, 96, { cls: cls.sign });
-  return { x: x0, y: top, w: x1 - x0, bottom: top + Math.max(A.H, B.H) };
-}
-
-// ---------------------------------------------------------------- poster specs
-// spec: { name, layout: 'split' | 't', headline: [lines], banner?: [lines], text(sc, y) draws what goes under the
-// headline in SPLIT, visual(sc) draws the picture in base coordinates and returns its box, band, foot, allPass, difference }
-const iosShot = (screen, side) => `${REC}/${screen}/${side}.png`;
-const pairSpec = (d, which) => (which === 'ios' ? { kind: 'round', sw: 190, bands: { top: d.iosBands.top, bottom: d.iosBands.bottom }, flat: d.iosBands.flat } : { kind: 'square', sw: 182, bands: { top: BANDS.android.top, bottom: BANDS.android.bottom }, flat: d.android.flat });
-
-export const SPECS = {
-  hero: (d) => {
-    const s = d.ios.summary;
-    const all = s.pass === s.total;
-    void d.mails; // "emails" in the sub line is backed by the Laravel proof; the loader throws if it is gone
-    return {
-      name: 'hero',
-      layout: 'split',
-      headline: ['Rewrite', 'any app.', 'Prove nothing', 'changed.'],
-      banner: ['Rewrite any app.', 'Prove nothing', 'changed.'],
-      sub: 'Move an app or backend to a new framework. Check screens, data and emails against the original. Open source. Runs in CI.',
-      visual: (sc, cls = {}) => phonePair(sc, { ...pairSpec(d, 'ios'), left: { img: iosShot('today', 'original'), label: 'Expo (before)' }, right: { img: iosShot('today', 'native'), label: 'SwiftUI (after)' }, sign: all ? 'eq' : 'neq', cls }),
-      band: { title: 'Looks the same.', num: `${s.pass} of ${s.total} screens match` },
-      allPass: all,
-    };
-  },
-  'pack-expo-to-swiftui': (d) => {
-    const s = d.ios.summary;
-    const all = s.pass === s.total;
-    return {
-      name: 'pack-expo-to-swiftui',
-      pack: 'expo-to-swiftui',
-      verdict: true,
-      layout: 'split',
-      headline: ['Same app.', 'Now in', 'SwiftUI.'],
-      figure: { big: `${s.pass}/${s.total}`, lines: ['screens look the same', `on the ${d.ios.deviceName.replace(/ simulator$/i, '')} simulator`] },
-      visual: (sc) => phonePair(sc, { ...pairSpec(d, 'ios'), left: { img: iosShot('habit', 'original'), label: 'Expo (before)' }, right: { img: iosShot('habit', 'native'), label: 'SwiftUI (after)' }, sign: all ? 'eq' : 'neq' }),
-      band: all ? { title: 'Looks the same.', num: `${s.pass} of ${s.total} screens match` } : null,
-      allPass: all,
-    };
-  },
-  'pack-expo-to-compose': (d) => {
-    const s = d.android.summary;
-    const all = s.pass === s.total;
-    return {
-      name: 'pack-expo-to-compose',
-      pack: 'expo-to-compose',
-      verdict: true,
-      layout: 'split',
-      headline: ['Same app.', 'New', 'framework.'],
-      banner: ['Same app.', 'New framework.'],
-      figure: { big: `${s.pass}/${s.total}`, lines: ['screens look the same', 'on a real Android phone'] },
-      visual: (sc) => phonePair(sc, { ...pairSpec(d, 'android'), left: { img: 'examples/streakly-compose/proof/img/today-original.png', label: 'Expo (before)' }, right: { img: 'examples/streakly-compose/proof/img/today-native.png', label: 'Jetpack Compose (after)' }, sign: all ? 'eq' : 'neq' }),
-      band: all ? { title: 'Looks the same.', num: `${s.pass} of ${s.total} screens match` } : null,
-      allPass: all,
-    };
-  },
-  'caught-difference': (d) => {
-    const k = d.caught;
-    const s = d.ios.summary;
-    const low = Math.round(Math.abs(k.dyPt));
-    return {
-      name: 'caught-difference',
-      layout: 'split',
-      headline: ['Caught a', 'difference.'],
-      figure: { big: `${low} pt`, red: true, below: `too low. The on/off ${k.what}, on the first try. The exact spot is marked, so the fix was easy.` },
-      visual: (sc) => phonePair(sc, { ...pairSpec(d, 'ios'), left: { img: k.original, label: 'Expo (before)' }, right: { img: k.firstTry, label: 'SwiftUI, first try' }, sign: 'neq', ring: k.spot }),
-      band: s.pass === s.total ? { title: 'Caught, then fixed.', num: `${s.pass} of ${s.total} match after the fix` } : null,
-      allPass: false,
-      difference: true,
-    };
-  },
-  'backend-finding': (d) => {
-    const c = d.crash;
-    const req = `${c.method} ${c.path}`;
-    return {
-      name: 'backend-finding',
-      layout: 't',
-      headline: ['Same request.', 'Different answer.'],
-      visual: (sc) => {
-        serverCard(sc, { x: col(1), y: 290, w: span(5), name: `${fw(c.from)} (before)`, request: req, code: c.oldStatus, word: 'OK' });
-        neq(sc, 640, 400, 96);
-        serverCard(sc, { x: col(8), y: 290, w: span(5), name: `${fw(c.to)} (after)`, request: req, code: c.newStatus, word: 'Server error', diff: true });
-        return { x: col(1), y: 290, w: 1152, bottom: 500 };
-      },
-      foot: `${c.crashes} requests work on the old server and fail on the new one.`,
-      allPass: false,
-      difference: true,
-    };
-  },
-  'backend-match': (d) => {
-    const n = d.nextExpress;
-    const all = n.pass === n.total;
-    return {
-      name: 'backend-match',
-      layout: 't',
-      headline: ['Backend rewritten.', 'Nothing changed.'],
-      banner: ['Backend rewritten.', 'Nothing changed.'],
-      visual: (sc) => {
-        serverCard(sc, { x: col(1), y: 280, w: span(5), name: `${fw(n.from)} (before)`, request: n.sample.request, code: n.sample.status, word: 'OK' });
-        (all ? eq : neq)(sc, 640, 390, 96);
-        serverCard(sc, { x: col(8), y: 280, w: span(5), name: `${fw(n.to)} (after)`, request: n.sample.request, code: n.sample.status, word: 'OK' });
-        sc.text(`${n.requests} requests, ${n.tables} database tables, ${n.access} access rules`, { type: 'body', size: 19, x: col(1), y: 522, fill: 'mute', role: 'body' });
-        return { x: col(1), y: 280, w: 1152, bottom: 526 };
-      },
-      band: all ? { title: 'Works the same.', num: `${n.pass} of ${n.total} checks match` } : null,
-      allPass: all,
-    };
-  },
-  'backend-email': (d) => {
-    const e = d.email;
-    return {
-      name: 'backend-email',
-      layout: 't',
-      headline: ['Right email.', 'Wrong person.'],
-      visual: (sc) => {
-        messageCard(sc, { x: col(1), y: 290, w: span(5), name: 'Laravel (before)', rows: [['To', e.before.to], ['Subject', e.before.subject]], count: e.before.count, countWord: e.before.count === 1 ? 'email sent' : 'emails sent' });
-        neq(sc, 640, 400, 96);
-        messageCard(sc, { x: col(8), y: 290, w: span(5), name: 'Express (after)', rows: [['To', e.after.to, e.after.to !== e.before.to], ['Subject', e.after.subject, e.after.subject !== e.before.subject]], count: e.after.count, countWord: e.after.count === 1 ? 'email sent' : 'emails sent' });
-        return { x: col(1), y: 290, w: 1152, bottom: 500 };
-      },
-      foot: 'A mistake planted on purpose. Caught.',
-      allPass: false,
-      difference: true,
-    };
-  },
-  'how-it-works': (d) => {
-    const s = d.ios.summary;
-    const all = s.pass === s.total;
-    return {
-      name: 'how-it-works',
-      layout: 't',
-      headline: ['How it works.'],
-      visual: (sc) => {
-        const steps = [
-          ['Rewrite it.', 'Any framework to any other.'],
-          ['Run both.', 'The old and the new, side by side, same data.'],
-          ['Read one answer.', 'A pass, or every difference with its place.'],
-        ];
-        steps.forEach(([title, text], i) => {
-          const x = col(1 + 4 * i);
-          sc.rect(x, 184, span(4), 3, { role: 'rule' });
-          sc.text(String(i + 1), { type: 'display', size: 144, x, y: 310, role: 'figure', optical: true });
-          sc.text(title, { type: 'display', size: 34, x, y: 362, role: 'title', optical: true });
-          para(sc, wrap(text, span(4) - 8, 'body', 19), { x, y: 540, size: 19 });
-        });
-        // 1: the two names
-        sc.text('Expo', { type: 'label', size: 28, x: col(1), y: 440, role: 'label' });
-        sc.text('SwiftUI', { type: 'label', size: 28, x: col(1), y: 476, role: 'label' });
-        // 2: two real thumbnails with the sign
-        const sw = 46;
-        const A = phone(sc, 'round', iosShot('today', 'original'), { x: col(5), y: 384, sw, bands: d.iosBands, flat: d.iosBands.flat });
-        phone(sc, 'round', iosShot('today', 'native'), { x: col(5) + A.W + 92, y: 384, sw, bands: d.iosBands, flat: d.iosBands.flat });
-        (all ? eq : neq)(sc, col(5) + A.W + 46, 384 + A.H / 2, 40);
-        // 3: the one answer
-        terminalCard(sc, { x: col(9), y: 384, w: span(4), lines: ['$ rwa prove today', all ? 'PASS  looks the same' : 'FAIL  see the marked spot'] });
-        return { x: col(1), y: 184, w: 1152, bottom: 545 };
-      },
-      allPass: all,
-    };
-  },
-  'trust-card': (d) => {
-    const t = d.trust;
-    return {
-      name: 'trust-card',
-      layout: 't',
-      headline: ['We test the', 'checker too.'],
-      visual: (sc) => {
-        const figs = [
-          [`${t.real.caught}/${t.real.defects}`, ['real mistakes', 'caught']],
-          [`${t.planted.caught}/${t.planted.trials}`, ['planted bugs', 'caught']],
-          [String(t.clean.falseAlarms), ['false alarms on', `${t.clean.pairs} matching screens`]],
-        ];
-        const size = Math.min(144, fitSize(figs.map((f) => f[0]), span(4), [144, 128, 112, 96]));
-        figs.forEach(([big, lines], i) => {
-          const x = col(1 + 4 * i);
-          sc.rect(x, 290, span(4), 3, { role: 'rule' });
-          sc.text(big, { type: 'display', size, x, y: 300 + size * 0.78, role: 'figure', optical: true });
-          para(sc, lines, { x, y: 300 + size * 0.78 + 40, size: 21, type: 'label', lh: 1.2, role: 'label' });
-        });
-        return { x: col(1), y: 290, w: 1152, bottom: 520 };
-      },
-      foot: 'Every miss is listed in the repository.',
-      allPass: null,
-    };
-  },
-  'pack-vue-to-react': (d) => {
-    const v = d.vue;
-    const all = v.pass === v.pages;
-    const route = v.route(`${v.shown}@desktop-1280`).replace(/^\/#/, '');
-    return {
-      name: 'pack-vue-to-react',
-      pack: 'vue-to-react',
-      verdict: true,
-      layout: 't',
-      headline: [`${fw(v.from)} to ${fw(v.to)}. Same pages.`],
-      visual: (sc, cls = {}) => {
-        label(sc, `${fw(v.from)} (before)`, col(1), 192);
-        label(sc, `${fw(v.to)} (after)`, col(8), 192);
-        const A = browser(sc, v.img(v.shown, 'original'), { x: col(1), y: 204, w: span(5), route });
-        browser(sc, v.img(v.shown, 'port'), { x: col(8), y: 204, w: span(5), route, cls: cls.right });
-        (all ? eq : neq)(sc, 640, 204 + A.H / 2, 96, { cls: cls.sign });
-        return { x: col(1), y: 204, w: 1152, bottom: 204 + A.H };
-      },
-      band: all ? { title: 'Looks the same.', num: `${v.pass} of ${v.pages} pages match${v.sizes > 1 ? ', at desktop and phone size' : ''}` } : null,
-      allPass: all,
-    };
-  },
-  'pack-react-web-to-expo': (d) => {
-    const w = d.web;
-    const g = w.gate;
-    const pass1 = w.first.filter((s) => s.verdict === 'PASS').length;
-    // Experimental pack: no verdict, no "match", no "=". The pack's gate is the pre-registered runs on samples 3 and 4;
-    // sample 1 (the one the checker was tuned on) is shown only as what it is.
-    const states = `${g.habit.pass} of ${g.habit.total} and ${g.todomvc.pass} of ${g.todomvc.total}`;
-    const gateFailed = g.habit.pass < g.habit.total || g.todomvc.pass < g.todomvc.total;
-    return {
-      name: 'pack-react-web-to-expo',
-      pack: 'react-web-to-expo',
-      verdict: false,
-      layout: 'split',
-      headline: ['Web app to', 'phone app.'],
-      sub: 'Experimental. A React web app rewritten in Expo and compared on a real Android phone.',
-      visual: (sc) => {
-        const figs = [
-          [gateFailed ? 'NO-GO' : 'Open', [gateFailed ? 'Samples 3 and 4 missed the bar:' : 'Samples 3 and 4 passed:', `${states} states pass.`]],
-          [`${pass1}/${w.first.length}`, ['Sample 1 only: states that pass.', 'The checker was tuned on it.']],
-        ];
-        figs.forEach(([big, lines], i) => {
-          const y = 110 + i * 240;
-          sc.rect(col(7), y, span(6), 3, { role: 'rule' });
-          sc.text(big, { type: 'display', size: 144, x: col(7), y: y + 128, role: 'figure', optical: true });
-          para(sc, lines, { x: col(7), y: y + 170, size: 24, type: 'label', lh: 1.2, role: 'label' });
-        });
-        return null;
-      },
-      allPass: null,
-    };
-  },
-};
-export const POSTER_NAMES = Object.keys(SPECS);
-
-// ---------------------------------------------------------------- arrangements (base 1280 x 640)
-/** SPLIT: text in columns 1-6, the picture in columns 7-12, the band 14 px under the taller device. */
-function split(sc, P, { cls = {} } = {}) {
-  top(sc);
-  const lines = P.headline;
-  const size = fitSize(lines, span(6), [80, 72, 64, 56]);
-  const last = headline(sc, lines, { y: 196, size, maxW: span(6) });
-  let y = last + 0.92 * size;
-  if (P.figure?.big) {
-    const fy = P.figure.below ? y + 120 : 530;
-    const f = sc.text(P.figure.big, { type: 'display', size: 144, x: col(1), y: fy, fill: P.figure.red ? 'diff' : 'ink', role: 'figure', optical: true });
-    if (P.figure.lines) para(sc, P.figure.lines, { x: f.box.x + f.box.w + 18, y: fy - 36, size: 21, lh: 1.3 });
-    if (P.figure.below) para(sc, wrap(P.figure.below, span(6)), { y: fy + 60 });
-  } else if (P.sub) {
-    const sub = wrap(P.sub, span(6));
-    para(sc, sub, { y: Math.max(y + 22, 600 - (sub.length - 1) * 21 * 1.38 - 24) });
-  }
-  const v = P.visual(sc, cls);
-  if (P.band && v) band(sc, { x: v.x, y: v.bottom + 14, w: v.w, title: P.band.title, num: P.band.num, cls: cls.band });
-  foot(sc);
-}
-/** T: headline over the full width, the picture under it, the band over all 12 columns at y 540..596. */
-function tee(sc, P, { cls = {} } = {}) {
-  top(sc);
-  const lines = P.headline;
-  if (lines.length === 1) headline(sc, lines, { y: 150, size: fitSize(lines, 1152, [64, 56, 48]), maxW: 1152 });
-  else headline(sc, lines, { y: 178, size: fitSize(lines, 1152, [72, 64, 56]), maxW: 1152, lh: 66 / 72 });
-  P.visual(sc, cls);
-  if (P.band) band(sc, { x: col(1), y: 540, w: 1152, title: P.band.title, num: P.band.num, cls: cls.band });
-  if (P.foot) sc.text(P.foot, { type: 'body', size: 21, x: col(1), y: 566, role: 'body' });
-  foot(sc);
-}
-
-/** Copy the elements of one scene into another, scaled by s about (0, 0) and moved by (dx, dy). */
-function place(dst, src, { dx, dy, s }) {
-  for (const e of src.els) {
-    if (e.role === 'bg') continue;
-    const b = e.box;
-    dst.add({ ...e, box: { x: b.x * s + dx, y: b.y * s + dy, w: b.w * s, h: b.h * s }, size: e.size ? e.size * s : e.size, maxW: e.maxW ? e.maxW * s : e.maxW, width: e.width ? e.width * s : e.width, shots: (e.shots ?? []).map((x) => ({ ...x, sw: x.sw * s })), svg: `<g transform="translate(${dx.toFixed(2)} ${dy.toFixed(2)}) scale(${s.toFixed(4)})">${e.svg}</g>` });
-  }
-}
-/** The picture of a poster drawn on its own, and the box around everything it drew. */
-function visualOnly(theme, P) {
-  const v = new Scene(theme, { w: 1280, h: 640 });
-  P.visual(v);
-  const bs = v.els.map((e) => e.box);
-  const x1 = Math.min(...bs.map((b) => b.x));
-  const y1 = Math.min(...bs.map((b) => b.y));
-  return { v, x1, y1, w: Math.max(...bs.map((b) => b.x + b.w)) - x1, h: Math.max(...bs.map((b) => b.y + b.h)) - y1 };
-}
-/** Re-break a headline into lines that fit maxW at size (a banner has room for 3 lines at most). */
-function rebreak(lines, maxW, size) {
-  const words = lines.join(' ').split(' ');
-  const out = [];
-  let cur = '';
-  for (const w of words) {
-    const n = cur ? `${cur} ${w}` : w;
-    if (cur && width(n, 'display', size) > maxW) {
-      out.push(cur);
-      cur = w;
-    } else cur = n;
-  }
-  if (cur) out.push(cur);
-  return out;
-}
-/** BANNER (X header 1500 x 500): logotype, headline at 64 in columns 1-6, the picture in columns 8-12, the verdict as one line of label type under it. */
-function bannerArr(sc, P) {
-  top(sc);
-  const maxW = span(6);
-  let size = 64;
-  let lines = P.banner ?? rebreak(P.headline, maxW, size);
-  while (Math.max(...lines.map((l) => width(l, 'display', size))) > maxW || lines.length > 3) {
-    size -= 4;
-    lines = rebreak(P.headline, maxW, size);
-  }
-  headline(sc, lines, { y: 150, size, maxW });
-  const V = visualOnly(sc.theme, P);
-  const boxW = span(5);
-  const boxH = sc.h - 96 - (P.band ? 98 : 30);
-  const s = Math.min(boxW / V.w, boxH / V.h);
-  const dx = col(8) + (boxW - V.w * s) / 2 - V.x1 * s;
-  const dy = 96 - V.y1 * s;
-  place(sc, V.v, { dx, dy, s });
-  if (P.band) {
-    const y = 96 + V.h * s + 34;
-    const t = sc.text(verdict(P.band.title), { type: 'label', size: 22, x: col(8), y, role: 'verdict' });
-    const one = t.box.w + 12 + width(P.band.num, 'label', 22) <= span(5);
-    const ns = one ? 22 : Math.min(22, Math.floor((22 * span(5)) / width(P.band.num, 'label', 22)));
-    sc.text(P.band.num, { type: 'label', size: ns, x: one ? t.box.x + t.box.w + 12 : col(8), y: one ? y : y + 28, fill: 'mute', role: 'number' });
-  } else if (P.foot) sc.text(P.foot, { type: 'body', size: 17, x: col(8), y: 96 + V.h * s + 30, role: 'body' });
-  foot(sc);
-}
-/** STACK (square 1080 x 1080): headline on top over all columns, the picture centred, the band at the bottom. */
-function stackArr(sc, P) {
-  top(sc);
-  const lines = P.banner ?? P.headline;
-  const size = fitSize(lines, 1152, [96, 88, 80, 72, 64]);
-  const last = headline(sc, lines, { y: 120 + size * 0.75, size, maxW: 1152 });
-  const V = visualOnly(sc.theme, P);
-  const y0 = last + 60;
-  const bandY = sc.h - 12 - 40 - 56 - (P.foot ? 40 : 0);
-  const boxH = bandY - 40 - y0;
-  const s = Math.min(1152 / V.w, boxH / V.h, 1.5);
-  const dx = col(1) + (1152 - V.w * s) / 2 - V.x1 * s;
-  const dy = y0 + (boxH - V.h * s) / 2 - V.y1 * s;
-  place(sc, V.v, { dx, dy, s });
-  if (P.band) band(sc, { x: col(1), y: bandY, w: 1152, title: P.band.title, num: P.band.num });
-  if (P.foot) sc.text(P.foot, { type: 'body', size: 24, x: col(1), y: bandY + (P.band ? 100 : 40), role: 'body' });
-  foot(sc);
-}
-
-/**
- * Compose one poster. size: { w, h } of the output canvas. Base sizes (1280 x 640 and the wide launch sizes) use the
- * poster's own arrangement on a 640-high grid centred in the canvas; 1500 x 500 uses the banner and 1080 x 1080 the stack.
- * Returns { scene, svg }.
- */
-export function compose(name, theme, d, { w = 1280, h = 640, scale = null, cls = {}, spec = null } = {}) {
-  const P = spec ?? SPECS[name](d);
-  const u = w / 1280;
-  const vh = h / u;
-  const arr = w / h > 2.5 ? 'banner' : Math.abs(w - h) < 1 ? 'stack' : 'base';
-  const sc = new Scene(theme, { w: 1280, h: arr === 'base' ? 640 : vh, scale: scale ?? (w === 1280 && h === 640 ? 2 : u), name });
-  if (arr === 'banner') bannerArr(sc, P);
-  else if (arr === 'stack') stackArr(sc, P);
-  else (P.layout === 'split' ? split : tee)(sc, P, { cls });
-  const oy = arr === 'base' ? (vh - 640) / 2 : 0;
-  const bg = sc.p.paper;
-  const body = `<rect width="${w}" height="${h}" fill="${bg}"/><g transform="translate(0 ${(oy * u).toFixed(2)}) scale(${u.toFixed(5)})">${sc.body()}</g>`;
-  return { scene: sc, spec: P, arrangement: arr, svg: doc(w, h, body) };
-}
-
-/** Animated hero for the README and the site: the "after" phone wipes in, bar 1 then bar 2 of the "=" draw, the band wipes in from the left. */
-export function heroBoard(theme, d) {
-  const P = SPECS.hero(d);
-  const sc = new Scene(theme, { w: 1280, h: 640, name: 'hero-board' });
-  split(sc, P, { cls: { right: 'hr', sign: 'he', band: 'hb' } });
-  const band = sc.els.find((e) => e.role === 'band');
-  const ease = 'cubic-bezier(.2,0,0,1)';
-  const k = (n, from, to, a, b, total = 7000) => `@keyframes ${n}{0%,${((a / total) * 100).toFixed(1)}%{${from}}${((b / total) * 100).toFixed(1)}%,92%{${to}}97%,100%{${from}}}`;
-  const css = [
-    `.hr{animation:hr 7s ${ease} infinite both}`,
-    `.he1,.he2{transform-box:fill-box;transform-origin:0 50%}.he1{animation:he1 7s ${ease} infinite both}.he2{animation:he2 7s ${ease} infinite both}`,
-    `.hb{transform-origin:${band.box.x}px 0;animation:hb 7s ${ease} infinite both}`,
-    k('hr', 'transform:translateX(32px);opacity:0', 'transform:none;opacity:1', 300, 1100),
-    k('he1', 'transform:scaleX(0)', 'transform:none', 1200, 1450),
-    k('he2', 'transform:scaleX(0)', 'transform:none', 1400, 1650),
-    k('hb', 'transform:scaleX(0)', 'transform:none', 1800, 2200),
-    '@media (prefers-reduced-motion:reduce){.hr,.he1,.he2,.hb{animation:none!important}}',
-  ].join('');
-  return { scene: sc, svg: doc(1280, 640, sc.body(), { css }) };
-}
-
-/** Any pack without a committed proof: the two framework names as a two-line headline, the status word over a rule. */
-export function genericPackSpec({ from, to, status }) {
-  const st = status === 'verified' || status === 'stable' ? 'Verified' : 'Experimental';
+// ---------------------------------------------------------------- the data the posters read
+/** "driftnote" -> "Driftnote"; the generic first entry stays lower case. */
+const appName = (n) => (/ /.test(n) ? n : n[0].toUpperCase() + n.slice(1));
+const UNIT_WORD = { checks: 'checks', states: 'page states', screens: 'screens' };
+/** The result cell of a row: a verdict for a verified pack, otherwise the honest status. Returns { html, claim }. */
+function result(f, id, { size = 30 } = {}) {
+  const p = f.packs[id];
+  if (!p) return { claim: false, html: `<div class="res none" data-box="res-${id}"><b style="font-size:${size * 0.72}px">No proof yet</b><span style="font-size:15px">pack in progress</span></div>` };
+  if (!p.verdict) return { claim: false, html: `<div class="res none" data-box="res-${id}"><b style="font-size:${size * 0.72}px">Experimental</b><span style="font-size:15px">not verified yet</span></div>` };
+  const v = p.verdict;
+  const apps = p.applications.length > 1 ? ` on the latest of ${p.applications.length} applications` : '';
   return {
-    name: 'pack-card',
-    layout: 't',
-    headline: [`${from}`, `to ${to}.`],
-    visual: (sc) => {
-      sc.rect(col(1), 470, span(4), 3, { role: 'rule' });
-      sc.text(st, { type: 'label', size: 24, x: col(1), y: 504, role: 'label' });
-      return null;
-    },
-    allPass: null,
+    claim: true,
+    html: `<div class="res" data-box="res-${id}"><b style="font-size:${size}px">${fmt(v.pass)} of ${fmt(v.total)}</b><span style="font-size:15px">${UNIT_WORD[p.unit] ?? p.unit} match${apps}</span></div>`,
   };
 }
-/** The packs with a committed proof get their real poster. */
-export const PACK_POSTERS = { 'expo-to-swiftui': 'pack-expo-to-swiftui', 'expo-to-compose': 'pack-expo-to-compose', 'react-web-to-expo': 'pack-react-web-to-expo', 'vue-to-react': 'pack-vue-to-react' };
 
-/** Docs-site social card (1200 x 630): two-line headline in display 88 in columns 1-8, one sub line, the free mark 240 high in columns 10-12. */
-export function ogSpec(o) {
+/** Migration kinds. A row is one from-technology to one or more targets; `packs` lists the packs the row stands for. */
+export const KINDS = [
+  {
+    id: 'web-frontend',
+    kind: 'Web frontend',
+    head: 'Move a web frontend. Keep every page the same.',
+    sub: 'Each page state of the original and the port, compared in the same browser.',
+    rows: [
+      { from: 'vue', to: ['react'], packs: ['vue-to-react'] },
+      { from: 'angular', to: ['react'], packs: ['angular-to-react'] },
+      { from: 'react', fromLabel: 'React (Vite)', to: ['nextjs'], packs: ['react-vite-to-nextjs'] },
+    ],
+  },
+  {
+    id: 'backend-node',
+    kind: 'Backend and API',
+    head: 'Change the server framework. Keep every answer.',
+    sub: 'The same requests on the old and the new server: responses, database rows and access rules.',
+    rows: [
+      { from: 'express', to: ['fastify', 'hono', 'nestjs'], packs: ['express-to-fastify', 'express-to-hono', 'express-to-nestjs'], each: true },
+      { from: 'nextjs', fromLabel: 'Next.js API', to: ['express', 'fastify', 'hono'], packs: ['nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono'], each: true },
+    ],
+  },
+  {
+    id: 'backend-languages',
+    kind: 'Backend and API',
+    head: 'Change the language under your API.',
+    sub: 'Python, PHP, Java and Ruby backends rewritten, every request replayed on both.',
+    rows: [
+      { from: 'django', to: ['express', 'fastapi'], packs: ['django-to-express', 'django-to-fastapi'], each: true },
+      { from: 'flask', to: ['fastapi'], packs: ['flask-to-fastapi'] },
+      { from: 'laravel', to: ['express'], packs: ['laravel-to-express'] },
+      { from: 'spring-boot', to: ['nestjs'], packs: ['spring-to-nestjs'] },
+      { from: 'rails', to: ['express'], packs: ['rails-to-express'] },
+    ],
+  },
+  {
+    id: 'mobile',
+    kind: 'Mobile',
+    head: 'Mobile applications, rewritten screen by screen.',
+    sub: 'Every screen captured on iPhone and Android and compared with the original.',
+    rows: [
+      { from: 'expo', to: ['swiftui'], packs: ['expo-to-swiftui'] },
+      { from: 'expo', to: ['jetpack-compose'], packs: ['expo-to-compose'] },
+      { from: 'flutter', to: ['expo'], packs: ['flutter-to-expo'] },
+    ],
+  },
+  {
+    id: 'fullstack-cms',
+    kind: 'Full-stack and CMS',
+    head: 'Full-stack and CMS migrations are next.',
+    sub: 'Packs in progress. Nothing is claimed until a proof run is in the ledger.',
+    rows: [
+      { from: 'nextjs', to: ['laravel'], packs: ['nextjs-to-laravel'] },
+      { from: 'wordpress', to: ['nextjs'], packs: ['wordpress-to-nextjs'] },
+    ],
+  },
+];
+
+/** A row's result: one verdict when all its packs share it ("each"), else the single pack's. */
+function rowResult(f, r, size) {
+  const rs = r.packs.map((id) => result(f, id, { size }));
+  if (rs.length === 1) return rs[0];
+  const vs = r.packs.map((id) => f.packs[id]?.verdict);
+  const same = vs.every((v) => v && v.pass === vs[0].pass && v.total === vs[0].total);
+  if (!same) return { claim: false, html: rs.map((x) => x.html).join('') };
+  const p = f.packs[r.packs[0]];
   return {
-    name: `og-${o.file}`,
-    layout: 'og',
-    headline: o.head,
-    sub: o.sub,
+    claim: true,
+    html: `<div class="res" data-box="res-${r.packs[0]}"><b style="font-size:${size}px">${fmt(vs[0].pass)} of ${fmt(vs[0].total)}</b><span style="font-size:15px">${UNIT_WORD[p.unit]} match, each</span></div>`,
   };
 }
-export function composeOg(o, theme = 'light') {
-  const w = 1200;
-  const h = 630;
-  const u = w / 1280;
-  const sc = new Scene(theme, { w: 1280, h: h / u, scale: u, name: `og-${o.file}` });
-  top(sc);
-  const size = fitSize(o.head, span(8), [88, 80, 72, 64, 56]);
-  const by = 300;
-  const last = headline(sc, o.head, { y: by, size, maxW: span(8) });
-  para(sc, wrap(o.sub, span(8), 'body', 24), { y: last + 70, size: 24, fill: 'mute' });
-  const m = 240;
-  // the mark (whatever tokens.json mark.source is) sits with the bottom of its 64 box on the headline's last baseline
-  const mx = col(10) + (span(3) - m) / 2;
-  const my = last + (6 / 64) * m - m;
-  const ink = sc.c('ink');
-  sc.raw(markAt(mx, my, m, { ink }), { role: 'mark', box: { x: mx + (4 / 64) * m, y: my + (4 / 64) * m, w: (56 / 64) * m, h: (56 / 64) * m }, fills: ['ink'] });
-  foot(sc);
-  return { scene: sc, svg: doc(w, h, `<rect width="${w}" height="${h}" fill="${sc.p.paper}"/><g transform="scale(${u})">${sc.body()}</g>`) };
+
+const slot = (id, size, label, lockupH = LOCKUP_H) => techSlot(id, { size, label, cap: markInk(lockupH) });
+
+/** The kind poster and what it claims (for the checks). */
+export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
+  const n = k.rows.length;
+  const plate = n >= 5 ? 40 : n >= 3 ? 50 : 60;
+  const name = n >= 5 ? 19 : 22;
+  const rowH = n >= 5 ? 62 : n >= 3 ? 82 : 100;
+  const claims = [];
+  const rows = k.rows
+    .map((r) => {
+      const res = rowResult(f, r, n >= 5 ? 26 : 32);
+      for (const id of r.packs) claims.push({ pack: id, claim: res.claim });
+      const tos = r.to.map((t) => slot(t, plate)).join('');
+      return `<div class="row" style="height:${rowH}px;font-size:${name}px"><div class="pair" data-box="pair-${r.packs[0]}">${slot(r.from, plate, r.fromLabel)}${arrow(L.mute, 30)}<div class="tos">${tos}</div></div>${res.html}</div>`;
+    })
+    .join('');
+  const runs = [...new Set(k.rows.flatMap((r) => r.packs.map((id) => f.packs[id]?.run?.date).filter(Boolean)))].sort();
+  const src = runs.length ? `From the proof ledger: attested runs, ${runs.at(-1) === runs[0] ? runs[0] : `${runs[0]} to ${runs.at(-1)}`}.` : 'No proof runs yet.';
+  const body = `${top('blue', k.kind)}
+<div class="mid" style="padding:26px 0 22px">
+<h1 data-box="head" style="font-size:${n >= 5 ? 50 : 56}px">${esc(k.head)}</h1>
+<p class="sub" data-box="sub" style="margin:12px 0 ${n >= 5 ? 22 : 28}px">${esc(k.sub)}</p>
+<div class="card" data-box="card">${rows}</div>
+</div>${foot(src)}`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims, text: [k.head, k.sub] };
 }
 
-export const doc = (w, h, body, { css = '' } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${css ? `<style>${css}</style>` : ''}${body}</svg>`;
+/** The overview: every verified migration by kind, in one poster. */
+export function overviewPoster(f, size = { w: 1280, h: 640 }) {
+  const claims = [];
+  const verified = Object.values(f.packs).filter((p) => p.verdict).length;
+  const line = (id) => {
+    const p = f.packs[id];
+    const r = result(f, id);
+    claims.push({ pack: id, claim: r.claim });
+    const num = r.claim ? `<b class="n">${fmt(p.verdict.pass)}/${fmt(p.verdict.total)}</b>` : `<b class="n none">${p ? 'experimental' : 'no proof yet'}</b>`;
+    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], 24)}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], 24)}${num}</li>`;
+  };
+  const col = (title, ids) => `<div class="col"><h2>${esc(title)}</h2><ul>${ids.map(line).join('')}</ul></div>`;
+  const body = `<style>
+.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.col{background:#fff;border-radius:${T.radius.panel}px;padding:12px 18px 6px;color:${L.ink}}
+.col h2{font-size:14px;font-weight:600;color:${L.mute};letter-spacing:0;margin-bottom:2px}
+.col ul{list-style:none}
+.col li{display:flex;align-items:center;gap:7px;height:31px;border-top:1px solid ${L.line};font-size:15px}
+.col li:first-child{border-top:0}
+.col .plate{border-radius:7px}
+.col .slot{gap:7px}
+.col .to{color:${L.mute};font-size:14px}
+.col .n{margin-left:auto;font-weight:620;color:${L.blue};font-variant-numeric:tabular-nums;font-size:15.5px}
+.col .n.none{color:${L.mute};font-weight:500;font-size:14px}
+.col h2+ul{margin-bottom:8px}
+</style>${top('blue', 'Migrations')}
+<div class="mid" style="padding:14px 0 14px">
+<h1 data-box="head" style="font-size:42px">${verified} verified migrations, from web to mobile.</h1>
+<div class="ov" data-box="grid">
+${col('Web frontend', ['vue-to-react', 'angular-to-react', 'react-vite-to-nextjs'])}
+${col('Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono'])}
+${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express'])}
+</div>
+<div class="ov" style="margin-top:12px">
+${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'flutter-to-expo'])}
+${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
+<div class="col" style="background:none;color:#fff;padding:10px 0 0"><p class="sub" style="color:${L.onBlue2};font-size:16px">Numbers are checks, page states or screens that match, from attested runs in the proof ledger.</p></div>
+</div>
+</div>${foot(`rewrite-anything: ${REPO_URL}`)}`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims, text: [] };
+}
+
+/** The general poster (white): the tagline and the mark. */
+export function generalPoster(size = { w: 1280, h: 640 }) {
+  const body = `<div style="display:flex;flex:1;gap:40px;min-height:0">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+${lockup('white', 38)}
+<h1 data-box="head" style="font-size:92px;line-height:.98;letter-spacing:-.034em">Rewrite any application. Prove nothing changed.</h1>
+<p style="font-size:22px;color:${L.mute}" data-box="url">${REPO_URL}</p>
+</div>
+<div style="width:440px;display:flex;align-items:center;justify-content:center" data-box="mark">${markSvg(L.blue, 420)}</div>
+</div>
+<div class="foot" style="justify-content:flex-end;margin-top:8px;font-size:13px"><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
+  return { html: page(body, { ...size, theme: 'white' }), claims: [], text: ['Rewrite any application. Prove nothing changed.'] };
+}
+
+/** The GitHub social preview (blue): lockup, tagline, the first command. */
+export function socialPoster(size = { w: 1280, h: 640 }) {
+  const [, , vw, vh] = LOCKUP_VIEWBOX.split(' ').map(Number);
+  const body = `<div class="mid" style="justify-content:center;padding-left:8px">
+<svg data-box="lockup" role="img" aria-label="rewrite-anything" viewBox="${LOCKUP_VIEWBOX}" height="104" width="${((104 * vw) / vh).toFixed(1)}">${lockupInner('#FFFFFF', '#FFFFFF')}</svg>
+<p data-box="tag" style="font-size:40px;letter-spacing:-.02em;margin-top:40px;color:${L.onBlue2}">Rewrite any application. Prove nothing changed.</p>
+<p class="mono" data-box="cmd" style="font-size:26px;margin-top:64px;color:${L.onBlue2}">npx rewrite-anything assess</p>
+</div>
+<div class="foot" style="justify-content:flex-end;font-size:13px"><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims: [], text: ['Rewrite any application. Prove nothing changed.'] };
+}
+
+/** One pack: its two technologies, the verdict (verified only) and what was compared. */
+export function packPoster(id, f, size = { w: 1280, h: 640 }, override) {
+  const p = override ?? f.packs[id];
+  const verified = !!p.verdict;
+  const v = p.verdict;
+  const unit = UNIT_WORD[p.unit] ?? p.unit;
+  let stats = [];
+  if (verified && p.counts)
+    stats = [
+      [p.counts.request, 'requests'],
+      [p.counts.probe, 'edge cases'],
+      [p.counts.access, 'access rules'],
+      [p.counts.db, 'database tables'],
+    ];
+  else if (verified)
+    stats = [
+      ...p.applications.map((a) => [a.pass != null ? `${a.pass} of ${a.total}` : a.result, `${unit}, ${appName(a.name)}`]),
+      [v.waivers || 'none', v.waivers === 1 ? 'waiver, listed' : 'waivers'],
+    ].slice(0, 4);
+  const verdictLine = verified ? `${fmt(v.pass)} of ${fmt(v.total)} ${unit} match${p.applications.length > 1 ? ' on the latest run' : v.waivers ? '' : ', no waivers'}` : 'Experimental: not verified in the proof ledger yet, so no result is claimed.';
+  const kind = verified ? 'Verified migration' : 'Experimental migration';
+  const src = verified ? `Run ${p.run.id}, ${p.run.date}${p.applications.length > 1 ? `. Proven on ${p.applications.length} applications.` : '.'}` : REPO_URL;
+  const plate = 72;
+  const LH = 52;
+  const body = `<style>
+.pk .slot .plate{border:0}
+.pk .tn{font-size:24px;color:#fff;font-weight:600}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+.st div{border-top:2px solid #fff;padding-top:14px}
+.st b{display:block;font-size:44px;font-weight:620;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.st span{display:block;font-size:19px;margin-top:6px;color:${L.onBlue2}}
+</style>${top('blue', kind, LH)}
+<div class="mid pk" style="padding:14px 0 14px">
+<div style="display:flex;align-items:center;gap:22px" data-box="pair">${slot(p.fromTech ?? 'meta', plate, p.from, LH)}${arrow('#FFFFFF', 40)}${slot(p.toTech ?? 'meta', plate, p.to, LH)}</div>
+<h1 data-box="head" style="font-size:${(p.from + p.to).length > 22 ? 70 : 82}px;margin-top:26px">${esc(p.from)} to ${esc(p.to)}</h1>
+<p data-box="verdict" style="font-size:${verified ? 38 : 28}px;font-weight:500;letter-spacing:-.022em;color:${L.onBlue2};margin-top:12px">${esc(verdictLine)}</p>
+${stats.length ? `<div class="st" style="margin-top:34px" data-box="stats">${stats.map(([n, l]) => `<div><b>${typeof n === 'number' ? fmt(n) : esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
+</div>${foot(esc(src))}`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: id, claim: verified }], text: [verdictLine] };
+}
+
+/** A docs-site social card (white): a section's two-line headline and its sub line. */
+export function ogCard(o, size = { w: 1200, h: 630 }) {
+  const body = `<div style="display:flex;flex:1;gap:24px;min-height:0">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+${lockup('white', 36)}
+<div><h1 data-box="head" style="font-size:76px">${o.head.map(esc).join('<br>')}</h1>
+<p class="sub" data-box="sub" style="margin-top:22px;font-size:26px;max-width:30ch">${esc(o.sub)}</p></div>
+<div></div>
+</div>
+<div style="width:250px;display:flex;align-items:flex-start;justify-content:flex-end" data-box="mark">${markSvg(L.blue, 210)}</div>
+</div>
+<div class="foot" style="justify-content:flex-end;font-size:13px"><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
+  return { html: page(body, { ...size, theme: 'white' }), claims: [], text: [...o.head, o.sub] };
+}
+
+// ---------------------------------------------------------------- rules every poster passes (no Chrome needed)
+const VERDICT_WORDS = /\b(match(es)?|looks? the same|works? the same|identical)\b/i;
+const BANNED = [
+  [/\bA\.?I\b|artificial intelligence|\bLLMs?\b|\bGPT\b|\bmodel-written\b/i, 'mentions AI'],
+  [/\bapps?\b/i, 'says "app" (posters say "application")'],
+  [JARGON, 'uses the jargon word scripts/old-name-scan.mjs bans'],
+  [/coming soon/i, 'says "coming soon"'],
+];
+/** Visible text of a poster's HTML (tags, styles and SVG removed). */
+export const visibleText = (html) =>
+  html
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Problems with one composed poster: claims for unverified packs, verdict words without a claim, banned words. */
+export function checkSpec(name, c, verified) {
+  const P = [];
+  for (const x of c.claims) if (x.claim && !verified.includes(x.pack)) P.push(`${name}: claims a verdict for ${x.pack}, which is not verified in the proof ledger (brand/posters/pack-status.json)`);
+  if (c.claims.length && c.claims.every((x) => !x.claim) && VERDICT_WORDS.test(visibleText(c.html))) P.push(`${name}: uses verdict wording but claims no verified pack`);
+  const text = visibleText(c.html);
+  for (const [re, why] of BANNED) if (re.test(text)) P.push(`${name}: ${why}: "${text.match(re)[0]}"`);
+  if (!text.includes(TM_LINE)) P.push(`${name}: the trademark line is missing`);
+  return P;
+}

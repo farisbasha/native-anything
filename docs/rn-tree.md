@@ -13,8 +13,8 @@ nested spans and their styles, `accessibilityRole` (link and button stay differe
 `rwa` turns the dump into the same neutral element tree as every other source, with
 `capabilities: { spans: true, roleGroups: [], headings: true, textStyle: true, boxes: false, textBox: 'lines' }` (each text carries `textRect`, its laid-out line boxes, see below; a view that only carries an `accessibilityLabel` is listed as a `label` node). The comparator then
 compares span styles (`span` finding), no longer folds a link into a button, and does not need the pixel-ink workaround for
-font sizes. `uiautomator` stays as the fallback: when the app does not answer, the capture keeps the `uiautomator` tree and
-says so (`source: android-uiautomator`).
+font sizes. When the app does not answer, the state fails: a `uiautomator` tree can say less,
+so it is not a quiet replacement (it is still saved beside the capture, and is the source when `RWA_TREE` is off).
 
 ## Use it in a port
 
@@ -32,6 +32,9 @@ says so (`source: android-uiautomator`).
    call `collector.request()` per state, convert with `rnTreeToTree(dump, { scale, screen, statusBarDp, navBarDp, origin })`.
    `calibrateOrigin(dump, uiautomatorTree)` finds where the dump's (0, 0) sits on the screen from texts both sources show.
    A worked script: `packs/react-web-to-expo/examples/habit-tracker-expo/gate/capture-android.mjs` (`RWA_TREE=1`).
+
+The same channel takes commands the app does itself, because `adb` cannot do them exactly: `collector.command({ scroll: 320 })` scrolls the main
+scrolling view to that offset (new architecture only) and `collector.command({ blur: true })` takes the focus off a field. Both reject when the app cannot do it.
 
 ## Line boxes (`textRect`)
 

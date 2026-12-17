@@ -10,10 +10,11 @@
       "decision": "text",
       "simpleIconsSlug": "react",
       "guidelineUrl": "https://opensource.fb.com/legal/trademark/",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Meta: the name may be used, but not the stylised wording or the logo.",
       "owner": "Meta Platforms, Inc.",
-      "clause": "Meta policy: \"the name may be used, but not the stylized wording or the logo\""
+      "clause": "Meta policy: \"the name may be used, but not the stylized wording or the logo\"",
+      "recheck": "Re-read 2026-12-17 (opensource.fb.com/legal/trademark): third parties may use a trademark \"for the purpose of identifying Meta's open source software and projects\" if it \"includes the minimum necessary to identify the OS Trademark (e.g., the name may be used, but not the stylized wording or the logo)\"; \"all other uses of the OS Trademarks are prohibited without written permission from Meta\". Stays text."
     },
     {
       "id": "react-native",
@@ -34,10 +35,11 @@
       "decision": "text",
       "simpleIconsSlug": "expo",
       "guidelineUrl": "https://expo.dev/brand",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Expo's brand page asks for prior written permission for its trademarks and logos.",
       "owner": "650 Industries, Inc.",
-      "clause": "\"Do not use Expo trademarks, logos, or artwork without Expo's prior written permission\""
+      "clause": "\"Do not use Expo trademarks, logos, or artwork without Expo's prior written permission\"",
+      "recheck": "Re-read 2026-12-17 (expo.dev/brand): \"Use a permitted Expo logo to inform others that your project integrates with Expo\" and \"less prominently than your own name and logo\", next to \"Do not use Expo trademarks, logos, or artwork without Expo's prior written permission\" and no combining \"with other words or design elements\". Whether a migration tool that captures Expo applications counts as integrating is not clear, so it stays text; a short e-mail to Expo could settle it."
     },
     {
       "id": "nextjs",
@@ -46,10 +48,11 @@
       "decision": "text",
       "simpleIconsSlug": "nextdotjs",
       "guidelineUrl": "https://vercel.com/geist/brands",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Other uses need written permission; attribution notice required.",
       "owner": "Vercel, Inc.",
-      "clause": "Vercel brand page: other uses need written permission; page did not load on 16 Dec, so treated as not permitted"
+      "clause": "Vercel brand page: other uses need written permission; page did not load on 16 Dec, so treated as not permitted",
+      "recheck": "Re-read 2026-12-17 (vercel.com/geist/brands): \"You may use the Vercel marks to truthfully describe the products, services, and technologies that we offer.\" / \"All other uses of Vercel marks, including in connection with our vendors and products, software, or applications that utilize our open source code, require prior written permission from us.\" / \"a copyright license for software, even an open source software license, does not provide a license to use a trademark related to the project.\" Stays text."
     },
     {
       "id": "swift",
@@ -122,10 +125,11 @@
       "decision": "text",
       "simpleIconsSlug": "flutter",
       "guidelineUrl": "https://flutter.dev/brand",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Only approved lockups, never the most prominent element. Text only.",
       "owner": "Google LLC",
-      "clause": "Only approved lockups, never the most prominent element"
+      "clause": "Only approved lockups, never the most prominent element",
+      "recheck": "Re-read 2026-12-17 (flutter.dev/brand and docs.flutter.dev/brand): the guidelines cover \"members of the developer community who have obtained our consent\"; \"Use of the Flutter trademarks that is not expressly permitted by these guidelines is prohibited absent written permission from Google.\" Permitted uses are building with the SDK, training materials, and showing support on a personal site; a third-party migration tool's posters are not listed. Stays text."
     },
     {
       "id": "laravel",
@@ -168,7 +172,8 @@
       "source": "official",
       "file": "django.svg",
       "sha256": "58f48afff7856ee6c25c38160ebd14552de71da2dfbf8eb668a3472e2bddbc4c",
-      "officialUrl": "https://static.djangoproject.com/img/logos/django-logo-positive.svg"
+      "officialUrl": "https://static.djangoproject.com/img/logos/django-logo-positive.svg",
+      "credit": "Links to djangoproject.com where shown on a page"
     },
     {
       "id": "nodejs",
@@ -278,7 +283,8 @@
       "source": "official",
       "file": "vue.svg",
       "sha256": "2367ae20c4a1fe95fea9b03def3b11097bcebaf60ebb744eb96667990599153a",
-      "officialUrl": "https://raw.githubusercontent.com/vuejs/art/master/logo.svg"
+      "officialUrl": "https://raw.githubusercontent.com/vuejs/art/master/logo.svg",
+      "credit": "Vue logo by Evan You, CC BY-NC-SA 4.0"
     },
     {
       "id": "postgresql",
@@ -399,6 +405,57 @@
       "reason": "No logo policy read; Pallets marks. Text by default.",
       "owner": "Pallets",
       "clause": "No logo policy read for Pallets marks; text used"
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "category": "web",
+      "decision": "logo",
+      "simpleIconsSlug": "angular",
+      "guidelineUrl": "https://angular.dev/press-kit",
+      "checked": "2026-12-17",
+      "reason": "The press kit licenses the logo graphics under CC BY 4.0 and names black and white as the default variants. The simple-icons glyph is the current Angular shield in its black default colour; shown unmodified on a white plate, never the former (2016) or AngularJS logo.",
+      "owner": "Google LLC (angular.dev footer: \"Super-powered by Google\")",
+      "logoColour": "official",
+      "clause": "\"The logo graphics available for download on this page are provided under CC BY 4.0\"; \"Black and white are the default color variations and should be used in most circumstances.\" Do/don't sheet (angular.dev/assets/images/press-kit/do_and_dont.png, read 2026-12-17): \"Don't use solid colors such as red or blue for the icon. Only black, white, or approved gradients should be used\"; no custom colours or gradients; the A icon is not to be used as a letterform. Our use: the icon alone, black, unmodified, on a white plate, with the name set separately as text.",
+      "source": "simple-icons",
+      "credit": "Angular logo by Google, CC BY 4.0"
+    },
+    {
+      "id": "wordpress",
+      "name": "WordPress",
+      "category": "cms",
+      "decision": "text",
+      "simpleIconsSlug": "wordpress",
+      "guidelineUrl": "https://wordpressfoundation.org/trademark-policy/",
+      "checked": "2026-12-17",
+      "reason": "Permission is required to use the logo as part of any project, and the policy bars use in advertising. Name as text.",
+      "owner": "WordPress Foundation",
+      "clause": "\"Permission from the WordPress Foundation is required to use the WordPress or WordCamp name or logo as part of any project, product, service, domain name, or company name.\" \"We do not allow the use of the trademark in advertising\""
+    },
+    {
+      "id": "fastify",
+      "name": "Fastify",
+      "category": "backend",
+      "decision": "text",
+      "simpleIconsSlug": "fastify",
+      "guidelineUrl": "https://fastify.dev/",
+      "checked": "2026-12-17",
+      "reason": "No brand or trademark policy found on fastify.dev or in the repository (MIT covers the code only). Text by default.",
+      "owner": "Fastify contributors",
+      "clause": "No brand policy found (MIT code licence only)."
+    },
+    {
+      "id": "spring-boot",
+      "name": "Spring Boot",
+      "category": "backend",
+      "decision": "text",
+      "simpleIconsSlug": "springboot",
+      "guidelineUrl": "https://spring.io/trademarks",
+      "checked": "2026-12-17",
+      "reason": "Same Broadcom policy as Spring: logo use is reserved to Broadcom.",
+      "owner": "Broadcom",
+      "clause": "Same as the Spring entry: use of any Spring logo is reserved solely for Broadcom in unaltered form."
     },
     {
       "id": "simple-icons",

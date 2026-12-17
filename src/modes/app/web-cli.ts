@@ -38,6 +38,8 @@ Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "a
       "now": "<ISO date>" (optional) sets the frozen clock; needed when a sign-in sets a cookie that expires after hours
 Actions: { "tap": "<text>" } | { "click": "<css>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
   | { "keys": { "selector": "<css>", "text": "<s>" } } (real keystrokes) | { "press": "Enter", "selector": "<css>" } | { "select": { "selector": "<css>", "value": "<v>" } }
+  | { "scroll": <dp from the top> } | { "blur": true }
+A state that cannot be reached is reported and the others are still captured (exit code 1); a comparison then fails it.
 
   rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--flow <flow.json>] [--state a,b] [--out <file>] [--diff-dir <dir>]
                                           replica check for web-to-web pairs captured by the same browser: pixel match of
@@ -108,6 +110,7 @@ export async function webCommand(argv: string[]): Promise<number> {
       return 1;
     }
     const out = path.resolve(values.out ?? 'web-capture');
+    const failed: string[] = [];
     const trees = await captureFlow({
       target,
       flow: loadFlow(values.flow),
@@ -116,10 +119,16 @@ export async function webCommand(argv: string[]): Promise<number> {
       determinism: values['no-deterministic'] ? false : undefined,
       console: values.console,
       noJs: values['no-js'],
+      onFailed: (state, e) => {
+        failed.push(state);
+        console.error(`${c.red('NOT captured')} ${state}: ${e.message}`);
+      },
     });
     for (const [name, t] of Object.entries(trees))
       info(`${c.green('captured')} ${name}: ${t.items.length} items -> ${path.join(out, name)}.png`);
-    return 0;
+    if (failed.length)
+      console.error(`${failed.length} state(s) not captured: ${failed.join(', ')}. A comparison fails them.`);
+    return failed.length ? 1 : 0;
   }
   if (sub === 'compare') return compareCommand(positionals.slice(1), values);
   if (sub === 'console') return consoleCommand(positionals.slice(1), values);

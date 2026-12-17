@@ -1,0 +1,34 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready express-to-axum` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: express-to-axum
+title: Express to Axum (Rust)
+mode: api
+from:
+  framework: express
+  tested_versions: ["Express 5.2", "Sequelize 6.37", "Node 22", "Postgres 17"]
+to:
+  framework: axum
+  tested_versions: ["Axum 0.8.9", "Tokio 1.54", "sqlx 0.8.6", "Rust 1.92", "Postgres 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/TonyMckes/conduit-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+  - run: cargo build --release --locked
+    purpose: Build the Axum service (inside its Dockerfile in the proof rig).
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof:
+  report: ../../examples/api-express-to-axum/results/proof-report.v0.json
+  board: ../../examples/api-express-to-axum/results/report.html

@@ -116,7 +116,7 @@ describe('flight is a registered, switchable normaliser', () => {
   it('decoded JSON goes through the other rules (timestamps masked)', () => {
     const d = decodeBody(FIXTURES.success, headers, ctx(true));
     const j = normaliseJson(d?.value, ctx(true)) as { file: { createdAt: string } };
-    assert.equal(j.file.createdAt, '<ts>');
+    assert.match(j.file.createdAt, /^<ts:/);
   });
 });
 
@@ -156,7 +156,7 @@ describe('flight in the response comparison', () => {
     });
   const newJson = JSON.stringify({
     success: true,
-    file: { id: 'f_2', name: 'a.txt', size: 5, createdAt: '2027-05-05T00:00:00Z' },
+    file: { id: 'f_2', name: 'a.txt', size: 5, createdAt: '2027-05-05T00:00:00.000Z' },
   });
 
   it('a Flight body equals the JSON route that carries the same result', () => {

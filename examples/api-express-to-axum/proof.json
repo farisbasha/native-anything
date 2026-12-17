@@ -1,0 +1,34 @@
+{
+  "schema": 0,
+  "id": "express-to-axum",
+  "title": "RealWorld (Conduit): Express 5 to Axum 0.8",
+  "pack": "express-to-axum",
+  "config": "express-vs-axum.api.json",
+  "newImage": "rwa-ea-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "rust",
+      "version": "1.92",
+      "probe": "cat /app/rustc-version"
+    },
+    {
+      "id": "axum",
+      "version": "0.8.x",
+      "probe": "sed -n '/^name = \"axum\"$/{n;s/^version = \"\\(.*\\)\"$/\\1/p;}' /app/Cargo.lock"
+    },
+    {
+      "id": "sqlx",
+      "version": "0.8.x",
+      "probe": "sed -n '/^name = \"sqlx\"$/{n;s/^version = \"\\(.*\\)\"$/\\1/p;}' /app/Cargo.lock"
+    },
+    {
+      "id": "tokio",
+      "version": "1.x",
+      "probe": "sed -n '/^name = \"tokio\"$/{n;s/^version = \"\\(.*\\)\"$/\\1/p;}' /app/Cargo.lock"
+    }
+  ],
+  "buildCache": "Cargo.lock"
+}

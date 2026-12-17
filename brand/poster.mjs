@@ -1,18 +1,17 @@
-// One poster for one pack: `node brand/poster.mjs <pack-id|pack-dir> [--theme dark|light] [--out file.svg|file.png] [--size WxH]`
-// This is what `rwa poster` runs. A pack with a committed proof gets its real poster (numbers and screenshots from the
-// reports through src/data.mjs); any other pack gets the type-only card: its two framework names and its status.
+// One poster for one pack: `node brand/poster.mjs <pack-id|pack-dir> [--out file.png] [--size 1280x640]`
+// This is what `rwa poster` runs. A pack in posters/facts.json gets its poster from the ledger numbers there (a verdict
+// only when the ledger counts it as verified); any other pack gets the experimental card with its two technologies.
 import fs from 'node:fs';
 import path from 'node:path';
-import { closeBrowser, svgToPng, ROOT } from './src/lib.mjs';
-import { loadData } from './src/data.mjs';
-import { PACK_POSTERS, compose, genericPackSpec } from './src/posters.mjs';
+import { ROOT, closeBrowser, htmlToPng } from './src/lib.mjs';
+import { TECH, loadFacts } from './src/facts.mjs';
+import { packPoster } from './src/posters.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const target = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
-const theme = opt('--theme', 'light');
-if (!target || !['dark', 'light'].includes(theme)) {
-  console.error('usage: rwa poster <pack-id|pack-dir> [--theme dark|light] [--out file.svg|file.png] [--size 1280x640]');
+if (!target) {
+  console.error('usage: rwa poster <pack-id|pack-dir> [--out file.png] [--size 1280x640]');
   process.exit(1);
 }
 const cwd = process.env.RWA_CWD ?? process.cwd();
@@ -27,21 +26,25 @@ if (!w) {
   process.exit(1);
 }
 const id = path.basename(dir);
-const d = loadData();
-let c;
-if (PACK_POSTERS[id]) c = compose(PACK_POSTERS[id], theme, d, { w, h });
-else {
-  const poster = fs.existsSync(path.join(dir, 'poster.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'poster.json'), 'utf8')) : {};
-  const y = fs.readFileSync(path.join(dir, 'pack.yaml'), 'utf8');
-  const g = (re) => (y.match(re) ?? [])[1]?.trim();
-  const from = poster.from?.label ?? g(/^from:\n\s+framework: (.+)$/m) ?? 'Before';
-  const to = poster.to?.label ?? g(/^to:\n\s+framework: (.+)$/m) ?? 'After';
-  const status = process.env.RWA_POSTER_STATUS ?? g(/^status: (\w+)/m) ?? 'experimental';
-  c = compose('pack-card', theme, d, { w, h, spec: genericPackSpec({ from, to, status }) });
+const out = path.resolve(cwd, opt('--out', `${id}-poster.png`));
+if (!out.endsWith('.png')) {
+  console.error('posters are PNG files: use --out <file>.png');
+  process.exit(1);
 }
-const out = path.resolve(cwd, opt('--out', `${id}-poster-${theme}.svg`));
-fs.mkdirSync(path.dirname(out), { recursive: true });
-if (out.endsWith('.png')) await svgToPng(c.svg, out, w, h, { scale: 2 });
-else fs.writeFileSync(out, c.svg);
+const facts = loadFacts();
+let override;
+if (!facts.packs[id]) {
+  const y = fs.readFileSync(path.join(dir, 'pack.yaml'), 'utf8');
+  const fw = (side) => (y.match(new RegExp(`^${side}:\\n\\s+framework: (.+)$`, 'm')) ?? [])[1]?.trim();
+  const [from, to] = [fw('from'), fw('to')];
+  const pj = fs.existsSync(path.join(dir, 'poster.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'poster.json'), 'utf8')) : {};
+  override = { from: pj.from?.label ?? from ?? 'Before', to: pj.to?.label ?? to ?? 'After', fromTech: TECH[from] ?? null, toTech: TECH[to] ?? null, unit: 'checks', verdict: null, applications: [] };
+}
+// The status the proof ledger gives now (rwa poster passes it): a pack demoted since the snapshot shows no verdict.
+const status = process.env.RWA_POSTER_STATUS;
+if (!override && status && status !== 'verified' && status !== 'stable') override = { ...facts.packs[id], verdict: null, applications: [], counts: null };
+const c = packPoster(id, facts, { w, h }, override);
+const r = await htmlToPng(c.html, out, w, h, { scale: 2 });
 await closeBrowser();
+for (const p of r.problems) console.warn(`layout: ${p}`);
 console.log(path.relative(cwd, out));

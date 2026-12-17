@@ -37,6 +37,14 @@ export interface PixelOptions {
   edgeBandShape?: 'box' | 'cross';
   /** Colour match for the band as a share of the pixelmatch threshold (default 1 = the same threshold). */
   edgeMatchShare?: number;
+  /**
+   * Flat swaps (default false = off, the judge as before). Also count a pixel that is one flat colour in one capture and
+   * a different flat colour in the other (the two pixels more than `flatTolerance` apart), whatever pixelmatch's threshold
+   * and anti-aliasing heuristic say (intended for surface edges that moved: card, hairline, background). Only adds
+   * counted pixels, never removes one. Research option, not adopted: see
+   * docs/trust/ink-consistency.md.
+   */
+  countFlatSwaps?: boolean;
 }
 
 const DEFAULTS = {
@@ -124,6 +132,7 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
       : o.flats.map((f) => rgbToHex(...hexToRgb(f)));
   const flats = flatHex.map(hexToRgb);
   const tol = o.flatTolerance;
+  if (o.countFlatSwaps) masked += countFlatSwapPixels(a, b, diff, ignore, flats, tol);
 
   let content = 0;
   let ink = 0;
@@ -158,6 +167,54 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
     surfaceClusterPx: surface[0]?.pixels ?? 0,
   };
   return { result, diff };
+}
+
+/** Index of the first flat within `tol` of the pixel at byte offset `i`, or -1. */
+function flatIndex(d: Buffer, i: number, flats: [number, number, number][], tol: number): number {
+  for (let k = 0; k < flats.length; k++) {
+    const [r, g, bb] = flats[k];
+    if (Math.abs(d[i] - r) <= tol && Math.abs(d[i + 1] - g) <= tol && Math.abs(d[i + 2] - bb) <= tol)
+      return k;
+  }
+  return -1;
+}
+
+/**
+ * Flat swaps: marks (red) and returns the number of unmasked pixels that are not counted yet and show one flat colour in
+ * `a` and a different one in `b`, when the two pixels differ by more than `tol` on some channel. See `countFlatSwaps`.
+ */
+export function countFlatSwapPixels(
+  a: PNG,
+  b: PNG,
+  diff: PNG,
+  ignore: Uint8Array,
+  flats: [number, number, number][],
+  tol: number,
+): number {
+  let n = 0;
+  for (let p = 0; p < ignore.length; p++) {
+    if (ignore[p]) continue;
+    const i = p * 4;
+    if (diff.data[i] === 255 && diff.data[i + 1] === 0 && diff.data[i + 2] === 0) continue;
+    const fa = flatIndex(a.data, i, flats, tol);
+    if (fa < 0) continue;
+    const fb = flatIndex(b.data, i, flats, tol);
+    if (fb < 0 || fb === fa) continue;
+    // the pixels themselves must differ by more than `tol`: two flats closer than 2 * tol have overlapping tolerance
+    // boxes, and a 1-level difference across that border is not a swap
+    const d = Math.max(
+      Math.abs(a.data[i] - b.data[i]),
+      Math.abs(a.data[i + 1] - b.data[i + 1]),
+      Math.abs(a.data[i + 2] - b.data[i + 2]),
+    );
+    if (d <= tol) continue;
+    diff.data[i] = 255;
+    diff.data[i + 1] = 0;
+    diff.data[i + 2] = 0;
+    diff.data[i + 3] = 255;
+    n++;
+  }
+  return n;
 }
 
 /** pixelmatch's colour distance (YIQ, opaque pixels), compared with its maximum `35215 * t^2`. */

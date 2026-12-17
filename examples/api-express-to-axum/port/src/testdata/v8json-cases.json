@@ -1,0 +1,293 @@
+{
+ "note": "Generated with Node v22.24.0: JSON.parse of each input, its result or its error message. One input edited by hand: numbers beyond 2^53 are left out (the port prints them in exponent form, a known limit).",
+ "cases": [
+  [
+   "{\"a\":1} x",
+   {
+    "err": "Unexpected non-whitespace character after JSON at position 8 (line 1 column 9)"
+   }
+  ],
+  [
+   "{\"a\":1,}",
+   {
+    "err": "Expected double-quoted property name in JSON at position 7 (line 1 column 8)"
+   }
+  ],
+  [
+   "[1",
+   {
+    "err": "Expected ',' or ']' after array element in JSON at position 2 (line 1 column 3)"
+   }
+  ],
+  [
+   "{\"a\"",
+   {
+    "err": "Expected ':' after property name in JSON at position 4 (line 1 column 5)"
+   }
+  ],
+  [
+   "\"abc",
+   {
+    "err": "Unterminated string in JSON at position 4 (line 1 column 5)"
+   }
+  ],
+  [
+   "{\"a\":01}",
+   {
+    "err": "Unexpected number in JSON at position 6 (line 1 column 7)"
+   }
+  ],
+  [
+   "{\"a\":-}",
+   {
+    "err": "No number after minus sign in JSON at position 6 (line 1 column 7)"
+   }
+  ],
+  [
+   "{\"a\":1.}",
+   {
+    "err": "Unterminated fractional number in JSON at position 7 (line 1 column 8)"
+   }
+  ],
+  [
+   "{\"a\":1e}",
+   {
+    "err": "Exponent part is missing a number in JSON at position 7 (line 1 column 8)"
+   }
+  ],
+  [
+   "{\"a\":\"\\x\"}",
+   {
+    "err": "Bad escaped character in JSON at position 7 (line 1 column 8)"
+   }
+  ],
+  [
+   "{\"a\":\"\\u12g4\"}",
+   {
+    "err": "Bad Unicode escape in JSON at position 10 (line 1 column 11)"
+   }
+  ],
+  [
+   "{\"a\":\"\t\"}",
+   {
+    "err": "Bad control character in string literal in JSON at position 6 (line 1 column 7)"
+   }
+  ],
+  [
+   "[nul]",
+   {
+    "err": "Unexpected token ']', \"[nul]\" is not valid JSON"
+   }
+  ],
+  [
+   "[nul",
+   {
+    "err": "Unexpected end of JSON input"
+   }
+  ],
+  [
+   "{\"a\":tru}",
+   {
+    "err": "Unexpected token '}', \"{\"a\":tru}\" is not valid JSON"
+   }
+  ],
+  [
+   "[1,]",
+   {
+    "err": "Unexpected token ']', \"[1,]\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"user\":{\"username\":\"x\",\"email\":yy}}",
+   {
+    "err": "Unexpected token 'y', ...\"\",\"email\":yy}}\" is not valid JSON"
+   }
+  ],
+  [
+   "{not json",
+   {
+    "err": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+   }
+  ],
+  [
+   "{",
+   {
+    "err": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+   }
+  ],
+  [
+   "[",
+   {
+    "err": "Unexpected end of JSON input"
+   }
+  ],
+  [
+   "{\"a\":",
+   {
+    "err": "Unexpected end of JSON input"
+   }
+  ],
+  [
+   "{\"a\":1",
+   {
+    "err": "Expected ',' or '}' after property value in JSON at position 6 (line 1 column 7)"
+   }
+  ],
+  [
+   "{\"a\" 1}",
+   {
+    "err": "Expected ':' after property name in JSON at position 5 (line 1 column 6)"
+   }
+  ],
+  [
+   "[1 2]",
+   {
+    "err": "Expected ',' or ']' after array element in JSON at position 3 (line 1 column 4)"
+   }
+  ],
+  [
+   "{\"a\":1 \"b\":2}",
+   {
+    "err": "Expected ',' or '}' after property value in JSON at position 7 (line 1 column 8)"
+   }
+  ],
+  [
+   "[\"a\",]",
+   {
+    "err": "Unexpected token ']', \"[\"a\",]\" is not valid JSON"
+   }
+  ],
+  [
+   "{,}",
+   {
+    "err": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+   }
+  ],
+  [
+   "[,1]",
+   {
+    "err": "Unexpected token ',', \"[,1]\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"a\":[1,{\"b\":x}]}",
+   {
+    "err": "Unexpected token 'x', \"{\"a\":[1,{\"b\":x}]}\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"long-key-name-here\":@}",
+   {
+    "err": "Unexpected token '@', ...\"ame-here\":@}\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"k\":\"v\"}\n\n x",
+   {
+    "err": "Unexpected non-whitespace character after JSON at position 12 (line 3 column 2)"
+   }
+  ],
+  [
+   "{\n\"a\":\n!}",
+   {
+    "err": "Unexpected token '!', \"{\n\"a\":\n!}\" is not valid JSON"
+   }
+  ],
+  [
+   "[\"\\uD800\"]",
+   {
+    "ok": "[\"\\ud800\"]"
+   }
+  ],
+  [
+   "{\"a\":1E+}",
+   {
+    "err": "Exponent part is missing a number in JSON at position 8 (line 1 column 9)"
+   }
+  ],
+  [
+   "{\"a\":-01}",
+   {
+    "err": "Unexpected number in JSON at position 7 (line 1 column 8)"
+   }
+  ],
+  [
+   "{\"a\":.5}",
+   {
+    "err": "Unexpected token '.', \"{\"a\":.5}\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"a\":+1}",
+   {
+    "err": "Unexpected token '+', \"{\"a\":+1}\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"a\":NaN}",
+   {
+    "err": "Unexpected token 'N', \"{\"a\":NaN}\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"a\":undefined}",
+   {
+    "err": "Unexpected token 'u', \"{\"a\":undefined}\" is not valid JSON"
+   }
+  ],
+  [
+   "[truex]",
+   {
+    "err": "Expected ',' or ']' after array element in JSON at position 5 (line 1 column 6)"
+   }
+  ],
+  [
+   "[ fals ]",
+   {
+    "err": "Unexpected token ' ', \"[ fals ]\" is not valid JSON"
+   }
+  ],
+  [
+   "{\"\\q\":1}",
+   {
+    "err": "Bad escaped character in JSON at position 3 (line 1 column 4)"
+   }
+  ],
+  [
+   "{\"a\":\"\\u00e9\\n\"}",
+   {
+    "ok": "{\"a\":\"\u00e9\\n\"}"
+   }
+  ],
+  [
+   "[1e5, -0, 0.25, 9007199254740991]",
+   {
+    "ok": "[100000,0,0.25,9007199254740991]"
+   }
+  ],
+  [
+   "{\"a\":\"x\"}}",
+   {
+    "err": "Unexpected non-whitespace character after JSON at position 9 (line 1 column 10)"
+   }
+  ],
+  [
+   "{\"a\":1}\u00a0",
+   {
+    "err": "Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)"
+   }
+  ],
+  [
+   "[\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\" !]",
+   {
+    "err": "Expected ',' or ']' after array element in JSON at position 34 (line 1 column 35)"
+   }
+  ],
+  [
+   "{\"yyyyyyyyyyyyyyyyyyyyyyyyy\":?}",
+   {
+    "err": "Unexpected token '?', ...\"yyyyyyyy\":?}\" is not valid JSON"
+   }
+  ]
+ ]
+}

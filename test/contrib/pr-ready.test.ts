@@ -28,6 +28,7 @@ const ready = (files: string[], extra: Partial<Parameters<typeof prReadiness>[0]
     behind: () => 0,
     remotes: () => ({ origin: 'https://github.com/farisbasha/rewrite-anything.git' }),
     brandCheck: () => ({ state: 'pass' }),
+    packDone: () => ({ unproven: false, stage: 'port', lines: [] }),
     ...extra,
   });
 
@@ -167,13 +168,13 @@ test('a hand edit of the CONTRIBUTING table is undone by sync, so sync --check f
 test('a pack body names the pack, shows only the checklist of its type and the numbers of its report', () => {
   const r = ready(['packs/express-to-fastify/pack.yaml', 'changes/x.md']);
   assert.equal(r.type, 'pack');
-  assert.doesNotMatch(r.body, /<id>|\{name\}|numbers: \)/);
+  assert.doesNotMatch(r.body, /<id>|\{name\}|numbers: $/m);
   assert.match(r.body, /## Not tested/);
   assert.match(r.body, /`rwa pack ready express-to-fastify`/);
   assert.doesNotMatch(r.body, /Add or fix a rule or mapping in one pack \(`pack-rule`\)/);
   assert.match(
     r.body,
-    /numbers: MATCH: 436\/436 items pass; 0 high, 0 medium, 0 low finding\(s\); noise floor 0\/419 differ\)/,
+    /numbers: MATCH: 436\/436 items pass; 0 high, 0 medium, 0 low finding\(s\); noise floor 0\/419 differ$/m,
   );
   assert.equal(
     proofNumbers(root, 'express-to-fastify'),
@@ -181,7 +182,7 @@ test('a pack body names the pack, shows only the checklist of its type and the n
   );
   // a pack without a report keeps the hint, never an empty field
   const none = ready(['packs/nextjs-to-expo/pack.yaml', 'changes/x.md']);
-  assert.match(none.body, /numbers: <the MATCH line of your run>\)/);
+  assert.match(none.body, /numbers: <the MATCH line of your run>$/m);
 });
 
 test('a branch behind main is told to rebase (a warning, not a blocker)', () => {
@@ -265,4 +266,37 @@ test('a branch behind upstream/main is told to fetch upstream; the default base 
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('an unproven pack: the definition of done blocks; a proven one only gets a note', () => {
+  const lines = [
+    { ok: true, blocking: false, label: 'no status claimed' },
+    { ok: false, blocking: true, label: 'PREREG.md is missing', fix: 'harness/contrib/pack/2-prereg.md' },
+  ];
+  const run = (unproven: boolean | undefined, stage: 'scaffold' | 'port' = 'port', l = lines) =>
+    ready(['packs/express-to-fastify/pack.yaml', 'changes/x.md'], {
+      packDone: () => ({ unproven, stage, lines: l }),
+    });
+  const open = run(true);
+  assert.equal(open.ready, false);
+  assert.ok(open.done.some((l) => l.blocking && /PREREG/.test(l.label)));
+  assert.ok(
+    open.commands.every((c) => c.state === 'pass'),
+    'the checks still run',
+  );
+  const proven = run(false);
+  assert.equal(proven.ready, true);
+  assert.ok(proven.done.every((l) => !l.blocking));
+  const start = run(
+    true,
+    'scaffold',
+    lines.map((l) => ({ ...l, blocking: false })),
+  );
+  assert.equal(start.ready, true, 'a scaffold for others to fill in is a valid pull request');
+  assert.ok(start.done.some((l) => /stage scaffold/.test(l.label)));
+  assert.ok(
+    run(undefined).done.some((l) => !l.ok && !l.blocking && /cannot tell/.test(l.label)),
+    'a shallow clone says so',
+  );
+  assert.equal(ready(['docs/agents.md']).done.length, 0);
 });

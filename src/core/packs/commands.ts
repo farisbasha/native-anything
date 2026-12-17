@@ -5,6 +5,7 @@ import { loadLedgerFor } from '../ledger/ledger.js';
 import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
+import { packDoneCommand } from './done.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { type ProofLang, scaffoldProof } from './proof-scaffold.js';
 import { packReady, staleGenerated } from './ready.js';
@@ -26,6 +27,8 @@ export interface PackFlags {
   json?: boolean;
   /** Proof ledger folder (default: RWA_LEDGER, then ./proofs). */
   ledger?: string;
+  /** `pack done`: the ref the branch started from. */
+  base?: string;
 }
 
 /** Folders to check: the given path, or every pack under the repo root (`--all`, or no path outside a pack). */
@@ -68,7 +71,7 @@ export function packCheck(arg: string | undefined, flags: PackFlags, opts: Check
   const targets = resolveTargets(arg, flags);
   if (targets.length === 0) throw new Error('no packs found');
   const ledger = opts.ledger ?? loadLedgerFor(boundaryRoot(targets[0]), flags.ledger);
-  const results = targets.map((t) => checkPack(t, { ...opts, ledger }));
+  const results = targets.map((t) => checkPack(t, { ...opts, ledger, strict: flags.strict }));
   const failed = results.some((r) => !r.ok || (flags.strict && r.findings.length > 0));
   if (flags.json) {
     const slim = results.map(({ manifest: _m, ...r }) => ({
@@ -109,9 +112,11 @@ export function packCommand(rest: string[], flags: PackFlags): number {
       const ledger = loadLedgerFor(boundaryRoot(path.resolve(args[0] ?? '.')), flags.ledger);
       return packReady(args[0], { ledger });
     }
+    case 'done':
+      return packDoneCommand(args[0], { base: flags.base });
     default:
       throw new Error(
-        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
+        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack done <pack-id> [--base <ref>]\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
       );
   }
 }
@@ -149,7 +154,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log(r.files.map((f) => `  ${f}`).join('\n'));
     const id = path.basename(r.dir);
     console.log(
-      `\nNext: fill every TODO(pack), then run ${c.bold(`rwa pack ready ${id}`)} (it lists what CI will check).`,
+      `\nNext: read ${c.bold('harness/contrib/pack.md')} and its step cards in order (choose the original, pre-register, port, prove, submit). Fill every TODO(pack); ${c.bold(`rwa pack ready ${id}`)} lists what CI checks and ${c.bold(`rwa pack done ${id}`)} the definition of done.`,
     );
     if (flags.mode === 'api')
       console.log(
@@ -163,7 +168,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
       console.log(
         `\nFilled from the wanted catalogue (packs/wanted.yaml): ${wanted.from.name} to ${wanted.to.name}, proof ${wanted.proof}, difficulty ${wanted.difficulty}.`,
       );
-      if (card) console.log(`Follow this card first: ${c.bold(card)}`);
+      if (card) console.log(`Card of this proof kind: ${c.bold(card)}`);
       if (wanted.gap)
         console.log(
           c.yellow(

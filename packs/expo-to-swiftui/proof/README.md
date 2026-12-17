@@ -21,5 +21,10 @@ new 100, edit 100, today 99.93, habit 99.98). SHA-256: report `c3a244698146b213b
 board.json `746eba7a8c2fa2d178d120b6e82c325c528bf2506ac3743de56ef127f5d171ae`, index.html
 `437db0c759376ce92095d386c660ad38ac00ffef77d2a2fe41f5f4bffa43c479`. An earlier dark run on a branch (49766685265) gave the same ink numbers.
 
+**Correction (17 Dec):** this run was judged with the light theme's flat colours. Re-judged with the dark flats of
+`rewrite-anything.dark.config.json`, Settings scores 95.51 % ink and **fails**; the other four pass (new 99.96, edit 99.95,
+today 98.89, habit 99.78). So dark is 4 of 5 until it is fixed and re-run with that config. See
+[docs/trust/ink-consistency.md](../../../docs/trust/ink-consistency.md).
+
 Dark is not a ledger entry (only a light, all-screens run on main is recorded), so it does not decide the pack's status. The
 first viewport only, one device size, no Dynamic Type or other locales.

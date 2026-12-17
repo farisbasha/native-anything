@@ -153,6 +153,17 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
 }
 ```
 
+Both sides are captured in the light colour scheme. Every state starts the app with empty storage (`pm clear`), in UTC, and Metro runs with the clock and the random seed of the web driver
+(`EXPO_PUBLIC_RWA_NOW`, `EXPO_PUBLIC_RWA_SEED`; the port installs `snippets/determinism.ts`). A flow can `scroll` to an offset and `blur` a field; both
+are done inside the app by the tree source. A state that cannot be reached leaves `<state>.failed.json`, does not stop the others, and fails the comparison.
+
+`judge_ref` pins the judge: the whole tree is checked out from that commit before anything is built, and only the port folder and the
+folder of the sample file (`ci.json`, the flow) come from the run's own ref (`scripts/expo-judge-pin.sh`). The pin then checks that
+everything else equals the judge commit and that the port's `src/rwa-rn-tree.ts` is the judge's snippet byte for byte, and refuses the run
+otherwise. `judge.json` in the artifact records the judge commit, the run commit, the hashes of the in-app tree source and of the flow, and
+whether the workflow file is the same at both (it cannot replace itself while it runs). A pre-registered run names its judge commit and its
+flow hash; the run is valid only if `judge.json` shows both and the workflow is the judge's.
+
 Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
 the captures of a physical phone in one comparison. Two settings keep the two sides comparable: the emulator profile is `pixel_2` (the
 Pixel 6 profile has a camera cutout, which makes the top inset 45 dp instead of the 24 dp status bar), and the web original is drawn in

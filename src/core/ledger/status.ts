@@ -6,10 +6,12 @@ import { validateParityReport } from '../schema/validate.js';
 import {
   decidingEntries,
   entryApp,
+  entrySurface,
   type Ledger,
   type LedgerEntry,
   PRIMARY_APP,
   proofEntries,
+  type Surface,
 } from './ledger.js';
 
 export const STABLE_MAX_AGE_DAYS = 180;
@@ -17,10 +19,11 @@ export const STABLE_MIN_STREAK = 3;
 /** Cancelled runs in a row (newer than the deciding proof of an application) after which the pack is no longer verified. */
 export const CANCELLED_LIMIT = 2;
 
-/** The newest deciding proof of one application. */
+/** The newest deciding proof of one application on one surface (undefined only for a caller that declares none). */
 export interface AppProof {
   /** The slug; `PRIMARY_APP` ('') for entries without an `app` field (the pack's first reference application). */
   app: string;
+  surface?: Surface;
   entry: LedgerEntry;
   passing: boolean;
 }
@@ -30,8 +33,10 @@ export interface ProofStatus {
   ledgerRead: boolean;
   /** The newest entry of the first application that counts (`prove` or `repro`); of the newest application when none is first. */
   entry?: LedgerEntry;
-  /** The newest deciding proof of each application, primary first. `verified` needs every one of them to pass. */
+  /** The newest deciding proof of each application on each declared surface, primary first. `verified` needs every one of them to pass. */
   apps: AppProof[];
+  /** Surface the pack declares that an application has no deciding proof for yet (application '' = the first one). */
+  missing: { app: string; surface: Surface }[];
   /** Consecutive passing entries, newest first. */
   streak: number;
   /** How many of those passing entries were scheduled re-proofs. */
@@ -53,10 +58,13 @@ export function proofStatus(
   pack: string,
   now: Date,
   portTree?: string,
+  /** The surfaces the pack declares (`declaredSurfaces`); empty only for a caller that declares none. */
+  surfaces: readonly Surface[] = [],
 ): ProofStatus {
   const st: ProofStatus = {
     ledgerRead: !!ledger?.root,
     apps: [],
+    missing: [],
     streak: 0,
     repros: 0,
     reasons: [],
@@ -69,46 +77,57 @@ export function proofStatus(
   }
   const mine = ledger.forPack(pack);
   const bad = mine.filter((e) => !e.counts);
-  const entries = decidingEntries(ledger, pack);
+  const all = decidingEntries(ledger, pack);
+  // With declared surfaces an entry decides only on a surface the pack claims; an entry whose surface cannot be told does not decide.
+  const entries = surfaces.length ? all.filter((e) => surfaces.includes(entrySurface(e) as Surface)) : all;
   if (entries.length === 0) {
     st.reasons.push(
       bad.length
         ? `no ledger entry counts (${bad[0].key}: ${bad[0].problems[0]})`
-        : 'no entry in the proof ledger for this pack',
+        : all.length
+          ? `no proof on ${surfaces.join(' or ')} in the proof ledger yet`
+          : 'no entry in the proof ledger for this pack',
     );
     return st;
   }
   const latest = entries[0];
-  // Newest proof per application. A later pass on another application never hides an application that fails: the ladder
-  // reads every one of them, so adding an application can only make `verified` harder to keep, never easier.
+  const keyOf = (e: LedgerEntry) => `${entryApp(e)}\u0000${surfaces.length ? (entrySurface(e) ?? '') : ''}`;
+  // Newest proof per application and surface. A later pass on another application or surface never hides one that fails:
+  // the ladder reads every one of them, so adding an application or a surface can only make `verified` harder to keep.
   const newest = new Map<string, LedgerEntry>();
-  for (const e of entries) if (!newest.has(entryApp(e))) newest.set(entryApp(e), e);
-  st.apps = [...newest.entries()]
-    .map(([app, entry]) => ({ app, entry, passing: entry.meta.result === 'pass' }))
-    .sort((a, b) =>
-      a.app === b.app
-        ? 0
-        : a.app === PRIMARY_APP
-          ? -1
-          : b.app === PRIMARY_APP
-            ? 1
-            : a.app.localeCompare(b.app),
-    );
+  for (const e of entries) if (!newest.has(keyOf(e))) newest.set(keyOf(e), e);
+  const newestApp = new Map<string, LedgerEntry>();
+  for (const e of entries) if (!newestApp.has(entryApp(e))) newestApp.set(entryApp(e), e);
+  const appOrder = (a: string, b: string) =>
+    a === b ? 0 : a === PRIMARY_APP ? -1 : b === PRIMARY_APP ? 1 : a.localeCompare(b);
+  const order = surfaces.length ? surfaces : [undefined];
+  for (const app of [...newestApp.keys()].sort(appOrder)) {
+    for (const surface of order) {
+      const entry = newest.get(`${app}\u0000${surface ?? ''}`);
+      if (entry) st.apps.push({ app, surface, entry, passing: entry.meta.result === 'pass' });
+      else if (surface) st.missing.push({ app, surface });
+    }
+  }
   // A cancelled run does not decide, but it is never hidden, and cancelling every new proof cannot keep an old pass alive.
   for (const e of proofEntries(ledger, pack)) {
     if (e.meta.result !== 'cancelled') continue;
-    const decided = newest.get(entryApp(e));
+    if (surfaces.length && !surfaces.includes(entrySurface(e) as Surface)) continue;
+    const decided = newest.get(keyOf(e));
     if (!decided || e.meta.recorded > decided.meta.recorded) st.cancelled.push(e);
   }
-  for (const app of new Set(st.cancelled.map(entryApp))) {
-    const n = st.cancelled.filter((e) => entryApp(e) === app).length;
-    if (n >= CANCELLED_LIMIT)
+  for (const key of new Set(st.cancelled.map(keyOf))) {
+    const mine = st.cancelled.filter((e) => keyOf(e) === key);
+    const app = entryApp(mine[0]);
+    const plat = surfaces.length ? entrySurface(mine[0]) : undefined;
+    if (mine.length >= CANCELLED_LIMIT)
       st.reasons.push(
-        `the last ${n} proofs${app === PRIMARY_APP ? '' : ` of application "${app}"`} were cancelled before they finished (${st.cancelled.find((e) => entryApp(e) === app)?.meta.run.url})`,
+        `the last ${mine.length} proofs${plat ? ` on ${plat}` : ''}${app === PRIMARY_APP ? '' : ` of application "${app}"`} were cancelled before they finished (${mine[0].meta.run.url})`,
       );
   }
+  for (const m of st.missing)
+    st.reasons.push(`no ${m.surface} proof yet${m.app === PRIMARY_APP ? '' : ` of application "${m.app}"`}`);
   for (const a of st.apps) {
-    const of = a.app === PRIMARY_APP ? '' : ` of application "${a.app}"`;
+    const of = `${a.surface ? ` on ${a.surface}` : ''}${a.app === PRIMARY_APP ? '' : ` of application "${a.app}"`}`;
     if (!a.passing)
       st.reasons.push(
         `the latest proof${of} ${a.entry.meta.result === 'fail' ? 'failed' : 'could not run'} (${a.entry.meta.run.url})`,
@@ -118,18 +137,19 @@ export function proofStatus(
   }
   // `stable` counts one application's runs in a row (the first application's, else the newest one's), so a pass on a second
   // application never stands in for a missing re-proof; and the proof is as old as the OLDEST application's newest proof.
-  const streakApp = newest.has(PRIMARY_APP) ? PRIMARY_APP : entryApp(latest);
+  const streakApp = newestApp.has(PRIMARY_APP) ? PRIMARY_APP : entryApp(latest);
   for (const e of entries.filter((x) => entryApp(x) === streakApp)) {
     if (e.meta.result !== 'pass') break;
     st.streak++;
     if (e.meta.kind === 'repro') st.repros++;
   }
   const times = st.apps.map((a) => Date.parse(a.entry.meta.recorded)).filter((x) => !Number.isNaN(x));
-  if (times.length === st.apps.length) st.ageDays = (now.getTime() - Math.min(...times)) / day;
+  if (times.length === st.apps.length && st.missing.length === 0)
+    st.ageDays = (now.getTime() - Math.min(...times)) / day;
   // The port folder in the checkout is the first application's (examples/*/proof.json); compare it with that proof.
-  const primary = newest.get(PRIMARY_APP) ?? (newest.size === 1 ? latest : undefined);
+  const primary = newestApp.get(PRIMARY_APP) ?? (newestApp.size === 1 ? latest : undefined);
   // The entry the catalog links (report, run, date) is the first application's; the others are in `apps`.
-  st.entry = newest.get(PRIMARY_APP) ?? latest;
+  st.entry = newestApp.get(PRIMARY_APP) ?? latest;
   if (portTree && primary?.meta.port.tree && portTree !== primary.meta.port.tree) st.portChanged = true;
   return st;
 }

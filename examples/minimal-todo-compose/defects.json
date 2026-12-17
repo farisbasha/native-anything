@@ -1,0 +1,15 @@
+{
+  "about": "Planted defects of the Minimal-Todo port, fixed in PREREG.md before the first proof. Regions are dp from the top-left of the screen (status bar included). Built with RWA_DEFECT=<id> ./build.sh.",
+  "defects": [
+    { "id": "d1-circle-colour", "screen": "list", "what": "first letter circle in another Material colour", "region": [16, 89.5, 45, 45] },
+    { "id": "d2-no-time", "screen": "list", "what": "first reminder time not shown", "element": "Mar 14, 2030", "region": [77, 80, 334, 64] },
+    { "id": "d3-row-height", "screen": "list", "what": "rows 56 dp instead of 64 dp", "region": [0, 80, 411.4, 400] },
+    { "id": "d4-fab-margin", "screen": "list", "what": "FAB 24 dp from the edges instead of 16 dp", "region": [320, 600, 91.4, 107] },
+    { "id": "d5-menu-order", "screen": "menu", "what": "About above Settings", "element": "About|Settings", "region": [211.4, 27.8, 196.2, 96] },
+    { "id": "d6-hint", "screen": "add", "what": "title hint Name instead of Title", "region": [32, 90, 90, 22] },
+    { "id": "d7-switch-off", "screen": "edit", "what": "Remind me switch off on a to-do with a reminder", "element": "\\bON\\b|\\bOFF\\b", "region": [241.5, 361.5, 86, 38] },
+    { "id": "d8-wrong-day", "screen": "date", "what": "picker selects the 15th instead of the 14th", "element": "March", "region": [70.5, 101.3, 270.1, 480] },
+    { "id": "d9-summary", "screen": "settings", "what": "Night mode summary of the other state", "element": "Night mode is", "region": [16, 115, 200, 24] },
+    { "id": "d10-remove-colour", "screen": "reminder", "what": "Remove button in the accent colour", "region": [0, 659.4, 411.4, 48] }
+  ]
+}

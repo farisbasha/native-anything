@@ -29,7 +29,7 @@ export function matrixRows(model) {
     total: p.report?.total ?? null,
     unit: p.unit,
     proof: proofLine(p),
-    applications: p.applicationsLine || null,
+    applications: [p.applicationsLine, p.surfacesLine].filter(Boolean).join('; ') || null,
     provenOn: p.provenOn ?? p.report?.generated ?? null,
     page: `${b}/migrations/${p.id}/`,
     evidence: p.run?.url ?? null,
@@ -64,13 +64,13 @@ export function packPage(p, model) {
   L.push(`| From | ${cell(p.from)} |`, `| To | ${cell(p.to)} |`, `| Kind | ${cell(modeLabel(p.mode))} |`);
   L.push(`| Result | ${r ? `**${proofLine(p)}**` : 'no proof report'} |`);
   if (p.applicationsLine) L.push(`| Applications | ${cell(p.applicationsLine)} |`);
+  if (p.surfacesLine) L.push(`| Platforms | ${cell(p.surfacesLine)} |`);
   if (p.provenOn) L.push(`| Last proven | ${p.provenOn} |`);
   L.push(`| Maintainers | ${p.maintainers.map((m) => `[@${m}](https://github.com/${m})`).join(', ')} |`);
   L.push(`| Pack folder | [\`${p.path}\`](${model.repo}/tree/main/${p.path}) |`, '');
 
   if (p.hasPoster) {
-    L.push(`<img class="on-dark" src="${b}/posters/pack-${p.id}-dark.png" width="1280" height="640" alt="${esc(p.title)}: ${esc(proofLine(p))}" loading="lazy">`);
-    L.push(`<img class="on-light" src="${b}/posters/pack-${p.id}-light.png" width="1280" height="640" alt="${esc(p.title)}: ${esc(proofLine(p))}" loading="lazy">`, '');
+    L.push(`<img src="${b}/posters/pack-${p.id}.png" width="1280" height="640" alt="${esc(p.title)}: ${esc(proofLine(p))}" loading="lazy">`, '');
   }
 
   L.push('## The proof in numbers', '');

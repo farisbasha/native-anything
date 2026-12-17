@@ -1,14 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mark-animated-dark.svg">
-    <img src=".github/assets/mark-animated.svg" alt="" width="120">
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.svg">
-    <img src=".github/assets/wordmark-light.svg" alt="rewrite-anything" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/lockup-dark.svg">
+    <img src=".github/assets/lockup-light.svg" alt="rewrite-anything" width="440">
   </picture>
 </p>
 
@@ -18,10 +11,7 @@
 deterministic judge that decides when a step is done.</p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-board-dark.svg">
-    <img src=".github/assets/hero-board-light.svg" alt="The Streakly Expo app and its SwiftUI rewrite side by side: looks the same, 5 of 5 screens match" width="100%">
-  </picture>
+  <img src="brand/posters/overview.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, mobile, and full-stack and CMS packs in progress" width="100%">
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
@@ -35,13 +25,6 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 ## How it works
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/how-it-works-dark.png">
-    <img src="brand/posters/showcase/how-it-works-light.png" alt="How it works: rewrite it, run both side by side, read one answer" width="100%">
-  </picture>
-</p>
 
 <!-- rwa:how-it-works:start -->
 <!-- Generated from docs/how-it-works.md by `rwa agents sync`. Edit that file, not this block. -->
@@ -130,9 +113,10 @@ Locally, ordinary changes to the judge are refused or recorded; a determined age
 by the CI run. The agent cannot argue with the judge in CI, where the port is built from the pull request and the
 judge is not ([workflow template](templates/migration/prove.yml), [threat model](docs/threat-model.md)).
 
-Does an agent do better with the harness than without? Not shown so far. The first evaluation (120 runs, short tasks,
-one model) showed no effect: 93.6 with the harness, 92.4 without ([report](docs/trust/harness-eval.md)). An
-evaluation on long tasks is planned.
+Does an agent do better with the harness than without? Two evaluations, 120 short and 50 long runs, have not shown
+that the harness makes an agent better (one model, Sonnet). On long tasks the harness scored 100 and the same agent
+without it 96.8, but the two were equal in three of five rounds ([result](docs/trust/harness-eval-v1-result.md),
+[short tasks](docs/trust/harness-eval.md)). Which parts no evaluation supports is listed in the result.
 
 ## Try it
 
@@ -158,22 +142,23 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 <!-- readme:packs:start -->
 | Pack | Mode | Status | Proven on | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- |
-| [Angular to React](packs/angular-to-react) | app | verified | 2026-12-16 | [report](packs/angular-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49887974216) | none |
+| [Angular to React](packs/angular-to-react) | app | verified | 2026-12-16 | [report](packs/angular-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49912899361) | Web ✓ |
 | [Django to Express](packs/django-to-express) | api | verified | 2026-12-16 | [report](packs/django-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Django to FastAPI](packs/django-to-fastapi) | api | verified | 2026-12-16 | [report](examples/api-django-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49886609476) | none |
-| [React Native / Expo to Jetpack Compose](packs/expo-to-compose) | app | verified | 2026-12-16 | [report](packs/expo-to-compose/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49827054399) | none |
-| [React Native / Expo to SwiftUI](packs/expo-to-swiftui) | app | verified | 2026-12-16 | [report](examples/streakly-swiftui/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49778233481) | hosted macOS simulator, run as the runner user |
+| [React Native / Expo to Jetpack Compose](packs/expo-to-compose) | app | verified | 2026-12-16 | [report](packs/expo-to-compose/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49827054399) | Android ✓ |
+| [React Native / Expo to SwiftUI](packs/expo-to-swiftui) | app | verified | 2026-12-16 | [report](examples/streakly-swiftui/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49778233481) | hosted macOS simulator, run as the runner user; iOS ✓ |
 | [Express to Fastify](packs/express-to-fastify) | api | verified | 2026-12-16 | [report](examples/api-express-to-fastify/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Express to Hono](packs/express-to-hono) | api | verified | 2026-12-16 | [report](examples/api-express-to-hono/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Express to NestJS](packs/express-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-express-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Flask to FastAPI](packs/flask-to-fastapi) | api | verified | 2026-12-16 | [report](examples/api-flask-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Laravel to Express](packs/laravel-to-express) | api | verified | 2026-12-16 | [report](packs/laravel-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
-| [Next.js API to Express](packs/nextjs-api-to-express) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871251314) | none |
-| [Next.js API to Fastify](packs/nextjs-api-to-fastify) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-fastify/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49877551612) | none |
-| [Next.js API to Hono](packs/nextjs-api-to-hono) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-hono/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871268162) | none |
-| [React (Vite) to Next.js](packs/react-vite-to-nextjs) | app | verified | 2026-12-16 | [report](packs/react-vite-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674) | none |
+| [Next.js API to Express](packs/nextjs-api-to-express) | api | verified | 2026-12-17 | [report](packs/nextjs-api-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49971955424) | none |
+| [Next.js API to Fastify](packs/nextjs-api-to-fastify) | api | verified | 2026-12-17 | [report](packs/nextjs-api-to-fastify/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49971975189) | none |
+| [Next.js API to Hono](packs/nextjs-api-to-hono) | api | verified | 2026-12-17 | [report](packs/nextjs-api-to-hono/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49971964728) | none |
+| [Rails to Express](packs/rails-to-express) | api | verified | 2026-12-17 | [report](examples/api-rails-to-express/results/rails-vs-express/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49965414706) | none |
+| [React (Vite) to Next.js](packs/react-vite-to-nextjs) | app | verified | 2026-12-16 | [report](packs/react-vite-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674) | Web ✓ |
 | [Spring Boot to NestJS](packs/spring-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-spring-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
-| [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) | none |
+| [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49912878709) | Web ✓ |
 <!-- readme:packs:end -->
 
 The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.6`). Experimental packs (web to Expo, Next.js to Expo and more)
@@ -187,22 +172,18 @@ moves to Rust and Go), each with why it matters, how hard it is, how the judge w
 and, where one is known, a permissively licensed original to prove it on. Browse it on the [wanted migrations page](https://farisbasha.github.io/rewrite-anything/migrations/wanted/)
 or with `rwa wanted`; `rwa new pack <id>` starts a pack from its entry. None of them is supported until its row says verified.
 
-## Proof, by showcase
+## Proof, by kind of migration
 
-Every card links to the committed report it is drawn from. Numbers are read from the reports, not typed.
+Every number is read from the proof ledger (`brand/posters/facts.json`, checked against the ledger in CI), not typed.
 
 <table>
 <tr>
-<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="Expo app and its SwiftUI rewrite side by side: 5 of 5 screens match"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/proof/proof-report.v0.json">report</a></sub></td>
-<td width="50%"><a href="examples/streakly-compose/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="Expo app and its Jetpack Compose rewrite on a real Android phone: 5 of 5 screens match"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 5 of 5 pass on a real phone (Galaxy A22). <a href="examples/streakly-compose/proof/proof-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="packs/vue-to-react"><img src="brand/posters/kinds/web-frontend.png" alt="Web frontend: Vue.js, Angular and React (Vite) ports to React and Next.js, each page state compared in the same browser"></a></td>
+<td width="50%"><a href="packs/express-to-fastify"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono"></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-finding-dark.png"><img src="brand/posters/showcase/backend-finding-light.png" alt="Same request, different answer: the Gin server says 200 OK, the Express server fails with a 500"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/proof-report.v0.json">report</a></sub></td>
-<td width="50%"><a href="docs/trust.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/trust-card-dark.png"><img src="brand/posters/showcase/trust-card-light.png" alt="We test the checker too: real and planted mistakes caught, false alarms counted"></picture></a><br><sub><b>Trust card.</b> How many planted defects the judge catches, with the misses listed. <a href="docs/trust/selftest.json">result</a></sub></td>
-</tr>
-<tr>
-<td width="50%"><a href="examples/streakly-swiftui/MAPPING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/caught-difference-dark.png"><img src="brand/posters/showcase/caught-difference-light.png" alt="Caught a difference: on the first try a switch sat 3 pt too low; caught and fixed"></picture></a><br><sub><b>Caught a difference.</b> A first-try mistake, the exact spot, fixed on the next run. <a href="examples/streakly-swiftui/MAPPING.md">mapping notes</a></sub></td>
-<td width="50%"><a href="examples/api-nextjs-api-to-express"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-match-dark.png"><img src="brand/posters/showcase/backend-match-light.png" alt="Backend rewritten, nothing changed: Next.js API to Express, 186 of 186 checks match"></picture></a><br><sub><b>Backend rewritten, nothing changed.</b> Next.js API to Express, 186 of 186 checks match. <a href="examples/api-nextjs-api-to-express/results/proof-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="packs/django-to-fastapi"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></a></td>
+<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></a></td>
 </tr>
 </table>
 

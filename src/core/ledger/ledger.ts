@@ -28,6 +28,26 @@ export type ProofResult = 'pass' | 'fail' | 'error' | 'cancelled';
 /** `attested`: written by the publish workflow with a GitHub artifact attestation. `migrated`: seeded from the old typed fields. */
 export type Provenance = 'attested' | 'migrated';
 
+/**
+ * What a proof ran against: the two mobile proof workflows (`ios`, `android`), the browser (`web`, web proofs: pages) or an HTTP
+ * backend (`api`, API proofs: endpoints). A pack that is proven by more than one (a full-stack pack: web and api) is verified
+ * only when the newest proof of every surface it claims passes.
+ */
+export type Surface = 'ios' | 'android' | 'web' | 'api';
+export const SURFACES: readonly Surface[] = ['ios', 'android', 'web', 'api'];
+export const isSurface = (v: unknown): v is Surface => SURFACES.includes(v as Surface);
+
+/**
+ * The surface a proof workflow stands for. The publish workflow passes the name of the run it is recording
+ * (`github.event.workflow_run.name`), so this comes from the workflow, never from a file the run uploaded.
+ */
+export const WORKFLOW_SURFACE: Readonly<Record<string, Surface>> = {
+  'iOS proof (hosted macOS)': 'ios',
+  'Android proof (hosted emulator)': 'android',
+  'Web proof (hosted)': 'web',
+  'API proof (hosted)': 'api',
+};
+
 export interface StackVersion {
   id: string;
   version: string;
@@ -44,6 +64,11 @@ export interface EntryMeta {
   app?: string;
   kind: ProofKind;
   mode: string;
+  /**
+   * What the proof ran against: set by `rwa ledger add` from the workflow that was recorded, never from the uploaded file.
+   * Entries written before the field existed read as the surface their workflow implies (`entrySurface`).
+   */
+  surface?: Surface;
   /** ISO time the entry was written. */
   recorded: string;
   result: ProofResult;
@@ -127,6 +152,21 @@ const PROVENANCE = new Set(['attested', 'migrated']);
 /** The application of an entry without an `app` field: the pack's first reference application. */
 export const PRIMARY_APP = '';
 export const entryApp = (e: LedgerEntry): string => e.meta.app ?? PRIMARY_APP;
+/**
+ * The surface of an entry: its own field, else the one its workflow implies, else its mode (`api` and `web` entries; the
+ * scheduled re-proofs carry the workflow of the schedule), else the single mobile stack id an app proof records (`ios` or
+ * `android`). Undefined when it cannot be told: such an entry decides nothing for a pack that declares surfaces.
+ */
+export function entrySurface(e: LedgerEntry): Surface | undefined {
+  if (e.meta.surface) return e.meta.surface;
+  const w = e.meta.run.workflow;
+  if (w && WORKFLOW_SURFACE[w]) return WORKFLOW_SURFACE[w];
+  if (e.meta.mode === 'api' || e.meta.mode === 'web') return e.meta.mode;
+  if (e.meta.mode !== 'app') return undefined;
+  const ids = e.meta.stack.map((x) => x.id);
+  const mobile = (['ios', 'android'] as const).filter((p) => ids.includes(p));
+  return mobile.length === 1 ? mobile[0] : undefined;
+}
 export const APP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -140,6 +180,7 @@ export function validateMeta(m: unknown, pack?: string): string[] {
   else if (pack && m.pack !== pack) p.push(`pack "${m.pack}" does not match its folder "${pack}"`);
   if (m.app !== undefined && (!isStr(m.app) || !APP_SLUG.test(m.app as string)))
     p.push('app must be a lower-case slug such as "driftnote"');
+  if (m.surface !== undefined && !isSurface(m.surface)) p.push('surface must be ios, android, web or api');
   if (!KINDS.has(m.kind as string)) p.push('kind must be prove, repro or fresh');
   if (!RESULTS.has(m.result as string)) p.push('result must be pass, fail, error or cancelled');
   if ((m.result === 'cancelled') !== isStr(m.cancelledBy))

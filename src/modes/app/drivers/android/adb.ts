@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { sleep } from '../../../../core/util/exec.js';
+import { parseUiDump, type UiNode } from './uidump.js';
 
 /** Result of one adb call. `out` is raw bytes: `exec-out screencap` is binary. */
 export interface AdbResult {
@@ -171,6 +172,23 @@ export const DEMO_COMMANDS: string[][] = [
   ['status', '-e', 'location', 'hide'],
 ];
 
+/** `targetSdk=NN` from `dumpsys package <pkg>`, or null. */
+export function parseTargetSdk(dumpsys: string): number | null {
+  const m = /\btargetSdk=(\d+)/.exec(dumpsys);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * The system warning Android shows over an application whose targetSdk is below the device's minimum supported one
+ * ("This app was built for an older version of Android"): a dialog of package `android` with an OK button
+ * (`android:id/button1`). Returns the centre of that button in device pixels, or null when the dump does not hold it.
+ */
+export function oldTargetWarningButton(nodes: UiNode[]): { x: number; y: number } | null {
+  if (!nodes.some((n) => n.pkg === 'android' && /older version of Android/i.test(n.text))) return null;
+  const ok = nodes.find((n) => n.pkg === 'android' && n.id === 'android:id/button1');
+  return ok ? { x: Math.round(ok.x + ok.w / 2), y: Math.round(ok.y + ok.h / 2) } : null;
+}
+
 export class Adb {
   constructor(
     readonly serial: string,
@@ -235,6 +253,40 @@ export class Adb {
   async openUrl(pkg: string, url: string): Promise<void> {
     const out = await this.sh(`am start -S -W -a android.intent.action.VIEW -d '${url}' ${pkg}`);
     if (/Error|Exception/i.test(out)) throw new Error(`deep link failed: ${out.trim().slice(0, 300)}`);
+  }
+
+  /**
+   * An application that targets an SDK older than the device's minimum supported one (`ro.build.version.min_supported_target_sdk`,
+   * 28 on Android 14) opens under a system warning dialog until someone taps OK once; Android then remembers it for that
+   * package until it is uninstalled. This opens the application once, waits for the dialog and taps OK, so no capture shows it.
+   * Nothing happens for an application with a recent target. Returns true when the warning was acknowledged here.
+   * The application itself is not changed: raising its targetSdk would change how it looks (letterboxing, insets).
+   */
+  async acknowledgeOldTargetWarning(pkg: string, waitMs = 10_000): Promise<boolean> {
+    const min = Number.parseInt(
+      (await this.sh('getprop ro.build.version.min_supported_target_sdk')).trim(),
+      10,
+    );
+    const target = parseTargetSdk(await this.sh(`dumpsys package ${pkg} | grep -m1 targetSdk=`));
+    if (!Number.isFinite(min) || target === null || target >= min) return false;
+    await this.launch(pkg);
+    let acknowledged = false;
+    for (const end = Date.now() + waitMs; Date.now() < end; ) {
+      const ok = oldTargetWarningButton(parseUiDump(await this.uiDump().catch(() => '')));
+      if (ok) {
+        await this.sh(`input tap ${ok.x} ${ok.y}`);
+        acknowledged = true;
+        await sleep(800);
+        continue; // check it is gone
+      }
+      if (acknowledged) break;
+      await sleep(1000);
+    }
+    await this.terminate(pkg);
+    if (acknowledged && oldTargetWarningButton(parseUiDump(await this.uiDump().catch(() => '')))) {
+      throw new Error(`${pkg}: the old-target warning did not go away after tapping OK`);
+    }
+    return acknowledged;
   }
 
   /** PNG bytes from `exec-out screencap -p`; throws unless the bytes start with the PNG magic. */

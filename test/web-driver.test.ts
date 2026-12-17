@@ -258,6 +258,89 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     }
   });
 
+  it('answers prefers-color-scheme itself, not with the setting of the machine', async () => {
+    for (const colorScheme of [undefined, 'light', 'dark'] as const) {
+      const s = await WebSession.open({
+        profile: PROFILES['galaxy-a22-5g'],
+        determinism: { ...DEFAULT_DETERMINISM, colorScheme },
+      });
+      try {
+        const dark = await s.eval<boolean>("matchMedia('(prefers-color-scheme: dark)').matches");
+        assert.equal(dark, colorScheme === 'dark');
+      } finally {
+        await s.close();
+      }
+    }
+  });
+
+  it('marks what is under a blurring backdrop, and only that', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-blur-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0">
+<button style="position:absolute;top:20px;left:20px">Under</button><button style="position:absolute;top:20px;left:250px">Beside</button>
+<div style="position:fixed;top:0;left:0;width:200px;height:200px;background:rgba(0,0,0,.4);backdrop-filter:blur(4px)"></div>
+<div role="dialog" style="position:fixed;top:300px;left:20px;backdrop-filter:blur(4px)"><button>Inside</button></div></body>`,
+    );
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
+    try {
+      await s.goto(srv.url);
+      const tree = await s.tree();
+      const under = (n: string) => tree.items.find((i) => i.name === n)?.underBackdrop === true;
+      assert.equal(under('Under'), true);
+      assert.equal(under('Beside'), false);
+      assert.equal(under('Inside'), false, 'the content of the blurring layer itself is not under it');
+      assert.deepEqual(tree.meta?.fonts, [], 'no web font on this page');
+    } finally {
+      await s.close();
+      await srv.close();
+    }
+  });
+
+  it('scrolls, blurs, and keeps going after a state that cannot be reached', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-flow-'));
+    const out = path.join(dir, 'out');
+    fs.mkdirSync(out);
+    fs.writeFileSync(path.join(out, 'gone.tree.json'), '{"stale":true}');
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><header style="position:sticky;top:0;height:40px;background:#eee">Head</header>
+<label for="a">Field</label><input id="a"><p style="margin:0;padding-top:1000px">Far</p><div style="height:900px"></div></body>`,
+    );
+    fs.writeFileSync(
+      path.join(dir, 'inner.html'),
+      `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><div style="height:700px;overflow-y:auto"><p style="margin:0;padding-top:1000px">Far</p><div style="height:900px"></div></div></body>`,
+    );
+    const failed: string[] = [];
+    const trees = await captureFlow({
+      target: dir,
+      outDir: out,
+      onFailed: (s) => void failed.push(s),
+      flow: {
+        states: [
+          { name: 'top' },
+          { name: 'scrolled', actions: [{ scroll: 600 }] },
+          { name: 'gone', actions: [{ tap: 'No such button' }] },
+          { name: 'too-far', actions: [{ scroll: 99999 }] },
+          { name: 'inner', start: '/inner.html', actions: [{ scroll: 600 }] },
+          { name: 'typed', actions: [{ type: { selector: '#a', text: 'x' } }, { blur: true }] },
+        ],
+      },
+    });
+    assert.deepEqual(failed, ['gone', 'too-far']);
+    assert.equal(fs.existsSync(path.join(out, 'gone.tree.json')), false, 'a stale capture is removed');
+    assert.match(fs.readFileSync(path.join(out, 'gone.failed.json'), 'utf8'), /No such button/);
+    const y = (s: string, t: string) => trees[s].items.find((i) => i.text === t)?.textRect?.y ?? Number.NaN;
+    assert.ok(Math.abs(y('top', 'Far') - y('scrolled', 'Far') - 600) < 1);
+    assert.equal(
+      Math.round(y('scrolled', 'Head')),
+      Math.round(y('top', 'Head')),
+      'a sticky header stays where it is seen',
+    );
+    assert.ok(y('inner', 'Far') > 350 && y('inner', 'Far') < 450);
+  });
+
   it('captures a phone-sized page deterministically and returns an element tree', async () => {
     const srv = await serveStatic(fixture);
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-test-'));

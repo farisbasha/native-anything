@@ -14,7 +14,7 @@ ROOT="${RWA_ROOT:-$PWD}"; OUT="${OUT:-${RUNNER_TEMP:-/tmp}/expo-dev-proof}"; mkd
 RWA="node $ROOT/dist/src/cli.js"
 case "$CFG" in /*) ;; *) CFG="$ROOT/$CFG" ;; esac
 [ -f "$CFG" ] || { echo "sample file not found: $CFG"; exit 1; }
-cfg() { node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],c);console.log(v??"")' "$CFG" "$1"; }
+cfg() { node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],c);console.log(v&&typeof v==="object"?JSON.stringify(v):v??"")' "$CFG" "$1"; }
 PORT_DIR="$ROOT/$(cfg port)"; FLOW="$ROOT/$(cfg flow)"
 
 # Android draws sans-serif and system-ui in Roboto; a Linux runner would draw the web original in DejaVu or Noto, which are 10-20% wider,
@@ -40,6 +40,8 @@ web_fonts() {
 start_metro() {
   cd "$PORT_DIR"
   export CI=1 EXPO_PUBLIC_RWA_TREE=1 EXPO_PUBLIC_RWA_TREE_ENDPOINT=http://127.0.0.1:8099
+  # the clock and the random seed of the web driver (src/modes/app/drivers/web/capture.ts); a port that installs snippets/determinism.ts uses them
+  export EXPO_PUBLIC_RWA_NOW=2026-03-02T09:00:00.000Z EXPO_PUBLIC_RWA_SEED=20260302
   # not --host localhost: the emulator's debug build asks 10.0.2.2:8081 (the runner), which needs Metro on all interfaces
   # a session of its own: npx starts a shell, the shell starts Metro, and Metro its workers. Stopping the group stops them all.
   setsid npx expo start --port 8081 > "$1" 2>&1 &
@@ -71,7 +73,8 @@ case "$CMD" in
     git -C "$OUT/web-src" checkout --quiet "$(cfg web.sha)"
     # third-party code: install without lifecycle scripts, build on the runner only
     (cd "$OUT/web-src" && sh -c "$(cfg web.install)" && sh -c "$(cfg web.build)")
-    for x in a b; do $RWA web capture "$OUT/web-src/$(cfg web.dist)" --flow "$FLOW" --out "$OUT/web-$x"; done ;;
+    # a state that cannot be reached is written down and fails the comparison; the others are still captured
+    for x in a b; do $RWA web capture "$OUT/web-src/$(cfg web.dist)" --flow "$FLOW" --out "$OUT/web-$x" || echo "web-$x: not every state was captured"; done ;;
   build)
     cd "$PORT_DIR"
     node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync("app.json","utf8"));j.expo.android={...(j.expo.android||{}),package:process.argv[1]};fs.writeFileSync("app.json",JSON.stringify(j,null,2))' "$(cfg androidPackage)"
@@ -81,11 +84,16 @@ case "$CMD" in
     cd android
     # Gradle remembers "not found", so a plain retry fails again at once: a retry asks the portals again
     refresh=
-    for try in 1 2 3; do
+    for try in 1 2 3 4 5; do
       ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q $refresh && break
       refresh=--refresh-dependencies
-      [ "$try" = 3 ] && { echo "gradle failed 3 times"; exit 1; }
-      echo "gradle failed (try $try), retrying in 20 s"; sleep 20
+      if [ "$try" = 5 ]; then
+        # say why: the HTTP answers of the last try (Gradle only says "not found")
+        ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 --info 2>&1 | grep -iE "status code|HTTP/|Could not (GET|HEAD)|refused|timed out" | sort | uniq -c | head -20 || true
+        echo "gradle failed 5 times"; exit 1
+      fi
+      pause=$((try * 45)) # the portals are sometimes away for a minute or two
+      echo "gradle failed (try $try), retrying in $pause s"; sleep "$pause"
     done
     cp app/build/outputs/apk/debug/app-debug.apk "$OUT/port-debug.apk" ;;
   run)
@@ -94,7 +102,10 @@ case "$CMD" in
     adb shell wm size; adb shell wm density
     adb install -r "$OUT/port-debug.apk"
     start_metro "$OUT/metro.log"
-    for x in a b; do node "$CAPTURE" "$FLOW" "$OUT/native-$x" "$x"; done ;;
+    adb shell cmd uimode night no >/dev/null 2>&1 || true # light, like the web driver
+    # the zone of the web driver, so that a date formatted by the port is the same day
+    adb shell cmd alarm set-timezone UTC >/dev/null 2>&1 || true; echo "emulator time zone: $(adb shell getprop persist.sys.timezone)"
+    for x in a b; do node "$CAPTURE" "$FLOW" "$OUT/native-$x" "$x" || echo "native-$x: not every state was captured"; done ;;
   defects)
     export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
     LIST="$(dirname "$CFG")/defects.json"; TOOL="$ROOT/scripts/expo-defects.mjs"; mkdir -p "$OUT/defects"

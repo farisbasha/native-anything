@@ -4,7 +4,9 @@ Copy these into your port. The only code in this pack lives here and in `example
 
 ## Flow file for `rwa web capture` and the Android capture
 
-Every state starts from a fresh page load. Actions are applied in order.
+Every state starts from a fresh page load with empty storage. Actions are applied in order: `tap`, `type`, `goto` (web only), `scroll` (dp from the top),
+`blur` (focus off the field), `wait`. A state that cannot be reached is written down as `<state>.failed.json`; the others are still captured, and a
+comparison fails it.
 
 ```json
 {
@@ -21,7 +23,7 @@ same names must exist in the port: the Android capture in `examples/shiyi-expo/g
 
 ## Determinism for the port
 
-[`examples/shiyi-expo/src/determinism.ts`](../examples/shiyi-expo/src/determinism.ts) mirrors the web driver:
+`determinism.ts` mirrors the web driver:
 frozen `Date`, seeded `Math.random`, and `reseed()` to call at each navigation. Install it in `index.ts` before
 `registerRootComponent`, and keep it behind `EXPO_PUBLIC_RWA_SEED` and `EXPO_PUBLIC_RWA_NOW`.
 

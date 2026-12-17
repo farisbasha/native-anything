@@ -125,6 +125,8 @@ Committed captures reproduce their recorded numbers offline, and CI checks it: [
 
 Anti-aliasing: a 1 px edge tolerance for the pixel comparator was implemented and measured (it loses planted defects the judge catches today), so it is not adopted: [docs/trust/aa-tolerance.md](trust/aa-tolerance.md).
 
+Light and dark: the same 1-2 px card shift on Streakly Settings counts in dark mode and not in light (the light card edge sits under pixelmatch's threshold), and the hosted dark SwiftUI proof was judged with the light flats (Settings re-judged with its dark flats: 95.51, fail). Measured, with a stricter option that is not adopted yet: [docs/trust/ink-consistency.md](trust/ink-consistency.md).
+
 ## Noise floor
 
 A threshold tighter than the original's own run-to-run variation would fail a perfect port at random. The noise
@@ -169,6 +171,15 @@ masks, ignored labels, threshold overrides) and the project ledger (`waivers` in
 still there) and carry evidence: the recorded runs before and after, which the audit re-reads from
 `examples/streakly-swiftui/trust/runs/`. CI runs the audit on the Streakly proof.
 
+## Source-level mutants (API and web packs)
+
+The self-test above edits pictures. For API packs and web packs there is a second test that edits the port's **code**:
+`rwa trust mutate <pack>` plants realistic porting mistakes (wrong status code, missing field, dropped header, wrong
+spacing, missing label, ...) one at a time in a throw-away copy of the port, runs the pack's own proof on it and
+records caught or missed, with the reason for every miss. Results per pack:
+[docs/trust/source-mutants.md](trust/source-mutants.md); method and how to add a rule:
+[trust-source-mutants.md](trust-source-mutants.md). iOS, Android and Flutter ports are not covered by it yet.
+
 ## Limits
 
 - Image-space approximations of source-level mistakes, applied to recorded captures. A real SwiftUI padding error
@@ -183,5 +194,5 @@ still there) and carry evidence: the recorded runs before and after, which the a
 ## What still needs the simulator
 
 1. The live noise-floor run in dark mode (light mode: done, see Noise floor).
-2. Source-level mutants: apply a few of the same defects to the Swift sources, rebuild and capture them.
+2. Source-level mutants for the iOS proof: apply a few of the same defects to the Swift sources, rebuild and capture them (done for API and web packs: see above).
 3. A second app, so the thresholds are not tested only on the app they were tuned on.

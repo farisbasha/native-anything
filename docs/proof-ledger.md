@@ -77,6 +77,26 @@ reference application (Streakly for the two Expo packs). The rules:
   old one.
 - Nothing gets easier: a pack with one application behaves exactly as before, and adding an application can only add
   conditions. Entries written before the field existed are read as the first application.
+
+### More than one surface
+
+A pack can claim more than one thing to port: iOS, Android, web pages, an HTTP API. These are its **surfaces** (`surfaces:` in
+`pack.yaml`; `platforms:` is the older name of the same list and still works). Default: an API pack claims `api`; an app pack its
+target's natural ones (swiftui iOS, jetpack-compose Android, flutter and expo both, a web target web). A full-stack pack that is
+proven by the web proof (pages) and the API proof (endpoints) declares `surfaces: [web, api]`. `rwa pack check` rejects a
+`to.platform` the list leaves out, and `--strict` (CI runs it for every verified pack) requires `surfaces:` for an app pack whose
+target has no default.
+
+Every entry carries `surface` (`ios`, `android`, `web` or `api`), written by `rwa ledger add` from the name of the workflow it
+records (iOS proof, Android proof, Web proof, API proof), never from `proof-meta.json`; the scheduled re-proofs, which carry the
+schedule's name, take it from their `mode` (api or web). An entry from before the field existed is read the same way.
+
+- `verified` needs the newest deciding proof of **every** declared surface, for **every** application, to pass. A surface without a
+  proof is a reason of its own (`no web proof yet`); a failing one is named (`the latest proof on web failed`). A later pass on
+  one surface never hides a failure on another: an API pass cannot cover for an earlier web failure.
+- A proof on a surface the pack does not claim does not decide.
+- The catalog, the README table and the docs site show one mark per surface when a pack claims more than one or one that is not an
+  API: `iOS ✓, Android ✗ (4/5)`, `Web ✗ (2/3), API ✓`.
 - The catalog and the site's pack page say it plainly: `proven on 2 applications`, `proven on 1 application`, or
   `1 of 2 applications pass (driftnote does not)`. A failing application is listed, never dropped.
 - A second application is recorded only for its pinned source (repository and commit are fixed in the workflow, so a

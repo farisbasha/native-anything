@@ -332,11 +332,14 @@ export function surfaceFindings(r: LookNode, c: LookNode, x: SurfaceContext): Lo
       message: `${on} is ${b.bg} in the port, ${a.bg} in the original (dE ${Math.round(x.dE(a.bg, b.bg))})`,
       hint: `Use backgroundColor: '${a.bg}'.`,
     });
-  if (Math.abs(a.radius - b.radius) > LOOK_LIMITS.radius)
+  // What is drawn: a corner larger than half the shorter side is a pill or circle on both platforms (Tailwind's rounded-full is
+  // 33554400 px, a port writes 9999).
+  const drawn = (s: LookSurface) => Math.min(s.radius, Math.min(s.rect.w, s.rect.h) / 2);
+  if (Math.abs(drawn(a) - drawn(b)) > LOOK_LIMITS.radius)
     out.push({
       kind: 'style',
-      message: `${on} has corners of ${round(b.radius)} dp in the port, ${round(a.radius)} dp in the original`,
-      hint: `Use borderRadius: ${round(a.radius)}.`,
+      message: `${on} has corners of ${round(drawn(b))} dp in the port, ${round(drawn(a))} dp in the original`,
+      hint: `Use borderRadius: ${round(drawn(a))}.`,
     });
   const edges = SIDES.filter(([k]) => {
     const p = a.borders[k];
@@ -398,7 +401,20 @@ export function lookFindings(
   if (kind === 'text') out.push(...runFindings(r, c, x.dE));
   if (kind === 'control') {
     if (r.item.role === 'textbox') out.push(...fieldFindings(r, c, x.dE));
+    // A toggle button (`aria-pressed`) has no native "pressed": React Native says it with selected, or checked on a toggle. A pressed
+    // original asks for one of the two; an unpressed one for neither.
+    const pressed = r.item.states?.pressed;
+    if (pressed !== undefined) {
+      const on = !!(c.item.states?.selected || c.item.states?.checked);
+      if (on !== pressed)
+        out.push({
+          kind: 'state',
+          message: `${r.item.role} ${q(r.label)} is ${pressed ? '' : 'not '}pressed in the original, ${on ? '' : 'not '}selected or checked in the port`,
+          hint: `Set accessibilityState={{ selected: ${pressed} }}.`,
+        });
+    }
     for (const s of STATES) {
+      if (pressed !== undefined && (s === 'selected' || s === 'checked')) continue;
       const a = !!r.item.states?.[s];
       const b = !!c.item.states?.[s];
       if (a !== b)

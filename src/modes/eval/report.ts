@@ -212,7 +212,7 @@ export function reportMarkdown(rep: EvalReport, jsonName: string): string {
     const c = rep.comparison;
     L.push('');
     L.push(
-      `${c.arms[0]} minus ${c.arms[1]}, per round: ${c.per_round.map((x) => x.diff).join(', ')} (mean ${c.mean_diff}; ${c.same_sign ? 'same sign in every round' : 'the sign changes between rounds: no consistent effect'}).`,
+      `${c.arms[0]} minus ${c.arms[1]}, per round: ${c.per_round.map((x) => x.diff).join(', ')} (mean ${c.mean_diff}; ${c.same_sign ? 'same sign in every round' : roundsVerdict(c.per_round.map((x) => x.diff))}).`,
     );
   }
   const checkNames = [...new Set(rep.summary.flatMap((s) => Object.keys(s.checks)))];
@@ -248,4 +248,13 @@ export function reportMarkdown(rep: EvalReport, jsonName: string): string {
     for (const l of rep.limits) L.push(`- ${l}`);
   }
   return `${L.join('\n')}\n`;
+}
+
+/** Why a per-round difference is no consistent effect, in words that match the numbers. */
+export function roundsVerdict(diffs: number[]): string {
+  const up = diffs.filter((d) => d > 0).length;
+  const down = diffs.filter((d) => d < 0).length;
+  const zero = diffs.length - up - down;
+  if (up && down) return 'the sign changes between rounds: no consistent effect';
+  return `no difference in ${zero} of ${diffs.length} rounds: no consistent effect`;
 }

@@ -12,6 +12,7 @@ to:
   tested_versions: ["Next.js 16.5 (App Router, output: export)", "Next.js 16.5 (App Router, next start, server components that fetch)", "React 19", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
+platforms: [web]
 comparator: structural
 maintainers:
   - farisbasha

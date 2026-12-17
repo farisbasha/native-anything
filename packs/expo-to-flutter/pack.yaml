@@ -12,6 +12,7 @@ to:
   platform: android
   tested_versions: ["Flutter 3.50.3", "Dart 3.14.3", "Android 13"]
 driver: android
+platforms: [ios, android]
 comparator: replica
 profiles: [rn-expo, flutter]
 maintainers:

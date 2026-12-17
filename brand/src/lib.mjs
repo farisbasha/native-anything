@@ -1,13 +1,9 @@
-// Shared helpers for the brand generator: paths, fonts, text outlining, Chrome rendering, ICO writer.
+// Shared helpers for the brand build: paths, files, tokens, and one headless Chrome driven over the DevTools protocol
+// (no npm browser dependency). Posters are HTML set in the brand fonts and screenshotted; nothing is outlined by hand.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-
-const require = createRequire(import.meta.url);
-const opentype = require('opentype.js');
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const BRAND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(BRAND, '..');
@@ -20,65 +16,8 @@ export const write = (file, data) => {
 };
 export const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 export const tokens = () => readJson(out('tokens.json'));
+export const fontUrl = (file) => pathToFileURL(out(file)).href;
 
-// ---- fonts (SIL OFL 1.1, from npm packages): Archivo for everything, JetBrains Mono only for typed commands ----
-const fontFile = (pkg, name) => path.join(BRAND, 'node_modules', '@fontsource', pkg, 'files', name);
-const FONT_FILES = {
-  'archivo-500': fontFile('archivo', 'archivo-latin-500-normal.woff'),
-  'archivo-700': fontFile('archivo', 'archivo-latin-700-normal.woff'),
-  'archivo-900': fontFile('archivo', 'archivo-latin-900-normal.woff'),
-  'mono-500': fontFile('jetbrains-mono', 'jetbrains-mono-latin-500-normal.woff'),
-};
-/** Type roles of tokens.json: font key and tracking (em). */
-export const TYPE = {
-  display: { f: 'archivo-900', track: -0.03, lh: 0.92 },
-  label: { f: 'archivo-700', track: -0.01, lh: 1.2 },
-  body: { f: 'archivo-500', track: 0, lh: 1.38 },
-  data: { f: 'mono-500', track: 0, lh: 1.45 },
-};
-export const fontPath = (k) => FONT_FILES[k];
-const cache = {};
-export function font(key) {
-  if (!cache[key]) {
-    const b = fs.readFileSync(FONT_FILES[key]);
-    cache[key] = opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-  }
-  return cache[key];
-}
-
-/** Outline text to an SVG path d-string. Returns { d, width, ascent } at the given pixel size.
- *  anchor: 'start' | 'middle' | 'end'. tracking is in em. */
-export function textPath(str, { fontKey = 'archivo-500', size = 16, x = 0, y = 0, tracking = 0, anchor = 'start' } = {}) {
-  const f = font(fontKey);
-  const sc = size / f.unitsPerEm;
-  const glyphs = f.stringToGlyphs(str);
-  let adv = 0;
-  const xs = [];
-  glyphs.forEach((g, i) => {
-    xs.push(adv);
-    adv += g.advanceWidth * sc + tracking * size;
-    const nx = glyphs[i + 1];
-    if (nx) adv += f.getKerningValue(g, nx) * sc;
-  });
-  const width = adv - tracking * size;
-  const x0 = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
-  let d = '';
-  let bb = null;
-  glyphs.forEach((g, i) => {
-    const p = g.getPath(x0 + xs[i], y, size);
-    d += p.toPathData(2);
-    const b = p.getBoundingBox();
-    if (b.x2 > b.x1) bb = bb ? { x1: Math.min(bb.x1, b.x1), y1: Math.min(bb.y1, b.y1), x2: Math.max(bb.x2, b.x2), y2: Math.max(bb.y2, b.y2) } : b;
-  });
-  return { d, width, x0, ink: bb ?? { x1: x0, y1: y, x2: x0, y2: y } };
-}
-export const textEl = (str, opt, fill) => {
-  const t = textPath(str, opt);
-  return `<path fill="${fill}" d="${t.d}"/>`;
-};
-export const textWidth = (str, opt) => textPath(str, opt).width;
-
-// ---- Chrome rendering (one browser, DevTools protocol over WebSocket; no npm dependency) ----
 import { spawn } from 'node:child_process';
 export function chromeBin() {
   if (process.env.CHROME) return process.env.CHROME;
@@ -147,6 +86,39 @@ export async function closeBrowser() {
     console.warn(`could not remove ${TMP}: ${e.code}`);
   }
 }
+
+/** Runs in the page. Returns a list of layout problems (strings). */
+const PROBE = function probe(W, H) {
+  const P = [];
+  const name = (e) => e.dataset.box || e.textContent.trim().slice(0, 40) || e.tagName;
+  for (const e of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = e.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (r.left < -0.5 || r.top < -0.5 || r.right > W + 0.5 || r.bottom > H + 0.5) P.push(`outside the canvas: "${name(e)}"`);
+    const textual = [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+    if (textual && (e.scrollWidth > e.clientWidth + 1 || (cs.overflow !== 'visible' && e.scrollHeight > e.clientHeight + 1))) P.push(`text overflows its box: "${name(e)}"`);
+  }
+  const boxes = [...document.querySelectorAll('[data-box]')].map((e) => ({ e, r: e.getBoundingClientRect() }));
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i].r;
+      const b = boxes[j].r;
+      if (boxes[i].e.contains(boxes[j].e) || boxes[j].e.contains(boxes[i].e)) continue;
+      if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) P.push(`overlap: "${name(boxes[i].e)}" and "${name(boxes[j].e)}"`);
+    }
+  // TRADEMARKS.md rule 4: a third-party logo is never larger than our mark on the same canvas (height and area of the ink)
+  const mark = document.querySelector('[data-box=lockup] g');
+  if (mark) {
+    const m = mark.getBoundingClientRect();
+    for (const t of document.querySelectorAll('svg.tl')) {
+      const r = t.getBoundingClientRect();
+      if (r.height > m.height + 0.5 || r.width * r.height > m.width * m.height * 1.02) P.push(`a third-party logo is larger than our mark: "${t.getAttribute('aria-label')}"`);
+    }
+  }
+  return [...new Set(P)];
+}.toString();
 let n = 0;
 /** Render an HTML document (string) to PNG at w x h CSS px, deviceScaleFactor = scale. */
 export async function htmlToPng(html, pngFile, w, h, { scale = 1, bg = null, wait = 120 } = {}) {
@@ -170,13 +142,17 @@ export async function htmlToPng(html, pngFile, w, h, { scale = 1, bg = null, wai
   });
   await S('Page.navigate', { url: `file://${f}` });
   await loaded;
+  await S('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => true)', awaitPromise: true });
   await new Promise((r) => setTimeout(r, wait));
+  // Layout probe: text that overflows its box, boxes outside the canvas, and boxes marked data-box that overlap.
+  const pr = await S('Runtime.evaluate', { expression: `(${PROBE})(${w}, ${h})`, returnByValue: true });
+  const probe = pr.result?.value ?? [];
   const shot = await S('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: w, height: h, scale: 1 }, captureBeyondViewport: false });
   await b.send('Target.closeTarget', { targetId });
   fs.mkdirSync(path.dirname(pngFile), { recursive: true });
   fs.writeFileSync(pngFile, Buffer.from(shot.data, 'base64'));
   fs.rmSync(f);
-  return pngFile;
+  return { file: pngFile, problems: probe };
 }
 /** Load PNG files into a canvas in Chrome and return their RGBA pixels: [{ w, h, data: number[] }]. */
 export async function readPixels(pngFiles) {

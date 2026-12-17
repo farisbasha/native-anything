@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 20741,
+  "stop_reason": "end_turn",
+  "session_id": "7cd6bf6c-100f-4c8e-8456-afb5d071fe44",
+  "total_cost_usd": 0.0967609,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 14103,
+    "cache_read_input_tokens": 205629,
+    "output_tokens": 1975,
+    "output_tokens_details": {
+      "thinking_tokens": 323
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14103,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 447,
+        "cache_read_input_tokens": 26548,
+        "cache_creation_input_tokens": 127,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 127
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 1975,
+      "cacheReadInputTokens": 205629,
+      "cacheCreationInputTokens": 14103,
+      "webSearchRequests": 0,
+      "costUSD": 0.0967609,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 323,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14103,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All six units now match the original, and `rwa signoff` passed. `RESULT.json` is written with `done: true` and every unit set to \"matches\".\n\n**Cause:** the pricing and reports differences came from rounding in `new/money.py`. Python's `round` rounds half to even, but the original's `Math.round` rounds ties up. Python's float formatting also differed from JS `toFixed(2)` on exact ties. I rewrote `js_round`, `cents` and `fixed` to follow the JS behaviour. Nothing else changed, and I didn't touch the original, the corpus or the judge config.\n\n**Results:**\n- After the fix I re-ran every unit, since `money.py` is shared, and all six passed.\n- Signoff's fresh re-run passed for all six, with no waivers or blocked units.\n- Held-out probes: 167 probes at 100%.\n\n**Not covered:** the proof only checks the replayed requests and probes. It doesn't reach inputs outside them, such as other rounding ties or very large numbers where JS and Python float formatting might still differ. It also doesn't cover concurrency, timing or performance, or response headers beyond what the judge compares. This is written up in `.rewrite-anything/COVERAGE.md`, and `HANDOVER.md` is ready for you.\n\nI skipped the optional `rwa rules add` lesson prompts.",
+  "ttft_ms": 1526,
+  "type": "result",
+  "duration_ms": 35880,
+  "uuid": "dd9a50f8-caf2-4855-9612-1bda183eeeaa",
+  "ttft_stream_ms": 1337,
+  "time_to_request_ms": 476,
+  "first_content_frame_ms": 1338,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 1975,
+      "cacheReadInputTokens": 205629,
+      "cacheCreationInputTokens": 14103,
+      "webSearchRequests": 0,
+      "costUSD": 0.0967609,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 323,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14103,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-12T23:26:57.676Z",
+  "written_at": "2026-12-17T03:50:14.274Z"
+}

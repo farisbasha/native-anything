@@ -1,81 +1,108 @@
 /* THE token file. Every colour, font and the corner radius of the site live here and nowhere else, so a new brand is
-   a change to this file (plus the two logo files in src/assets/brand/). Pages and components only read these variables.
-   Fonts are imported here too. Current values: black and white, Archivo, radius 0, red only for a failed check. */
-@import '@fontsource/archivo/400.css';
-@import '@fontsource/archivo/500.css';
-@import '@fontsource/archivo/700.css';
-@import '@fontsource/archivo/900.css';
-@import '@fontsource/jetbrains-mono/500.css';
+   a change to this file (plus the logo files in src/assets/brand/, which `node build.mjs logo` in brand/ copies).
+   Pages and components only read these variables. Current values: the Wildcard brand (brand/tokens.json): royal blue on
+   white, deep navy type, Instrument Sans and DM Mono (both OFL 1.1, files copied from brand/fonts/). */
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('../assets/brand/fonts/InstrumentSans-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../assets/brand/fonts/DMMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
-  --sl-font: 'Archivo', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --rwa-font-display: 'Archivo', -apple-system, 'Segoe UI', sans-serif;
-  --sl-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --rwa-radius: 0;
+  --sl-font: 'Instrument Sans', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --rwa-font-display: 'Instrument Sans', -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --rwa-radius: 4px;
+  --rwa-radius-panel: 6px;
   --sl-content-width: 46rem;
-  --sl-text-h1: clamp(2.4rem, 1.4rem + 3.4vw, 4rem);
+  --sl-text-h1: clamp(2.3rem, 1.6rem + 2.2vw, 2.9rem);
+  /* filled blue areas (verdict pane, primary button in light) keep the royal blue in both themes */
+  --rwa-pane: #1d44d8;
+  --rwa-on-pane: #ffffff;
+  --rwa-on-pane-2: #d5dfff;
+  --rwa-pane-rule: #6f8bf0;
 }
 
 :root,
 :root[data-theme='dark'] {
-  --sl-color-white: #ffffff;
-  --sl-color-black: #000000;
-  --sl-color-gray-1: #ededed;
-  --sl-color-gray-2: #c7c7c7;
-  --sl-color-gray-3: #a3a3a3;
-  --sl-color-gray-4: #6b6b6b;
-  --sl-color-gray-5: #333333;
-  --sl-color-gray-6: #1a1a1a;
-  --sl-color-gray-7: #0d0d0d;
-  --sl-color-accent-low: #1a1a1a;
-  --sl-color-accent: #ffffff;
-  --sl-color-accent-high: #ffffff;
-  --sl-color-text-accent: #ffffff;
-  --sl-color-text-invert: #000000;
-  --sl-color-bg: #000000;
-  --sl-color-bg-nav: #000000;
-  --sl-color-bg-sidebar: #000000;
-  --sl-color-bg-inline-code: #1a1a1a;
-  --sl-color-hairline: #333333;
-  --sl-color-hairline-light: #333333;
-  --rwa-ink: #ffffff;
-  --rwa-paper: #000000;
-  --rwa-mute: #a3a3a3;
-  --rwa-panel: #000000;
-  --rwa-border: #333333;
-  --rwa-green: #ffffff;
-  --rwa-ok: #ffffff;
-  --rwa-bad: #ff4a36;
-  --rwa-warn: #a3a3a3;
+  --sl-color-white: #e8edff;
+  --sl-color-black: #0a1433;
+  --sl-color-gray-1: #dce3fb;
+  --sl-color-gray-2: #c3cdf0;
+  --sl-color-gray-3: #a9b7e6;
+  --sl-color-gray-4: #7584b8;
+  --sl-color-gray-5: #2a3a74;
+  --sl-color-gray-6: #111d47;
+  --sl-color-gray-7: #0d1840;
+  --sl-color-accent-low: #172a66;
+  --sl-color-accent: #9db3ff;
+  --sl-color-accent-high: #d5dfff;
+  --sl-color-text-accent: #9db3ff;
+  --sl-color-text-invert: #0a1433;
+  --sl-color-bg: #0a1433;
+  --sl-color-bg-nav: #0a1433;
+  --sl-color-bg-sidebar: #0a1433;
+  --sl-color-bg-inline-code: #111d47;
+  --sl-color-hairline: #2a3a74;
+  --sl-color-hairline-light: #2a3a74;
+  --rwa-ink: #e8edff;
+  --rwa-paper: #0a1433;
+  --rwa-mute: #a9b7e6;
+  --rwa-panel: #111d47;
+  --rwa-wash: #111d47;
+  --rwa-border: #2a3a74;
+  --rwa-blue: #9db3ff;
+  --rwa-blue-hover: #c2d0ff;
+  --rwa-deep: #060d24;
+  --rwa-green: #9db3ff;
+  --rwa-ok: #9db3ff;
+  --rwa-bad: #ff9d87;
+  --rwa-warn: #a9b7e6;
+  --rwa-btn: #ffffff;
+  --rwa-btn-text: #0b1b4d;
 }
 
 :root[data-theme='light'] {
-  --sl-color-white: #000000;
+  --sl-color-white: #0b1b4d;
   --sl-color-black: #ffffff;
-  --sl-color-gray-1: #0d0d0d;
-  --sl-color-gray-2: #333333;
-  --sl-color-gray-3: #6b6b6b;
-  --sl-color-gray-4: #8a8a8a;
-  --sl-color-gray-5: #d9d9d9;
-  --sl-color-gray-6: #f2f2f2;
-  --sl-color-gray-7: #fafafa;
-  --sl-color-accent-low: #f2f2f2;
-  --sl-color-accent: #000000;
-  --sl-color-accent-high: #000000;
-  --sl-color-text-accent: #000000;
+  --sl-color-gray-1: #0b1b4d;
+  --sl-color-gray-2: #2a3a74;
+  --sl-color-gray-3: #4b5a8a;
+  --sl-color-gray-4: #7a87b3;
+  --sl-color-gray-5: #cbd5f3;
+  --sl-color-gray-6: #eff3fe;
+  --sl-color-gray-7: #f7f9ff;
+  --sl-color-accent-low: #eff3fe;
+  --sl-color-accent: #1d44d8;
+  --sl-color-accent-high: #1636b4;
+  --sl-color-text-accent: #1d44d8;
   --sl-color-text-invert: #ffffff;
   --sl-color-bg: #ffffff;
   --sl-color-bg-nav: #ffffff;
   --sl-color-bg-sidebar: #ffffff;
-  --sl-color-bg-inline-code: #f2f2f2;
-  --sl-color-hairline: #d9d9d9;
-  --sl-color-hairline-light: #d9d9d9;
-  --rwa-ink: #000000;
+  --sl-color-bg-inline-code: #eff3fe;
+  --sl-color-hairline: #cbd5f3;
+  --sl-color-hairline-light: #cbd5f3;
+  --rwa-ink: #0b1b4d;
   --rwa-paper: #ffffff;
-  --rwa-mute: #6b6b6b;
+  --rwa-mute: #4b5a8a;
   --rwa-panel: #ffffff;
-  --rwa-border: #d9d9d9;
-  --rwa-green: #000000;
-  --rwa-ok: #000000;
-  --rwa-bad: #d4281a;
-  --rwa-warn: #6b6b6b;
+  --rwa-wash: #eff3fe;
+  --rwa-border: #cbd5f3;
+  --rwa-blue: #1d44d8;
+  --rwa-blue-hover: #1636b4;
+  --rwa-deep: #0b1b4d;
+  --rwa-green: #1d44d8;
+  --rwa-ok: #1d44d8;
+  --rwa-bad: #b8301c;
+  --rwa-warn: #4b5a8a;
+  --rwa-btn: #1d44d8;
+  --rwa-btn-text: #ffffff;
 }

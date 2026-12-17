@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "spring-to-go",
+  "title": "RealWorld (Conduit): Spring Boot 2.6 to Go (net/http, sqlc)",
+  "pack": "spring-to-go",
+  "config": "spring-vs-go.api.json",
+  "newImage": "rwa-sg-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "go",
+      "version": "1.26",
+      "probe": "cat /app/versions/go"
+    },
+    {
+      "id": "modernc-sqlite",
+      "version": "1.x",
+      "probe": "cat /app/versions/sqlite"
+    }
+  ]
+}

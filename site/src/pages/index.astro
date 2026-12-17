@@ -1,0 +1,390 @@
+---
+// The home page: the approved Wildcard landing, standalone (no Starlight shell, so it ships one font file, one small script
+// and no images above the fold). Every number is read from src/generated/landing.json, which scripts/prepare.mjs writes
+// from the pack catalog, the proof ledger, docs/trust/selftest.json and docs/rwa-next-sample.txt. Nothing is typed here.
+import '../styles/tokens.css';
+import sansUrl from '../assets/brand/fonts/InstrumentSans-Variable.woff2?url';
+import data from '../generated/landing.json';
+import how from '../generated/how.json';
+import markSvg from '../assets/brand/mark.svg?raw';
+
+const b = data.base;
+const site = (import.meta.env.SITE ?? 'https://farisbasha.github.io').replace(/\/$/, '');
+// the mark's path, from the file `node build.mjs logo` in brand/ copies here
+const MARK = /\sd="([^"]+)"/.exec(markSvg)![1];
+const packs = data.packs;
+const n = packs.length;
+const fmt = (x: number) => x.toLocaleString('en-US');
+const UNIT: Record<string, string> = { checks: 'checks', states: 'page states', screens: 'screens' };
+const unitWord = (u: string) => UNIT[u] ?? u;
+// The pack shown first: the one with the most checks compared.
+const first = [...packs].sort((x, y) => y.total - x.total)[0];
+const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+type P = (typeof packs)[number];
+const rows = (p: P) => {
+  const r: [string, string][] = [];
+  if (p.counts) r.push(['Requests', fmt(p.counts.request)], ['Edge cases', fmt(p.counts.probe)], ['Access rules', fmt(p.counts.access)], ['Database tables', fmt(p.counts.db)]);
+  if (p.applications > 1) r.push(['Applications', String(p.applications)]);
+  if (p.noise) r.push(['Original against itself', `${fmt(p.noise.differing)} of ${fmt(p.noise.total)} differ`]);
+  r.push(['Waivers', p.waivers ? String(p.waivers) : 'none'], ['Judge commit', p.judge]);
+  return r;
+};
+const proved = (p: P) =>
+  `${p.applications > 1 ? `Proved on ${p.applications} reference applications, the latest on ${longDate(p.date)}.` : `Proved on a reference application on ${longDate(p.date)}.`} ${p.provenance === 'attested' ? 'The report is attested.' : 'The report is in the proof ledger.'}`;
+const next = data.next;
+const t = data.trust;
+const steps = how.commands.slice(0, 4).map((c: { cmd: string; note: string }) => ({ cmd: c.cmd.replace(/\s*<[^>]+>$/, ''), note: c.note }));
+const desc = 'Move an application from one stack to another with your coding agent, and get a proof that the new version answers the same.';
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>rewrite-anything: rewrite any application, prove nothing changed</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={`${site}${b}/`} />
+    <link rel="icon" href={`${b}/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${b}/favicon.ico`} sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${b}/apple-touch-icon.png`} />
+    <link rel="alternate" type="text/plain" href={`${b}/llms.txt`} title="llms.txt" />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A1433" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="rewrite-anything" />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={`${site}${b}/`} />
+    <meta property="og:image" content={`${site}${b}/og/default.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={`${site}${b}/og/default.png`} />
+    <script is:inline>
+      // Same storage key as the docs (Starlight), so the theme carries over between the two.
+      (() => {
+        const s = localStorage.getItem('starlight-theme');
+        const d = s === 'dark' || ((!s || s === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = d ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="w">
+      <header class="nav">
+        <a class="brand" href={`${b}/`}><svg class="mk" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d={MARK}></path></svg>rewrite-anything</a>
+        <nav aria-label="Main"><a href="#step">How it works</a><a href="#migrations">Migrations</a><a href="#evidence">Evidence</a><a class="keep" href={`${b}/getting-started/`}>Docs</a><a href={data.repo}>GitHub</a></nav>
+        <button class="th" type="button" id="th" aria-label="Switch colour theme">Dark</button>
+      </header>
+    </div>
+    <main id="main">
+      <div class="w">
+        <div class="hero">
+          <h1>Rewrite any application.<br />Prove nothing changed.</h1>
+          <div>
+            <p>Give your coding agent the migration and keep the verdict out of its hands. It ports the code; a script runs old and new side by side and decides.</p>
+            <div class="act"><a class="btn" href={`${b}/getting-started/`}>Start a migration</a><code>npx rewrite-anything assess</code></div>
+          </div>
+        </div>
+
+        {n > 0 ? (
+          <div class="match">
+            <div class="pat">
+              <label for="q">Find a verified migration</label>
+              <input id="q" value="*" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="cnt" aria-controls="ls" />
+              <output id="cnt" aria-live="polite">{n === 1 ? '1 match' : `${n} matches`}</output>
+            </div>
+            <div class="lst">
+              <div class="try"><span>Try</span><button type="button">*</button><button type="button">*-to-express</button><button type="button">*-to-react</button><button type="button">expo-to-*</button></div>
+              <ul class="list" id="ls">
+                {packs.map((p) => (
+                  <li><button type="button" data-id={p.id} aria-pressed={p.id === first.id ? 'true' : 'false'}><span>{p.title}</span><span>{fmt(p.pass)} of {fmt(p.total)}</span></button></li>
+                ))}
+              </ul>
+              <p class="none" id="no" hidden>No verified pack matches this pattern. You can still run the migration: <code>rwa next</code> uses the playbooks for each stack.</p>
+            </div>
+            {packs.map((p) => (
+              <section class="pane" data-pane={p.id} hidden={p.id !== first.id} aria-label={`${p.title}: result`}>
+                <h2>{p.title}</h2>
+                <div class="big">{fmt(p.pass)}<small>of {fmt(p.total)} {unitWord(p.unit)} match</small></div>
+                <dl>{rows(p).map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}</dl>
+                <p>{proved(p)}</p>
+                <span class="links"><a href={p.url}>Open the public run</a><a href={p.page}>The pack</a></span>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div class="match empty"><p>No pack is verified in this build{data.ledgerRead ? '' : ': the proof ledger was not read'}. Every migration and its status: <a href={`${b}/migrations/`}>Pick your migration</a>.</p></div>
+        )}
+
+        <section class="s" id="step">
+          <div class="intro">
+            <h2>Your agent gets one step at a time</h2>
+            <p>This is what <code>rwa next</code> printed in this repository's own test, an Express backend where we planted a leak in the port. Only the first of its {next.rules} rules is shown; the <a href={`${data.repo}/blob/main/docs/rwa-next-sample.txt`}>full output</a> has all of them.</p>
+          </div>
+          <div class="ann">
+            <div><div><h3>Where it is</h3><p>Derived from the run records, never typed in.</p></div><pre>{next.where}</pre></div>
+            <div class="now"><div><h3>What to fix</h3><p>The exact request, and how the port differs.</p></div><pre>{next.doNow}</pre></div>
+            <div><div><h3>The rules that apply</h3><p>Only the ones for this step, each with a reason.</p></div><pre>{next.rule}</pre></div>
+            <div><div><h3>How it gets judged</h3><p>Fixed before the work starts.</p></div><pre>{next.judged}</pre></div>
+            <div><div><h3>The honest way out</h3><p>By default a person decides, not the agent.</p></div><pre>{next.out}</pre></div>
+            <div><div><h3>Progress</h3></div><pre>{next.progress}</pre></div>
+          </div>
+        </section>
+        <section class="s" aria-label="The four commands">
+          <ol class="steps">{steps.map((s: { cmd: string; note: string }) => (<li><code>{s.cmd}</code>{s.note.charAt(0).toUpperCase() + s.note.slice(1)}.</li>))}</ol>
+        </section>
+      </div>
+
+      <div class="band">
+        <div class="w">
+          <div class="intro"><h2>How hard is it to cheat?</h2><p>It depends where the judge runs, so every proof says which tier it has.</p></div>
+          <table class="tiers"><tbody>
+            <tr><th scope="row">Instructed</th><td>A written rule. An agent can ignore it.</td></tr>
+            <tr><th scope="row">Tamper-evident</th><td>On your machine, an edited threshold, a skipped proof or a changed original is refused or recorded in the journal and the hand-over.</td></tr>
+            <tr><th scope="row">Attested</th><td>In CI, the judge and its config come from the base commit, so the pull request can't change them. The report gets a GitHub artifact attestation.</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="w">
+        {n > 0 && <section class="s" id="migrations">
+          <div class="intro">
+            <h2>{n} {n === 1 ? 'migration' : 'migrations'}, each with a public run</h2>
+            <p>Every one was proved on a reference application by this project's own workflow; {data.packCount - n} more are experimental. For a backend, checks are requests, edge cases, access rules and database tables. <a href={`${b}/migrations/`}>All {data.packCount} migrations</a>.</p>
+          </div>
+          <div class="tw" tabindex="0" role="region" aria-label="Verified migrations">
+            <table>
+              <thead><tr><th scope="col">Migration</th><th scope="col">Match</th><th scope="col">Compared</th><th scope="col">Waivers</th><th scope="col">Proven</th><th scope="col">Public run</th></tr></thead>
+              <tbody>
+                {[...packs].sort((x, y) => y.total - x.total || x.title.localeCompare(y.title)).map((p) => (
+                  <tr><th scope="row"><a href={p.page}>{p.title}</a></th><td>{fmt(p.pass)} of {fmt(p.total)}</td><td>{unitWord(p.unit)}</td><td>{p.waivers || 'none'}</td><td>{p.date}</td><td><a href={p.url}><span class="rl">Run </span>{p.run}</a></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>}
+
+        <section class="s" id="evidence">
+          <div class="ev">
+            <div>
+              <h2>We test the judge, and publish its misses</h2>
+              <p>{fmt(t.planted)} defects were planted in a finished port of a sample application. The judge caught {fmt(t.caught)}. It also flagged {t.benignFlagged} of {t.benign} harmless changes, and {t.cleanFlagged === 0 ? 'none' : t.cleanFlagged} of the {t.clean} clean pairs.</p>
+              <p><a href={`${b}/trust/`}>See every defect it missed</a></p>
+            </div>
+            <div>
+              <div class="bar" role="img" aria-label={`${t.caught} defects caught, ${t.planted - t.caught} missed`}><i style={`flex:${t.caught}`}></i><i style={`flex:${t.planted - t.caught}`}></i></div>
+              <div class="leg"><span>{t.caught} caught</span><span>{t.planted - t.caught} missed</span></div>
+              <p>A proof covers what it compared: the screens, states and requests in its corpus. It doesn't measure speed, and it doesn't cover streaming, uploads or background jobs.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="foot">
+      <div class="w">
+        <div>
+          <a class="brand" href={`${b}/`}><svg class="mk" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d={MARK}></path></svg>rewrite-anything</a>
+          <p>MIT licensed. Pre-release ({data.version}): interfaces and the report format may still change. Framework names are trademarks of their owners, who don't endorse this project.</p>
+        </div>
+        <ul><li><a href={`${b}/getting-started/`}>Getting started</a></li><li><a href={`${b}/evidence/`}>Proof ledger</a></li><li><a href={`${b}/trust/`}>How the judge is tested</a></li></ul>
+        <ul><li><a href={data.repo}>GitHub</a></li><li><a href="https://www.npmjs.com/package/rewrite-anything">npm</a></li><li><a href={`${b}/start/contribute/`}>Contribute a pack</a></li></ul>
+      </div>
+    </footer>
+    <script>
+      const $ = (id: string) => document.getElementById(id)!;
+      const list = document.getElementById('ls');
+      if (list) {
+        const q = $('q') as HTMLInputElement;
+        let sel = (list.querySelector('[aria-pressed=true]') as HTMLElement).dataset.id!;
+        const pick = (id: string) => {
+          sel = id;
+          for (const b of list.querySelectorAll<HTMLButtonElement>('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+          for (const p of document.querySelectorAll<HTMLElement>('[data-pane]')) p.hidden = p.dataset.pane !== id;
+        };
+        const filter = () => {
+          const v = q.value.trim().toLowerCase() || '*';
+          const re = new RegExp(`^${v.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}${v.includes('*') ? '$' : ''}`);
+          let n = 0;
+          let first: string | undefined;
+          for (const li of list.querySelectorAll('li')) {
+            const id = (li.firstElementChild as HTMLElement).dataset.id!;
+            const m = re.test(id);
+            li.hidden = !m;
+            if (m) {
+              n++;
+              first ??= id;
+            }
+          }
+          $('cnt').textContent = n === 1 ? '1 match' : `${n} matches`;
+          $('no').hidden = n > 0;
+          if (first && !re.test(sel)) pick(first);
+        };
+        list.addEventListener('click', (e) => {
+          const b = (e.target as HTMLElement).closest('button');
+          if (b) pick(b.dataset.id!);
+        });
+        q.addEventListener('input', filter);
+        document.querySelector('.try')!.addEventListener('click', (e) => {
+          const t = e.target as HTMLElement;
+          if (t.tagName === 'BUTTON') {
+            q.value = t.textContent!;
+            filter();
+          }
+        });
+      }
+      const R = document.documentElement;
+      const th = $('th');
+      const label = () => (th.textContent = R.dataset.theme === 'dark' ? 'Light' : 'Dark');
+      label();
+      th.addEventListener('click', () => {
+        R.dataset.theme = R.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('starlight-theme', R.dataset.theme);
+        label();
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;color-scheme:light}
+  html[data-theme=dark]{color-scheme:dark}
+  body{margin:0;background:var(--rwa-paper);color:var(--rwa-ink);font:400 17px/1.55 var(--sl-font);-webkit-font-smoothing:antialiased}
+  a{color:var(--rwa-blue);text-underline-offset:3px;text-decoration-thickness:1px}
+  a:hover{text-decoration-thickness:2px}
+  :focus-visible{outline:3px solid var(--rwa-blue);outline-offset:2px}
+  .pane :focus-visible,.foot :focus-visible{outline-color:#fff}
+  .skip{position:absolute;left:-9999px;top:8px;background:var(--rwa-paper);padding:8px 12px;z-index:9}
+  .skip:focus{left:8px}
+  code,pre,.pat input{font-family:var(--sl-font-mono);font-size:.9em;font-feature-settings:"liga" 0}
+  h1,h2,h3,p{margin:0}
+  h1,h2{font-weight:620;letter-spacing:-.028em;line-height:1.05;text-wrap:balance}
+  h2{font-size:44px}
+  h3{font-size:19px;font-weight:640;line-height:1.35}
+  .w{max-width:1280px;margin:0 auto;padding:0 40px}
+  .nav{display:flex;align-items:center;height:80px;gap:30px;font-size:16px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:640;font-size:21px;letter-spacing:-.02em;text-decoration:none;color:var(--rwa-ink);margin-right:auto}
+  .brand .mk{width:30px;height:30px;color:var(--rwa-blue);flex:none}
+  .nav nav{display:flex;gap:30px}
+  .nav nav a{color:var(--rwa-ink);text-decoration:none}
+  .nav nav a:hover{text-decoration:underline}
+  .th{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:12px 0;min-height:44px}
+  .hero{display:grid;grid-template-columns:8fr 4fr;gap:40px;align-items:end;padding:56px 0}
+  h1{font-size:68px;font-weight:600}
+  .hero p{font-size:19px;color:var(--rwa-mute);max-width:44ch}
+  .act{display:flex;gap:12px 24px;align-items:center;margin-top:24px;flex-wrap:wrap}
+  .btn{background:var(--rwa-btn);color:var(--rwa-btn-text);text-decoration:none;font-weight:600;padding:14px 22px;border-radius:var(--rwa-radius);line-height:22px}
+  .btn:hover{background:var(--rwa-blue-hover)}
+  .match{border:1.5px solid var(--rwa-ink);display:grid;grid-template-columns:7fr 5fr;border-radius:var(--rwa-radius-panel);overflow:hidden}
+  .match.empty{display:block;padding:28px}
+  .pat{grid-column:1/-1;display:flex;align-items:center;border-bottom:1.5px solid var(--rwa-ink);padding:0 28px;gap:16px}
+  .pat label{font-size:16px;color:var(--rwa-mute);white-space:nowrap}
+  .pat input{flex:1;min-width:0;border:0;background:none;color:var(--rwa-blue);font-size:44px;height:92px;letter-spacing:-.03em;outline:0}
+  .pat:focus-within{box-shadow:inset 0 -3px 0 var(--rwa-blue)}
+  .pat output{font-size:16px;color:var(--rwa-mute);white-space:nowrap}
+  .list{list-style:none;margin:0;padding:0}
+  .try{display:flex;gap:8px 20px;flex-wrap:wrap;padding:14px 28px;border-bottom:1px solid var(--rwa-border);font-size:15.5px;color:var(--rwa-mute);align-items:baseline}
+  .try button{font:15px var(--sl-font-mono);background:none;border:0;border-bottom:1px solid var(--rwa-blue);padding:4px 0;color:var(--rwa-blue);cursor:pointer;min-height:32px}
+  .list button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--rwa-border);padding:8px 28px;font:inherit;font-size:16.5px;color:inherit;cursor:pointer;line-height:1.5}
+  .list button:hover{background:var(--rwa-wash)}
+  .list button[aria-pressed=true]{background:var(--rwa-wash);color:var(--rwa-blue);font-weight:640}
+  .list span{font-variant-numeric:tabular-nums}
+  .list [hidden],.pane[hidden]{display:none}
+  .none{padding:28px;color:var(--rwa-mute)}
+  .pane{background:var(--rwa-pane);color:var(--rwa-on-pane);padding:32px 32px 28px;display:flex;flex-direction:column}
+  .pane h2{font-size:25px;letter-spacing:-.015em;font-weight:600}
+  .big{font-size:88px;line-height:1;letter-spacing:-.045em;font-weight:600;margin-top:22px;font-variant-numeric:tabular-nums}
+  .big small{font-size:22px;letter-spacing:-.01em;font-weight:500;display:block;margin-top:8px}
+  .pane dl{margin:26px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--rwa-pane-rule)}
+  .pane dt,.pane dd{margin:0;padding:8px 0;border-bottom:1px solid var(--rwa-pane-rule)}
+  .pane dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .pane p{font-size:15.5px;color:var(--rwa-on-pane-2);margin-bottom:20px}
+  .pane .links{margin-top:auto;display:flex;gap:24px;flex-wrap:wrap}
+  .pane a{color:#fff;font-weight:600}
+  .s{padding:120px 0 0}
+  .intro{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:end;margin-bottom:48px}
+  .intro p{color:var(--rwa-mute);max-width:46ch}
+  .ann{border-top:1.5px solid var(--rwa-ink)}
+  .ann>div{display:grid;grid-template-columns:290px minmax(0,1fr);gap:40px;padding:20px 0;border-bottom:1px solid var(--rwa-border)}
+  .ann p{color:var(--rwa-mute);font-size:16px}
+  .ann h3{margin-bottom:2px}
+  .ann pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;min-width:0}
+  .ann .now{background:var(--rwa-wash);margin:0 -24px;padding:20px 24px}
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+  .steps li{border-top:4px solid var(--rwa-blue);padding-top:18px}
+  .steps code{font-size:19px;display:block;margin-bottom:10px;color:var(--rwa-blue)}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  .tw{overflow-x:auto}
+  .tw table{min-width:860px}
+  th,td{text-align:left;padding:12px 24px 12px 0;border-bottom:1px solid var(--rwa-border);font-weight:400;white-space:nowrap}
+  thead th{border-bottom:1.5px solid var(--rwa-ink);font-size:15.5px;color:var(--rwa-mute)}
+  tbody th{font-weight:640}
+  tbody th a{color:inherit;text-decoration:none}
+  tbody th a:hover{text-decoration:underline}
+  .tw td:nth-child(2){color:var(--rwa-blue);font-weight:640}
+  .band{background:var(--rwa-wash);margin-top:120px;padding:88px 0}
+  .tiers td{white-space:normal;vertical-align:top;padding:20px 24px 20px 0}
+  .tiers th{width:220px;vertical-align:top;padding-top:20px;font-size:19px}
+  .ev{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:start}
+  .ev p{color:var(--rwa-mute);margin-top:18px;max-width:56ch}
+  .bar{display:flex;height:72px;margin-top:8px}
+  .bar i{display:block;background:var(--rwa-blue)}
+  .bar i+i{background:none;border:1.5px solid var(--rwa-bad);margin-left:4px}
+  .leg{display:flex;justify-content:space-between;margin-top:10px;gap:20px}
+  .leg span{font-weight:600}
+  .leg span+span{color:var(--rwa-bad)}
+  .foot{background:var(--rwa-deep);color:#e8edff;margin-top:120px;padding:64px 0}
+  .foot .w{display:grid;grid-template-columns:7fr 2.5fr 2.5fr;gap:40px}
+  .foot .brand,.foot a{color:#fff}
+  .foot .brand .mk{color:#9db3ff}
+  .foot p{max-width:52ch;margin-top:16px;color:#b9c6f2;font-size:15.5px}
+  .foot ul{list-style:none;padding:0;margin:0}
+  .foot li{padding:4px 0}
+  .foot li a{text-decoration:none;display:inline-block;padding:6px 0}
+  .foot li a:hover{text-decoration:underline}
+  @media (max-width:900px){
+    .w{padding:0 20px}
+    .nav{height:64px;gap:20px}
+    .nav nav a{display:none}
+    .nav nav a.keep{display:inline;padding:10px 0}
+    .hero,.intro,.ev{grid-template-columns:minmax(0,1fr);gap:22px}
+    .hero{padding:32px 0 36px}
+    h1{font-size:clamp(34px,10.4vw,43px)}
+    h2{font-size:32px}
+    .hero p{font-size:18px}
+    .match{grid-template-columns:minmax(0,1fr)}
+    .pat{padding:0 16px;flex-wrap:wrap;gap:0 12px}
+    .pat label{width:100%;padding-top:12px}
+    .pat input{font-size:28px;height:60px}
+    .try{padding:12px 16px}
+    .list{max-height:330px;overflow:auto}
+    .list button{padding:10px 16px}
+    .pane{padding:24px 20px}
+    .big{font-size:68px}
+    .s{padding-top:80px}
+    .intro{margin-bottom:32px}
+    .ann>div{grid-template-columns:minmax(0,1fr);gap:8px}
+    .ann .now{margin:0 -20px;padding:20px}
+    .ann pre{font-size:14px}
+    .steps{grid-template-columns:minmax(0,1fr);gap:28px}
+    .band{margin-top:80px;padding:56px 0}
+    .tiers,.tiers tbody,.tiers tr,.tiers th,.tiers td{display:block;width:auto}
+    .tiers th{border:0;padding:18px 0 4px}
+    .tiers td{padding:0 0 18px}
+    .foot{margin-top:80px}
+    .foot .w{grid-template-columns:1fr 1fr}
+    .foot .w>div:first-child{grid-column:1/-1}
+  }
+  @media (max-width:700px){
+    .tw table{min-width:0}
+    .tw th,.tw td{white-space:normal;padding-right:14px}
+    .tw td:nth-child(2){white-space:nowrap}
+    .tw tr>:nth-child(3),.tw tr>:nth-child(4),.tw tr>:nth-child(5){display:none}
+    .tw td:last-child,.tw th:last-child{padding-right:0}
+    .tw .rl{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>

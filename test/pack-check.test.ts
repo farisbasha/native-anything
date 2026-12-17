@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
+import { surfacesLine } from '../src/core/packs/catalog.js';
 import { checkPack, type Finding } from '../src/core/packs/check.js';
 import { packCheck } from '../src/core/packs/commands.js';
 import { listPackDirs, parseManifest } from '../src/core/packs/manifest.js';
@@ -258,6 +259,50 @@ describe('pack check: evidence and licences', () => {
   });
 });
 
+describe('pack check: surfaces', () => {
+  const now = new Date('2026-12-20T00:00:00Z');
+  const codes = (dir: string) => checkPack(dir).findings.map((f) => `${f.level}:${f.code}`);
+  const flutter = (m: Manifest) => {
+    m.to = { framework: 'flutter', platform: 'android', tested_versions: ['3.50'] };
+  };
+
+  it('--strict requires surfaces for an app pack whose target has no default, so it cannot be verified', () => {
+    const led = ledgerOf(tmp, 'strict-surfaces', [{ recorded: '2026-12-10T00:00:00.000Z' }]);
+    const open = mk();
+    assert.equal(checkPack(open, { now, ledger: led }).effective, 'verified', 'not strict: as before');
+    const r = checkPack(open, { now, ledger: led, strict: true });
+    assert.ok(r.findings.some((f) => f.code === 'surfaces-required' && f.level === 'error'));
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /error\(s\) in this check/);
+    const declared = mk((m) => {
+      m.surfaces = ['android'];
+    });
+    assert.ok(!checkPack(declared, { strict: true }).findings.some((f) => f.code === 'surfaces-required'));
+    // a known target needs nothing
+    assert.ok(!checkPack(mk(flutter), { strict: true }).findings.some((f) => f.code === 'surfaces-required'));
+  });
+
+  it('to.platform has to be one of the declared surfaces', () => {
+    const bad = mk((m) => {
+      flutter(m);
+      m.surfaces = ['ios'];
+    });
+    assert.ok(codes(bad).includes('error:surfaces-target'));
+    assert.ok(!codes(mk(flutter)).some((c) => c.includes('surfaces-')));
+  });
+
+  it('a Flutter pack with an iOS pass only stays experimental and says what is missing; the catalog line is honest', () => {
+    const IOS = 'iOS proof (hosted macOS)';
+    const led = ledgerOf(tmp, 'fl-ios', [
+      { surface: 'ios', workflow: IOS, recorded: '2026-12-10T00:00:00.000Z' },
+    ]);
+    const r = checkPack(mk(flutter), { now, ledger: led });
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /no android proof yet/);
+    assert.equal(surfacesLine(r.surfaces), 'iOS ✓, Android ✗ (no proof yet)');
+  });
+});
+
 describe('pack check: status comes from the proof ledger', () => {
   const now = new Date('2026-12-20T00:00:00Z');
   const pass = { recorded: '2026-12-10T00:00:00.000Z' };
@@ -468,7 +513,9 @@ describe('pack check: status comes from the proof ledger', () => {
     const dir = mk((m) => {
       m.status = 'verified';
     });
-    const clean = mk();
+    const clean = mk((m) => {
+      m.surfaces = ['android'];
+    });
     const log = console.log;
     console.log = () => {};
     try {

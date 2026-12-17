@@ -7,8 +7,9 @@ next, and a deterministic judge that decides when a step is done. Your agent doe
 **Status.** In the package since 0.4.0-alpha.1: the rule text (the kernel, the phase cards and the mode cards for
 app, api and web in [`harness/`](../harness), the format in [the rule style guide](rules/STYLE.md)) and the commands
 below. Walk-through of every command: [the migration loop](loop.md). The mechanism is described here. That it makes
-agents work better is not shown: the first evaluation (120 runs, short tasks, one model) found no effect, 93.6 with the
-harness and 92.4 without ([report](trust/harness-eval.md)). An evaluation on long tasks is planned.
+agents work better is not shown: two evaluations, 120 short and 50 long runs with one model, have not shown that the
+harness makes an agent better ([long tasks](trust/harness-eval-v1-result.md), [short tasks](trust/harness-eval.md)).
+The result lists the parts no evaluation supports.
 
 ## Three parts
 

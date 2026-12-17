@@ -3,10 +3,16 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
-import type { Ledger } from '../ledger/ledger.js';
+import type { Ledger, Surface } from '../ledger/ledger.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
-import { boundaryRoot, type PackManifest, type PackStatus, parseManifest } from './manifest.js';
+import {
+  boundaryRoot,
+  declaredSurfaces,
+  type PackManifest,
+  type PackStatus,
+  parseManifest,
+} from './manifest.js';
 import { frontmatter, headings, isUrl, links, proseLines } from './markdown.js';
 
 export type Level = 'error' | 'warn';
@@ -40,9 +46,25 @@ export interface PackCheckResult {
     recorded: string;
     streak: number;
     isolation?: string;
-    /** The newest proof of each application, primary first (`app` is '' for the first, reference application). */
-    applications: { app: string; result: string; run: string; recorded: string }[];
+    /** The newest proof of each application on each declared surface, primary first (`app` is '' for the first, reference application). */
+    applications: {
+      app: string;
+      surface?: string;
+      result: string;
+      run: string;
+      recorded: string;
+      passed?: number;
+      total?: number;
+    }[];
   };
+  /** The surfaces an app pack claims (`surfaces:` in pack.yaml, else the target's natural ones), with what the ledger says of each. */
+  surfaces?: {
+    surface: string;
+    state: 'pass' | 'fail' | 'missing';
+    passed?: number;
+    total?: number;
+    run?: string;
+  }[];
   findings: Finding[];
   /** Number of mapping files and how many of them have evidence. */
   mappings: { total: number; withEvidence: number };
@@ -53,6 +75,8 @@ export interface PackCheckResult {
 export interface CheckOptions {
   /** Clock for the proof age rules (tests). */
   now?: Date;
+  /** `rwa pack check --strict`: an app pack whose target has no default surfaces must declare `surfaces:`. */
+  strict?: boolean;
   /** The proof ledger. Without one the status is `experimental`: nothing typed in pack.yaml can raise it. */
   ledger?: Ledger;
 }
@@ -63,7 +87,7 @@ const WARN_BYTES = 1_000_000;
 const MAX_BYTES = 5_000_000;
 const SCRIPT_EXT = /\.(sh|bash|zsh|js|mjs|cjs|ts|py|rb|php|ps1|bat|cmd)$/i;
 const SCRIPT_OK_DIRS = new Set(['snippets', 'examples']);
-const PERMISSIVE = new Set([
+export const PERMISSIVE = new Set([
   'mit',
   'apache-2.0',
   'bsd-2-clause',
@@ -76,7 +100,7 @@ const PERMISSIVE = new Set([
   'zlib',
   'blueoak-1.0.0',
 ]);
-const COPYLEFT = /^(a?gpl|lgpl|mpl|epl|cddl|eupl|osl|sspl|busl|cc-by-nc|cc-by-sa|cc-by-nd)/i;
+export const COPYLEFT = /^(a?gpl|lgpl|mpl|epl|cddl|eupl|osl|sspl|busl|cc-by-nc|cc-by-sa|cc-by-nd)/i;
 
 /** Words and marks the voice rules in docs/packs/STYLE.md rule out. Checked in prose, not in code. */
 const BANNED_WORDS = [
@@ -466,7 +490,27 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       'pack.yaml',
     );
 
-  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id));
+  const surfaces = declaredSurfaces(m);
+  if (opts.strict && m.mode === 'app' && surfaces.length === 0)
+    add(
+      'error',
+      'surfaces-required',
+      "this app pack's target has no default surfaces: add `surfaces: [ios, android]` (or one, or web, or [web, api] for a full-stack pack) to pack.yaml; without it no surface decides the status, so strict check does not let the pack be verified",
+      'pack.yaml',
+    );
+  if (
+    m.mode === 'app' &&
+    m.to.platform &&
+    ['ios', 'android', 'web'].includes(m.to.platform) &&
+    !surfaces.includes(m.to.platform as Surface)
+  )
+    add(
+      'error',
+      'surfaces-target',
+      `to.platform is ${m.to.platform} but \`surfaces\` does not list it: a pack cannot claim a surface it does not target`,
+      'pack.yaml',
+    );
+  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id), surfaces);
   const hardErrors = findings.filter((f) => f.level === 'error').length;
   const gaps: string[] = [...ps.reasons];
   if (result.mappings.withEvidence < result.mappings.total) gaps.push('some mappings have no evidence');
@@ -492,13 +536,36 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       recorded: ps.entry.meta.recorded,
       streak: ps.streak,
       isolation: ps.entry.meta.isolation,
-      applications: ps.apps.map((a) => ({
-        app: a.app,
-        result: a.entry.meta.result,
-        run: a.entry.meta.run.url,
-        recorded: a.entry.meta.recorded,
-      })),
+      applications: ps.apps.map((a) => {
+        const sum = (a.entry.report as { summary?: { pass?: number; total?: number } } | undefined)?.summary;
+        return {
+          app: a.app,
+          surface: a.surface,
+          result: a.entry.meta.result,
+          run: a.entry.meta.run.url,
+          recorded: a.entry.meta.recorded,
+          passed: sum?.pass,
+          total: sum?.total,
+        };
+      }),
     };
+  if (surfaces.length)
+    result.surfaces = surfaces.map((surface) => {
+      // The first application's newest proof on this surface (the one the line shows), else any application's failing one.
+      const mine = ps.apps.filter((a) => a.surface === surface);
+      const miss = ps.missing.some((x) => x.surface === surface);
+      const worst = mine.find((a) => !a.passing) ?? mine[0];
+      if (!worst || (miss && mine.length === 0)) return { surface, state: 'missing' as const };
+      const sum = (worst.entry.report as { summary?: { pass?: number; total?: number } } | undefined)
+        ?.summary;
+      return {
+        surface,
+        state: miss || !worst.passing ? ('fail' as const) : ('pass' as const),
+        passed: sum?.pass,
+        total: sum?.total,
+        run: worst.entry.meta.run.url,
+      };
+    });
   result.effective = effective;
   if (m.status && m.status !== effective && m.status !== 'experimental')
     add(

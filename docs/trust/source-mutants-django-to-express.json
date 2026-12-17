@@ -1,0 +1,469 @@
+{
+  "schema": "rwa.source-mutants/0",
+  "pack": "django-to-express",
+  "mode": "api",
+  "proof": "examples/api-django-express",
+  "proofArgs": [
+    "--no-probes",
+    "--noise-runs",
+    "0"
+  ],
+  "portDir": "examples/api-django-express/port",
+  "portDigest": "a41b155be1c7667479f410c0b3abf30c12c2260714fcd56aed67f4053aea6c64",
+  "baseline": {
+    "verdict": "pass",
+    "summary": "219/219 items pass, 0 counted finding(s)",
+    "seconds": 563
+  },
+  "summary": {
+    "planned": 18,
+    "stillborn": 1,
+    "judged": 17,
+    "caught": 12,
+    "missed": 5,
+    "catchRate": 70.6
+  },
+  "operators": [
+    {
+      "id": "status-code",
+      "judged": 2,
+      "caught": 2,
+      "missed": 0
+    },
+    {
+      "id": "missing-field",
+      "judged": 2,
+      "caught": 2,
+      "missed": 0
+    },
+    {
+      "id": "null-vs-missing",
+      "judged": 1,
+      "caught": 1,
+      "missed": 0
+    },
+    {
+      "id": "pagination-off-by-one",
+      "judged": 2,
+      "caught": 1,
+      "missed": 1
+    },
+    {
+      "id": "date-format",
+      "judged": 2,
+      "caught": 0,
+      "missed": 2
+    },
+    {
+      "id": "missing-auth",
+      "judged": 2,
+      "caught": 2,
+      "missed": 0
+    },
+    {
+      "id": "error-body",
+      "judged": 2,
+      "caught": 2,
+      "missed": 0
+    },
+    {
+      "id": "dropped-header",
+      "judged": 2,
+      "caught": 1,
+      "missed": 1
+    },
+    {
+      "id": "number-as-string",
+      "judged": 1,
+      "caught": 1,
+      "missed": 0
+    },
+    {
+      "id": "sort-order",
+      "judged": 1,
+      "caught": 0,
+      "missed": 1
+    }
+  ],
+  "mutants": [
+    {
+      "id": "status-code-1",
+      "operator": "status-code",
+      "rule": "status-error-helper",
+      "file": "src/errors.ts",
+      "line": 28,
+      "before": "errors(401",
+      "after": "errors(403",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 12,
+      "firstFailing": [
+        "errors-articles/01-create-article-no-auth",
+        "errors-articles/03-update-no-auth",
+        "errors-articles/04-delete-no-auth",
+        "errors-articles/05-get-feed-no-auth",
+        "errors-articles/06-favorite-no-auth"
+      ],
+      "seconds": 566
+    },
+    {
+      "id": "missing-field-1",
+      "operator": "missing-field",
+      "rule": "field-inline-pair",
+      "file": "src/routes/articles.ts",
+      "line": 134,
+      "before": ", articlesCount: Number(total.n) ",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 10,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 566
+    },
+    {
+      "id": "null-vs-missing-1",
+      "operator": "null-vs-missing",
+      "rule": "null-fallback",
+      "file": "src/resources.ts",
+      "line": 16,
+      "before": "|| null",
+      "after": "|| undefined",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 26,
+      "firstFailing": [
+        "articles/01-setup-register",
+        "auth/01-register",
+        "auth/02-login",
+        "auth/03-get-current-user",
+        "auth/06-update-user-bio-to-empty-string-should-normalize-to-null"
+      ],
+      "seconds": 563
+    },
+    {
+      "id": "pagination-off-by-one-1",
+      "operator": "pagination-off-by-one",
+      "rule": "offset-call",
+      "file": "src/routes/articles.ts",
+      "line": 105,
+      "before": ".offset(offset)",
+      "after": ".offset(offset + 1)",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed",
+        "response:value"
+      ],
+      "failing": 3,
+      "firstFailing": [
+        "feed/07-main-checks-feed",
+        "feed/08-feed-with-limit-1",
+        "feed/09-feed-with-limit-1-offset-1"
+      ],
+      "seconds": 563
+    },
+    {
+      "id": "date-format-1",
+      "operator": "date-format",
+      "rule": "date-no-millis",
+      "file": "src/resources.ts",
+      "line": 90,
+      "before": "createdAt: c.created",
+      "after": "createdAt: new Date(c.created).toISOString().slice(0, 19)",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 565,
+      "why": {
+        "class": "comparator-gap",
+        "text": "The mutant prints the comment time as 2026-01-01T00:00:00 instead of 2026-01-01T00:00:00.123456Z. The timestamps normaliser masks every ISO date-time to <ts> whatever its precision or zone designator (timestamps in src/modes/api/normalisers/builtin.ts), so a client that parses the old precision would break while the proof stays green. Probe: mask the value but keep a shape class (fraction digits, zone designator) in the masked form."
+      }
+    },
+    {
+      "id": "missing-auth-1",
+      "operator": "missing-auth",
+      "rule": "auth-mode",
+      "file": "src/routes/users.ts",
+      "line": 107,
+      "before": "auth: 'required'",
+      "after": "auth: 'none'",
+      "outcome": "caught",
+      "firedBy": [
+        "permission:access-class",
+        "permission:error",
+        "permission:now-rejected",
+        "response:content-type",
+        "response:field-removed",
+        "response:status",
+        "response:value",
+        "sink:effect-missing"
+      ],
+      "failing": 16,
+      "firstFailing": [
+        "errors-profiles/02-follow-no-auth",
+        "feed/04-main-follows-celeb",
+        "feed/07-main-checks-feed",
+        "feed/08-feed-with-limit-1",
+        "feed/09-feed-with-limit-1-offset-1"
+      ],
+      "seconds": 565
+    },
+    {
+      "id": "error-body-1",
+      "operator": "error-body",
+      "rule": "error-helper-key",
+      "file": "src/errors.ts",
+      "line": 22,
+      "before": "new Reply(status, { errors: errs }",
+      "after": "new Reply(status, { error: errs }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:error-shape"
+      ],
+      "failing": 26,
+      "firstFailing": [
+        "articles/17-verify-deletion",
+        "errors-articles/01-create-article-no-auth",
+        "errors-articles/02-get-unknown-slug",
+        "errors-articles/03-update-no-auth",
+        "errors-articles/04-delete-no-auth"
+      ],
+      "seconds": 564
+    },
+    {
+      "id": "dropped-header-1",
+      "operator": "dropped-header",
+      "rule": "content-type-call",
+      "file": "src/app.ts",
+      "line": 55,
+      "before": ".type('application/json; charset=utf-8')",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:content-type"
+      ],
+      "failing": 151,
+      "firstFailing": [
+        "articles/01-setup-register",
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth"
+      ],
+      "seconds": 564
+    },
+    {
+      "id": "number-as-string-1",
+      "operator": "number-as-string",
+      "rule": "count-property",
+      "file": "src/routes/articles.ts",
+      "line": 134,
+      "before": "articlesCount: Number(total.n) }",
+      "after": "articlesCount: String(Number(total.n)) }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-type"
+      ],
+      "failing": 10,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 565
+    },
+    {
+      "id": "sort-order-1",
+      "operator": "sort-order",
+      "rule": "order-knex",
+      "file": "src/routes/comments.ts",
+      "line": 26,
+      "before": ".orderBy('id', 'desc'",
+      "after": ".orderBy('id', 'asc'",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 565,
+      "why": {
+        "class": "corpus-gap",
+        "text": "An article never has two comments at the time of the list in the corpus (the flow posts one), so descending and ascending order give the same answer. Probe: post several comments with distinct creation times before listing."
+      }
+    },
+    {
+      "id": "status-code-2",
+      "operator": "status-code",
+      "rule": "status-property",
+      "file": "src/routes/articles.ts",
+      "line": 78,
+      "before": "status: 200",
+      "after": "status: 201",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "favorites/03-favorite-article"
+      ],
+      "seconds": 577
+    },
+    {
+      "id": "missing-field-2",
+      "operator": "missing-field",
+      "rule": "field-property-line",
+      "file": "src/resources.ts",
+      "line": 72,
+      "before": "      title: a.title,\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 36,
+      "firstFailing": [
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth"
+      ],
+      "seconds": 577
+    },
+    {
+      "id": "null-vs-missing-2",
+      "operator": "null-vs-missing",
+      "rule": "null-fallback",
+      "file": "src/routes/users.ts",
+      "line": 16,
+      "before": "?? null",
+      "after": "?? undefined",
+      "outcome": "stillborn",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "note": "the port does not build:   10 |     RUN for p in $(echo \"$PLANT\" | tr ',' ' '); do echo \"planting $p\"; patch -p1 < \"/app/.planted/$p.patch\"; done   11 | >>> RUN npm run build && npm prune --omit=dev   12 |        13 |     FROM mirror.gcr.io/library/node:22-slim -------------------- ERROR: failed to build: failed to solve: process \"/bin/sh -c npm run build && npm prune --omit=dev\" did not complete successfully: exit code: 2",
+      "seconds": 284
+    },
+    {
+      "id": "pagination-off-by-one-2",
+      "operator": "pagination-off-by-one",
+      "rule": "page-default-arg",
+      "file": "src/routes/articles.ts",
+      "line": 57,
+      "before": "intParam(c, 'limit', last(req.query.limit), 20)",
+      "after": "intParam(c, 'limit', last(req.query.limit), 21)",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 284,
+      "why": {
+        "class": "corpus-gap",
+        "text": "The default page size changes from 20 to 21, but no list in the corpus has more than 20 rows, so both sizes return every row. Probe: seed more than the default page size and ask without a limit."
+      }
+    },
+    {
+      "id": "date-format-2",
+      "operator": "date-format",
+      "rule": "date-no-millis",
+      "file": "src/resources.ts",
+      "line": 75,
+      "before": "createdAt: a.created",
+      "after": "createdAt: new Date(a.created).toISOString().slice(0, 19)",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 570,
+      "why": {
+        "class": "comparator-gap",
+        "text": "Same blind spot as date-format-1, on the article time: precision and zone designator of an ISO date-time disappear in the <ts> mask."
+      }
+    },
+    {
+      "id": "missing-auth-2",
+      "operator": "missing-auth",
+      "rule": "auth-mode",
+      "file": "src/routes/articles.ts",
+      "line": 204,
+      "before": "auth: 'required'",
+      "after": "auth: 'none'",
+      "outcome": "caught",
+      "firedBy": [
+        "permission:error",
+        "response:content-type",
+        "response:field-added",
+        "response:status",
+        "response:value"
+      ],
+      "failing": 12,
+      "firstFailing": [
+        "articles/10-update-article-body",
+        "articles/11-verify-update-persisted",
+        "articles/12-update-article-without-taglist-tags-should-be-preserved",
+        "articles/13-update-article-remove-all-tags-with-empty-array",
+        "articles/14-verify-tags-were-actually-removed"
+      ],
+      "seconds": 570
+    },
+    {
+      "id": "error-body-2",
+      "operator": "error-body",
+      "rule": "error-message-case",
+      "file": "src/errors.ts",
+      "line": 24,
+      "before": "['not found']",
+      "after": "['Not found']",
+      "outcome": "caught",
+      "firedBy": [
+        "response:error-text"
+      ],
+      "failing": 14,
+      "firstFailing": [
+        "articles/17-verify-deletion",
+        "errors-articles/02-get-unknown-slug",
+        "errors-articles/14-update-unknown-slug",
+        "errors-articles/15-favorite-unknown-slug",
+        "errors-articles/16-unfavorite-unknown-slug"
+      ],
+      "seconds": 568
+    },
+    {
+      "id": "dropped-header-2",
+      "operator": "dropped-header",
+      "rule": "content-type-call",
+      "file": "src/app.ts",
+      "line": 56,
+      "before": ".type('text/html; charset=utf-8')",
+      "after": "",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 568,
+      "why": {
+        "class": "equivalent",
+        "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so dropping the explicit .type() call gives the same header."
+      }
+    }
+  ],
+  "environment": {
+    "node": "v22.24.0",
+    "platform": "linux x64"
+  }
+}

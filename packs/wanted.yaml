@@ -21,11 +21,12 @@
 #   "Claim a wanted migration"). A claim with no pull request expires after 30 days.
 version: 1
 
-# Proof mode -> the contributor card to follow first. One place, so the cards can change without touching every row.
+# Proof mode -> the card of that proof kind. Every pair starts at harness/contrib/pack.md (the path, step by step); this
+# card adds the commands and traps of its kind. One place, so the cards can change without touching every row.
 cards:
-  web: harness/contrib/pack.md
-  api: harness/contrib/pack.md
-  app: harness/contrib/pack.md
+  web: harness/contrib/pack-web.md
+  api: harness/contrib/pack-api.md
+  app: harness/contrib/pack-app.md
   gap: harness/contrib/pack.md
 
 # Licences accepted for a sample application (SPDX ids). No copyleft: the sample is copied into this repository.
