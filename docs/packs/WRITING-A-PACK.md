@@ -36,7 +36,8 @@ none of it):
 | not covered | `proof/README.md` "## Not covered" lists at least one thing | `pack/6-submit.md` |
 
 `rwa new pack` writes the three proof notes with `TODO(pack)` markers. A pack with several applications keeps them per
-application (`proof/<app>/` or `examples/<app>/`). A red proof result does not block: an honest
+application (`proof/<app>/` or `examples/<app>/`). Order that saves hours: rebase on `main` before the final proof run, and run the planted defects last, once the port is
+final. A red proof result does not block: an honest
 failing report is a valid pull request (card `pack/5-fails.md`).
 
 Never fear the checker: `rwa pack check` runs on your machine and in CI, reads files and nothing

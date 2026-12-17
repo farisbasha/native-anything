@@ -1,0 +1,16 @@
+mutant	states	structural	pixel-default	pixel-strict
+control-unchanged	home signin dashboard create-open create-done edit-done delete-done	pass	pass	pass
+text-changed	home	fail	fail	fail
+truncation-off-by-one	home	fail	fail	fail
+parser-repair-ignored	single	fail	fail	fail
+carousel-next-ignored	carousel-next	pass	fail	fail
+guard-missing	dashboard-signed-out	fail	fail	fail
+signin-ignores-admin	dashboard	pass	pass	pass
+no-fade	create-open	fail	fail	fail
+json-instead-of-form	create-done	fail	fail	fail
+list-not-emptied	create-done	fail	fail	fail
+option-value-sent	create-done edit-done	pass	pass	pass
+select-bug-fixed	edit-open	pass	pass	pass
+delete-no-toast	create-done edit-done delete-done	fail	fail	fail
+signup-admin	signup-not-admin	fail	fail	fail
+logout-keeps-user	logout	pass	pass	pass

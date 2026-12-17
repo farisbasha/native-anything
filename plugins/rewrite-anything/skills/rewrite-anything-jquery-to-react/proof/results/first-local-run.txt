@@ -1,0 +1,249 @@
+
+css/bootstrap.min.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+
+css/app.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+
+css/single.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+
+css/dashboard.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+
+css/index.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+PASS carousel-next  [text frames: lines]  coverage 100%  matched 19/19  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-done  [text frames: lines]  coverage 100%  matched 24/24  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-empty-submit  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-filled  [text frames: lines]  coverage 100%  matched 14/14  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-open  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS dashboard  [text frames: lines]  coverage 100%  matched 20/20  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS dashboard-signed-out  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS delete-done  [text frames: lines]  coverage 100%  matched 21/21  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-done  [text frames: lines]  coverage 100%  matched 24/24  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-open  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home  [text frames: lines]  coverage 100%  matched 19/19  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS logout  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signin  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signin-empty-submit  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signup  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signup-not-admin  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS single  [text frames: lines]  coverage 100%  matched 17/17  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS single-from-home  [text frames: lines]  coverage 100%  matched 17/17  worst: position 0.0 dp, text size 0%, colour dE 0
+all 18 states pass
+pixel budget: 0 px per state (measured noise floor of the original, 18 comparison(s))
+PASS carousel-next  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS logout  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup-not-admin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single-from-home  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS carousel-next  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS logout  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup-not-admin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single-from-home  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS carousel-next  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS logout  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup-not-admin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single-from-home  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+PASS home  console
+PASS carousel-next  console
+PASS single  console
+PASS single-from-home  console
+PASS signin  console
+PASS signup  console
+PASS signin-empty-submit  console
+PASS dashboard-signed-out  console
+PASS dashboard  console
+PASS create-open  console
+PASS create-empty-submit  console
+PASS create-filled  console
+PASS signup-not-admin  console
+PASS create-done  console
+PASS edit-open  console
+PASS edit-done  console
+PASS delete-done  console
+PASS logout  console
+PASS carousel-next  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-done  [text frames: lines]  coverage 100%  matched 25/25  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-empty-submit  [text frames: lines]  coverage 100%  matched 21/21  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-filled  [text frames: lines]  coverage 100%  matched 21/21  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS create-open  [text frames: lines]  coverage 100%  matched 21/21  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS dashboard  [text frames: lines]  coverage 100%  matched 20/20  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS dashboard-signed-out  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS delete-done  [text frames: lines]  coverage 100%  matched 21/21  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-done  [text frames: lines]  coverage 100%  matched 25/25  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-open  [text frames: lines]  coverage 100%  matched 21/21  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS logout  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signin  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signin-empty-submit  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signup  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS signup-not-admin  [text frames: lines]  coverage 100%  matched 11/11  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS single  [text frames: lines]  coverage 100%  matched 18/18  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS single-from-home  [text frames: lines]  coverage 100%  matched 18/18  worst: position 0.0 dp, text size 0%, colour dE 0
+all 18 states pass
+pixel budget: 0 px per state (measured noise floor of the original, 18 comparison(s))
+PASS carousel-next  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS logout  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup-not-admin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single-from-home  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS carousel-next  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS logout  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup-not-admin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single-from-home  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS carousel-next  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS create-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS dashboard-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS logout  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signin-empty-submit  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS signup-not-admin  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS single-from-home  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+PASS home  console
+PASS carousel-next  console
+PASS single  console
+PASS single-from-home  console
+PASS signin  console
+PASS signup  console
+PASS signin-empty-submit  console
+PASS dashboard-signed-out  console
+PASS dashboard  console
+PASS create-open  console
+PASS create-empty-submit  console
+PASS create-filled  console
+PASS signup-not-admin  console
+PASS create-done  console
+PASS edit-open  console
+PASS edit-done  console
+PASS delete-done  console
+PASS logout  console
+PASS proof report: {"total":36,"pass":36,"candidate":0,"close":0,"fail":0,"verdict":"pass"}
+
+desktop-1280
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+carousel-next | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-empty-submit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+delete-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signin | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signin-empty-submit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-not-admin | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+single | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+single-from-home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+galaxy-a22-5g
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+carousel-next | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-empty-submit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+delete-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signin | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signin-empty-submit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-not-admin | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+single | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+single-from-home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+0 failing state(s)
