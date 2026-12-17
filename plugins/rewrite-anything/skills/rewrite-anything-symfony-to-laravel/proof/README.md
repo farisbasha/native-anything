@@ -23,7 +23,8 @@ the merge). Both judged from the branch's own commit, on GitHub's ubuntu runners
 
 Reports: [web/proof-report.v0.json](web/proof-report.v0.json),
 [the API report](../../../examples/api-symfony-to-laravel/results/proof-report.v0.json). Earlier runs, each with what it found, are
-in [PORT-LOG.md](../examples/symfony-demo/PORT-LOG.md) (entries 15 to 19). Planted defects: [DEFECTS.md](DEFECTS.md).
+in [PORT-LOG.md](../examples/symfony-demo/PORT-LOG.md) (entries 15 to 19). Planted defects: [DEFECTS.md](DEFECTS.md): 19 of 22
+caught (web 8 of 10, locally; API 11 of 12, hosted run 50037989662); every miss is listed with its reason.
 Console commands (outside the ledger, PREREG.md): `cli-check.sh`, 10 of 10 cases the same (exit code, STDOUT, STDERR without log
 records, users table), run locally on the maintainer's Mac with PHP 8.3.
 
