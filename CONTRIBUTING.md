@@ -144,11 +144,13 @@ application to prove it on.
 
 1. **Pick one** whose status is `wanted`. A row marked "not provable yet" can still get a pack, but it stays
    experimental until the judge can check that kind of migration; say in the issue that you know.
-2. **Claim it on its issue.** Once the catalogue issues are opened, each pair has one labelled `pack-wanted` (search for
-   its id). Comment "I'll take this" there; if the pair has no issue yet, open one with the [new pack form](https://github.com/farisbasha/rewrite-anything/issues/new?template=new_pack.yml)
-   and put the id in the title. A maintainer adds `claim:` to the entry, and the row shows as claimed.
+2. **Claim it.** About 25 starter pairs (popular, size S or M, provable today; the list is
+   [`scripts/wanted/starters.txt`](scripts/wanted/starters.txt)) have an issue labelled `wanted:starter`: comment
+   "I'll take this" there. For any other pair open the [Claim a wanted migration](https://github.com/farisbasha/rewrite-anything/issues/new?template=claim_wanted.yml)
+   form with its id. A maintainer adds `claim:` to the entry, and the row shows as claimed.
 3. **Start from the entry**: `rwa new pack <id>` fills the names, mode and sample application from it and prints the card
-   to follow first. Then follow [If you add a pack](#if-you-add-a-pack).
+   of its proof kind. Then follow the pack path from [`harness/contrib/pack.md`](harness/contrib/pack.md), card by card,
+   and [If you add a pack](#if-you-add-a-pack).
 4. **Keep the claim alive with a pull request.** A claim with no pull request expires 30 days after it was made; the
    pair is then open again (`rwa wanted` marks it expired). A draft pull request counts. If you stop, say so on the issue.
 5. **Status follows the work, not the claim.** Once your pack folder is merged the row shows `in progress`, then

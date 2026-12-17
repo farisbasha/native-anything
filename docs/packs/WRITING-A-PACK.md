@@ -50,7 +50,8 @@ Pick a pair from the wanted catalogue (next paragraph) or an issue labelled `pac
 offer to co-maintain. If you only want one, open a "Request a migration" issue.
 
 Looking for a pair to build? [`packs/wanted.yaml`](../../packs/wanted.yaml) lists the ones nobody has built yet (`rwa wanted`,
-filters `--category`, `--difficulty`, `--proof`, `--status`). Claim one on its `pack-wanted` issue first
+filters `--category`, `--difficulty`, `--proof`, `--status`). New here? Start with a starter pair (label `wanted:starter`,
+list in [`scripts/wanted/starters.txt`](../../scripts/wanted/starters.txt)). Claim one on its `pack-wanted` issue first
 ([how claims work](../../CONTRIBUTING.md#claim-a-wanted-migration)).
 
 ## 2. Scaffold
