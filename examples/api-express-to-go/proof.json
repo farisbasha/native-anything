@@ -1,0 +1,18 @@
+{
+  "schema": 0,
+  "id": "express-to-go",
+  "title": "RealWorld (Conduit): Express to Go",
+  "pack": "express-to-go",
+  "config": "express-vs-go.api.json",
+  "newImage": "rwa-eg-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "node",
+      "version": "22",
+      "probe": "node -p process.versions.node"
+    }
+  ]
+}
