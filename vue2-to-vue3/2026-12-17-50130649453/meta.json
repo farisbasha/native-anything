@@ -1,0 +1,69 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "vue2-to-vue3",
+  "original": {
+    "repo": "https://github.com/zmts/beauty-vuejs-boilerplate",
+    "sha": "a6f8b7a06e9212b2ff25f52e9c7d75b4d728ec49"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-17T19:25:16.568Z",
+  "result": "pass",
+  "run": {
+    "id": "50130649453",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50130649453",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "73fa80261a48613b9811cf6fe282708491812180"
+  },
+  "port": {
+    "sha": "73fa80261a48613b9811cf6fe282708491812180",
+    "tree": "3af33261b08f711e081cbd5e08b4dc8f5c58f883"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "331fb59d9e2e0ab4dbf728f6711ab279c6dc99e7b909242e256554df7cefa018",
+    "verdict": "pass",
+    "generated": "2026-12-17T19:19:13.983Z"
+  },
+  "stack": [
+    {
+      "id": "vue",
+      "version": "3.5.47"
+    },
+    {
+      "id": "pinia",
+      "version": "3.0.4"
+    },
+    {
+      "id": "vue-router",
+      "version": "4.6.5"
+    },
+    {
+      "id": "vite",
+      "version": "6.4.6"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 158.0.8127.88"
+    },
+    {
+      "id": "node",
+      "version": "v22.23.5"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261129.15.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:331fb59d9e2e0ab4dbf728f6711ab279c6dc99e7b909242e256554df7cefa018"
+  },
+  "waivers": 0
+}
