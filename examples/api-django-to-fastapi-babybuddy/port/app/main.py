@@ -651,15 +651,29 @@ def root_view():
 # --- sign-in and sign-out (django.contrib.auth.views, with CsrfViewMiddleware) ---------------------------------------
 
 
+def _form(req):
+    """request.POST of a Django view: a form body, else empty."""
+    media = (req.headers.get("content-type") or "").split(";")[0].strip().lower()
+    if req.method == "POST" and media == "application/x-www-form-urlencoded" and req.body:
+        return drf.parse_body(req.body, media)[0]
+    return {}
+
+
+def _django_csrf(req):
+    """CsrfViewMiddleware.process_view runs before the view, so an unsafe method is checked before it is refused."""
+    reason = auth.csrf_reason(req, _form(req))
+    return html.csrf_failure(no_cookie=reason == "CSRF cookie not set.") if reason else None
+
+
 def login_view(db, req):
+    rejected = _django_csrf(req)
+    if rejected:
+        return rejected
     if req.method not in ("GET", "POST", "HEAD"):
         return html.not_allowed(["GET", "POST", "HEAD", "OPTIONS"])
     if req.method != "POST":
         return html.login_form_not_ported()
-    form, _ = drf.parse_body(req.body, req.headers.get("content-type")) if req.body else ({}, True)
-    reason = auth.csrf_reason(req, form if isinstance(form, dict) else {})
-    if reason:
-        return html.csrf_failure(no_cookie=reason == "CSRF cookie not set.")
+    form = _form(req)
     username, password = form.get("username", ""), form.get("password", "")
     user = auth.authenticate_password(db, username, password) if username and password else None
     if user is None:
@@ -690,12 +704,11 @@ def _access_log(db, req, user):
 
 
 def logout_view(db, req):
+    rejected = _django_csrf(req)
+    if rejected:
+        return rejected
     if req.method != "POST":
         return html.not_allowed(["POST", "OPTIONS"])
-    form, _ = drf.parse_body(req.body, req.headers.get("content-type")) if req.body else ({}, True)
-    reason = auth.csrf_reason(req, form if isinstance(form, dict) else {})
-    if reason:
-        return html.csrf_failure(no_cookie=reason == "CSRF cookie not set.")
     user = req.session_user
     if user is not None:
         log = db.scalars(

@@ -105,6 +105,30 @@ Hosted runs are named by their id.
     refusing side instead of answering 502. The isolated write trials took about 5 minutes a pass after the reorder.
     Not a rule: rig. For the next rig: never let a proxy in front of a side answer while the side is down.
 
+23. **First full local proof of the port** (local, 243 requests, 658 probes, matrix, one noise run): 974 of 1024,
+    0 high, 19 medium, 34 low; noise floor 0 of 901 (the rig's restart per pass fixed the tag colours). Five causes,
+    each measured in the findings before any change:
+    - a JSON `null` body: the port said "Invalid data. Expected a dictionary, but got NoneType.", DRF "No data
+      provided" (`Serializer.errors` turns the root field's `null` error into that text). 30 low findings.
+    - a form-encoded PATCH (probe): the port set `wet` and `nap` that the form did not send. DRF's
+      `Field.get_value` returns "not sent" for a missing form field on a partial update and the field's
+      `default_empty_html` (False for a boolean, None for a nullable one) otherwise. 12 medium findings and two
+      database columns.
+    - a session POST with a body that does not parse and no CSRF header: the port said 403 "CSRF Failed", DRF 400
+      "JSON parse error": `CsrfViewMiddleware` reads `request.POST` on a POST, which makes DRF parse the body first.
+    - `DELETE /api/auth/login/` and `/logout/`: the port said 405, Django 403 with its CSRF page:
+      `CsrfViewMiddleware.process_view` runs before the view refuses the method.
+    - `core_note.image` stored as NULL by the port, '' by Django: an empty `FileField` is saved as '' even with
+      `null=True`. The children mapping had hidden the same for `picture` with `coalesce`; it now compares the raw
+      column.
+    One change per cause. Rules `fields.06`, `fields.07`, `sess.07`, `sess.08`, `orm.08`.
+24. **The next local run looked unchanged (958 of 1024) and tag colours differed too.** Hypothesis: the run did not
+    reach the new code. It did not: an old port process from an earlier dev loop still held the port's address, the
+    fresh one failed to bind ("address already in use"), and the proxy forwarded to the old one. My local rig moved to
+    free addresses and kills what it starts by saved PID. Not a rule: my dev loop.
+25. **Full local proof: 1024 of 1024, 0 findings, noise floor 0 of 901** (243 requests, 658 probes, 156 isolated
+    write trials a pass, 33 logical tables and a named check, the schema included). `rwa report validate`: valid.
+
 ## Turned into rules
 
 - `lists.01`: from entry 3
@@ -121,6 +145,7 @@ Hosted runs are named by their id.
 - `drf.06`: from entry 16
 - `orm.05`: from entry 17
 - `drf.07`: from entry 18
+- `fields.06`, `fields.07`, `sess.07`, `sess.08`, `orm.08`: from entry 23
 
 ## Not turned into rules
 

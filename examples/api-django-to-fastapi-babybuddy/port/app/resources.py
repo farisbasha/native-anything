@@ -507,6 +507,8 @@ class Note(CoreEntry):
     def before_save(self, db, values, instance):
         if values.get("time") is None:
             values["time"] = now()
+        if not values.get("image"):
+            values["image"] = ""  # an empty FileField is stored as '', even with null=True
 
     def represent(self, db, row):
         return {
@@ -714,6 +716,8 @@ class Child(Resource):
 
     def before_save(self, db, values, instance):
         values.setdefault("last_name", "")
+        if not values.get("picture"):
+            values["picture"] = ""  # an empty FileField is stored as '', even with null=True
         first, last = values.get("first_name"), values.get("last_name")
         name = first if not last else "%s %s" % (first, last)
         values["slug"] = compat.slugify(name, allow_unicode=True)

@@ -19,5 +19,6 @@ port log entries 5 to 7 and 17.
 | orm.05 | the delete collector, `on_delete=CASCADE` | delete the dependent rows explicitly, then the row; run the `post_delete` side effects for each row Django would delete | Without it a delete is an `IntegrityError`, or side effects go missing. |
 | orm.06 | `IntegrityError` reaching the view | roll back and answer the original's 500 page | Baby Buddy answers a duplicate child's name with its HTML 500, not a 400. |
 | orm.07 | autocommit per query | one session per request, committed at the end, rolled back on an error answer | No answer of the corpus depends on a half-written request. |
+| orm.08 | an empty `FileField` or `ImageField` | store `''`, not NULL, even when the column is nullable | Django saves the empty file name. Compare the raw column, never `coalesce` it. |
 
 Calibrated: SQLAlchemy 2.1.10, Alembic 1.20.1, sqlacodegen 5.0.0, psycopg 3.3, PostgreSQL 17.

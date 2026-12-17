@@ -3044,7 +3044,7 @@
         "command": "${PAIR_DIR}/rig/sqlq-pg.sh old"
       },
       "tables": {
-        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, coalesce(picture, '') as picture from core_child",
+        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, picture from core_child",
         "feedings": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"type\" as \"type\", x.\"method\" as \"method\", x.\"amount\" as \"amount\", x.\"notes\" as \"notes\" from core_feeding x",
         "sleep": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"nap\" as \"nap\", x.\"notes\" as \"notes\" from core_sleep x",
         "tummy_times": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"milestone\" as \"milestone\", x.\"notes\" as \"notes\" from core_tummytime x",
@@ -3088,7 +3088,7 @@
         "command": "${PAIR_DIR}/rig/sqlq-pg.sh new"
       },
       "tables": {
-        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, coalesce(picture, '') as picture from core_child",
+        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, picture from core_child",
         "feedings": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"type\" as \"type\", x.\"method\" as \"method\", x.\"amount\" as \"amount\", x.\"notes\" as \"notes\" from core_feeding x",
         "sleep": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"nap\" as \"nap\", x.\"notes\" as \"notes\" from core_sleep x",
         "tummy_times": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"milestone\" as \"milestone\", x.\"notes\" as \"notes\" from core_tummytime x",

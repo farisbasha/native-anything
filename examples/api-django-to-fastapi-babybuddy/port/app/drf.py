@@ -167,7 +167,20 @@ class Field:
             self.source = name
         return self
 
-    def get_value(self, data, is_form):
+    default_empty_html = EMPTY
+
+    def get_value(self, data, is_form, partial=False):
+        """Field.get_value: an HTML form leaves fields out and cannot send null, so missing and empty values have
+        their own rules there (rest_framework/fields.py)."""
+        if is_form and isinstance(data, FormData):
+            if self.name not in data:
+                return EMPTY if partial else self.default_empty_html
+            ret = data[self.name]
+            if ret == "" and self.allow_null:
+                return "" if getattr(self, "allow_blank", False) else None
+            if ret == "" and not self.required:
+                return "" if getattr(self, "allow_blank", False) else EMPTY
+            return ret
         if self.name not in data:
             return EMPTY
         return data[self.name]
@@ -410,18 +423,12 @@ NULL_VALUES = {"null", "Null", "NULL", "", None}
 class BooleanField(Field):
     def __init__(self, **kw):
         super().__init__(**kw)
-        if self.allow_null and self.default is EMPTY:
-            pass
-
-    def get_value(self, data, is_form):
-        if self.name not in data:
-            # an HTML form leaves an unchecked box out: DRF reads it as False on a form submission
-            if is_form and not getattr(self, "partial_form", False):
-                return False if self.default is EMPTY or not self.allow_null else self.default
-            return EMPTY
-        return data[self.name]
+        # an unchecked box is missing from a form: False, or None for a nullable field
+        self.default_empty_html = None if self.allow_null else False
 
     def to_internal(self, data):
+        if isinstance(data, str):
+            data = data.lower()
         try:
             if data in TRUE_VALUES:
                 return True
@@ -574,7 +581,7 @@ class PrimaryKeyField(Field):
 class TagListField(Field):
     """taggit.serializers.TagListSerializerField."""
 
-    def get_value(self, data, is_form):
+    def get_value(self, data, is_form, partial=False):
         if self.name not in data:
             return EMPTY
         if is_form and isinstance(data, FormData):
@@ -602,6 +609,9 @@ class TagListField(Field):
 
 def validate_fields(fields, data, *, partial, is_form):
     """Serializer.to_internal_value: every writable field in order; all field errors at once."""
+    if data is None:
+        # Serializer.errors: a null body is "No data provided", not "This field may not be null."
+        raise ValidationError({"non_field_errors": ["No data provided"]})
     if not isinstance(data, dict):
         raise ValidationError(
             {"non_field_errors": ["Invalid data. Expected a dictionary, but got %s." % _type_name(data)]}
@@ -611,7 +621,7 @@ def validate_fields(fields, data, *, partial, is_form):
         if f.read_only:
             continue
         try:
-            value = f.run(f.get_value(data, is_form), partial)
+            value = f.run(f.get_value(data, is_form, partial), partial)
         except SkipField:
             continue
         except FieldError as e:

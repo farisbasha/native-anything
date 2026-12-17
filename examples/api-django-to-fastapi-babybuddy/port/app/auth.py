@@ -185,7 +185,13 @@ def authenticate(db, req):
     """Request.user in a DRF view: (user, how) or (None, None). Raises like DRF does."""
     user = req.session_user
     if user is not None and user.is_active:
-        reason = csrf_reason(req, req.form_for_csrf)
+        form = None
+        if req.method == "POST":
+            # CsrfViewMiddleware reads request.POST on a POST, and DRF's request parses the body for it: a body that
+            # does not parse is a 400 (or 415) before CSRF is checked; a JSON body has no form token
+            data, is_form = req.data()
+            form = data if is_form else {}
+        reason = csrf_reason(req, form)
         if reason:
             raise PermissionDenied("CSRF Failed: %s" % reason)
         return user, "session"
