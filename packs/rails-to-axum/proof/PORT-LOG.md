@@ -35,8 +35,9 @@ the hosted runs judge the port against Ruby China itself and are named by their 
    typed parameters, so PostgreSQL would refuse it. Changed to a typed bind enum before the first run. Rule `data.03`.
 5. **Lookaround in the Markdown subset.** The Express port's code-span and emphasis patterns use a backreference and
    lookahead, which the `regex` crate does not support; `fancy-regex` runs them as written. Rule `markdown.01`.
-6. **First local, stand-in run: 384 of 384** without probes (277 requests, 99 access rows, 8 tables). It says the port
-   agrees with the Express port on this corpus, nothing more; the hosted run against Ruby China decides.
+6. **First local, stand-in run: 384 of 384** without probes (277 requests, 99 access rows, 8 tables), then **925 of
+   925** with the 541 generated probes. It says the port agrees with the Express port on this corpus, nothing more;
+   the hosted run against Ruby China decides.
 7. **The local reset script hung the first run** for 13 minutes: it waited for the port's socket to close with
    `lsof` after `kill`, and `lsof` did not see it go. It now waits on the saved PID. Not a rule: my script.
 
