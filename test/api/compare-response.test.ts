@@ -68,8 +68,8 @@ describe('normalise', () => {
       { opts, captured: none },
     );
     assert.deepEqual(v, {
-      at: '<ts>',
-      createdAt: '<ts>',
+      at: '<ts:9999-99-99T99:99:99Z>',
+      createdAt: '<ts:epoch-ms>',
       id: '<id>',
       keep: 'x',
       token: '<jwt>',
@@ -83,7 +83,35 @@ describe('normalise', () => {
       { createdAt: odd, other: '2026-12-15T19:29:40.000000Z' },
       { opts, captured: none },
     );
-    assert.deepEqual(v, { createdAt: '<ts:9999-99-99T99:99:99+99.999999Z>', other: '<ts>' });
+    assert.deepEqual(v, {
+      createdAt: '<ts:9999-99-99T99:99:99+99.999999Z>',
+      other: '<ts:9999-99-99T99:99:99.999999Z>',
+    });
+  });
+  it('keeps the shape of a timestamp: precision, Z against an offset, T against a space, epoch seconds against milliseconds, string against number', () => {
+    const shape = (v: unknown) =>
+      (normaliseJson({ created_at: v }, { opts, captured: none }) as { created_at: unknown }).created_at;
+    const shapes = [
+      shape('2026-01-02T03:04:05.123Z'),
+      shape('2026-01-02T03:04:05Z'),
+      shape('2026-01-02T03:04:05.123456Z'),
+      shape('2026-01-02T03:04:05.123+00:00'),
+      shape('2026-01-02 03:04:05'),
+      shape('2026-01-02'),
+      shape(1700000000),
+      shape(1700000000000),
+      shape(1700000000.5),
+    ];
+    assert.equal(new Set(shapes).size, shapes.length, shapes.join(' '));
+    // the same shape with other digits is the same token: values are still masked
+    assert.equal(shape('2026-01-02T03:04:05.123Z'), shape('2031-11-12T13:14:15.999Z'));
+    assert.equal(shape(1700000000), shape(1800000000));
+  });
+  it('keeps the shape of a timestamp inside a text body', () => {
+    assert.equal(
+      normaliseText('at 2026-01-02T03:04:05.123Z and 2026-01-02T03:04:05Z', { opts, captured: none }),
+      'at <ts:9999-99-99T99:99:99.999Z> and <ts:9999-99-99T99:99:99Z>',
+    );
   });
   it('replaces captured values (slugs, tokens) by their variable name, also inside longer strings', () => {
     const c = capturedValues([{ slug: 'hello-world-1', tok: 'abcdef', runId: 'r1' }]);
