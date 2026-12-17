@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T15:33:01.842Z",
+  "generated": "2026-12-17T16:00:56.289Z",
   "title": "RealWorld (Conduit): Flask to Axum",
   "verdict": "pass",
   "old": {
