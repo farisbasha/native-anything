@@ -1,0 +1,44 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "rails-to-express",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-17T03:40:43.891Z",
+  "result": "pass",
+  "run": {
+    "id": "49965414706",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49965414706",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "a4b8139259f404e671492c3f7e8b2e3f14555407"
+  },
+  "port": {
+    "sha": "a4b8139259f404e671492c3f7e8b2e3f14555407",
+    "tree": "34cb5b300aa4df1c951381e2a83df2e4a20fc3b2"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "b0ff4421fe1777d988f321466e10ae91ff7eca8dd83d08249ec7f018552682c5",
+    "verdict": "pass",
+    "generated": "2026-12-17T03:40:10.401Z"
+  },
+  "stack": [
+    {
+      "id": "express",
+      "version": "5.3.0"
+    },
+    {
+      "id": "node",
+      "version": "22.24.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:b0ff4421fe1777d988f321466e10ae91ff7eca8dd83d08249ec7f018552682c5"
+  },
+  "waivers": 0
+}
