@@ -142,6 +142,7 @@ types:
       - harness/contrib/pack-web.md
       - harness/contrib/pack-app.md
     tools:
+      - rwa wanted
       - rwa pack done <id>
       - rwa report validate <file>
       - rwa new web-proof <id> <name>

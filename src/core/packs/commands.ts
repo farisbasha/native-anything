@@ -154,7 +154,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log(r.files.map((f) => `  ${f}`).join('\n'));
     const id = path.basename(r.dir);
     console.log(
-      `\nNext: fill every TODO(pack), then run ${c.bold(`rwa pack ready ${id}`)} (it lists what CI will check).`,
+      `\nNext: read ${c.bold('harness/contrib/pack.md')} and its step cards in order (choose the original, pre-register, port, prove, submit). Fill every TODO(pack); ${c.bold(`rwa pack ready ${id}`)} lists what CI checks and ${c.bold(`rwa pack done ${id}`)} the definition of done.`,
     );
     if (flags.mode === 'api')
       console.log(
@@ -168,7 +168,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
       console.log(
         `\nFilled from the wanted catalogue (packs/wanted.yaml): ${wanted.from.name} to ${wanted.to.name}, proof ${wanted.proof}, difficulty ${wanted.difficulty}.`,
       );
-      if (card) console.log(`Follow this card first: ${c.bold(card)}`);
+      if (card) console.log(`Card of this proof kind: ${c.bold(card)}`);
       if (wanted.gap)
         console.log(
           c.yellow(

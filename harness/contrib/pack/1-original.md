@@ -8,8 +8,8 @@ step depends on it.
 - level: should
 - check: review
 
-Pick a pair from the wanted migrations (`docs/packs/WRITING-A-PACK.md`, step 1, says where the list is) or an issue labelled `pack:new`. Check `packs/` and the open pull requests: nobody may have it.
-Do:    comment on the issue that you take it.
+Pick a pair from the wanted catalogue: `rwa wanted` lists the open ones (`packs/wanted.yaml`), `rwa new pack <from>-to-<to>` with its id fills in what the entry knows. Check `packs/` and the open pull requests: nobody may have it.
+Do:    claim it on its `pack-wanted` issue first.
 Don't: start a pair someone else is building.
 Why:   two half packs help nobody.
 

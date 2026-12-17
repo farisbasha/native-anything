@@ -44,7 +44,7 @@ else, and tells you what to fix. Nothing in your pack is ever executed by the pr
 
 ## 1. Check the pair is not taken
 
-Pick a pair from the wanted migrations if there is a list, or an issue labelled `pack:new`. Look at
+Pick a pair from the wanted catalogue (next paragraph) or an issue labelled `pack:new`. Look at
 [PACKS.md](../../PACKS.md), the folders in [packs/](../../packs) and the open issues labelled `pack:new`. If someone has the pair,
 offer to co-maintain. If you only want one, open a "Request a migration" issue.
 
