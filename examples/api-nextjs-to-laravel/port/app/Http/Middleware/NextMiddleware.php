@@ -30,7 +30,8 @@ class NextMiddleware
         $parsed = Jwt::verify((string) $cookie, Session::secret());
         if ($parsed === null) {
             if ($protected) {
-                return Session::clear(Untyped::middlewareRedirect($origin.'/sign-in'));
+                // the original deletes the cookie on the response it then throws away: the redirect carries no Set-Cookie
+                return Untyped::middlewareRedirect($origin.'/sign-in');
             }
 
             return Session::clear($next($request));
