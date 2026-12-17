@@ -5,23 +5,26 @@ repository's CI on a GitHub-hosted ubuntu runner**, against the original built f
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
-| Spring Boot 2.6.3 + MyBatis + SQLite (Java 11) | Axum 0.8 + Tokio + sqlx + SQLite (Rust 1.92), same schema and SQL | 516 of 516 (verdict `pass`) | 0 / 0 / 0 (18 waived, see below) | 0 of 495 requests differ between two runs of the original |
+| Spring Boot 2.6.3 + MyBatis + SQLite (Java 11) | Axum 0.8 + Tokio + sqlx + SQLite (Rust 1.92), same schema and SQL | 630 of 630 (verdict `pass`) | 0 / 0 / 0 (18 waived, see below) | 0 of 601 requests differ between two runs of the original |
 
 The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
-[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 49997814722 on this
-branch produced them. Pre-registration, port log and planted defects: [packs/spring-to-axum/proof](../../packs/spring-to-axum/proof).
+[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 50009504769 on this
+branch produced them (an earlier run on the smaller first corpus, 49997814722, was 516 of 516). Pre-registration, port log and planted defects: [packs/spring-to-axum/proof](../../packs/spring-to-axum/proof).
 
 ## What is compared
 
-The corpus, rig and pins of `examples/api-spring-to-nestjs`, unchanged: 157 requests of the RealWorld conformance
-collection (its `/api` prefix removed, because the original serves at `/`), 67 `flow/` requests and 271 generated
-probes, 495 requests per run; with 6 database tables and 15 access-matrix rows, 516 items. The waiver
-`corpus-cascade-both-sides` (18 items) is the one of that config: the collection creates articles without `tagList`,
-the original answers 500, so later requests use a placeholder slug or comment id on both sides.
+601 requests per run, all imported, none copied: the RealWorld conformance collection (157, its `/api` prefix
+removed, because the original serves at `/`), the shared `flow/` requests of `examples/api-spring-to-nestjs` (67) and
+the `edge/` (32) and `cors/` (11) requests of `examples/api-spring-to-go`, read with `examples/adapters/config-requests`;
+and 334 generated probes. With 6 database tables and 23 access-matrix rows, 630 items. Compared headers: content type,
+`www-authenticate`, `allow`, `location`, `vary` and the CORS response headers (the Go lane's list). The waiver
+`corpus-cascade-both-sides` (18 items) is the one of the shared config: the collection creates articles without
+`tagList`, the original answers 500, so later requests use a placeholder slug or comment id on both sides.
 
 ## How the port was made
 
-Spring's filters are tower layers around the router, on the raw path (`port/src/spring.rs`): the JWT filter and
+Spring's filters are tower layers around the router, on the raw path (`port/src/spring.rs`): Tomcat's 400 page,
+StrictHttpFirewall's 401, Spring Security's CorsFilter, the JWT filter and
 Spring Security's rules (401 with no body before routing), OPTIONS, Spring Boot's error JSON, 405 with `Allow`.
 Bodies are read with Jackson's root-unwrapping and coercion rules; Bean Validation messages are collected in the
 validators' order. The data layer sends the MyBatis mapper SQL on the original's Flyway schema (`port/src/db.rs`), and
