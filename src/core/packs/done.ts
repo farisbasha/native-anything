@@ -80,18 +80,46 @@ function defaultBaseRef(git: (a: string[]) => string | undefined): string | unde
   return undefined;
 }
 
-/** Whether `packs/<id>/pack.yaml` exists on the base ref (an existing pack: the definition of done does not block). */
-export function packOnBase(root: string, id: string, base: string, git = defaultGit(root)): boolean {
-  return git(['cat-file', '-e', `${base}:packs/${id}/pack.yaml`]) !== undefined;
+/**
+ * Is the pack new on the branch? `undefined` when git cannot say (the base ref is not in this checkout, for example a
+ * shallow clone): the caller must not read that as "new" or as "fine".
+ */
+export function packIsNew(
+  root: string,
+  id: string,
+  base: string,
+  git = defaultGit(root),
+): boolean | undefined {
+  if (git(['rev-parse', '--verify', '--quiet', `${base}^{commit}`]) === undefined) return undefined;
+  return git(['cat-file', '-e', `${base}:packs/${id}/pack.yaml`]) === undefined;
 }
 
-/** The pathspecs of a pack's port: an API proof's `port/`, any sample folder under the pack's `examples/`. */
-export const portPathspecs = (id: string): string[] => [
-  `examples/api-${id}/port`,
-  `:(glob)packs/${id}/examples/*/**`,
-];
+/**
+ * The pathspecs of a pack's port: an API proof's `port/` (without the README the scaffold puts there), the `portDir`
+ * of each web proof, and any other sample folder under the pack's `examples/`.
+ */
+export function portPathspecs(root: string, id: string): string[] {
+  const out = [`examples/api-${id}/port`, `:(exclude)examples/api-${id}/port/README.md`];
+  const dir = path.join(root, 'packs', id, 'examples');
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const rel = `packs/${id}/examples/${e.name}`;
+    let portDir: string | undefined;
+    try {
+      portDir = JSON.parse(fs.readFileSync(path.join(dir, e.name, 'web-proof.json'), 'utf8')).portDir;
+    } catch {
+      // not a web proof: the whole folder is the sample
+    }
+    out.push(portDir ? `${rel}/${portDir}` : rel);
+  }
+  return out;
+}
 
-/** Pre-registration before the port: the commit that added PREREG.md is an ancestor of the first port commit. */
+/** The part of a pre-registration that is frozen once the port starts: everything above "## Amendments". */
+export const frozenPart = (text: string): string => text.split(/^## Amendments\b/m)[0].trim();
+
+/** Pre-registered before the port: PREREG.md was complete before the first port commit and is unchanged since. */
 function preregOrder(
   root: string,
   id: string,
@@ -99,38 +127,43 @@ function preregOrder(
   git: (a: string[]) => string | undefined,
 ): DoneLine {
   const rel = `packs/${id}/${PROOF_NOTES.prereg}`;
-  const label = 'pre-registration was committed before the first port file';
-  const fix = `commit ${rel} on its own, before any port file (git rebase can reorder it; the cards: harness/contrib/pack/2-prereg.md)`;
-  if (!base) return { ok: false, label: `${label}: no base ref to compare with`, fix: 'pass --base <ref>' };
-  if (git(['cat-file', '-e', `${base}:${rel}`]) !== undefined)
-    return { ok: true, label: 'pre-registration is already on the base branch' };
-  const range = `${base}..HEAD`;
-  const added = (git(['log', '--reverse', '--diff-filter=A', '--format=%H', range, '--', rel]) ?? '')
+  const label = 'pre-registration before the port';
+  const fix = `commit the filled ${rel} before any port file (card harness/contrib/pack/2-prereg.md)`;
+  if (!base || git(['rev-parse', '--verify', '--quiet', `${base}^{commit}`]) === undefined)
+    return { ok: false, label: `${label}: no base ref to compare with`, fix: 'pass --base <ref>' };
+  const now = read(path.join(root, rel)) ?? '';
+  const unchanged = (then: string, where: string): DoneLine =>
+    frozenPart(then) === frozenPart(now)
+      ? { ok: true, label: `${label}: ${where}, unchanged above "Amendments"` }
+      : {
+          ok: false,
+          label: `${rel} was changed above "## Amendments" after it was registered (${where})`,
+          fix: 'restore the registered text and say what changed, when and why under "## Amendments"',
+        };
+  const onBase = git(['show', `${base}:${rel}`]);
+  if (onBase !== undefined) return unchanged(onBase, `registered on ${base}`);
+  if (git(['cat-file', '-e', `HEAD:${rel}`]) === undefined)
+    return { ok: false, label: `${label}: ${rel} is not committed yet`, fix };
+  const port = (
+    git(['log', '--reverse', '--format=%H', `${base}..HEAD`, '--', ...portPathspecs(root, id)]) ?? ''
+  )
     .split('\n')
     .filter(Boolean)[0];
-  if (!added) return { ok: false, label: `${label}: ${rel} is not committed yet`, fix };
-  const port = (git(['log', '--reverse', '--format=%H', range, '--', ...portPathspecs(id)]) ?? '')
-    .split('\n')
-    .filter(Boolean)[0];
-  if (!port) return { ok: false, label: `${label}: no committed port file found`, fix };
-  if (port === added) return { ok: false, label: `${label}: they are in the same commit`, fix };
-  if (git(['merge-base', '--is-ancestor', added, port]) === undefined)
-    return { ok: false, label: `${label}: the port came first`, fix };
-  // an edit after the port began is an amendment and must say so
-  const later = (git(['log', '--format=%H', `${port}^..HEAD`, '--', rel]) ?? '').split('\n').filter(Boolean);
-  if (later.length) {
-    const amend = sections(read(path.join(root, rel)) ?? '').get('amendments');
-    if (!filled(amend))
-      return {
-        ok: false,
-        label: `${rel} changed after the port began (${later.length} commit(s)) and has no "## Amendments" section`,
-        fix: 'say in "## Amendments" what changed, when and why; never change a criterion to fit a result',
-      };
-  }
-  return {
-    ok: true,
-    label: `pre-registration ${added.slice(0, 7)} comes before the first port commit ${port.slice(0, 7)}`,
-  };
+  if (!port) return { ok: false, label: `${label}: no port file is committed yet`, fix: 'commit the port' };
+  const before = git(['show', `${port}^:${rel}`]);
+  if (before === undefined)
+    return {
+      ok: false,
+      label: `${label}: it is not in the commits before the first port commit ${port.slice(0, 7)}`,
+      fix,
+    };
+  if (before.includes(TODO_MARK))
+    return {
+      ok: false,
+      label: `${label}: it still had ${TODO_MARK} when the port began (${port.slice(0, 7)})`,
+      fix,
+    };
+  return unchanged(before, `complete before the first port commit ${port.slice(0, 7)}`);
 }
 
 const SHA = /\b[0-9a-f]{40}\b/;
@@ -179,14 +212,22 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneLin
     const missing = ['application', 'what will be compared', 'pass criteria', 'not compared'].filter(
       (k) => !filled(s.get(k)),
     );
-    const words = app.toLowerCase().match(/[a-z0-9.-]+/g) ?? [];
-    const licence = words.find((w) => PERMISSIVE.has(w.replace(/\.$/, '')));
-    const copyleft = words.some((w) => COPYLEFT.test(w) && /\d|^a?gpl$/.test(w));
+    // only the "Licence:" line: the candidates line names the licences of applications that were not used
+    const words = (
+      /^\s*[-*]?\s*licen[cs]e\s*:(.*)$/im
+        .exec(app)?.[1]
+        .toLowerCase()
+        .match(/[a-z0-9.-]+/g) ?? []
+    ).map((w) => w.replace(/\.$/, ''));
+    const licence = words.find((w) => PERMISSIVE.has(w));
+    const copyleft = words.some((w) => COPYLEFT.test(w));
     const problems = [
       ...missing.map((k) => `"## ${k}" is empty`),
       ...(/https?:\/\/\S+/.test(app) ? [] : ['no URL of the application']),
       ...(SHA.test(app) ? [] : ['no full 40-character commit']),
-      ...(licence && !copyleft ? [] : ['no permissive licence id (MIT, Apache-2.0, BSD-3-Clause, ISC ...)']),
+      ...(licence && !copyleft
+        ? []
+        : ['no permissive licence id on the "Licence:" line (MIT, Apache-2.0, BSD-3-Clause, ISC ...)']),
       ...(tableRows(s.get('what will be compared') ?? '').rows.length >= 3
         ? []
         : ['"## What will be compared" needs a table with at least 3 states or requests']),

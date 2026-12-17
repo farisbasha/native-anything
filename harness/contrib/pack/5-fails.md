@@ -10,7 +10,7 @@ A failing state or request is information. Find out what it says before you chan
 Open the finding: both sides' values, the board, the captures or responses, the logs. Write down the exact difference in numbers before any edit.
 Do:    "port 16 dp lower; original row has 7 dp margin above the button".
 Don't: change code because a state is red.
-Why:   most fixes that start without a measurement fix the wrong thing.
+Why:   without the number you cannot tell whether your change moved it.
 
 ## contrib.pack.22 One hypothesis, one change, one rerun
 - when: type=pack, step=prove
@@ -20,7 +20,7 @@ Why:   most fixes that start without a measurement fix the wrong thing.
 State the cause you suspect, make the single change that tests it, rerun only that state or request. Log the hypothesis and the result in PORT-LOG.md. After three wrong hypotheses on one finding, stop and write it up as open.
 Do:    keep a short list: hypothesis, change, result.
 Don't: try variations in a loop until the number turns green.
-Why:   guessing loops burn hours and leave fixes nobody can explain.
+Why:   a fix nobody can explain cannot become a rule.
 
 ## contrib.pack.23 Never move the judge
 - when: type=pack, step=prove

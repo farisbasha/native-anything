@@ -220,6 +220,7 @@
     "rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]",
     "rwa pack check [path|--all] [--strict] [--ledger <dir>]",
     "rwa pack ready <pack-id|path>",
+    "rwa pack done <pack-id> [--base <ref>]",
     "rwa pr ready [file...] [--base <ref>] [--type <id>] [--no-run] [--no-changelog \"<reason>\"]",
     "rwa pack catalog [--out <file>] [--check] [--ledger <dir>]",
     "rwa ledger pull|list|show|verify|add",

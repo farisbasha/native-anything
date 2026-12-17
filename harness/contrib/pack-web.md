@@ -31,7 +31,7 @@ Why:   a missing state passes silently.
 Tailwind 4 writes colours as `oklch()`: copy the hex the capture lists (`packs/react-web-to-expo/mappings/tailwind.md`, tw.06). Fonts and the browser build change pixels: compare captures of one run only. A server-rendered target needs `pageChecks` to show it renders on the server.
 Do:    take sizes and colours from the capture, not from memory of the framework defaults.
 Don't: mix captures of two runs or two browsers.
-Why:   these caused most early failures of the web pairs.
+Why:   each of these gave a wrong result in an earlier pair.
 
 ## contrib.pack-web.04 Run to the end, then plant defects
 - when: type=pack, step=prove

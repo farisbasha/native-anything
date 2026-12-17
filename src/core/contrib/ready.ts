@@ -11,7 +11,7 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import { syncAgents } from '../../agents/sync.js';
-import { packDone, packOnBase } from '../packs/done.js';
+import { packDone, packIsNew } from '../packs/done.js';
 import { c } from '../util/log.js';
 import {
   type Classification,
@@ -83,7 +83,10 @@ export interface PrReadyOptions {
     root: string,
     id: string,
     base: string,
-  ) => { isNew: boolean; lines: { ok: boolean; label: string; fix?: string }[] };
+  ) => {
+    isNew: boolean | undefined;
+    lines: { ok: boolean; label: string; fix?: string }[];
+  };
   types?: ContribTypes;
 }
 
@@ -325,13 +328,20 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
     const d = (
       o.packDone ??
       ((r: string, id: string, b: string) => ({
-        isNew: !packOnBase(r, id, b),
+        isNew: packIsNew(r, id, b),
         lines: packDone(r, id, { base: b }),
       }))
     )(root, packId, base);
     if (d.isNew)
       for (const l of d.lines)
         done.push({ ok: l.ok, blocking: !l.ok, label: l.label, fix: l.ok ? undefined : l.fix });
+    else if (d.isNew === undefined)
+      done.push({
+        ok: false,
+        blocking: false,
+        label: `cannot tell whether packs/${packId} is new: ${base} is not in this checkout`,
+        fix: `git fetch origin main, then rwa pack done ${packId}`,
+      });
     else
       done.push({
         ok: true,

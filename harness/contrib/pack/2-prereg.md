@@ -41,4 +41,4 @@ Why:   a reviewer compares the result with these lines.
 When the plan must change after the port began, add an entry under "## Amendments": date, what changed, why. Leave the sections above as they were.
 Do:    "18 Dec: dropped state `export`, the original needs a paid key."
 Don't: edit a criterion after a failing run.
-Why:   `rwa pack done <id>` flags a pre-registration changed after the port without an amendment.
+Why:   `rwa pack done <id>` fails when anything above "## Amendments" changed after the port began.

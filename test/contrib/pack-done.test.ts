@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { packDone, packOnBase, sections, tableRows } from '../../src/core/packs/done.js';
+import { packDone, packIsNew, sections, tableRows } from '../../src/core/packs/done.js';
 
 // `rwa pack done`: the definition of done of a new pack, checked on a copy of a real pack in a throw-away git repository.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -20,6 +20,7 @@ const PREREG = `# Pre-registration: ${ID}
 - Repository: https://github.com/example/app
 - Commit: ${SHA}
 - Licence: MIT, LICENSE file at that commit
+- Candidates: example/other (GPL-3.0, dropped for its licence)
 
 ## What will be compared
 
@@ -75,7 +76,7 @@ function git(dir: string, ...args: string[]): string {
   return r.stdout;
 }
 
-function setup(order: 'prereg-first' | 'port-first'): string {
+function setup(order: 'prereg-first' | 'port-first', prereg = PREREG): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-done-'));
   fs.cpSync(path.join(root, 'packs', ID), path.join(dir, 'packs', ID), { recursive: true });
   fs.cpSync(
@@ -92,7 +93,7 @@ function setup(order: 'prereg-first' | 'port-first'): string {
   const proof = path.join(dir, 'packs', ID, 'proof');
   const port = path.join(dir, 'examples', `api-${ID}`, 'port');
   const writePrereg = () => {
-    fs.writeFileSync(path.join(proof, 'PREREG.md'), PREREG);
+    fs.writeFileSync(path.join(proof, 'PREREG.md'), prereg);
     git(dir, 'add', '-A');
     git(dir, 'commit', '-qm', 'prereg');
   };
@@ -127,8 +128,10 @@ test('a complete new pack is done; the lines name what they counted', (t) => {
       .join('\n'),
   );
   assert.ok(lines.some((l) => /2 of 3 planted defects caught/.test(l.label)));
-  assert.ok(lines.some((l) => /comes before the first port commit/.test(l.label)));
-  assert.equal(packOnBase(dir, ID, 'base'), true);
+  assert.ok(lines.some((l) => /complete before the first port commit/.test(l.label)));
+  assert.equal(packIsNew(dir, ID, 'base'), false);
+  assert.equal(packIsNew(dir, 'a-to-b', 'base'), true);
+  assert.equal(packIsNew(dir, ID, 'no-such-ref'), undefined);
 });
 
 test('a port committed before the pre-registration is not done', (t) => {
@@ -136,20 +139,31 @@ test('a port committed before the pre-registration is not done', (t) => {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const line = packDone(dir, ID, { base: 'base' }).find((l) => /pre-registration/.test(l.label));
   assert.equal(line?.ok, false);
-  assert.match(line?.label ?? '', /the port came first/);
+  assert.match(line?.label ?? '', /not in the commits before the first port commit/);
 });
 
-test('an edit of the pre-registration after the port needs an amendment', (t) => {
+test('after the port began only "Amendments" may change', (t) => {
   const dir = setup('prereg-first');
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const f = path.join(dir, 'packs', ID, 'proof', 'PREREG.md');
-  fs.writeFileSync(f, PREREG.replace('- uploads', '- uploads\n- search'));
+  const note = '\n- 18 Dec: search is not compared, it needs a paid service\n';
+  fs.writeFileSync(f, PREREG.replace('no waiver', 'two waivers') + note);
   git(dir, 'commit', '-qam', 'edit');
-  const bad = packDone(dir, ID, { base: 'base' }).find((l) => /Amendments/.test(l.label));
-  assert.equal(bad?.ok, false);
-  fs.appendFileSync(f, '\n- 18 Dec: search is not compared, it needs a paid service\n');
+  const bad = packDone(dir, ID, { base: 'base' }).filter((l) => !l.ok);
+  assert.deepEqual(bad.length, 1, 'an amendment does not excuse a changed criterion');
+  assert.match(bad[0].label, /changed above "## Amendments"/);
+  fs.writeFileSync(f, PREREG + note);
   git(dir, 'commit', '-qam', 'amend');
   assert.ok(packDone(dir, ID, { base: 'base' }).every((l) => l.ok));
+});
+
+test('an unfilled scaffold committed before the port does not count as a pre-registration', (t) => {
+  const dir = setup('prereg-first', PREREG.replace('- uploads', '- TODO(pack)'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'packs', ID, 'proof', 'PREREG.md'), PREREG);
+  git(dir, 'commit', '-qam', 'filled too late');
+  const bad = packDone(dir, ID, { base: 'base' }).filter((l) => !l.ok);
+  assert.match(bad.map((l) => l.label).join(), /still had TODO\(pack\) when the port began/);
 });
 
 test('undecided defects, unknown rule ids, an empty Not covered and a claimed status fail', (t) => {

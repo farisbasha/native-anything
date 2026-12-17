@@ -28,6 +28,7 @@ const ready = (files: string[], extra: Partial<Parameters<typeof prReadiness>[0]
     behind: () => 0,
     remotes: () => ({ origin: 'https://github.com/farisbasha/rewrite-anything.git' }),
     brandCheck: () => ({ state: 'pass' }),
+    packDone: () => ({ isNew: false, lines: [] }),
     ...extra,
   });
 
@@ -286,5 +287,12 @@ test('a new pack: the definition of done blocks; an existing pack only gets a no
   });
   assert.equal(old.ready, true);
   assert.ok(old.done.every((l) => !l.blocking));
+  const unknown = ready(['packs/express-to-fastify/pack.yaml', 'changes/x.md'], {
+    packDone: () => ({ isNew: undefined, lines }),
+  });
+  assert.ok(
+    unknown.done.some((l) => !l.ok && !l.blocking && /cannot tell/.test(l.label)),
+    'a shallow clone says so',
+  );
   assert.equal(ready(['docs/agents.md']).done.length, 0);
 });
