@@ -72,8 +72,8 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: expo-dev-proof-gradle-v1-${{ github.run_id }}
-          restore-keys: expo-dev-proof-gradle-v1-
+          # one entry, saved by the first run that succeeds and reused after that
+          key: expo-dev-proof-gradle-v1
       - name: Build the port (debug APK, x86_64)
         timeout-minutes: 45
         run: bash scripts/expo-dev-proof.sh build "$SAMPLE"
