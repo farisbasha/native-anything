@@ -1,7 +1,5 @@
 # Proof
 
-TODO(pack): link the proof report that backs this pack (schema v0, check it with
-`rwa report validate <file>`) and say where and when it was produced.
-
-Status: experimental until the report is reproduced in this project's CI. See
-[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md) for what each status needs.
+Nothing is proven yet. The first application, the AngularJS RealWorld app, is pre-registered in
+[examples/conduit/PREREG.md](../examples/conduit/PREREG.md): its pin, its build, the 18 states at two viewports and what counts.
+The result of the hosted run, the seeded defects and the limits will be written here; the status comes from the proof ledger.

@@ -1,38 +1,54 @@
 ---
 name: rewrite-anything-angularjs-to-react
-description: Port an Angularjs app to React one screen at a time and check each screen against the original with rwa. Use when asked to rewrite, migrate or port an Angularjs app (or some of its screens) to React.
+description: Port an AngularJS (1.x) app to React one state at a time and check each state, including typed forms, validation errors and key handlers, against the AngularJS original in the same headless Chrome. Use when asked to migrate, rewrite or port an AngularJS (angular.js, ui-router, ngRoute) app to React.
 ---
 
-# Angularjs to React
+# rewrite-anything pack: AngularJS to React, checked in the same browser
 
-TODO(pack): one paragraph in the imperative. Say what you port, what checks it, and when a screen
-is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
+Same capture and compare loop as `packs/vue-to-react/SKILL.md`; this file keeps what is specific to AngularJS 1.x.
 
-## Guardrails
+Status: experimental. The first sample (the AngularJS RealWorld app, MIT) is pre-registered in `examples/conduit/PREREG.md`;
+the pack's status comes from the proof ledger (`rwa ledger show angularjs-to-react`), not from this file.
 
-- Do not change the original app. It is the reference.
-- A screen is done only when `rwa prove <screen>` prints PASS. Never edit thresholds to make it pass.
-- Keep a `MAPPING.md` next to the new app: every original file, the new file, every rule used.
-- TODO(pack): add the guardrails that are specific to Angularjs and React.
+Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the original's own build tools. Run `npx rewrite-anything doctor`.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the AngularJS app beyond recorded one-line substitutions (API host, a dead stylesheet host), a tolerance or an
+ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit you port.
 
 ## Method
 
-1. **Inventory.** TODO(pack): how to list screens, routes and native modules of an Angularjs app.
-2. **Build the original once.** TODO(pack): the exact commands, and the traps you hit.
-3. **Scaffold the React app.** TODO(pack): what to create, and which `snippets/` to copy.
-4. **Port one screen.** TODO(pack): read the original screen and everything it renders, then use `mappings/`.
-5. **Check loop.** Run `rwa prove <screen>`, fix one cause per iteration, rerun.
-6. **Report.** Run `rwa report` and `rwa report convert` to keep the proof with the port.
+1. Find the installed AngularJS version (`pre-port.01`). Build the original with its own tools; an old gulp may need an old node
+   for the build step only.
+2. Read the router config (`$stateProvider` or `$routeProvider`): states, params, `resolve`, redirects, `otherwise`. Most AngularJS
+   apps use hash addresses (`#/path`); keep them (`routing.01`).
+3. Write a flow file: one state per route, plus a state for every behaviour (typed forms, the API's validation errors, Enter in a
+   field, pagination, redirects). Use `keys` and `press` for code that listens to the keyboard (`forms.04`).
+4. Capture the original twice at a phone and a desktop size, with `--console`.
+5. Scaffold React with Vite. Copy the stylesheet and assets unchanged; keep the `<link>` tags for third-party fonts and icons.
+6. Port services to modules (one fetch wrapper for the interceptors, `http.02`), then components bottom-up with `mappings/`.
+   Reproduce the DOM the original renders: host elements, `ng-hide` instead of removal, text with its whitespace.
+7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
+8. Seed defects, behaviour ones included, and confirm each check fails them. Write down what is not covered.
 
 ## Rules in this pack
 
-Ids are short; the full id is `angularjs-to-react/<id>`. Cite them in your mapping rows. Every file below starts with front matter
-(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
-TODO(pack): keep this table in step with the files: the counts, and one row for each file you add.
+Ids are short; the full id is `angularjs-to-react/<id>`. Cite them in your mapping rows.
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
-| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
-| [mappings/concepts.md](mappings/concepts.md) | port, fix | all | `routing.*` (1) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/components-and-directives.md](mappings/components-and-directives.md) | port, fix | all | `components.*` (18) |
+| [mappings/routing-and-http.md](mappings/routing-and-http.md) | port, fix | all | `routing.*` (10), `http.*` (6) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | all | `forms.*` (7) |
+
+## What the check cannot see
+
+Scrolling, hover and focus styles, animations, and any behaviour the flow does not script. A watch or an event that only fires
+after a user action is invisible unless a flow state performs that action.

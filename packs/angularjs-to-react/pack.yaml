@@ -9,8 +9,11 @@ from:
   tested_versions: ["AngularJS 1.5.11 (components, angular-ui-router 0.4.3, $http interceptors, hash addresses), gulp 3 build", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
 to:
   framework: react
-  tested_versions: ["TODO(pack): the exact version you tested"]
-profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
+  platform: web
+  tested_versions: ["React 19", "react-router 7", "Vite 6", "headless Chrome (same build as the original)"]
+profiles: []
+driver: web
+comparator: structural
 maintainers:
   - farisbasha
 targets_schema:
@@ -24,5 +27,13 @@ examples:
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device desktop-1280 --console --out out/desktop/angularjs
+    purpose: Capture the AngularJS original in headless Chrome at desktop size, one screenshot, one element tree and one console log per state.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device galaxy-a22-5g --console --out out/phone/angularjs
+    purpose: Capture the original at phone size (384 x 762 dp, touch emulation).
+  - run: npx rewrite-anything web compare out/desktop/angularjs out/desktop/react --pixel --device desktop-1280 --flow flow.json --noise out/desktop/angularjs,out/desktop/angularjs-b --diff-dir out/desktop/diff
+    purpose: Replica check, same browser on both sides, with the budget measured from the original against itself (0 px when clean).
+  - run: npx rewrite-anything web compare out/desktop/angularjs out/desktop/react --flow flow.json --noise out/desktop/angularjs,out/desktop/angularjs-b
+    purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}   # TODO(pack): optional: report: proof/proof-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
+proof: {}

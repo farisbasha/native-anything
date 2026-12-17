@@ -1,4 +1,23 @@
 # Snippets
 
-TODO(pack): code the agent copies into the new app (router, layout helpers, a build script). Keep
-each file small and say in `SKILL.md` when to use it. Scripts may live here and in `examples/` only.
+The flow file and the capture and compare loop are the same as in [vue-to-react](../../vue-to-react/snippets/README.md). AngularJS
+apps usually use hash addresses, so a state starts at `/#/...`, and behaviour that listens to keys needs real key events:
+
+```json
+{
+  "start": "/",
+  "states": [
+    { "name": "article", "start": "/#/article/sample-article" },
+    {
+      "name": "editor-tags",
+      "start": "/#/editor/",
+      "actions": [
+        { "keys": { "selector": "input[placeholder='Enter tags']", "text": "dragons" } },
+        { "press": "Enter" }
+      ]
+    }
+  ]
+}
+```
+
+The whole flow of the proof is [examples/conduit/flow.json](../examples/conduit/flow.json).

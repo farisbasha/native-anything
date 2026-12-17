@@ -1,7 +1,7 @@
 {
-  "title": "Angularjs to React",
-  "subtitle": "TODO(pack): one line, what this pack proves",
-  "from": { "label": "Angularjs" },
+  "title": "AngularJS to React",
+  "subtitle": "Same browser on both sides. Typed forms, errors and key handlers included.",
+  "from": { "label": "AngularJS" },
   "to": { "label": "React" },
-  "example": "TODO(pack): name of the sample the proof ran on"
+  "example": "Conduit"
 }
