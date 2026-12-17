@@ -25,7 +25,8 @@ the port, its runs and what the pack got wrong are in [tennis-shop/README.md](te
 
 ## Third application: Actual Budget
 
-[actual-budget/](actual-budget) holds the [pre-registration](actual-budget/PREREG.md) of a large, hand-designed application: the web
+[examples/api-react-vite-to-nextjs/actual-budget/](../../../examples/api-react-vite-to-nextjs/actual-budget) (outside the pack, which is at its
+size limit) holds the [pre-registration](../../../examples/api-react-vite-to-nextjs/actual-budget/PREREG.md) of a large, hand-designed application: the web
 client of [Actual](https://github.com/actualbudget/actual) (MIT, pinned), with its engine in a web worker, a desktop and a phone layout,
 three themes and nested react-router tables. Its own sync-server serves a made-up budget to both sides. The states and the pass
 criteria were published before the port; the port replaces the entry, the routing and the build and keeps the React components.

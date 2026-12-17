@@ -17,7 +17,7 @@
   e36b31a8112dd71a4a4f184c46db2e0331ca1220
   (https://github.com/actualbudget/actual/blob/e36b31a8112dd71a4a4f184c46db2e0331ca1220/LICENSE.txt). "Actual" and its logo are the
   project's; they appear in the captures only as the application being converted.
-- `actual-budget/seed/` and `actual-budget/serve.mjs`: written for this pack; the budget, its accounts and payees are made up.
+- `examples/api-react-vite-to-nextjs/actual-budget/seed/` and `.../serve.mjs` (repository root): written for this pack; the budget, its accounts and payees are made up.
   `seed/server-data.tgz` is a data folder of Actual's sync-server holding that budget, made by `seed/make-seed.sh`.
 
 MIT License. Copyright (c) 2021 RealWorld. Copyright (c) 2026 rewrite-anything contributors.
