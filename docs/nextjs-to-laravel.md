@@ -177,3 +177,17 @@ Each is applied alone to a correct port and must make its judge fail. Caught and
 
 Stripe-hosted checkout and the billing portal pages, the webhook with a valid signature (its timestamp must be fresh), email (the
 original sends none), hover, focus, scrolling, animations after the first frame, other browsers, load and concurrency.
+
+## Deviations and corrections (added after the pre-registration)
+
+Written while porting. The state list, the request list, the comparators and their tolerances are as registered, apart from what is
+listed here.
+
+| What | Registered | Now | Why |
+|---|---|---|---|
+| Number of requests | 43 | 42 | The registered table adds up to 42 (9 + 4 + 6 + 5 + 1 + 3 + 5 + 2 + 4 + 1 + 1 + 1); "43" was a counting mistake. No request was dropped. |
+| Reason for `reset` | "the activity page grew from 41 to 51 elements between two runs" | withdrawn | That measurement was mixed with a capture-timing race on streamed pages (`check.02` in the pack). The reason that stands: a state that invites a member shows "Invitation sent" in the first run and "already been sent" in the second. |
+| Flow mechanics | not specified | every state waits 1000 ms after each page load; the avatar menu is opened with `press: Enter` on its trigger | the original's streamed pages reveal about 300 ms after load (`check.02`), and `click` does not open a Radix menu (`check.03`). The states themselves are unchanged. |
+| Foreign `Origin` | the pre-registration did not say what the original answers | 500 with a Flight error row on every replay | one manual request while preparing showed 400; the replays never did |
+| Judge | no change planned | the Flight decoder reads Next.js 15.6's redirect page payload (`{b, f, S}`) as `null` (pull request 358, merged) | without it four redirect-only actions differed between two runs of the original itself (noise 4 of 42, then 0 of 42) |
+| Page defects | judged on the whole flow | judged on the states where each defect is visible (listed per defect in `mutants.json`) | a defect run of 19 states at two viewports takes about 20 minutes on the Mac; another state can only add failures, so the verdict "caught" is the same |
