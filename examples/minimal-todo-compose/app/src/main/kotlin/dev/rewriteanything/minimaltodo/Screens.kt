@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -289,10 +290,11 @@ fun EditScreen(app: AppState, s: EditState) {
     // the window keeps the manifest's dark theme (the fragment's setTheme comes after the views exist); only the reminder row reads the setting
     val m = Palette.manifest
     BoxWithConstraints(Modifier.fillMaxSize().background(m.background)) {
-        Column(Modifier.fillMaxSize()) {
+        // fragment_add_to_do.xml: toolbar (wrap), panel (weight .5), description (wrap), reminder container (weight 1.5)
+        LinearColumn(listOf(null, 0.5f, null, 1.5f), Modifier.fillMaxSize()) {
             AppToolbar(null, Color.White, nav = R.drawable.ic_clear_white_24dp, navTint = Color.White, onNav = { app.back(); app.ime.hide() })
             // fragment_add_to_do.xml: panel (weight .5), description (wrap), reminder container (weight 1.5)
-            FloorCenter(Modifier.fillMaxWidth().weight(0.5f).background(m.primary).onGloballyPositioned { s.panelBottomPx = it.boundsInParent().bottom.toInt() }) {
+            FloorCenter(Modifier.fillMaxWidth().background(m.primary).onGloballyPositioned { s.panelBottomPx = it.boundsInParent().bottom.toInt() }) {
                 // the caret's tint (colorControlActivated) resolves when it is drawn, after the fragment's setTheme: the app's accent
                 LabelledField(if (Defect.on("d6-hint")) "Name" else "Title", s.text, { s.text = it }, 50.dp, 18f,
                     focused = !s.picker, p = p, caret = true, maxLines = 3, labelColor = Color.White,
@@ -300,11 +302,11 @@ fun EditScreen(app: AppState, s: EditState) {
             }
             LabelledField("Description", s.description, { s.description = it }, 60.dp, 18f,
                 focused = false, p = p, caret = false, maxLines = 3, labelColor = Color(0xFFC1C1C1), topPadding = 20.dp)
-            Column(Modifier.fillMaxWidth().weight(1.5f)) {
-                // layout_marginTop 30 dp is outside the weighted space (LinearLayout weights share what is left after margins)
+            // layout_marginTop 30 dp is outside the weighted space (LinearLayout weights share what is left after margins)
+            LinearColumn(listOf(null, 0.5f, 1f), Modifier.fillMaxWidth()) {
                 Spacer(Modifier.height(30.dp))
-                ReminderRow(app, s, Modifier.padding(horizontal = 36.dp).fillMaxWidth().weight(0.5f))
-                DateBlock(s, Modifier.padding(horizontal = 36.dp).fillMaxWidth().weight(1f))
+                ReminderRow(app, s, Modifier.padding(horizontal = 36.dp).fillMaxWidth())
+                DateBlock(s, Modifier.padding(horizontal = 36.dp).fillMaxWidth())
             }
         }
         // FAB anchored to the panel: right edge at the screen's right minus marginEnd 16 dp, centred on the panel's bottom edge
@@ -330,7 +332,7 @@ private fun PanelFab(app: AppState, s: EditState) {
 fun ReminderRow(app: AppState, s: EditState, modifier: Modifier) {
     val p = app.palette
     val rowColor = if (p.dark) Color.White else Color(Palette.SECONDARY_TEXT)
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(0.4f).padding(8.dp), contentAlignment = Alignment.Center) {
             Drawn(if (p.dark) R.drawable.ic_alarm_add_white_24dp else R.drawable.ic_add_alarm_grey_200_24dp, Modifier.size(24.dp))
         }
@@ -394,10 +396,11 @@ private class SwitchGeometry(ctx: android.content.Context, on: Boolean) {
 @Composable
 fun DateBlock(s: EditState, modifier: Modifier) {
     val m = Palette.manifest
-    Column(modifier) {
-        if (!s.hasReminder || s.date == null) return@Column
-        val d = s.date!!
-        Row(Modifier.fillMaxWidth().weight(1f)) {
+    if (!s.hasReminder || s.date == null) { Box(modifier); return }
+    val d = s.date!!
+    // the fields' row (weight 1, gravity top) and the reminder text (weight 2)
+    LinearColumn(listOf(1f, 2f), modifier) {
+        Row(Modifier.fillMaxWidth()) {
             // a horizontal LinearLayout is baselineAligned by default: "@" sits on the fields' text baseline
             EditField(formatDate("d MMM, yyyy", d), {}, "", Modifier.weight(1.5f).alignByBaseline(), 18f, m.textPrimary, m.textPrimary,
                 m.textSecondary, false, VGravity.Center, HGravity.Center, readOnly = true, onClick = { s.picker = true }, fixedHeight = false)
@@ -406,7 +409,7 @@ fun DateBlock(s: EditState, modifier: Modifier) {
                 m.textSecondary, false, VGravity.Center, HGravity.Center, readOnly = true, fixedHeight = false)
         }
         ViewText("Reminder set for ${formatDate("d MMM, yyyy", d)}, ${formatDate("h:mm", d)} ${formatDate("a", d)}", 14f,
-            Color(Palette.SECONDARY_TEXT), Modifier.fillMaxWidth().weight(2f))
+            Color(Palette.SECONDARY_TEXT), Modifier.fillMaxSize())
     }
 }
 
