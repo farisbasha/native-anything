@@ -51,6 +51,8 @@ verdict() { # compare command output (json) -> pass|fail over every state
   python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("error" if any(v.get("notCaptured") for v in d.values()) else "fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || echo error
 }
 
+. "$here/../../../../scripts/web-proof/mutants-lib.sh"
+
 mutate() { # name, file, text to find, text to put in its place
   local name="$1" file="$2" from="$3" to="$4"
   rm -rf "$work/mutants/$name" && mkdir -p "$work/mutants/$name/src-copy"
@@ -69,12 +71,14 @@ PY
     [ "$attempt" = 3 ] && return 1
   done
   local s p q
-  s=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --json 2>/dev/null | verdict || true)
-  p=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --tolerant --json 2>/dev/null | verdict || true)
-  q=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --noise "$orig/original-a,$orig/original-b" --json 2>/dev/null | verdict || true)
+  s=$(verdict_of "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json")
+  p=$(verdict_of "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --tolerant)
+  q=$(verdict_of "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --noise "$orig/original-a,$orig/original-b")
   printf '%s\t%s\t%s\t%s\n' "$name" "$s" "$p" "$q" | tee -a "$work/mutants/results.tsv"
 }
 : > "$work/mutants/results.tsv"
+# control: the port unchanged; it must pass all three checks
+mutate control-unmodified src/pages/Home.tsx '<div className="banner">' '<div className="banner">'
 mutate text-changed src/pages/Home.tsx "{' Global Feed '}" "{' Global Feeds '}"
 mutate element-missing src/components/ArticlePreview.tsx '<span>Read more...</span>' ''
 mutate block-shifted src/pages/Home.tsx '<div className="banner">' '<div className="banner" style={{ marginTop: 40 }}>'
