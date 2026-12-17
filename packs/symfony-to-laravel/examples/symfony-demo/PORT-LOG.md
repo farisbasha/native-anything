@@ -20,27 +20,68 @@ proofs.
 | 4 | 117 | log 7 to 10 |
 | 5 | **135** | log 11 to 13 |
 
-## Findings
+## What I read
 
-| # | Where | What the pack did not say | Seen as | Fix (file) |
-| --- | --- | --- | --- | --- |
-| 1 | pages | Laravel's `.env` of a fresh skeleton picks the database session driver | 500 on every page | settings in `config/` only, no `.env` (`config/session.php`, `cache.php`, `queue.php`) |
-| 2 | pages | Symfony writes `charset=UTF-8` on pages and `charset=utf-8` on redirects; Laravel's views answer `utf-8` | `content-type` on 100 pages | `CacheHeaders` middleware |
-| 3 | templates | Blade ignores a directive glued to a word (`application@show`) | the title printed `@show` | `@yield('title', ...)` |
-| 4 | templates | **Laravel left-trims every rendered view**; Twig keeps an included template's leading indentation | indentation off by 4 to 8 spaces on every page | `App\View\KeepWhitespaceEngine` (no trim except before a page's doctype) |
-| 5 | templates | Blade **executes** a layout's default section even when the child overrides it; Twig does not | the homepage, which has no header, still read the security token: `cache-control` private; the default body would have consumed the flash messages | `@if (array_key_exists('header', $__env->getSections()))` in `base.blade.php`; `@hasSection` tests "non-empty", not "defined" |
-| 6 | templates | `@parent` drops the newline after it, `{{ parent() }}` does not | one blank line short in 14 sidebars | a third newline after `@parent` |
-| 7 | routes | Symfony's `_route_params` hold the path parameters; Laravel's route parameters also hold its defaults | `?smaxage=10` on every language link | `SetLocale` keeps only `parameterNames()` |
-| 8 | routes | Symfony adds the request's `_locale` only to routes that have one | `/logout?_csrf_token=...&_locale=en` | `App\Support\Routes` |
-| 9 | errors | Symfony renders an error page in a sub-request: no current route, and no controller source when it failed before a controller (routing, the logout check, the Live Component listener) | language links and the "Show code" panel on 9 error pages | `App\Http\Errors`, `Context::controllerRan` |
-| 10 | templates | `is_rtl()` without an argument checks the DEFAULT locale; the Arabic pages are `dir="ltr"` with `class="rtl"` on the body | `dir="rtl"` | `is_rtl()` in `app/helpers.php` |
-| 11 | templates | a Twig comment inside a loop still leaves its indentation (the comment and its newline go, the spaces before it stay) | flash messages 16 spaces short | `_flash_messages.blade.php` |
-| 12 | errors | a 405 page also reads the session cookie for flash messages, though no route matched | `<div class="messages">` missing | `Errors` sets `hasPreviousSession` from the cookie |
-| 13 | forms | Symfony's form writes the submitted values into the object BEFORE validating; the object is the signed-in user, so the header shows an unsaved, invalid name | header shows the old name on an invalid profile form | `UserController::edit` maps first, saves only when valid |
-| 14 | console | artisan prints a command's exception on STDOUT, Symfony on STDERR, followed by the command's usage; Laravel's `OutputStyle` wraps `[OK]` blocks differently from `SymfonyStyle` | 7 of 10 command cases | `App\Console\Commands\SymfonyOutput` |
+- The original at the pin: `src/` (controllers, entities, forms, voter, subscribers, commands, Twig extensions), `templates/`,
+  `config/` (security, csrf, framework, routes, ux_icons, html_sanitizer), `translations/`, `importmap.php`.
+- From its vendor tree, the parts whose output the port must reproduce: `SameOriginCsrfTokenManager`, `ImportMapRenderer` and
+  `ImportMapGenerator`, UX Icons' `Icon` and `IconRenderer`, `LiveComponentHydrator::calculateChecksum`, `TranslatorTrait`,
+  twig/markdown-extra, Symfony's `UrlGenerator` query encoding.
+- From Laravel 13.48: `PhpEngine::evaluatePath`, `StartSession`, the Blade compiler's directives, `ViewServiceProvider`.
+- In this repository: LANE-RULES.md, docs/web-proofs.md, docs/api-proofs.md, docs/api-mode.md, stacks/laravel, the pack path cards.
 
-Findings 4, 5, 6 and 11 apply to any Twig to Blade port that must keep the HTML as it was; they are in the shared Laravel playbook
-(`stacks/laravel/ARRIVING.md`) so the `nextjs-to-laravel` pack gets them too.
+## Log
+
+1. Laravel's `.env` of a fresh skeleton picks the database session driver: 500 on every page. Settings live in `config/`
+   only, no `.env` (`config/session.php`, `cache.php`, `queue.php`).
+2. Symfony writes `charset=UTF-8` on pages and `charset=utf-8` on redirects; Laravel's views answered `utf-8`: `content-type`
+   differed on 100 of 135 requests. Fixed in the `CacheHeaders` middleware.
+3. Blade ignores a directive glued to a word: `application@show` printed `@show` in the title. `@yield('title', ...)`.
+4. Laravel left-trims every rendered view (`PhpEngine::evaluatePath`); Twig keeps an included template's leading
+   indentation: every page was 4 to 8 spaces off. `App\View\KeepWhitespaceEngine`, which trims only before a doctype.
+5. Blade executes a layout's default section even when the child overrides it: the homepage, which has no header, read the
+   security token (`cache-control` private) and its default body would have consumed the flash messages. Fixed with
+   `array_key_exists(..., $__env->getSections())`; `@hasSection` means "defined and not empty".
+6. `@parent` drops the newline after it, `{{ parent() }}` does not: 14 sidebars one blank line short.
+7. Laravel's route parameters include the route defaults: `?smaxage=10` on every language link. `parameterNames()` only.
+8. Symfony adds the request's `_locale` only to routes that have one: `/logout?...&_locale=en`. Fixed in `Routes`.
+9. Error pages render in a sub-request: no current route, and no controller source when the error came before a
+   controller (routing, logout check, Live Component listener): 9 error pages differed. `Errors`, `Context::controllerRan`.
+10. `is_rtl()` without an argument checks the DEFAULT locale: the Arabic pages are `dir="ltr"` with `class="rtl"`.
+11. A Twig comment inside a loop keeps the indentation before it: flash messages 16 spaces short.
+12. A 405 page still shows the flash block for a request with a session cookie, though no route matched.
+13. The form writes submitted values into the signed-in user before validation: the header shows an unsaved, invalid name.
+14. artisan prints a command's exception on STDOUT (Symfony: STDERR, then the usage line); Laravel's `OutputStyle` wraps
+    `[OK]` blocks differently: 7 of 10 command cases differed. `App\Console\Commands\SymfonyOutput`.
+
+Passes of the local comparison after each group of fixes: 29, 30, 91, 117, 135 of 135 (table above).
+
+## Turned into rules
+
+- twig.01: from entry 4
+- twig.02: from entry 5
+- twig.03: from entry 5
+- twig.04: from entry 6
+- twig.05: from entry 11
+- twig.07: from entry 3
+- http.01: from entry 2
+- http.04: from entry 12
+- http.06: from entry 9
+- routing.03: from entry 7
+- routing.04: from entry 8
+- forms.05: from entry 13
+- console.01: from entry 14
+- console.02: from entry 14
+
+The other rows of `mappings/` come from reading the original and checking each against its responses before writing the
+code (the "What I read" list), not from a failure; their evidence is in `mappings/README.md`.
+
+## Not turned into rules
+
+- Entry 1 (the skeleton's `.env`): a property of a fresh Laravel skeleton, already in `stacks/laravel/ARRIVING.md` (setup.04
+  asks for fixed settings).
+- Entry 10 (`is_rtl()` without an argument): a quirk of this application's own Twig extension, kept as it is
+  (`keep.*` covers keeping the original's quirks in general).
 
 ## What the port keeps from Symfony, and why
 

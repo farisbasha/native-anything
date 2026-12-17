@@ -176,3 +176,35 @@ Scrolling below the first viewport, hover and focus, animations, dark mode; brow
 visit after the session ends; performance; the Symfony profiler and other `dev` tools; the HTTP cache and ESI through a reverse proxy
 (the fragment is rendered inline, as in `php -S`); locales other than the 30 enabled ones; the `symfonycasts/sass-bundle` and
 AssetMapper pipeline itself (see "Not counted").
+
+## Amendments
+
+17 December 2026, after the port was written and before any proof run: `rwa pack done` (#326) was merged after this file was
+registered and reads sections by name. The sections below restate the registered text above under those names; they change
+nothing. The registered text above this heading is unchanged.
+
+## Application
+
+- [symfony/demo](https://github.com/symfony/demo) at `8095ee63132d06faf494026ccd51e5c539da03d7` (v2.9.0, Symfony 7.4.3).
+- Licence: MIT (licence file read at the pinned commit).
+
+## What will be compared
+
+| Proof | What | How many |
+| --- | --- | --- |
+| web | the states of `flow.json`, phone and desktop | 27 states, 54 results |
+| API | the requests of `examples/api-symfony-to-laravel/symfony-vs-laravel.api.json` | 135 requests |
+| API | the database through the logical tables, the schema included | 8 tables |
+| API | mail, cookies, the access matrix (anonymous, `john_user`, `tom_admin`) | every request |
+
+## Pass criteria
+
+As registered under "What counts": every web result passes structure, replica at the original's noise floor and the console
+check; the API proof reaches `pass` at `failOn: any`; no waiver, no ignore rule, no hand-typed tolerance. The one declared
+difference is the "Show code" text, masked on both sides by `normalisers/source-code.mjs`. `verified` needs both proofs.
+
+## Not compared
+
+As registered under "Not measured": scrolling, hover, focus, animations, dark mode, browsers other than Chrome, a remember-me
+visit after the session ends, performance, the profiler and other dev tools, the HTTP cache and ESI through a proxy, locales
+outside the 30 enabled ones, and the front-end build (AssetMapper, Sass).
