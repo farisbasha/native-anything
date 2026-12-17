@@ -4,10 +4,6 @@ import CoreText
 // Port of app/_layout.tsx + app/(tabs)/_layout.tsx: tabs (Notes, Search, Sync, Settings) with
 // editor, history and trash pushed over them. `-RwaRoute /editor?id=n1` opens a screen directly.
 
-/// Text rounding of the original (pack rule text.11): Driftnote is on react-native 0.81.5, which rounds a text size up
-/// to the pixel grid as it is (no epsilon; RCTTextLayoutManager.mm).
-let rnTextRounding: RNTextRounding = .plain
-
 enum Route: Hashable {
     case tab(TabId)
     case editor(String?)

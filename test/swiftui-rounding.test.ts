@@ -12,9 +12,7 @@ import { describe, it } from 'node:test';
 // 23.9993 -> 73 only holds when the epsilon is added in points, before scaling, as RN does.
 const root = path.resolve(import.meta.dirname, '..', '..');
 const snippet = path.join(root, 'packs', 'expo-to-swiftui', 'snippets', 'RNRounding.swift');
-const copies = ['streakly-swiftui', 'driftnote-swiftui'].map((e) =>
-  path.join(root, 'examples', e, 'Sources', 'RNRounding.swift'),
-);
+const copies = ['streakly-swiftui'].map((e) => path.join(root, 'examples', e, 'Sources', 'RNRounding.swift'));
 const main = path.join(root, 'test', 'fixtures', 'swift', 'rounding', 'main.swift');
 
 const swiftc = (() => {
@@ -29,13 +27,24 @@ describe('expo-to-swiftui text rounding (rule text.11)', () => {
     });
   }
 
-  it('each port declares the rounding of its original React Native version', () => {
-    const decl = (e: string) =>
-      fs
-        .readFileSync(path.join(root, 'examples', e, 'Sources', 'App.swift'), 'utf8')
-        .match(/let rnTextRounding: RNTextRounding = \.(\w+)/)?.[1];
-    assert.equal(decl('streakly-swiftui'), 'epsilon'); // react-native 0.88.1
-    assert.equal(decl('driftnote-swiftui'), 'plain'); // react-native 0.81.5
+  it('each port rounds text like its original React Native version', () => {
+    const app = fs.readFileSync(
+      path.join(root, 'examples', 'streakly-swiftui', 'Sources', 'App.swift'),
+      'utf8',
+    );
+    assert.match(app, /let rnTextRounding: RNTextRounding = \.epsilon/); // react-native 0.88.1
+    // Driftnote's original is on react-native 0.81.5 (no epsilon). Its port keeps the older inline helper, which is
+    // exactly `.plain`; it does not carry RNRounding.swift, so its proven port tree is unchanged.
+    const dn = fs.readFileSync(
+      path.join(root, 'examples', 'driftnote-swiftui', 'Sources', 'RNLayout.swift'),
+      'utf8',
+    );
+    assert.match(
+      dn,
+      /func rnCeil\(_ v: CGFloat, scale: CGFloat = 3\) -> CGFloat \{ \(v \* scale - 0\.001\)\.rounded\(\.up\) \/ scale \}/,
+    );
+    const snip = fs.readFileSync(snippet, 'utf8');
+    assert.match(snip, /case \.plain: return \(v \* scale - 0\.001\)\.rounded\(\.up\) \/ scale/);
   });
 
   it('the snippet adds the epsilon in points, before scaling (source check)', () => {
