@@ -1,0 +1,127 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "django->axum",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. Each is a mistake a Rust port of a Django service makes: a tidier rewrite of a quirk, a missing side effect, a different status, a weaker hash.",
+  "defects": [
+    {
+      "id": "comment-hard-delete",
+      "defect": "a deleted comment is removed from the table instead of stamped (the original keeps it)",
+      "file": "handlers.rs",
+      "old": "exec(&st.db, \"update comments_comment set deleted_at = now() where id = $1\", &[Value::from(c.i64(\"id\"))]).await?;",
+      "new": "exec(&st.db, \"delete from comments_comment where id = $1\", &[Value::from(c.i64(\"id\"))]).await?;",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-user",
+      "defect": "any logged-in user can delete any comment",
+      "file": "handlers.rs",
+      "old": "    if c.i64(\"author_id\") != me.id && owner.i64(\"author_id\") != me.id {\n        return Err(Reply::Forbidden);\n    }\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-delete-keeps-comments",
+      "defect": "deleting an article leaves its comments (Django's collector deletes them)",
+      "file": "handlers.rs",
+      "old": "        \"delete from comments_comment where article_id = $1\",\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "mail-to-own-comment",
+      "defect": "the author is mailed about their own comment",
+      "file": "handlers.rs",
+      "old": "    if owner.id != me.id {\n        effects::comment_posted",
+      "new": "    if owner.id != me.id || true {\n        effects::comment_posted",
+      "expectedCaught": true
+    },
+    {
+      "id": "no-mail-on-follow",
+      "defect": "following someone sends no mail",
+      "file": "handlers.rs",
+      "old": "    effects::author_followed(&p.email, &p.username, &me.username).await.map_err(|err| {",
+      "new": "    Ok::<(), String>(()).map_err(|err| {",
+      "expectedCaught": true
+    },
+    {
+      "id": "self-follow-allowed",
+      "defect": "a user may follow themselves (the original answers 403)",
+      "file": "handlers.rs",
+      "old": "    if p.id == me.id {\n        return Err(Reply::Forbidden);\n    }\n    if is_follower(&st.db, p.id, Some(me.id)).await? {\n        return Ok(json_response(409, Value::Null));\n    }\n    // the followed",
+      "new": "    if is_follower(&st.db, p.id, Some(me.id)).await? {\n        return Ok(json_response(409, Value::Null));\n    }\n    // the followed",
+      "expectedCaught": true
+    },
+    {
+      "id": "duplicate-register-422",
+      "defect": "a taken email or username answers 422 instead of 409",
+      "file": "handlers.rs",
+      "old": "Err(errors(409, &field, \"has already been taken\"))",
+      "new": "Err(errors(422, &field, \"has already been taken\"))",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-hashed-sha1",
+      "defect": "PUT /user stores the new password with a fast hash instead of PBKDF2",
+      "file": "handlers.rs",
+      "old": "changes.push((\"password\", Value::from(make_password(&p))));",
+      "new": "changes.push((\"password\", Value::from(format!(\"sha1$$${p}\"))));",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-in-insert-order",
+      "defect": "the tag list of an article is answered in the order tags were linked, not sorted",
+      "file": "handlers.rs",
+      "old": "        t.sort();\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorite-twice-200",
+      "defect": "favoriting twice is accepted (the original answers 500 from an unlisted 409)",
+      "file": "handlers.rs",
+      "old": "    if one(&st.db, \"select 1 from articles_article_favorites where article_id = $1 and user_id = $2\", &[Value::from(id), Value::from(me.id)]).await?.is_some() {\n        return Err(server_error());\n    }\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "negative-window-clamped",
+      "defect": "a negative limit or offset is clamped instead of the original's 500",
+      "file": "handlers.rs",
+      "old": "    if offset < 0 || stop < 0 {\n        return Err(server_error());\n    }",
+      "new": "    if offset < 0 || stop < 0 {\n        return Ok(None);\n    }",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-by-name",
+      "defect": "GET /tags lists tags by name instead of creation order",
+      "file": "handlers.rs",
+      "old": "\"select name from articles_tag order by id\"",
+      "new": "\"select name from articles_tag order by name\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "blank-check-dropped",
+      "defect": "an empty comment body is accepted",
+      "file": "handlers.rs",
+      "old": "    if text.as_deref() == Some(\"\") {\n        e.add(\"body\", BLANK);\n    }\n    e.check()?;\n    let text = text.unwrap_or_default();\n    let article",
+      "new": "    e.check()?;\n    let text = text.unwrap_or_default();\n    let article",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorited-always-false",
+      "defect": "an article never reports `favorited` for its reader",
+      "file": "handlers.rs",
+      "old": "item.insert(\"favorited\".into(), Value::Bool(a.get_bool(\"is_favorite\")));",
+      "new": "item.insert(\"favorited\".into(), Value::Bool(false));",
+      "expectedCaught": true
+    },
+    {
+      "id": "session-not-stored",
+      "defect": "a token is issued without its jwt_ninja_session row, so every later request with it fails",
+      "file": "auth.rs",
+      "old": "    .bind(&session_id)\n    .bind(session_seconds as f64)\n    .bind(user_id)\n    .execute(db)\n    .await?;",
+      "new": "    .bind(&session_id)\n    .bind(session_seconds as f64)\n    .bind(user_id);",
+      "expectedCaught": true
+    }
+  ]
+}
