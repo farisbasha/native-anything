@@ -5,11 +5,12 @@
 #   build <ci.json>    expo prebuild + gradlew assembleDebug (x86_64) of the port
 #   run <ci.json>      (emulator up) device size, install, Metro with the tree source, capture twice (native-a, native-b)
 #   defects <ci.json>  (emulator up, after run) every defect of defects.json next to ci.json: edit the port, capture its state, undo
+#   launch <ci.json>   (emulator up) the porter's launch step: the port only, every route of the flow, screenshots + opens.json
 #   compare <ci.json>  rwa web compare web-a native-a with the noise runs, writes structural.txt and structural-report.json
 # Env: RWA_ROOT (repo checkout), OUT (work folder). Reads the sample from <ci.json> (schema: docs/web-to-expo.md "Hosted emulator").
 # Experimental: emulator captures are labelled as such and never mixed with captures from a physical phone.
 set -euo pipefail
-CMD="${1:?usage: expo-dev-proof.sh web|build|run|defects|compare <ci.json>}"; CFG="${2:?ci.json path}"
+CMD="${1:?usage: expo-dev-proof.sh web|build|run|launch|defects|compare <ci.json>}"; CFG="${2:?ci.json path}"
 ROOT="${RWA_ROOT:-$PWD}"; OUT="${OUT:-${RUNNER_TEMP:-/tmp}/expo-dev-proof}"; mkdir -p "$OUT"
 RWA="node $ROOT/dist/src/cli.js"
 case "$CFG" in /*) ;; *) CFG="$ROOT/$CFG" ;; esac
@@ -110,6 +111,16 @@ case "$CMD" in
     # the zone of the web driver, so that a date formatted by the port is the same day
     adb shell cmd alarm set-timezone UTC >/dev/null 2>&1 || true; echo "emulator time zone: $(adb shell getprop persist.sys.timezone)"
     for x in a b; do node "$CAPTURE" "$FLOW" "$OUT/native-$x" "$x" || echo "native-$x: not every state was captured"; done ;;
+  launch)
+    # the porter's launch step: the port only, every route of the flow opened once, screenshots and opens.json; no original, no comparison
+    export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
+    adb shell wm size "$(cfg device.width)x$(cfg device.height)"; adb shell wm density "$(cfg device.density)"
+    adb install -r "$OUT/port-debug.apk"
+    start_metro "$OUT/metro.log"
+    adb shell cmd uimode night no >/dev/null 2>&1 || true
+    adb shell cmd alarm set-timezone UTC >/dev/null 2>&1 || true
+    mkdir -p "$OUT/launch"
+    RWA_LAUNCH_ONLY=1 node "$CAPTURE" "$FLOW" "$OUT/launch" launch || echo "not every route opened (see launch/opens.md)" ;;
   defects)
     export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
     LIST="$(dirname "$CFG")/defects.json"; TOOL="$ROOT/scripts/expo-defects.mjs"; mkdir -p "$OUT/defects"
