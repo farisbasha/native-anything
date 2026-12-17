@@ -39,8 +39,14 @@ for (const d of dirs) {
   const siblings = listProofs(root).filter((x) => x.pack === p.pack && path.join(root, x.dir) !== d);
   if (p.app === undefined && siblings.some((x) => x.app === undefined)) fail(d, `another proof of ${p.pack} has no "app" either: name this application ("app": "my-app")`);
   if (p.app !== undefined && siblings.some((x) => x.app === p.app)) fail(d, `another proof of ${p.pack} has the same "app"`);
-  if (p.portServer && (typeof p.portServer.script !== 'string' || !Number.isInteger(p.portServer.port))) fail(d, 'portServer needs a "script" and an integer "port"');
-  if (p.portServer && p.portServer.port === p.mockApi?.port) fail(d, 'portServer and mockApi need different ports');
+  for (const k of ['portServer', 'originalServer']) {
+    const v = p[k];
+    if (!v) continue;
+    if (typeof v.script !== 'string' || !Number.isInteger(v.port)) fail(d, `${k} needs a "script" and an integer "port"`);
+    if (v.startSeconds !== undefined && (!Number.isInteger(v.startSeconds) || v.startSeconds < 1 || v.startSeconds > 600)) fail(d, `${k}.startSeconds must be an integer from 1 to 600`);
+    if (v.port === p.mockApi?.port) fail(d, `${k} and mockApi need different ports`);
+  }
+  if (p.portServer && p.originalServer && p.portServer.port === p.originalServer.port) fail(d, 'portServer and originalServer need different ports');
   const noJs = p.pageChecks?.withoutJavaScript;
   if (p.pageChecks !== undefined) {
     if (typeof p.pageChecks !== 'object' || (p.pageChecks.console !== undefined && typeof p.pageChecks.console !== 'boolean')) fail(d, 'pageChecks is { "console": true|false, "withoutJavaScript": [states] }');
@@ -53,9 +59,9 @@ for (const d of dirs) {
         if (typeof e?.id !== 'string' || !e.id || (e.package !== undefined && (typeof e.package !== 'string' || !e.package)))
           fail(d, `stack[${i}] needs an "id" and, when given, a "package" (npm name read from the port's node_modules for the ledger)`);
   }
-  for (const f of [p.flow, p.buildOriginal, p.buildPort, p.mockApi?.script, p.portServer?.script, `${p.portDir}/`, 'README.md'].filter(Boolean))
+  for (const f of [p.flow, p.buildOriginal, p.buildPort, p.mockApi?.script, p.portServer?.script, p.originalServer?.script, `${p.portDir}/`, 'README.md'].filter(Boolean))
     if (!fs.existsSync(path.join(d, f))) fail(d, `missing ${f}`);
-  for (const s of [p.buildOriginal, p.buildPort, p.portServer?.script])
+  for (const s of [p.buildOriginal, p.buildPort, p.portServer?.script, p.originalServer?.script])
     if (s && fs.existsSync(path.join(d, s)) && !(fs.statSync(path.join(d, s)).mode & 0o100)) fail(d, `${s} is not executable`);
   if (p.pack && !fs.existsSync(path.join(root, 'packs', p.pack, 'pack.yaml'))) fail(d, `pack ${p.pack} does not exist in packs/`);
   const build = fs.existsSync(path.join(d, p.buildPort ?? '')) ? fs.readFileSync(path.join(d, p.buildPort), 'utf8') : '';

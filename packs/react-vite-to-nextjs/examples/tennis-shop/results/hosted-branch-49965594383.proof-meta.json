@@ -1,0 +1,35 @@
+{
+  "pack": "react-vite-to-nextjs",
+  "app": "tennis-shop",
+  "kind": "prove",
+  "mode": "web",
+  "judgeSha": "1a0b33d2460a56f2a188670c0f27309d2df63013",
+  "portSha": "1a0b33d2460a56f2a188670c0f27309d2df63013",
+  "portTree": "5a1302e9d9e3135d3d4e913dbda6a931fc26664c",
+  "stack": [
+    {
+      "id": "react",
+      "version": "19.3.1"
+    },
+    {
+      "id": "next",
+      "version": "16.5.2"
+    },
+    {
+      "id": "react-hook-form",
+      "version": "7.93.0"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 158.0.8127.88"
+    },
+    {
+      "id": "node",
+      "version": "v22.23.5"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261129.15.1"
+    }
+  ]
+}

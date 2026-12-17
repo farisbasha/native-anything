@@ -52,7 +52,6 @@ async function score() {
   const run = path.resolve(args[0]);
   const rwa = opt('--rwa') ?? path.join(root, 'dist/src/cli.js');
   const { PNG } = await import('pngjs');
-  const { default: pixelmatch } = await import('pixelmatch');
   const dir = (d) => path.join(run, d);
   const compare = (port, state) => {
     const r = spawnSync(
@@ -66,13 +65,17 @@ async function score() {
       return {};
     }
   };
-  // Pixels that differ between the clean port and the defect, below the status bar (it shows a clock).
+  // Pixels that differ between the clean port and the defect, below the status bar (it shows a clock). Any channel off by more than 2 counts: a
+  // perceptual threshold called a lost dark card on a dark page 0 pixels.
   const visible = (id, state) => {
     const [a, b] = [path.join(dir('native-a'), `${state}.png`), path.join(dir('defects'), id, `${state}.png`)];
     if (!fs.existsSync(a) || !fs.existsSync(b)) return undefined;
     const [p, q] = [a, b].map((f) => PNG.sync.read(fs.readFileSync(f)));
     const skip = Math.round(read(path.join(dir('native-a'), `${state}.tree.json`)).contentTop * (p.width / 384)) * p.width * 4;
-    return pixelmatch(p.data.subarray(skip), q.data.subarray(skip), undefined, p.width, p.height - skip / (p.width * 4), { threshold: 0.1 });
+    let n = 0;
+    for (let i = skip; i < p.data.length; i += 4)
+      if ([0, 1, 2].some((c) => Math.abs(p.data[i + c] - q.data[i + c]) > 2)) n++;
+    return n;
   };
   const clean = compare(dir('native-a'));
   const cleanFindings = Object.values(clean).reduce((n, s) => n + s.findings.length, 0);

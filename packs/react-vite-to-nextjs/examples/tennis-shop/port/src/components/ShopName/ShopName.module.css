@@ -1,0 +1,10 @@
+.logo {
+    text-transform: uppercase;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .logo {
+        font-size: 0.8rem;
+    }
+}

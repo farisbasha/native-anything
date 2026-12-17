@@ -17,9 +17,14 @@ The full-size captures are committed in `examples/streaks-expo/proof/captures` a
 | new (bottom sheet) | pass | 99.21 % | 23 / 0 | 0.0 dp | 99.97 %, 70 px² cluster (the blinking caret) |
 
 **4 of 4 screens pass (the line is 98.5 % ink).** The pack stays `experimental` (one application, no ledger run yet).
-Two honest limits: the proof build of the port does not show the soft keyboard on focus (the Flutter original shows none on the
-emulator, see `mappings/measured-on-emulator.md` rule 10), and some residual text offsets of 1 to 2 px are hand-measured nudges with no
-known cause (listed in `examples/streaks-expo/MAPPING.md`).
+## Where the proof build differs from the product build
+
+- **Soft keyboard:** the proof build (`examples/streaks-expo/build.sh` sets `EXPO_PUBLIC_RWA_PROOF=1`) does not open the soft keyboard when the
+  name field on the New habit sheet is focused. The product build does. Reason: the Flutter original opens no keyboard on the emulator (hardware
+  keyboard on), while React Native does, and Android's 24 dp keyboard bar moves the whole sheet, so the two would not be the same screen.
+  The `new` result therefore holds for the sheet without the keyboard; the keyboard itself was not compared.
+- **Hand-measured nudges:** some residual text offsets of 1 to 2 px are applied as measured `translate` nudges with no known cause (listed in
+  `examples/streaks-expo/MAPPING.md`).
 
 History: first run failed every screen (ink 71 to 86 %). What moved the numbers: the black strip under the app on Android 14 and older,
 exact fractional text boxes, the strikethrough, the fitted FAB shadow, the Yoga rounding rule (`src/fx.ts`), and a measured rebuild of the

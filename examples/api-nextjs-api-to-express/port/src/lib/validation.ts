@@ -1,5 +1,18 @@
 import { z } from 'zod';
 
+// zod 4 changed the default error wording; the original app runs zod 3 and clients see its text, so the ports pin it.
+// Messages written in the schemas below win over this map; it only covers the defaults the original shows
+// ("Required", "Expected object, received null").
+const parsedType = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : v instanceof Date ? 'date' : typeof v === 'object' ? 'object' : typeof v;
+z.config({
+  customError: (iss) => {
+    if (iss.code !== 'invalid_type') return undefined;
+    if (iss.input === undefined) return 'Required';
+    return `Expected ${iss.expected}, received ${parsedType(iss.input)}`;
+  },
+});
+
 // Verbatim from src/validation/schema.ts of the Next.js app, including the quirk that an article update requires `slug`.
 export const userRegisterSchema = z.object({
   username: z.string().max(20, 'Username is too long'),
@@ -15,7 +28,7 @@ export const articleInputSchema = z.object({
 });
 
 export const articleUpdateSchema = articleInputSchema.merge(
-  z.object({ slug: z.string({ required_error: 'Slug is required' }) }),
+  z.object({ slug: z.string({ error: 'Slug is required' }) }),
 );
 
 export const commentSchema = z.object({

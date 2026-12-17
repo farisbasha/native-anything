@@ -98,6 +98,10 @@ env:
   LEDGER_DRIFTNOTE_CONFIG: examples/driftnote-compose/rewrite-anything.config.json
   LEDGER_DRIFTNOTE_REPO: https://github.com/kelvinagyareyeboah/Driftnote
   LEDGER_DRIFTNOTE_SHA: daccc98c084e329bdb5a4d86e68f7bf20590e1f3
+  # flutter-to-expo: Streaks (Flutter) ported to Expo, recorded only for its pinned source.
+  LEDGER_STREAKS_CONFIG: examples/streaks-expo/rewrite-anything.config.json
+  LEDGER_STREAKS_REPO: https://github.com/lenivalestevao/flutter-habit-tracker
+  LEDGER_STREAKS_SHA: 1a7bcfa0fa31cff26c418ca500bbabf6fb692652
   API_LEVEL: '34'
   EMU_TARGET: google_apis
   EMU_PROFILE: pixel_6
@@ -157,6 +161,10 @@ jobs:
             "$LEDGER_DRIFTNOTE_CONFIG|jetpack-compose")
               if [ "$SOURCE_REPO" = "$LEDGER_DRIFTNOTE_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_DRIFTNOTE_SHA" ]; then
                 echo "LEDGER_PACK=expo-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_APP=driftnote" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/driftnote-compose/app" >> "$GITHUB_ENV"
+              else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
+            "$LEDGER_STREAKS_CONFIG|react-native-expo")
+              if [ "$SOURCE_REPO" = "$LEDGER_STREAKS_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_STREAKS_SHA" ]; then
+                echo "LEDGER_PACK=flutter-to-expo" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streaks-expo" >> "$GITHUB_ENV"
               else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_FLUTTER_CONFIG|flutter") echo "LEDGER_PACK=expo-to-flutter" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-flutter" >> "$GITHUB_ENV" ;;
             *) echo "LEDGER_PACK=" >> "$GITHUB_ENV" ;;
@@ -279,6 +287,8 @@ jobs:
           export PORT_TREE="$(git rev-parse HEAD:$LEDGER_PORT_DIR)"
           export UP="$(echo "$SOURCE_REPO" | sed 's#https://github.com/#https://raw.githubusercontent.com/#')/$SOURCE_SHA/package.json"
           curl -fsSL "$UP" -o "$RUNNER_TEMP/streakly-package.json" || echo '{}' > "$RUNNER_TEMP/streakly-package.json"
+          # a Flutter original has no package.json: the Expo stack is the port's
+          [ "$LEDGER_PACK" = "flutter-to-expo" ] && cp "$LEDGER_PORT_DIR/package.json" "$RUNNER_TEMP/streakly-package.json"
           export PKG_JSON="$RUNNER_TEMP/streakly-package.json"
           node -e '
             const fs = require("node:fs");
@@ -290,7 +300,7 @@ jobs:
               pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
               stack: [
                 { id: "expo", version: dep.expo ?? "unknown" }, { id: "react-native", version: dep["react-native"] ?? "unknown" },
-                ...(e.LEDGER_PACK === "expo-to-flutter" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
+                ...(e.LEDGER_PACK === "expo-to-flutter" || e.LEDGER_PACK === "flutter-to-expo" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
                 { id: "android", version: "API " + e.API_LEVEL + " " + e.EMU_TARGET + " " + e.EMU_ARCH + " (emulator, " + e.EMU_PROFILE + ")" },
                 { id: "runner", version: (e.ImageOS || "ubuntu") + " " + (e.ImageVersion || "") }
               ]

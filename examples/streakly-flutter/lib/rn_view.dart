@@ -419,7 +419,7 @@ class RNView extends MultiChildRenderObjectWidget {
   /// as an absolute child at `top: 0` and moved by a translation: how RN lists with measured rows (`onLayout` heights
   /// and `translateY`) position their cards. The rows keep Yoga's rounding of an absolute child at the list's top.
   final bool stack;
-  final BoxDecoration? decoration;
+  final Decoration? decoration;
   final double? width, height, minWidth, minHeight, maxWidth, widthFraction;
   final double? flex;
   final bool? shrink;
@@ -483,7 +483,7 @@ class RenderRNView extends RenderBox
     required RNJustify justify,
     required bool wrap,
     required bool stack,
-    required BoxDecoration? decoration,
+    required Decoration? decoration,
     required RNStyle style,
   }) : _dpr = dpr,
        _row = row,
@@ -502,7 +502,7 @@ class RenderRNView extends RenderBox
   EdgeInsets _padding;
   RNAlign _align;
   RNJustify _justify;
-  BoxDecoration? _decoration;
+  Decoration? _decoration;
   RNStyle _style;
   BoxPainter? _painter;
   final _cache = <(double?, double?, double?, double), _Result>{};
@@ -516,7 +516,7 @@ class RenderRNView extends RenderBox
   set wrap(bool v) => _set(_wrap != v, () => _wrap = v);
   set stack(bool v) => _set(_stack != v, () => _stack = v);
   set rnStyle(RNStyle v) => _set(_style != v, () => _style = v);
-  set decoration(BoxDecoration? v) {
+  set decoration(Decoration? v) {
     if (v == _decoration) return;
     _decoration = v;
     _painter?.dispose();

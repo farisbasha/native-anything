@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'model.dart';
@@ -295,6 +296,8 @@ class HabitCard extends StatelessWidget {
       h.icon,
       h.name,
       subtitle,
+      // iOS: the accessible card swallows the check button, whose "✓" text is part of the label
+      if (defaultTargetPlatform == TargetPlatform.iOS && state == DayState.done) '✓',
       for (var i = 0; i < 7; i++) weekdayLetter[jsDay(addDays(start, i - 6))],
     ].join(', ');
     return Opacity(
@@ -492,6 +495,7 @@ class ChevronRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return tap(
       RNView(
         row: true,
@@ -508,6 +512,11 @@ class ChevronRow extends StatelessWidget {
               child: child,
             ),
             child: RNView(
+              // iOS: RN measures the 24 dp line of the chevron one device pixel taller (the row is 121 px, not 120 px at 3x);
+              // the text stays at the top of that box, where the centred 24 dp line was
+              height: defaultTargetPlatform == TargetPlatform.iOS
+                  ? (24 * dpr + 1) / dpr
+                  : null,
               children: [
                 Txt('›', color: p.textSecondary, size: 22, lineHeight: 24),
               ],
@@ -1011,7 +1020,9 @@ class _HabitEditorScreenState extends State<HabitEditorScreen> {
                             : p.backgroundSelected,
                         border: i == icon ? color : const Color(0x00000000),
                         borderWidth: 2,
-                        child: Txt(i, size: 22, weight: 400),
+                        // iOS: RN draws these 22 pt emoji one device pixel left of where the centring puts them (calibrated on the
+                        // original, iPhone 16 3x iOS 26.5; same finding as `rnEmojiOffset` in the SwiftUI port)
+                        child: iosNudge(context, -1, Txt(i, size: 22, weight: 400)),
                       ),
                       onTap: () => setState(() => icon = i),
                       label: i,
@@ -1179,6 +1190,9 @@ class Field extends StatefulWidget {
   State<Field> createState() => _FieldState();
 }
 
+bool _tkValue(TextEditingController c, FocusNode f) =>
+    defaultTargetPlatform == TargetPlatform.iOS && !f.hasFocus && c.text.isNotEmpty;
+
 class _FieldState extends State<Field> {
   final focus = FocusNode();
   @override
@@ -1223,17 +1237,28 @@ class _FieldState extends State<Field> {
                       )
                     : const SizedBox(),
               ),
-              EditableText(
-                controller: c,
-                focusNode: focus,
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: (16 * dpr).ceil() / dpr,
+              // iOS: while the field is not being edited its value is drawn by RNText (TextKit, as the original's UITextField
+              // draws it); EditableText stays underneath for the input and the caret
+              ListenableBuilder(
+                listenable: Listenable.merge([c, focus]),
+                builder: (_, _) => _tkValue(c, focus)
+                    ? Txt(c.text, color: p.text, size: 16, weight: 400)
+                    : const SizedBox(),
+              ),
+              ListenableBuilder(
+                listenable: focus,
+                builder: (_, _) => EditableText(
+                  controller: c,
+                  focusNode: focus,
+                  style: TextStyle(
+                    color: _tkValue(c, focus) ? const Color(0x00000000) : p.text,
+                    fontSize: (16 * dpr).ceil() / dpr,
+                  ),
+                  cursorColor: p.tint,
+                  backgroundCursorColor: p.textMuted,
+                  maxLines: 1,
+                  onChanged: (_) => widget.onChanged(),
                 ),
-                cursorColor: p.tint,
-                backgroundCursorColor: p.textMuted,
-                maxLines: 1,
-                onChanged: (_) => widget.onChanged(),
               ),
             ],
           ),

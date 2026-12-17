@@ -24,10 +24,12 @@ export default function Records() {
       <H1>Personal records</H1>
       <T style={[muted, { marginTop: 16 }]}>Heaviest weight per exercise, counting completed exercises only.</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: 8, rowGap: 8, marginTop: 16 }}>
-        <TextInput placeholder="Search…" placeholderTextColor="#9aa1ab" style={[box, { width: 251 }]} />
+        <TextInput placeholder="Search…" placeholderTextColor="#757575" style={[box, { width: 251 }]} />
         <TextInput
           accessibilityLabel=""
-          editable={false}
+          // not editable={false}: Android then says it is disabled, and the select is not
+          showSoftInputOnFocus={false}
+          caretHidden
           placeholder="Heaviest first"
           placeholderTextColor={C.text}
           style={[box, { width: 139 }]}

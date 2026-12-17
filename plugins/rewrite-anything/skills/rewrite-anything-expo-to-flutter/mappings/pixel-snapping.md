@@ -34,9 +34,17 @@ Strings with emoji or symbols (the gear, the flame, every habit icon): Flutter r
 (the gear is a colour emoji in Flutter and a monochrome symbol in Android: 29.7 dp wide against 22.9 dp) and rasterises and positions
 colour glyphs about one pixel differently. `RNText` draws such a line with Android's own text renderer: the `renderText` channel
 in `MainActivity.kt` draws the same `StaticLayout` as `textBox` on a bitmap and Flutter paints it pixel for pixel
-(`androidRaster`, on by default for strings with symbols; off in tests, where Flutter draws the text). Plain Latin text stays
+(`nativeRaster`, on by default for strings with symbols; off in tests, where Flutter draws the text). Plain Latin text stays
 Flutter text. RN's Android `Switch` is an AppCompat `SwitchCompat`: `RNSwitch` in the sample draws it with the geometry
 measured from the original's pixels (track 14 dp, thumb 20 dp, 46.5 x 31 dp view).
+
+**On iOS** `RNText` asks `snippets/ios/RwaChannels.swift` (the twin of `MainActivity.kt`): React Native's iOS text is TextKit
+(`usesFontLeading = NO`, line height as min and max, baseline lifted by `(lineHeight - font.lineHeight) / 2`, size ceiled to the pixel
+grid). `textBox` answers the box and baseline in px, `renderText` draws the line (PNG, optionally inside a wider box with `center` /
+`right`), and every one-line string is painted from that bitmap (`nativeRaster`): Flutter-drawn text scored 76 to 92 % ink on iOS
+(no SF size-dependent tracking, other rasterisation). `Switch` is a real `UISwitch` platform view (`rwa/switch`, 63 pt box, drawn
+11/3 pt above the centred box). Measured on the original, not derived: a done card's accessibility label carries the check; a 22 pt
+emoji in a 44 pt circle sits 1 px left (`iosNudge`); a 24 dp chevron row is 1 px taller (settings cards 1 px short without it).
 
 Limits of `RNView` (also in the file header): no baseline alignment, no `aspectRatio`, no `flexBasis` other than 0 and auto, no
 min / max on a flexing child, a single proportional shrink pass, `flexWrap` only for items that keep their own size. A widget that

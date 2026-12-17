@@ -14,3 +14,5 @@ evidence: packs/react-vite-to-nextjs/proof/README.md
 - per-unit.06 Every control has the accessible name and `aria-current` it has in the original
 - per-unit.07 Compare the DOM after the first settle on both sides; the state captured on both sides and `rwa web compare` printed PASS (structure), then `--pixel` was tried
 - per-unit.08 The browser console of the port has no hydration warning
+- per-unit.09 A route loader is a server page that fetches when requested (`next start`, `routing.15`) or a client fetch (export); `params` are awaited
+- per-unit.10 With `next start`, the page without JavaScript shows the data (`pageChecks.withoutJavaScript`); a guarded page redirects on the server

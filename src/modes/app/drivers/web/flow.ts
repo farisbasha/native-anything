@@ -18,7 +18,19 @@ export type FlowAction =
   | { click: string }
   | { type: { selector: string; text: string } }
   | { goto: string }
-  | { wait: number };
+  | { wait: number }
+  /**
+   * Real keystrokes into the element (focused first): every character is a key down and up, so `keydown`, `keypress`,
+   * `input` and `keyup` handlers run, as they do for a person typing. Use it for code that listens to keys (jQuery
+   * `.on('keyup')`, AngularJS `ng-keyup`, validation plugins); `type` sets the value and fires one `input` event only.
+   */
+  | { keys: { selector: string; text: string } }
+  /** One key press (`Enter`, `Tab`, `Escape`, `Backspace`, `ArrowDown`, `ArrowUp`, `Space` or one character), on the focused element or on `selector` after focusing it. */
+  | { press: string; selector?: string }
+  /** Chooses the option with this value in a `<select>` and fires `input` and `change`. */
+  | { select: { selector: string; value: string } };
+
+const ACTION_KEYS = ['tap', 'click', 'type', 'goto', 'wait', 'keys', 'press', 'select'];
 
 export const PAGE_SCHEMA = 'rwa.web-page.v0';
 
@@ -46,9 +58,18 @@ export function loadFlow(file: string): Flow {
   const flow = JSON.parse(fs.readFileSync(file, 'utf8')) as Flow;
   if (!Array.isArray(flow.states) || flow.states.length === 0)
     throw new Error(`${file}: "states" must be a non-empty array`);
-  for (const s of flow.states)
+  for (const s of flow.states) {
     if (!s.name || /[^\w.-]/.test(s.name))
       throw new Error(`${file}: bad state name "${s.name}" (use letters, digits, - _ .)`);
+    // An action the driver does not know would be skipped and the state captured without it: refuse the file instead.
+    for (const a of s.actions ?? []) {
+      const known = Object.keys(a ?? {}).filter((k) => ACTION_KEYS.includes(k));
+      if (known.length !== 1)
+        throw new Error(
+          `${file}: state "${s.name}": every action needs exactly one of ${ACTION_KEYS.join(', ')}, got ${JSON.stringify(a)}`,
+        );
+    }
+  }
   if (flow.now !== undefined && Number.isNaN(Date.parse(flow.now)))
     throw new Error(`${file}: "now" must be an ISO date, got "${flow.now}"`);
   return flow;
@@ -92,6 +113,9 @@ export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string,
           else if ('type' in a) await s.type(a.type.selector, a.type.text);
           else if ('goto' in a) await s.goto(base + a.goto);
           else if ('wait' in a) await new Promise((r) => setTimeout(r, a.wait));
+          else if ('keys' in a) await s.keys(a.keys.selector, a.keys.text);
+          else if ('press' in a) await s.press(a.press, a.selector);
+          else if ('select' in a) await s.select(a.select.selector, a.select.value);
         }
         trees[state.name] = await s.capture(path.join(o.outDir, state.name));
         if (o.console)

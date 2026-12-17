@@ -1,0 +1,21 @@
+/* Element rules that the original kept in CSS Modules (OrderDetailsForm, LoginForm, RegistrationForm, ProductAddForm,
+   ProductEditForm). Vite leaves an element selector in a module global and ships one CSS bundle on every page, so they
+   styled every page. Next.js refuses them in a module ("not pure"). Order as in the original's bundle. */
+label {
+    display: block;
+    margin: 0 1rem;
+}
+
+input {
+    padding: 0.2rem;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+textarea {
+    resize: vertical;
+    overflow: auto;
+    height: 5rem;
+}

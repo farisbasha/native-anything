@@ -61,6 +61,9 @@ when one was sent. The ports now do the same (`ensureCallback` and the session b
 - The database diff compares the end state after each run (a row created and deleted in the same run is invisible).
 - One app. The status of the pack comes from the proof ledger (`rwa ledger show nextjs-api-to-express`), not from this page.
 
+zod 4 changed the default error wording (`Required` became `Invalid input: expected object, received undefined`, and so on); the ports pin the zod 3 text the original answers with (`src/lib/validation.ts`, pinned by `port/test/validation.test.ts`).
+
+
 ## Run it yourself (Linux, Docker, Node 22)
 
 The hosted proof does this in CI (`gh workflow run api-proof.yml -f pair=nextjs-api-to-express`). On your own box:

@@ -57,7 +57,7 @@ export default function WorkoutDetail() {
   return (
     <Page>
       <Pressable accessibilityRole="link" accessibilityLabel="← All workouts" onPress={() => router.navigate('/workouts')} style={{ alignSelf: 'flex-start' }}>
-        <T style={muted}>← All workouts</T>
+        <T style={[muted, { textDecorationLine: 'underline' }]}>← All workouts</T>
       </Pressable>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 8, rowGap: 8 }}>
         <H1 bottom={12}>{w.name}</H1>

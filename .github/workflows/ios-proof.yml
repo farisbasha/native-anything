@@ -43,6 +43,11 @@ on:
       pr:
         description: Pull request number to comment the result on (ledger runs only)
         default: ''
+      to_framework:
+        description: What the port is written in (selects the toolchain and the report's `to`)
+        default: swiftui
+        type: choice
+        options: [swiftui, flutter]
       matrix:
         description: Appearance matrix (rwa matrix run). Variant ids separated by commas (see `rwa matrix plan`), or "all" for the default matrix. Empty = off.
         default: ''
@@ -100,6 +105,8 @@ env:
   PFX: ${{ inputs.env_prefix || 'STREAKLY' }}
   INSTALL_CMD: ${{ inputs.install_cmd || 'npm ci' }}
   RWA_DEVICE: 'RWA CI iPhone 16'
+  TO_FRAMEWORK: ${{ inputs.to_framework || 'swiftui' }}
+  FLUTTER_VERSION: '3.50.3'
 
 jobs:
   reproduce:
@@ -141,6 +148,13 @@ jobs:
           UDID=$(xcrun simctl create "$RWA_DEVICE" com.apple.CoreSimulator.SimDeviceType.iPhone-16 "${RT%% *}")
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "ios=${RT##* }" >> "$GITHUB_OUTPUT"
+
+      - name: Flutter SDK (pinned tag, cloned; no third-party action)
+        if: env.TO_FRAMEWORK == 'flutter'
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" --version
 
       - name: Maestro (element frames)
         run: |
@@ -205,7 +219,7 @@ jobs:
           $RWA prove $TARGET $EXTRA_ARGS --config "$CI_CONFIG" || echo "prove exit $? (differences are reported below)"
           $RWA report --no-gif --config "$CI_CONFIG"
           $RWA report convert "$REWRITE_ANYTHING_OUT_DIR/report/board.json" --config "$CI_CONFIG" \
-            --from react-native-expo --to swiftui --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \
+            --from react-native-expo --to "$TO_FRAMEWORK" --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \
             --env "xcode=$(xcodebuild -version | head -1)" --env "appearance=$APPEARANCE" \
             --out "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json"
 
