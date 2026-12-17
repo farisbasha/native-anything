@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-17T16:15:23.410Z",
+  "generated": "2026-12-17T22:31:42.021Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.7"
+    "version": "0.4.0-alpha.8"
   },
   "title": "RealWorld (Conduit): Laravel to Axum",
   "mode": "api",
@@ -7537,8 +7537,8 @@
   ],
   "environment": {
     "tools": {
-      "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.7",
+      "node": "v22.23.5",
+      "rewrite-anything": "0.4.0-alpha.8",
       "old": "laravel (http://127.0.0.1:18281)",
       "new": "axum (http://127.0.0.1:18282)"
     }

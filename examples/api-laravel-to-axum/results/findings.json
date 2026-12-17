@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T16:15:23.410Z",
+  "generated": "2026-12-17T22:31:42.021Z",
   "title": "RealWorld (Conduit): Laravel to Axum",
   "verdict": "pass",
   "old": {

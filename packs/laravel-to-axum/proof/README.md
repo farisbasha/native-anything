@@ -5,12 +5,12 @@ with `rwa report validate <file>`), board: [report.html](../../../examples/api-l
 agent file `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)` on a GitHub-hosted
 ubuntu runner; the run is named in [examples/api-laravel-to-axum/README.md](../../../examples/api-laravel-to-axum/README.md).
 
-Status: experimental until a run from `main` is on the proof ledger. See
+Status comes from the proof ledger, not from this file. See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
 
 ## Result
 
-Hosted run 50095376966: 455 of 455, noise floor 0 of 403, 16 side effects (mails and webhook calls) captured on each
+Ledger run 50150352733 from `main` (entry `laravel-to-axum/2026-12-17-50150352733`), and the branch run 50095376966 before it: 455 of 455, noise floor 0 of 403, 16 side effects (mails and webhook calls) captured on each
 side, the two waivers inherited from the laravel-to-express config (`json-only`, `no-duplicate-titles`). The local run
 (a Mac, the original on PHP 8.1, the port's release build, no noise run) gave 455 of 455 too. Planted defects: see
 [DEFECTS.md](DEFECTS.md).
