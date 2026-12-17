@@ -11,6 +11,7 @@ import { info, step, warn } from '../../core/util/log.js';
 import { readPng, writePng } from '../../core/util/png.js';
 import { compareFrames, type Element, type FrameResult, formatFrames } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
+import { colourChanges } from './comparators/colour.js';
 import { diffWhere } from './comparators/where.js';
 import { Adb, type DeviceState } from './drivers/android/adb.js';
 import { captureScreen, notInFrontReason } from './drivers/android/capture.js';
@@ -317,7 +318,9 @@ export async function parityAndroid(
     { a, b, diff, pixel, opts: pixelOpts, original: ref.elements, port: portEls },
     cfg.thresholds,
   );
-  const verdict = judge(pixel, frames, cfg.thresholds, where);
+  // labelled elements of the original whose ink is another colour in the port
+  const colours = colourChanges(a, b, ref.elements, pixelOpts, cfg.thresholds.textColourDelta);
+  const verdict = judge(pixel, frames, cfg.thresholds, where, colours);
   // a capture that shows another app is a failed run of this screen, never a verdict on the port (#462)
   const away = notInFrontReason(ref.meta.notInFront, nativeShot.notInFront);
   const reopened = [

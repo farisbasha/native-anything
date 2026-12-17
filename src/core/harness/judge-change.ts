@@ -32,7 +32,7 @@ const CHECK_LISTS = [/^\/corpus$/, /^\/corpus\/N\/requests$/, /^\/screens$/, /^\
  */
 const DIRECTION: [RegExp, 'up' | 'down'][] = [
   [/^\/thresholds\/(inkMatch|closeInkMatch|closeFrameShare)$/, 'up'],
-  [/^\/thresholds\/(framePt|maxClusterPx)$/, 'down'],
+  [/^\/thresholds\/(framePt|maxClusterPx|textColourDelta)$/, 'down'],
   [/^\/web\/pixelBudget\/maxDiffPx$/, 'down'],
   [/^\/normalise\/body\/floatTolerance$/, 'down'],
 ];

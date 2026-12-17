@@ -148,7 +148,14 @@ describe('diffWhere: which labelled element holds the counted diff', () => {
 });
 
 describe('judge: reasons name the element, the verdict stays the same', () => {
-  const t = { inkMatch: 98.5, framePt: 2, maxClusterPx: 150, closeInkMatch: 96.5, closeFrameShare: 0.8 };
+  const t = {
+    inkMatch: 98.5,
+    framePt: 2,
+    maxClusterPx: 150,
+    closeInkMatch: 96.5,
+    closeFrameShare: 0.8,
+    textColourDelta: 64,
+  };
   const pixel = {
     inkMatch: 98.2,
     largestClusterPx: 200,

@@ -17,6 +17,7 @@ import {
   formatFrames,
 } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
+import { colourChanges } from './comparators/colour.js';
 import { diffWhere } from './comparators/where.js';
 import {
   captureScreen,
@@ -278,7 +279,9 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
     { a, b, diff, pixel, opts: pixelOpts, original: ref.elements, port: portEls },
     cfg.thresholds,
   );
-  const verdict = judge(pixel, frames, cfg.thresholds, where);
+  // labelled elements of the original whose ink is another colour in the port
+  const colours = colourChanges(a, b, ref.elements, pixelOpts, cfg.thresholds.textColourDelta);
+  const verdict = judge(pixel, frames, cfg.thresholds, where, colours);
   const record: RunRecord = {
     screen: screen.name,
     route: screen.route,

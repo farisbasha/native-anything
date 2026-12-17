@@ -65,6 +65,16 @@ export interface DiffSpot {
   side?: 'port';
 }
 
+/** A labelled element whose ink colour differs between the captures (src/modes/app/comparators/colour.ts). */
+export interface ColourChange {
+  label: string;
+  /** Core colour of its ink in the original and in the port (#RRGGBB). */
+  original: string;
+  port: string;
+  /** Largest per-channel difference of the two (0-255). */
+  delta: number;
+}
+
 /** Per failed pixel check: the elements its counted pixels fall in (empty = none holds 10 % of them). */
 export interface DiffWhere {
   ink?: DiffSpot[];
