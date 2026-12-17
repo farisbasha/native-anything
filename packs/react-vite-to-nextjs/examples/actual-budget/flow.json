@@ -1,0 +1,457 @@
+{
+  "start": "/",
+  "now": "2026-12-15T10:00:00.000Z",
+  "states": [
+    {
+      "name": "sign-in",
+      "actions": [
+        {
+          "wait": 4000
+        }
+      ],
+      "note": "first load: the client finds the server on its own address and asks for its password"
+    },
+    {
+      "name": "deep-link-signed-out",
+      "start": "/reports",
+      "actions": [
+        {
+          "wait": 4000
+        }
+      ],
+      "note": "a direct load of /reports without a session: the original sends it to the sign-in page"
+    },
+    {
+      "name": "files",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        }
+      ],
+      "note": "signed in: the budget files on the server"
+    },
+    {
+      "name": "budget",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        }
+      ],
+      "note": "the budget of December 2026: groups, categories, budgeted, spent, balance"
+    },
+    {
+      "name": "account",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Accounts"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-key^=\"account:\"], [data-testid=account-list-item]"
+        },
+        {
+          "wait": 4000
+        }
+      ],
+      "note": "the Everyday Checking register, a long transactions table"
+    },
+    {
+      "name": "account-search",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Accounts"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-key^=\"account:\"], [data-testid=account-list-item]"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[placeholder^=Search]",
+            "text": "Payroll"
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "note": "the register filtered by a search"
+    },
+    {
+      "name": "reports",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Reports"
+        },
+        {
+          "wait": 5000
+        }
+      ],
+      "note": "the reports dashboard: cards and charts"
+    },
+    {
+      "name": "settings",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Settings"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "tap": "General"
+        },
+        {
+          "wait": 2000
+        }
+      ],
+      "note": "settings, General"
+    },
+    {
+      "name": "theme-menu",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Settings"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "tap": "General"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "System default"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the theme picker open"
+    },
+    {
+      "name": "budget-dark",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Settings"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "tap": "General"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "System default"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "tap": "Dark",
+          "nth": 1
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "tap": "Budget"
+        },
+        {
+          "wait": 4000
+        }
+      ],
+      "note": "the Dark theme chosen in settings, then the budget"
+    },
+    {
+      "name": "reports-dark",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Settings"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "tap": "General"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "System default"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "tap": "Dark",
+          "nth": 1
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "tap": "Reports"
+        },
+        {
+          "wait": 5000
+        }
+      ],
+      "note": "the reports dashboard in the Dark theme"
+    },
+    {
+      "name": "account-dark",
+      "actions": [
+        {
+          "wait": 4000
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "rwa-demo"
+          }
+        },
+        {
+          "tap": "Sign in"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": "[role=grid] [role=row]"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "tap": "Settings"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "tap": "General"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "System default"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "tap": "Dark",
+          "nth": 1
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "tap": "Accounts"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-key^=\"account:\"], [data-testid=account-list-item]"
+        },
+        {
+          "wait": 4000
+        }
+      ],
+      "note": "the register in the Dark theme"
+    }
+  ]
+}
