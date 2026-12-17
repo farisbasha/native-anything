@@ -158,3 +158,11 @@ ORM with migrations (SQLAlchemy 2.0 and Alembic) on the port side.
   in the old and the new order (local) gives the same status for every request but two: `head-circumference/patch`
   (404 before, because its capture name had a `-` and was never substituted; 200 now) and the new request. The
   duplicate-tag request names a tag that still exists at that point (`Doctor visit`), so it still answers 400.
+- 18 Dec 2026, stricter, after a review of the first full local proof: the comparison now also covers every header
+  Baby Buddy's middleware adds (`Vary`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`,
+  `Cross-Origin-Opener-Policy`, `Content-Language`, `Cache-Control`, `Expires`), in `normalise.headers`. Before, only
+  `Content-Type`, `WWW-Authenticate`, `Allow` and `Location` were compared; the port did not send the others.
+- 18 Dec 2026, correcting the wording of the first two entries and of this file's header: "before any port file"
+  means before any port file was committed or run. Port files existed uncommitted on the lane's disk while the rig
+  and the corpus were written; none was run against the original before the pre-registration was merged, and the
+  first commit with a port file came after it (`rwa pack done` checks the order in git).

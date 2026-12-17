@@ -19,5 +19,6 @@ A migration keeps users signed in: the port reads and writes Django's session ro
 | sess.07 | DRF `SessionAuthentication.enforce_csrf` on a POST | parse the body before the CSRF check: a body that does not parse is DRF's 400 (or 415) even without a CSRF token; a form body's `csrfmiddlewaretoken` counts, a JSON body has none | `CsrfViewMiddleware` reads `request.POST`, which makes DRF parse. |
 | sess.08 | Django views behind `CsrfViewMiddleware` (sign-in, sign-out) | check CSRF before the method: an unsafe method without a valid token is the 403 CSRF page, never 405 | The middleware runs before the view. |
 | sess.06 | `PBKDF2PasswordHasher` | `pbkdf2_sha256$1000000$<salt>$<b64>`, unusable passwords `!` + 40 characters | Django 5.2's iteration count. |
+| sess.09 | `never_cache` on the sign-in and sign-out views | `Expires: <now>` and `Cache-Control: max-age=0, no-cache, no-store, must-revalidate, private`; when the CSRF cookie is set, `Vary` starts with `Cookie` | `CsrfViewMiddleware` patches `Vary` before `LocaleMiddleware` does. |
 
 Calibrated: Django 5.2.17, django-axes 7.1.

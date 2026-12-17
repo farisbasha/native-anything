@@ -129,6 +129,14 @@ Hosted runs are named by their id.
 25. **Full local proof: 1024 of 1024, 0 findings, noise floor 0 of 901** (243 requests, 658 probes, 156 isolated
     write trials a pass, 33 logical tables and a named check, the schema included). `rwa report validate`: valid.
 
+26. **Headers the proof did not look at.** A review of the first full local proof: the original's answers carry
+    `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Vary`,
+    `Content-Language` (and `Expires`, `Cache-Control` on sign-in and sign-out); the port sent none, and the config
+    compared only four headers. My replay with every header compared: 243 of 243 differed. The port now adds them as
+    the middleware stack does (`Vary: Cookie` first when the CSRF cookie was set; no `X-Frame-Options` on
+    `CommonMiddleware`'s redirect, which returns before that middleware), and the config compares them all (PREREG
+    amendment). Replay: 0 of 243. Rules `drf.10`, `sess.09`.
+
 ## Turned into rules
 
 - `lists.01`: from entry 3
@@ -146,6 +154,7 @@ Hosted runs are named by their id.
 - `orm.05`: from entry 17
 - `drf.07`: from entry 18
 - `fields.06`, `fields.07`, `sess.07`, `sess.08`, `orm.08`: from entry 23
+- `drf.10`, `sess.09`: from entry 26
 
 ## Not turned into rules
 
