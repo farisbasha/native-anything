@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "rails-to-express",
+  "title": "Ruby China JSON API: Rails to Express",
+  "pack": "rails-to-express",
+  "config": "rails-vs-express.api.json",
+  "newImage": "rwa-re-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "express",
+      "version": "5.x",
+      "probe": "node -p \"require('express/package.json').version\""
+    },
+    {
+      "id": "node",
+      "version": "22",
+      "probe": "node -p process.versions.node"
+    }
+  ]
+}
