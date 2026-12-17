@@ -1,0 +1,61 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "react-vite-to-nextjs",
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-17T09:29:40.802Z",
+  "result": "pass",
+  "run": {
+    "id": "50015931819",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50015931819",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "c143c929cf33677a8b5c43a607ef9754596f1ef0"
+  },
+  "port": {
+    "sha": "c143c929cf33677a8b5c43a607ef9754596f1ef0",
+    "tree": "781d874e78fb79f28c992da7dfd5e6dbf2136ffb"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "783bf7c9039cd5f2e2369e36f9c862fa088c3c9a0540ddf2f6e28eb8d6a74ef3",
+    "verdict": "pass",
+    "generated": "2026-12-17T09:22:13.631Z"
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19.3.1"
+    },
+    {
+      "id": "next",
+      "version": "16.5.2"
+    },
+    {
+      "id": "axios",
+      "version": "1.22.0"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:783bf7c9039cd5f2e2369e36f9c862fa088c3c9a0540ddf2f6e28eb8d6a74ef3"
+  },
+  "waivers": 0
+}
