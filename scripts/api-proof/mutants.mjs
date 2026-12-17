@@ -135,6 +135,9 @@ try {
       results.push({ ...entry, error: r.error });
       continue;
     }
+    // evidence for the reason of a miss: the raw exchanges and findings of the run (RWA_KEEP_OUT=<dir>, one folder per missed defect)
+    if (process.env.RWA_KEEP_OUT && r.counted.length === 0)
+      fs.cpSync(r.out, path.join(process.env.RWA_KEEP_OUT, d.id), { recursive: true, filter: (f) => !f.endsWith('report.html') });
     const first = r.counted[0];
     results.push({
       ...entry,
