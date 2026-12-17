@@ -18,7 +18,8 @@ first: [PREREG.md](PREREG.md).
 |---|---|---|---|---|---|
 | first complete run, before any fix after the build error | Mac, macOS 26.3, Chrome 159, Node 22 | 17 x 2 viewports | **34 of 34**, all at 0 px | no message on either side | 12 states x 2, all pass |
 | after the build fixes (workspace root, smaller archive) | same | 17 x 2 | 34 of 34, 0 px | none | 24 of 24 |
-| hosted, `next start` on the runner | HOSTED_PENDING | | | | |
+| hosted, `next start` on the runner, [run 49965594383](https://github.com/farisbasha/rewrite-anything/actions/runs/49965594383) (branch, before the `ShopName` rename) | GitHub runner ubuntu26, Chrome 158, Node 22.23, React 19.3.1, Next 16.5.2 | 17 x 2 | **34 of 34**, 0 px | none | 24 of 24 |
+| ledger run on `main` | see `rwa ledger show react-vite-to-nextjs` | | | | |
 
 The first run is the first one where all four checks ran. Before it, `next build` failed once (CSS Modules, below): that is a build
 error, not a run, and it is in the log. Each side was captured twice per viewport and the two captures agreed to the pixel.
