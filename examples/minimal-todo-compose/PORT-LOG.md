@@ -244,3 +244,17 @@ H14. **MaterialSpinner reads its padding before replacing its background**: the 
      48 dp, so the selected item is 48 dp narrower than the line; its colour is colorControlNormal of the inflation theme.
 Open: after send, the original's list sits 24 dp higher (its toolbar under the status bar) in edit-date's 04-list-updated. Not ported
 until its mechanism is understood.
+
+Result of honest iteration 2 (light 50039209421, dark 50039242378): **8 of 16 screens** (add and reminder close, edit and date fail), every
+frame at 0 dp on all 16; **15 of 26 checkpoints** (light 8, dark 7). Left: pixels of the switch, the spinner line, 1 px in the date state.
+
+### Honest iteration 3
+
+H15. **SwitchCompat geometry is Switch's** (`Switch.onMeasure` and `draw`, AOSP android-14.0.0_r1): thumb width without its padding,
+     switch width = 2 thumbs + the track's padding, thumb offset = position x scroll range. The port's thumb travelled too far.
+H16. **colorControlNormal on API 21+ is the platform chain** (AppCompat points it at `?android:textColorSecondary`, the platform selector is
+     colorForeground at secondaryContentAlpha). Iteration 2's AppCompat colour made the spinner line too bright (reminder 98.69 to 97.32 %).
+H17. **LinearLayout's weight arithmetic** (`LinearLayout.measureVertical` lines 1008 to 1010): each weighted child gets
+     (int)(weight x remaining / remaining weight), the rest carried on. Compose's Column rounds; `LinearColumn` does what LinearLayout does.
+H18. **The original's keyboard calls, one for one** (`toggleSoftInput(SHOW_FORCED)` in onViewCreated, `hideKeyboard` on the date field,
+     send and close), and each screen's effective soft-input mode (the form's window is resized, the others are panned).
