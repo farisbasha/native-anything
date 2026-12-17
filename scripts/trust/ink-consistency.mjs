@@ -53,13 +53,13 @@ function breakdown(a, b, flats, y1) {
   return { ...rest, flatToFlat, yellow, yellowBelowShift: yellowBelow, rowsWith100PlusCounted: longRows };
 }
 
-/** The port with only the two shared segments undone: rows from y1 read 1 px lower, from y2 2 px lower. */
+/** The port with only the two shared segments undone: the port is 1 px high from y1 and 2 px high from y2, so original row y is port row y - 1 (y - 2). */
 function undo(b, y1, y2) {
   const w = b.width;
   const c = new PNG({ width: w, height: b.height });
   b.data.copy(c.data);
   for (let y = y1; y < b.height - 102; y++) {
-    const s = y + (y >= y2 ? 2 : 1);
+    const s = y - (y >= y2 ? 2 : 1);
     b.data.copy(c.data, y * w * 4, s * w * 4, (s * w + w) * 4);
   }
   return c;
