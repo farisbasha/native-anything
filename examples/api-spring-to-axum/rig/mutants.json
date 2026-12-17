@@ -24,7 +24,7 @@
       "defect": "tags are stored in request order instead of Java's HashSet order",
       "file": "handlers.rs",
       "old": "    for name in java_hash_set_order(&tags) {",
-      "new": "    let mut seen = Vec::new();\n    for name in tags.iter().filter(|t| if seen.contains(t) { false } else { seen.push((*t).clone()); true }).cloned() {",
+      "new": "    for name in {\n        let mut v: Vec<Option<String>> = Vec::new();\n        for t in &tags {\n            if !v.contains(t) {\n                v.push(t.clone());\n            }\n        }\n        v\n    } {",
       "expectedCaught": true
     },
     {
@@ -101,11 +101,11 @@
       "expectedCaught": true
     },
     {
-      "id": "bio-can-be-cleared",
-      "defect": "an empty bio in PUT /user is written (the original ignores empty values)",
+      "id": "null-bio-written",
+      "defect": "a null bio in PUT /user is written as NULL (the original ignores null and empty values)",
       "file": "handlers.rs",
       "old": "    set_if(&mut u.bio, bio);",
-      "new": "    if let Some(b) = bio {\n        u.bio = Some(b);\n    }",
+      "new": "    match bio {\n        Some(b) if !b.is_empty() => u.bio = Some(b),\n        None => u.bio = None,\n        _ => {}\n    }",
       "expectedCaught": true
     },
     {
@@ -115,7 +115,7 @@
       "old": "    sqlx_core::query::query(\"update articles set title = ?, slug = ?, description = ?, body = ? where id = ?\")",
       "new": "    sqlx_core::query::query(\"update articles set updated_at = strftime('%s','now') * 1000, title = ?, slug = ?, description = ?, body = ? where id = ?\")",
       "expectedCaught": false,
-      "missReason": "timestamps are masked before comparing and updated_at is not a column of the logical tables"
+      "missReason": "the judge masks timestamp values (since #345 it keeps their shape, which this patch does not change), and updated_at is not a column of the logical tables"
     },
     {
       "id": "error-page-with-message",
