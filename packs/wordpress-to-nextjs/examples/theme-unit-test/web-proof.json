@@ -1,17 +1,36 @@
 {
   "schema": 0,
   "id": "wordpress-selfcheck",
-  "title": "SELF-CHECK (branch only): the WordPress original against a second build of itself",
+  "title": "SELF-CHECK (branch only): the original, its export and its mirror",
   "pack": "wordpress-to-nextjs",
-  "from": { "framework": "wordpress", "version": "7.2" },
-  "to": { "framework": "wordpress", "version": "7.2" },
+  "from": {
+    "framework": "wordpress",
+    "version": "7.2"
+  },
+  "to": {
+    "framework": "wordpress",
+    "version": "7.2"
+  },
   "flow": "flow.json",
-  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
   "portDir": "port",
   "buildOriginal": "build-original.sh",
   "buildPort": "build-port.sh",
-  "originalServer": { "script": "start-original.sh", "port": 18110, "startSeconds": 300 },
-  "portServer": { "script": "start-original.sh", "port": 18110, "startSeconds": 300 },
-  "pageChecks": { "console": true },
+  "originalServer": {
+    "script": "start-original.sh",
+    "port": 18110,
+    "startSeconds": 300
+  },
+  "portServer": {
+    "script": "start-original.sh",
+    "port": 18110,
+    "startSeconds": 300
+  },
+  "pageChecks": {
+    "console": true
+  },
   "failOn": "none"
 }
