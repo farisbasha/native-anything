@@ -11,7 +11,7 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import { syncAgents } from '../../agents/sync.js';
-import { type DoneResult, packDone, packIsUnproven } from '../packs/done.js';
+import { type DoneResult, notePaths, packDone, packIsUnproven, sections } from '../packs/done.js';
 import { c } from '../util/log.js';
 import {
   type Classification,
@@ -454,6 +454,20 @@ export function proofNumbers(root: string, packId: string): string | undefined {
   return undefined;
 }
 
+const NOT_COVERED_LINE = 'What is not covered (copy from `proof/README.md`):';
+
+/** The "Not covered" list of a pack's proof notes, as written there. */
+export function notCoveredOf(root: string, packId: string): string | undefined {
+  for (const f of notePaths(root, packId, 'README.md')) {
+    const body = sections(fs.readFileSync(path.join(root, f), 'utf8')).get('not covered');
+    const items = (body ?? '')
+      .split('\n')
+      .filter((l) => /^\s*[-*]\s+\S/.test(l) && !l.includes('TODO(pack)'));
+    if (items.length) return items.join('\n');
+  }
+  return undefined;
+}
+
 /**
  * The pull request template as the body should show it: the checklist of the contributor's own type only, and no
  * `<id>` or `{name}` placeholders where the pack is known (the proof numbers come from the committed report).
@@ -476,6 +490,8 @@ function fillTemplate(
     out = out.replaceAll('<id>', id);
     const numbers = proofNumbers(root, id);
     if (numbers) out = out.replace('<the MATCH line of your run>', numbers);
+    const notCovered = notCoveredOf(root, id);
+    if (notCovered) out = out.replace(NOT_COVERED_LINE, `${NOT_COVERED_LINE}\n\n${notCovered}`);
   }
   return out;
 }
