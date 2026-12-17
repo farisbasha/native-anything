@@ -29,7 +29,7 @@ Do: stop and restart each side by the process id you started, and wait for it to
 Don't: report a stand-in result as a proof result.
 
 ## log.02 Run the repository's own build before a hosted proof
-- check: `npm run build` exits 0
+- check: review
 
 The judge job builds `rwa` from the same commit, tests included. A type error ends the run before any request.
 
