@@ -83,6 +83,16 @@ Hosted runs are named by their id.
     `CommonMiddleware` answers 301 with a relative `Location`. `redirect_slashes` is off and the 404 handler appends the
     slash when the slashed path resolves. Rule `drf.07`. After this, the dev comparison was 0 of 242.
 
+19. **A/A noise from a seeded generator.** The full A/A run (local, 242 requests, 656 probes, matrix, one noise run)
+    passed 1021 of 1021, with a noise floor of 14 of 898 requests, all tag colours: the generator is seeded once per
+    process and the noise pass continued the sequence. The rig restarts a side whenever a new pass of it begins
+    (PREREG amendment). Not a rule: setup.
+20. **First hosted run cancelled at the job's 45 minute limit** (run 50126061060): 13 to 15 minutes a pass in the
+    isolated write trials. The corpus was reordered so each write endpoint's first request comes early (PREREG
+    amendment); a pass now replays 8,220 requests instead of 22,416. The dev comparison stayed 0 of 243. Not a rule:
+    corpus. Advice for the next proof of a pair: count the replayed requests (sum of the first-request positions of
+    the write endpoints, times the roles plus one) before the first hosted run.
+
 ## Turned into rules
 
 - `lists.01`: from entry 3
@@ -102,4 +112,5 @@ Hosted runs are named by their id.
 
 ## Not turned into rules
 
-- Entries 1 and 2 (tooling and setup), entries 4 and 14 (corpus and my own slips).
+- Entries 1 and 2 (tooling and setup), entries 4 and 14 (corpus and my own slips), entries 19 and 20 (setup and
+  corpus).
