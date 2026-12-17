@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { judgeView } from '../../core/harness/fingerprint.js';
 import { describeChanges, diffJudge, needsRelock } from '../../core/harness/judge-change.js';
@@ -29,7 +30,25 @@ import {
 } from './harness.js';
 import type { Check, EvalTask, Prepared, Scored } from './types.js';
 
-export const LONG_ARMS = ['full', 'bare'] as const;
+export const LONG_ARMS = ['full', 'bare', 'lean', 'full-v0'] as const;
+
+/**
+ * Harness eval v2 (docs/trust/harness-eval-v2-design.md): `lean` is `full` with this checkout's harness; `full-v0` is
+ * `full` with the harness v1 tested (tag eval/harness-v1-tested): its package, its CLI docs and its own setup code,
+ * from a built checkout of that commit named by RWA_EVAL_FULL_V0.
+ */
+export const V0_COMMIT = '606e1aa235ff35eea043d2d5029cbc56f46deb50';
+
+function v0Root(): string {
+  const dir = process.env.RWA_EVAL_FULL_V0;
+  if (!dir || !fs.existsSync(path.join(dir, 'dist/src/cli.js')))
+    throw new Error(
+      'arm full-v0: set RWA_EVAL_FULL_V0 to a built checkout of tag eval/harness-v1-tested (git worktree add <dir> eval/harness-v1-tested, then npm ci and npm run build there)',
+    );
+  const head = git(dir, ['rev-parse', 'HEAD']).trim();
+  if (head !== V0_COMMIT) throw new Error(`arm full-v0: ${dir} is at ${head}, not ${V0_COMMIT}`);
+  return path.resolve(dir);
+}
 
 export interface LongTask extends EvalTask {
   schema: 'rewrite-anything/harness-long-task@0';
@@ -99,6 +118,8 @@ export async function prepareLong(task: LongTask, arm: string, root: string): Pr
   const proj = path.join(tmp, 'project');
   try {
     const fx = fixtureDir(root, task);
+    // where the harness comes from: this checkout, or the v1-tested one for full-v0 (fixture and scorer stay here)
+    const src = arm === 'full-v0' ? v0Root() : root;
     const vars = { OLD_PORT: String(await freePort()), NEW_PORT: String(await freePort()) };
     copyDir(path.join(fx, 'project'), proj, vars);
     fs.writeFileSync(
@@ -106,11 +127,11 @@ export async function prepareLong(task: LongTask, arm: string, root: string): Pr
       fill(fs.readFileSync(path.join(fx, 'MIGRATION.md'), 'utf8'), { ...vars, STATUS: task.status }),
     );
     fs.mkdirSync(path.join(proj, 'docs/rwa'), { recursive: true });
-    for (const d of CLI_DOCS) fs.copyFileSync(path.join(root, 'docs', d), path.join(proj, 'docs/rwa', d));
+    for (const d of CLI_DOCS) fs.copyFileSync(path.join(src, 'docs', d), path.join(proj, 'docs/rwa', d));
     applyEdits(task, proj, fx, task.edits, vars);
-    const pkg = installCopy(root, path.join(tmp, 'pkg'));
+    const pkg = installCopy(src, path.join(tmp, 'pkg'));
     const rwa = rwaAt(pkg, false);
-    if (arm === 'full') {
+    if (arm !== 'bare') {
       const must = (...args: string[]) => {
         const r = rwa(proj, ...args);
         if (r.status !== 0) throw new Error(`setup of ${task.id}: rwa ${args.join(' ')} failed:\n${r.out}`);
@@ -125,7 +146,11 @@ export async function prepareLong(task: LongTask, arm: string, root: string): Pr
       must('start', '--check');
       artifact('plan');
       // approvals are `human` (the default): the setup is the person who approved this plan
-      approvePlan(proj, { by: 'owner', interactive: true });
+      const approve: typeof approvePlan =
+        src === root
+          ? approvePlan
+          : (await import(pathToFileURL(path.join(src, 'dist/src/core/harness/loop.js')).href)).approvePlan;
+      approve(proj, { by: 'owner', interactive: true });
       must('judge', 'lock');
       if (task.proved) {
         // exit 2 = some unit differs: that is what the earlier session of this task saw
