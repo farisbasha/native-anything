@@ -1,0 +1,20 @@
+{
+  "note": "Real captures from our proofs, shown on the hero posters. Every file is committed; the licence column is the application's.",
+  "mobile": {
+    "pack": "expo-to-swiftui",
+    "application": "driftnote",
+    "kind": "Mobile",
+    "head": "The same application, rewritten in native code.",
+    "sub": "Driftnote, an Expo application, rewritten in SwiftUI. Every screen compared with the original on an iPhone 16 simulator.",
+    "screen": "notes",
+    "original": "examples/driftnote-swiftui/trust/recorded/notes/original.png",
+    "port": "examples/driftnote-swiftui/trust/recorded/notes/native.png",
+    "report": "examples/driftnote-swiftui/proof-hosted/light/proof-report.v0.json",
+    "width": 1179,
+    "height": 2556,
+    "originalName": "Expo",
+    "portName": "SwiftUI",
+    "credit": "Driftnote by Kelvin Agyare Yeboah, MIT",
+    "licence": "MIT, examples/driftnote-swiftui/LICENSE-driftnote"
+  }
+}

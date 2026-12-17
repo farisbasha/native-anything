@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-// Regenerates (or with --check, verifies) the committed match badges in docs/badges from the committed reports,
-// and the README's "verified packs" badge from the proof ledger snapshot (brand/posters/facts.json, which check-proofs.mjs compares with
-// the ledger).
+// Regenerates (or with --check, verifies) the committed match badges in docs/badges from the committed reports.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -37,18 +35,6 @@ for (const [report, name, label] of BADGES) {
       }
     }
 }
-{
-  const { renderBadgeSvg } = await import(path.join(root, 'dist/src/core/ci/badge.js'));
-  const { packs } = JSON.parse(fs.readFileSync(path.join(root, 'brand/posters/facts.json'), 'utf8'));
-  const n = Object.values(packs).filter((p) => p.verdict).length;
-  const svg = renderBadgeSvg({ label: 'verified packs', message: String(n), color: '#1D44D8' });
-  const f = path.join(root, 'docs/badges/verified-packs.svg');
-  if (!check) fs.writeFileSync(f, svg);
-  else if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== svg) {
-    console.error('stale badge: docs/badges/verified-packs.svg (run: node scripts/badges.mjs)');
-    stale++;
-  }
-}
 if (check) fs.rmSync(out, { recursive: true, force: true });
 if (stale) process.exit(1);
-console.log(check ? 'badges are up to date' : `wrote ${BADGES.length + 1} badges to docs/badges`);
+console.log(check ? 'badges are up to date' : `wrote ${BADGES.length} badges to docs/badges`);
