@@ -11,6 +11,7 @@ import { type Emp, request } from './api';
 import { Pagination } from './Pagination';
 
 const PAGE_SIZE = 10;
+const inlineHandler = (code: string) => (el: HTMLElement | null) => el?.setAttribute('onclick', code);
 const byId = (a: Emp, b: Emp) => Number(a.id) - Number(b.id);
 const NO_RECORDS_STYLE: CSSProperties = { position: 'relative', top: '-670px', marginLeft: '43%' };
 
@@ -70,6 +71,19 @@ export function EmpAdmin() {
     });
     setListed(true);
   };
+
+  // The original's page calls its functions from inline handlers (`onclick="empList()"`), and the pre-registered flow finds the
+  // link by that attribute. React does not render string `on*` props, so the port keeps that contract itself: the function on
+  // `window`, the attribute set on the element after mount (dom.21). Only the inline handler calls it, so a click runs it once.
+  const latest = useRef({ empList });
+  latest.current = { empList };
+  useEffect(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.empList = () => latest.current.empList();
+    return () => {
+      delete w.empList;
+    };
+  }, []);
 
   const searchEmp = () => {
     const name = searchRef.current?.value ?? '';
@@ -296,7 +310,7 @@ export function EmpAdmin() {
                 </li>
                 {"          \n\t\t\t        "}
                 <li>
-                  <a onClick={empList}>
+                  <a ref={inlineHandler('empList()')}>
                     {"All Employees"}
                     <span className="pull-right hidden-xs showopacity glyphicon glyphicon-th-list">
                     </span>
