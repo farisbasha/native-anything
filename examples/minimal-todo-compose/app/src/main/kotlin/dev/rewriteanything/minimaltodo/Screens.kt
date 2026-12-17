@@ -347,7 +347,7 @@ fun EditScreen(app: AppState, s: EditState) {
                 val w = (androidx.compose.ui.platform.LocalView.current.parent as androidx.compose.ui.window.DialogWindowProvider).window
                 // the platform theme's backgroundDimAmount (0.6), as the original's dialog window uses
                 LaunchedEffect(Unit) { w.setDimAmount(0.6f); w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND) }
-                DatePicker(s, p)
+                ViewTouchTargets { DatePicker(s, p) }
             }
         }
     }

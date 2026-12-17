@@ -38,14 +38,7 @@ class MainActivity : ComponentActivity() {
             override fun hide() { imm.hideSoftInputFromWindow(window.decorView.windowToken, 0) }
         }
         setContent {
-          // a View's touch target and accessibility frame are its own bounds; Compose would widen clickables to 48 dp
-          val vc = androidx.compose.ui.platform.LocalViewConfiguration.current
-          val noMin = remember(vc) {
-              object : androidx.compose.ui.platform.ViewConfiguration by vc {
-                  override val minimumTouchTargetSize get() = androidx.compose.ui.unit.DpSize.Zero
-              }
-          }
-          androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides noMin) {
+          ViewTouchTargets {
             val app = remember { AppState(store, start, menu = path == "menu", picker = path == "date", ime = ime) }
             // each original Activity sets no windowSoftInputMode; the system resizes the form's window (its EditTexts) and pans the
             // others. One activity here, so the mode follows the screen.
@@ -67,4 +60,17 @@ class MainActivity : ComponentActivity() {
           }
         }
     }
+}
+
+/** A View's touch target and accessibility frame are its own bounds; Compose would widen clickables to 48 dp. Every window's
+ *  ComposeView provides its own ViewConfiguration, so a Dialog needs this again inside it. */
+@androidx.compose.runtime.Composable
+fun ViewTouchTargets(content: @androidx.compose.runtime.Composable () -> Unit) {
+    val vc = androidx.compose.ui.platform.LocalViewConfiguration.current
+    val noMin = androidx.compose.runtime.remember(vc) {
+        object : androidx.compose.ui.platform.ViewConfiguration by vc {
+            override val minimumTouchTargetSize get() = androidx.compose.ui.unit.DpSize.Zero
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides noMin, content = content)
 }

@@ -291,3 +291,8 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
 - H26 switch (dark add 180 px², edit 156 px² clusters): row scans at y 381 showed the original thumb 9 px further right and its track
   ending 12 px earlier. `SwitchCompat.onLayout` (23.1.0) shifts the switch box by the thumb's optical insets beyond the track padding
   (switchRight = width - paddingRight - insetRight; switchLeft = switchRight - switchWidth + insetLeft + insetRight). Ported; rule widgets.14.
+- Iteration 6 (light 50062509160, dark 50062544023; screens only, the flows input was a directory and the step read nothing):
+  14/16 screens. Date pixels now pass (99.68 / 99.6, cluster 27) after H25; its frames failed: every day cell 48 dp, centred on the
+  36.2 x 32.4 dp cell. H27: a Dialog's ComposeView provides its own ViewConfiguration, so the zero minimum touch target set on the
+  activity did not reach the picker; `ViewTouchTargets` now wraps the dialog content too.
+- H26 result: add and edit switch clusters 27 / 118 / 60 px² (were 156-180).
