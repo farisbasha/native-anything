@@ -82,7 +82,8 @@
       "file": "http.ts",
       "old": "|| !isJsonType(mt)) throw new HttpFail(415, undefined, { accept: 'application/json, application/*+json' });",
       "new": "|| !isJsonType(mt)) throw new HttpFail(415);",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "comparator-gap: flow/51 (a text/plain body) does reach the 415 answer, but only content-type, www-authenticate, allow and location are compared by default and the exchange records no other header (headers {} on both sides in the kept exchanges), so the missing `accept` header on the 415 is not looked at."
     },
     {
       "id": "unfavorite-noop",
@@ -90,7 +91,8 @@
       "file": "controllers.ts",
       "old": "    this.cmd.removeFavorite(art.id, me(req).id);\n",
       "new": "    // favorite kept\n",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: flow/25 (DELETE favorite) reaches the changed line, but by then the article already shows favorited false and favoritesCount 0 on both sides (the title rename of flow/24b leaves the article without bob's favorite in the original and in the port), so a DELETE that removes nothing answers the same as one that removes the row."
     },
     {
       "id": "login-email-case-insensitive",
@@ -98,7 +100,8 @@
       "file": "security.ts",
       "old": "where ${column} = ?`",
       "new": "where ${column} = ? collate nocase`",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every email the corpus registers or logs in with is already lower case (ann_r1@flow.test and the others of the flow, auth_r1@test.com in the Bruno collection), so a case-insensitive lookup finds the same user as an exact one."
     },
     {
       "id": "password-stored-plain",
