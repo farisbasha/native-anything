@@ -33,7 +33,13 @@ on macOS). The whole port was committed before its first comparison (b10af12e). 
 
 ## Hosted previews (pull request, not the ledger)
 
-None yet.
+GitHub-hosted ubuntu, judge and port at the pull request. A preview never writes the ledger.
+
+| Run | Port | Result |
+|---|---|---|
+| 50065494252 | as merged in #427 (the fourth local run's port) | **24 of 24**, noise floor 0 px |
+
+The ledger entry is the run on `main` after the merge (`rwa ledger show jquery-to-react`).
 
 ## Planted defects
 
