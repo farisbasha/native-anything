@@ -8,7 +8,8 @@ evidence: https://github.com/an-apluss/job-listing/blob/fc2b91ef239bc589ccde86f3
 
 jQuery keeps the application's state in the DOM: an input's value, a row's cells, a `hidden` attribute. A component must hold that
 state itself and render the same DOM. Written before the port of the first sample from the jQuery API documentation and the pinned
-sample (an-apluss/job-listing); a row marked *docs only* is not used by the sample.
+sample (an-apluss/job-listing); a row marked *docs only* is used by neither sample. dom.21 to dom.23 come from the second sample
+(asrinivas61/EmpAdmin_JqueryAjax, [empScript.js](https://github.com/asrinivas61/EmpAdmin_JqueryAjax/blob/7c35f41d4bfc99274030a780ccf0dad2e982bc0b/EmpAdmin_jQueryAjax/js/empScript.js)).
 
 | id | jQuery | React | Why |
 |---|---|---|---|
@@ -32,3 +33,6 @@ sample (an-apluss/job-listing); a row marked *docs only* is not used by the samp
 | dom.18 | A page whose markup sits directly in `<body>` | Render the page into `document.body` | A wrapper element (`<div id="root">`) adds a box the original does not have. |
 | dom.19 | API text put into an HTML string (`<h4>${job.title}</h4>`) | Render it as text and record the difference | The original turns markup in the data into elements; the port escapes it. Not visible with plain data; a security fix, written down as a known difference. |
 | dom.20 | A page that is static HTML in the original (a form with no data) | Render its first frame into the HTML at build time (`renderToString`) and hydrate it | Measured: on Chrome for Linux at a phone's scale, the same DOM inserted by a script after load draws text a sub-pixel off (1 to 44 px of button label), while the same DOM parsed with the page matches the original at 0 px. |
+| dom.21 | Inline handlers in the markup (`<a onclick="empList()">`) that other code, a test or a flow selects by (`a[onclick='empList()']`) | Keep the function on `window` and set the attribute after mount (`ref={(el) => el?.setAttribute('onclick', 'empList()')}`); let only that handler call it | React does not render string `on*` props, so the element the selector names is gone: the second sample's pre-registered flow could not click it (7 of 12 states not captured on the first run). A React `onClick` as well would run the function twice. |
+| dom.22 | A prerendered page hydrated on `document.body` (dom.18, dom.20) | Make the body exactly the render: replace the template's body content (fail the build if it held more than whitespace) and write nothing after `</body></html>` | The parser moves whitespace after `</body>` and `</html>` into the body's last text node; React then reports a text mismatch (error #418) on every state and rebuilds the page. Measured on the second sample: 24 of 24 console failures, then 0. |
+| dom.23 | A Mustache or string template written with `.html()` (`<tr class="{{id}}">`, an unclosed `<h3>`) | JSX that renders the DOM the template produces, including what the parser makes of its mistakes | The second sample's "No records" template ends with `<h3>` instead of `</h3>`: the page shows a second, empty heading with the same style. Read the DOM, not the template (as dom.16). |
