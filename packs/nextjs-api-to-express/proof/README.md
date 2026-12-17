@@ -7,8 +7,7 @@ One sample, one run, on 16 Dec 2026 on a Linux box (Docker, PostgreSQL 17):
 - Port: [examples/api-nextjs-api-to-express](../../../examples/api-nextjs-api-to-express) (Express 4.21, Node 22).
 - Report: [proof-report.v0.json](proof-report.v0.json) (schema v0, boundary `api`; check it with
   `rwa report validate`), [findings.json](findings.json), [board](report.html).
-- Result: 171 of 171 items pass, no findings, noise floor 0 of 154 requests differ. 48 hand-written requests, 106
-  generated probes, 7 database tables, 10 access-matrix endpoints.
+- Result: 186 of 186 items pass, no findings, noise floor 0 of 168 requests differ. 50 hand-written requests, 118 generated probes, 7 database tables, 11 access-matrix endpoints (hosted ledger run [49971955424](https://github.com/farisbasha/rewrite-anything/actions/runs/49971955424); the board below is from the earlier 171-item run).
 - Seeded defects (plant one defect in the port, run, see if it is caught): 10 of 12 planted defects caught (baseline with no defect: 0 findings); missed: slug-suffix (not expected); session-cookie-not-httponly (expected: cookie flags are not compared)
   See [examples/api-nextjs-api-to-express/results/mutants.json](../../../examples/api-nextjs-api-to-express/results/mutants.json).
 
