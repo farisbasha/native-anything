@@ -13,6 +13,8 @@ export interface UiNode {
   h: number;
   /** Index of the parent node in the parsed list, -1 for a root. */
   parent: number;
+  /** The node has input focus (`focused="true"`). */
+  focused?: boolean;
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -58,6 +60,7 @@ export function parseUiDump(xml: string): UiNode[] {
       w: r - l,
       h: bt - t,
       parent,
+      ...(attrs.focused === 'true' ? { focused: true } : {}),
     });
     if (!selfClosing) stack.push(nodes.length - 1);
   }
