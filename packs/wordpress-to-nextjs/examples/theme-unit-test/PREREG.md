@@ -63,7 +63,7 @@ licence that would allow committing it. The port reads the export as data; no Wo
 **Setup, the same on every build** (in `site.sh build`): fresh install with the site title "Theme Unit Test", the tagline "A WordPress
 site moved to Next.js", timezone UTC, date format `F j, Y`, 10 posts per page, permalinks `/%year%/%monthnum%/%day%/%postname%/`; the
 default content removed; the test data imported with its authors and media; the primary menu set to "All Pages" and the footer menu to
-"Social menu". Three changes made on purpose:
+"Social menu". Four changes made on purpose:
 
 1. **Comments are closed on every post** (existing comments stay visible). The move makes comments read-only; closing them on the
    original makes both sides show the same thing ("Comments are closed.") instead of a form only one side can accept.
@@ -71,6 +71,11 @@ default content removed; the test data imported with its authors and media; the 
    address neither side controls.
 3. **Dates the import stamps with the clock are frozen**: modification dates follow publication dates, menu items get a fixed date. Without
    this, two builds of the original differ and the feeds' `lastBuildDate` changes with every run.
+4. **One gallery no longer shuffles.** "Post Format: Gallery (Tiled)" uses `[gallery ... orderby="rand"]`, so WordPress lists its six
+   pictures in a new order on every request. Asked against itself (run 49992696788), the original differed on 8 of 1,272 addresses, all
+   this post: its page and the 7 feeds that carry it (the noise floor marked all 8). No port can match a shuffle and the rules allow no
+   waiver, so `orderby="rand"` is removed from that post; the pictures keep the order the shortcode lists. The build fails if any shuffled
+   gallery is left.
 
 The footer widget area is empty (`wp widget list sidebar-1` lists nothing after the theme switch). The one scheduled post (2030-01-01) is
 not published, so this proof is valid until that date. WordPress is not allowed to make outside requests when it serves pages
@@ -131,7 +136,7 @@ one plain `GET` per address, redirects not followed, the original as the referen
    site is random, and a date in a feed is exactly what the proof must see. Probes and the access matrix are off: every address is a
    public `GET`.
 
-The original against itself with this config (`rwa prove api`, both sides pointed at build `b4`): API_SELF_LINE
+The original against itself with this config (`rwa prove api`, both sides pointed at build `b4`): API_SELF_PENDING
 
 The two sides answer at the same address: the port is built with the original's address (`http://127.0.0.1:18110`) as its site address,
 as a real move keeps the domain. In the API proof both run at once, so the port listens on 18111; in the web proof each side is captured
