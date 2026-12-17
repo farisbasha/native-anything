@@ -116,7 +116,7 @@ fun OverflowMenu(dark: Boolean) {
     Column(Modifier.at(211.4.dp, 3.8.dp).size(196.2.dp, 96.dp).shadow(8.dp, RoundedCornerShape(2.dp)).background(bg, RoundedCornerShape(2.dp))) {
         for (t in if (Defect.on("d5-menu-order")) listOf("About", "Settings") else listOf("Settings", "About")) {
             Box(Modifier.fillMaxWidth().height(48.dp)) {
-                ViewText(t, 16f, fg, Modifier.at(16.dp, 12.77.dp))
+                ViewText(t, 16f, fg, Modifier.at(16.dp, 12.77.dp).width(164.2.dp))
             }
         }
     }

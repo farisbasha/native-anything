@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -44,15 +45,24 @@ fun DatePicker(millis: Long, dark: Boolean) {
                 hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false)
         }
         Box(Modifier.at(0.dp, 30.1.dp).size(270.1.dp, 190.dp).background(accent)) {
-            Box(Modifier.at(0.dp, 11.1.dp).size(270.1.dp, 132.6.dp).semantics { contentDescription = SimpleDateFormat("MMMM d", Locale.getDefault()).format(d) })
             // phone sizes come from the library's values-w270dp-h560dp: month 30 dp, day 100 dp, year 30 dp
             ViewText(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 30f, Color.White, Modifier.at(0.dp, 11.1.dp).size(270.1.dp, 35.dp),
-                hGravity = HGravity.Center, vGravity = VGravity.Bottom, includePad = false)
+                hGravity = HGravity.Center, vGravity = VGravity.Bottom, includePad = false, semanticsLabel = null)
             ViewText(SimpleDateFormat("d", Locale.getDefault()).format(d), 100f, Color.White, Modifier.at(0.dp, 36.2.dp).size(270.1.dp, 107.4.dp),
-                hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false)
+                hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false, semanticsLabel = null)
             ViewText(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 30f, Color(0x76FFFFFF), Modifier.at(0.dp, 143.6.dp).size(270.1.dp, 35.dp),
-                hGravity = HGravity.Center, vGravity = VGravity.Top, includePad = false)
+                hGravity = HGravity.Center, vGravity = VGravity.Top, includePad = false, semanticsLabel = null)
         }
+        // The original's header views overlap (day TextView with -10 dp margins inside the "March 14" container). Compose reports only
+        // the uncovered part of overlapping semantics siblings, so these nodes are real Views, which the accessibility tree keeps whole.
+        HeaderNodes(
+            listOf(
+                Triple(SimpleDateFormat("MMMM d", Locale.getDefault()).format(d), 41.2f, 132.6f),
+                Triple(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 41.2f, 35f),
+                Triple(SimpleDateFormat("d", Locale.getDefault()).format(d), 66.3f, 107.4f),
+                Triple(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 173.7f, 35f),
+            ),
+        )
         MonthGrid(d, dark, accent, medium, Modifier.at(8.dp, 220.1.dp).size(254.dp, 252.dp))
         Box(Modifier.at(0.dp, 220.1.dp).size(270.1.dp, 252.2.dp).semantics { contentDescription = "Month grid of days: " + SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).format(d) })
         // one accessibility node per day, as MonthView's ExploreByTouchHelper reports them ("01 March 2030", "14 March 2030 selected")
@@ -69,9 +79,9 @@ fun DatePicker(millis: Long, dark: Boolean) {
             }
         }
         ViewText("CANCEL", 14f, accent, Modifier.at(112.7.dp, 472.4.dp).size(69.3.dp, 48.dp), typeface = medium,
-            hGravity = HGravity.Center, vGravity = VGravity.Center, pad = listOf(0.dp, 29.dp, 0.dp, 0.dp))
+            hGravity = HGravity.Center, vGravity = VGravity.Center)
         ViewText("OK", 14f, accent, Modifier.at(190.1.dp, 472.4.dp).size(64.dp, 48.dp), typeface = medium,
-            hGravity = HGravity.Center, vGravity = VGravity.Center, pad = listOf(0.dp, 29.dp, 0.dp, 0.dp))
+            hGravity = HGravity.Center, vGravity = VGravity.Center)
     }
 }
 
@@ -121,5 +131,28 @@ private fun MonthGrid(date: Date, dark: Boolean, accent: Color, medium: Typeface
                 if (j == 7) { j = 0; y += rowH }
             }
         },
+    )
+}
+
+/** Accessibility-only Views at the original's frames (y and height in dp inside the dialog), full width of the dialog. */
+@Composable
+private fun HeaderNodes(nodes: List<Triple<String, Float, Float>>) {
+    val density = LocalDensity.current.density
+    AndroidView(
+        factory = { ctx ->
+            android.widget.FrameLayout(ctx).apply {
+                for ((label, y, h) in nodes) {
+                    addView(
+                        android.view.View(ctx).apply {
+                            contentDescription = label
+                            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                        },
+                        android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, (h * density + 0.5f).toInt())
+                            .apply { topMargin = (y * density + 0.5f).toInt() },
+                    )
+                }
+            }
+        },
+        modifier = Modifier.size(270.1.dp, 250.dp),
     )
 }

@@ -87,3 +87,15 @@ cause was not found, and nothing was tuned to hide it.
 13. **The switch thumb is tinted with MULTIPLY** (its bitmap holds a shadow); SRC_IN turned the shadow into a glow. The off track is
     `colorForeground` at 30 %, not white.
 14. **MaterialSpinner** draws its line over the whole weighted width and an arrow; the text node is narrower. The first draft had neither.
+
+### Iteration 4 (light run 49992705054 / dark 49992730017: 6 of 8 pass light, 7 of 8 dark)
+
+The whole-pixel size rule (10) moved list, add, edit, settings, about and reminder to 99.1 to 100 % ink. Left:
+
+15. **Compose clips overlapping semantics siblings.** The accessibility tree of a Compose screen reports only the part of a node that
+    later siblings do not cover, and drops a node that is fully covered. The picker header's views overlap in the original (the day
+    TextView has -10 dp margins inside its "March 14" container), so "March 14" was missing and "MAR" was 9.9 dp short. Where the
+    original's accessible views overlap, expose those nodes as plain `View`s in an `AndroidView` at the original's frames.
+16. **The picker buttons' +14.5 dp of iteration 2 was the gravity bug (6) seen from the other side**: with gravity fixed, the labels are
+    centred in their frames like the original's. Removed.
+17. **Popup menu items are as wide as the popup** (164.2 dp text frames): the port's text-wide frames made `menu` "close" at 100 % ink.
