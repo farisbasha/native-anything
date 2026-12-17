@@ -45,7 +45,9 @@ running() { [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = tru
 wait_ready() {
   local side=$1 i
   for i in $(seq 1 240); do
-    if curl -s -m 2 -o /dev/null "http://127.0.0.1:$(proxy_port "$side")/api/"; then return 0; fi
+    # the side itself first (the proxy answers as soon as it runs), then through the proxy
+    if curl -s -m 2 -o /dev/null "http://127.0.0.1:$(app_port "$side")/api/" \
+      && curl -s -m 2 -o /dev/null "http://127.0.0.1:$(proxy_port "$side")/api/"; then return 0; fi
     sleep 0.5
   done
   echo "$side NOT ready" >&2

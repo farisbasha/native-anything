@@ -9,6 +9,7 @@ usage: hostproxy.py <listen-port> <backend-port> [host]     (standard library on
 
 import http.client
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LISTEN, BACKEND = int(sys.argv[1]), int(sys.argv[2])
@@ -24,18 +25,30 @@ class Proxy(BaseHTTPRequestHandler):
         body = self.rfile.read(length) if length else None
         headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() != "host"}
         headers["Host"] = HOST
-        conn = http.client.HTTPConnection("127.0.0.1", BACKEND, timeout=60)
-        try:
-            conn.request(self.command, self.path, body=body, headers=headers)
-            res = conn.getresponse()
-            data = res.read()
-        except OSError:
-            self.send_response(502)
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            return
-        finally:
-            conn.close()
+        # A side that is (re)starting refuses connections for a moment: wait for it (up to 90 s) instead of
+        # answering 502, so "any answer means ready" stays true for the judge.
+        deadline = time.monotonic() + 90
+        while True:
+            conn = http.client.HTTPConnection("127.0.0.1", BACKEND, timeout=60)
+            try:
+                conn.request(self.command, self.path, body=body, headers=headers)
+                res = conn.getresponse()
+                data = res.read()
+                break
+            except ConnectionRefusedError:
+                if time.monotonic() > deadline:
+                    self.send_response(502)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                time.sleep(0.2)
+            except OSError:
+                self.send_response(502)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            finally:
+                conn.close()
         self.send_response_only(res.status, res.reason)
         for k, v in res.getheaders():
             if k.lower() in HOP or k.lower() == "content-length":
