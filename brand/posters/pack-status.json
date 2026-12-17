@@ -23,6 +23,7 @@
     "react-vite-to-nextjs",
     "spring-to-axum",
     "spring-to-go",
-    "spring-to-nestjs"
+    "spring-to-nestjs",
+    "vue-to-react"
   ]
 }
