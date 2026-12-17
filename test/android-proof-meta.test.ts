@@ -10,15 +10,15 @@ const repo = path.resolve(import.meta.dirname, '../..');
 const script = path.join(repo, 'scripts/android-proof-meta.mjs');
 const fixture = (n: string) => fs.readFileSync(path.join(repo, 'test/fixtures/android', n), 'utf8');
 
+// The port's Gradle files as a Compose port declares them (inline: the test must not depend on an example being present).
+const portApp = 'dependencies {\n    val bom = platform("androidx.compose:compose-bom:2024.12.01")\n}\n';
+const portRoot = 'plugins {\n    id("org.jetbrains.kotlin.android") version "2.1.20" apply false\n}\n';
+
 interface Entry {
   id: string;
   version: string;
 }
 type Stack = (o: object) => Entry[];
-
-// the port's Gradle files as a Compose port declares them (inline: the test must not depend on an example being present)
-const portApp = 'dependencies {\n    val bom = platform("androidx.compose:compose-bom:2024.12.01")\n}\n';
-const portRoot = 'plugins {\n    id("org.jetbrains.kotlin.android") version "2.1.20" apply false\n}\n';
 
 const env = {
   API_LEVEL: '34',
@@ -42,8 +42,6 @@ describe('android proof ledger metadata: the stack that was really measured', as
       originalGradle: fixture('minimal-todo-app.build.gradle'),
       portAppGradle: portApp,
       portRootGradle: portRoot,
-        'utf8',
-      ),
       env,
     });
     assert.ok(!ids(s).includes('expo') && !ids(s).includes('react-native'), JSON.stringify(s));
@@ -87,7 +85,7 @@ describe('android proof ledger metadata: the stack that was really measured', as
     assert.ok(!ids(expo).includes('flutter'));
   });
 
-  it('the CLI writes proof-meta.json the publish workflow reads', () => {
+  it('the CLI writes the proof-meta.json the publish workflow reads', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-meta-'));
     const g = path.join(dir, 'b.gradle');
     fs.writeFileSync(g, fixture('minimal-todo-app.build.gradle'));
