@@ -54,6 +54,6 @@ Ids are short; the full id is `android-views-to-compose/<id>`. Cite them in your
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
 | [mappings/layout.md](mappings/layout.md) | port, fix | layout | `layout.*` (8) |
-| [mappings/screens-and-state.md](mappings/screens-and-state.md) | inventory, port | navigation, state, storage | `screens.*` (7) |
+| [mappings/screens-and-state.md](mappings/screens-and-state.md) | plan, scaffold, port | navigation, state, storage | `screens.*` (7) |
 | [mappings/text.md](mappings/text.md) | port, fix | text | `text.*` (10) |
 | [mappings/widgets.md](mappings/widgets.md) | port, fix | widgets, lists, forms, dialogs | `widgets.*` (10) |

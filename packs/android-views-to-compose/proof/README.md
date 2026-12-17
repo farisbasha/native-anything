@@ -1,7 +1,6 @@
 # Proof
 
-TODO(pack): link the proof report that backs this pack (schema v0, check it with
-`rwa report validate <file>`) and say where and when it was produced.
+Not final yet: the numbers of the hosted runs on `main` go here, with the planted-defect table. Until then see
+[`examples/minimal-todo-compose/PORT-LOG.md`](../../../examples/minimal-todo-compose/PORT-LOG.md) for every run of the port so far.
 
-Status: experimental until the report is reproduced in this project's CI. See
-[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md) for what each status needs.
+Status: experimental. It reaches `verified` only through a run of this project's own workflow on `main` recorded in the proof ledger.

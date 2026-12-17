@@ -1,5 +1,5 @@
 ---
-when: phase=inventory|port, mode=app, area=navigation|state|storage
+when: phase=plan|scaffold|port, mode=app, area=navigation|state|storage
 level: must
 check: rwa prove
 evidence: examples/minimal-todo-compose/PREREG.md
