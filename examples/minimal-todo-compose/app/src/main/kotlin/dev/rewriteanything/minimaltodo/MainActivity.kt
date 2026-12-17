@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
             when (path) {
                 "add" -> EditScreen(ToDo(""), dark, isNew = true, pickerOpen = false)
                 "edit", "date" -> EditScreen(items.first { it.id == id }, dark, isNew = false, pickerOpen = path == "date")
+                "calib" -> CalibScreen()
                 "settings" -> SettingsScreen(dark)
                 "about" -> AboutScreen(dark)
                 "reminder" -> ReminderScreen(items.first { it.id == id }, dark)
