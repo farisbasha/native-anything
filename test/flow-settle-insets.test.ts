@@ -31,7 +31,10 @@ describe('flow settle: system-bar insets', () => {
 
   it("reads the content root's top from a uiautomator dump", () => {
     assert.equal(contentTop(parseUiDump(dump(63))), 63);
-    assert.equal(contentTop(parseUiDump('<hierarchy><node class="x" bounds="[0,0][1,1]"/></hierarchy>')), null);
+    assert.equal(
+      contentTop(parseUiDump('<hierarchy><node class="x" bounds="[0,0][1,1]"/></hierarchy>')),
+      null,
+    );
   });
 
   it('settles at once when the content already starts below the status bar', async () => {
@@ -67,13 +70,21 @@ describe('flow settle: system-bar insets', () => {
 
   it('has nothing to wait for without a status bar or a content root', async () => {
     const c = clock();
-    assert.equal((await waitForInsets({ statusBar: async () => null, contentTop: async () => 0 }, c)).settled, true);
-    assert.equal((await waitForInsets({ statusBar: async () => 63, contentTop: async () => null }, c)).settled, true);
+    assert.equal(
+      (await waitForInsets({ statusBar: async () => null, contentTop: async () => 0 }, c)).settled,
+      true,
+    );
+    assert.equal(
+      (await waitForInsets({ statusBar: async () => 63, contentTop: async () => null }, c)).settled,
+      true,
+    );
   });
 
   it('takes the condition from the Maestro tags of the flow header, and only from known tags', () => {
     const body = '---\n- launchApp\n- takeScreenshot: 01-a\n';
-    assert.deepEqual(parseFlow(`appId: a\ntags:\n  - rwa-settle-insets\n  - smoke\n${body}`).settle, ['insets']);
+    assert.deepEqual(parseFlow(`appId: a\ntags:\n  - rwa-settle-insets\n  - smoke\n${body}`).settle, [
+      'insets',
+    ]);
     assert.deepEqual(parseFlow(`appId: a\ntags: [smoke]\n${body}`).settle, []);
     assert.deepEqual(parseFlow(`appId: a\n${body}`).settle, []);
   });

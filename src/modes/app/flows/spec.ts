@@ -86,7 +86,9 @@ export function parseFlow(text: string, file = 'flow.yaml'): FlowSpec {
     throw new Error(
       `${file}: add at least one checkpoint (\`- takeScreenshot: <name>\`) so there is something to compare`,
     );
-  const tags = Array.isArray(header.tags) ? header.tags.filter((t): t is string => typeof t === 'string') : [];
+  const tags = Array.isArray(header.tags)
+    ? header.tags.filter((t): t is string => typeof t === 'string')
+    : [];
   const settle = [...new Set(tags.flatMap((t) => (SETTLE_TAGS[t] ? [SETTLE_TAGS[t]] : [])))];
   return {
     id,

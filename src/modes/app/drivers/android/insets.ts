@@ -50,7 +50,8 @@ export async function waitForInsets(
   const bar = await read.statusBar();
   let top = await read.contentTop();
   // no status bar shown, or no content root: there is nothing to wait for
-  if (bar === null || top === null) return { settled: true, statusBar: bar, contentTop: top, ms: now() - start };
+  if (bar === null || top === null)
+    return { settled: true, statusBar: bar, contentTop: top, ms: now() - start };
   while (top !== null && top < bar && now() - start < (o.timeoutMs ?? INSETS_TIMEOUT_MS)) {
     await wait(o.pollMs ?? INSETS_POLL_MS);
     top = await read.contentTop();
