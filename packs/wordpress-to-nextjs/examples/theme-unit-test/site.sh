@@ -114,9 +114,13 @@ case "${1:-}" in
     # match, so no port can. The shuffle is removed; the gallery keeps its pictures in the order the shortcode lists them.
     wp db query "UPDATE wp_posts SET post_content = REPLACE(post_content, ' orderby=\"rand\"', '') WHERE ID = 1031;" >/dev/null
     [ "$(wp db query "SELECT COUNT(*) FROM wp_posts WHERE post_content LIKE '%orderby=%rand%'" --skip-column-names)" = 0 ] || { echo "a shuffled gallery is left" >&2; exit 1; }
-    # Two categories are both called "Foo A" (foo-a, and foo-a-foo-parent under Foo Parent). WordPress lists a post's categories by
-    # name, so the two swap places between requests. The child gets its own name; no other name is shared.
-    wp term update category "$(wp term get category foo-a-foo-parent --by=slug --field=term_id)" --name="Foo A (child)" >/dev/null
+    # Terms of one taxonomy can share a name (two categories "Foo A", two tags "content περιεχόμενο"). WordPress lists a post's terms by
+    # name, so two such terms swap places between requests. Every term whose name an older term (lower id) of its taxonomy already
+    # has gets its slug added in brackets: "Foo A (foo-a-foo-parent)".
+    wp db query "UPDATE wp_terms t JOIN wp_term_taxonomy x ON x.term_id = t.term_id
+      JOIN (SELECT x2.taxonomy, BINARY t2.name AS n, MIN(t2.term_id) AS keep FROM wp_terms t2 JOIN wp_term_taxonomy x2 ON x2.term_id = t2.term_id
+            GROUP BY x2.taxonomy, BINARY t2.name HAVING COUNT(*) > 1) d ON d.taxonomy = x.taxonomy AND d.n = BINARY t.name
+      SET t.name = CONCAT(t.name, ' (', t.slug, ')') WHERE t.term_id <> d.keep;" >/dev/null
     shared=$(wp db query "SELECT x.taxonomy, t.name, GROUP_CONCAT(t.slug) FROM wp_terms t JOIN wp_term_taxonomy x USING (term_id)
       GROUP BY x.taxonomy, BINARY t.name HAVING COUNT(*) > 1" --skip-column-names)
     [ -z "$shared" ] || { echo "terms of one taxonomy share a name: $shared" >&2; exit 1; }
