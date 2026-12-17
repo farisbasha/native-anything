@@ -8,7 +8,7 @@ compare and what counts as a pass while you cannot yet know the result.
 - level: must
 - check: rwa pack done <id>
 
-Fill PREREG.md, then commit it on its own. Port files come in later commits. A pre-registration that is already on `main` counts too.
+Fill PREREG.md, then commit it on its own. Port files come in later commits. It may be its own pull request: `rwa pr ready` then asks only for the pre-registration.
 Do:    `git add packs/<id>/proof/PREREG.md` and commit it before the port.
 Don't: write it at the end to match what passed.
 Why:   criteria chosen after the result can be bent to fit it; `rwa pack done <id>` checks the order in git.

@@ -75,7 +75,7 @@ export function contribBody(root: string, t: ContribTypes): string {
         ...(ty.tools?.length ? [`Commands they teach: ${ty.tools.map(code).join(', ')}.`] : []),
         ...(ty.id === 'pack'
           ? [
-              'For a new pack `rwa pr ready` blocks until `rwa pack done <id>` is green: pre-registration committed before the',
+              'For a pack without a proof on main `rwa pr ready` blocks until `rwa pack done <id>` is green: pre-registration committed before the',
               'port, port log turned into rules, mappings with evidence, a local proof report, a planted-defect table, a',
               '"Not covered" list, no status claimed.',
             ]

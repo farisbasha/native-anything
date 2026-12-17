@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { packDone, packIsNew, sections, tableRows } from '../../src/core/packs/done.js';
+import { packDone, packIsUnproven, sections, tableRows } from '../../src/core/packs/done.js';
 
 // `rwa pack done`: the definition of done of a new pack, checked on a copy of a real pack in a throw-away git repository.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -119,7 +119,7 @@ function setup(order: 'prereg-first' | 'port-first', prereg = PREREG): string {
 test('a complete new pack is done; the lines name what they counted', (t) => {
   const dir = setup('prereg-first');
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const lines = packDone(dir, ID, { base: 'base' });
+  const lines = packDone(dir, ID, { base: 'base' }).lines;
   assert.ok(
     lines.every((l) => l.ok),
     lines
@@ -129,15 +129,16 @@ test('a complete new pack is done; the lines name what they counted', (t) => {
   );
   assert.ok(lines.some((l) => /2 of 3 planted defects caught/.test(l.label)));
   assert.ok(lines.some((l) => /complete before the first port commit/.test(l.label)));
-  assert.equal(packIsNew(dir, ID, 'base'), false);
-  assert.equal(packIsNew(dir, 'a-to-b', 'base'), true);
-  assert.equal(packIsNew(dir, ID, 'no-such-ref'), undefined);
+  assert.equal(packIsUnproven(dir, ID, 'base'), false);
+  assert.equal(packIsUnproven(dir, 'a-to-b', 'base'), true);
+  assert.equal(packDone(dir, ID, { base: 'base' }).stage, 'port');
+  assert.equal(packIsUnproven(dir, ID, 'no-such-ref'), undefined);
 });
 
 test('a port committed before the pre-registration is not done', (t) => {
   const dir = setup('port-first');
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const line = packDone(dir, ID, { base: 'base' }).find((l) => /pre-registration/.test(l.label));
+  const line = packDone(dir, ID, { base: 'base' }).lines.find((l) => /pre-registration/.test(l.label));
   assert.equal(line?.ok, false);
   assert.match(line?.label ?? '', /not in the commits before the first port commit/);
 });
@@ -149,12 +150,12 @@ test('after the port began only "Amendments" may change', (t) => {
   const note = '\n- 18 Dec: search is not compared, it needs a paid service\n';
   fs.writeFileSync(f, PREREG.replace('no waiver', 'two waivers') + note);
   git(dir, 'commit', '-qam', 'edit');
-  const bad = packDone(dir, ID, { base: 'base' }).filter((l) => !l.ok);
+  const bad = packDone(dir, ID, { base: 'base' }).lines.filter((l) => !l.ok);
   assert.deepEqual(bad.length, 1, 'an amendment does not excuse a changed criterion');
   assert.match(bad[0].label, /changed above "## Amendments"/);
   fs.writeFileSync(f, PREREG + note);
   git(dir, 'commit', '-qam', 'amend');
-  assert.ok(packDone(dir, ID, { base: 'base' }).every((l) => l.ok));
+  assert.ok(packDone(dir, ID, { base: 'base' }).lines.every((l) => l.ok));
 });
 
 test('an unfilled scaffold committed before the port does not count as a pre-registration', (t) => {
@@ -162,7 +163,7 @@ test('an unfilled scaffold committed before the port does not count as a pre-reg
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'packs', ID, 'proof', 'PREREG.md'), PREREG);
   git(dir, 'commit', '-qam', 'filled too late');
-  const bad = packDone(dir, ID, { base: 'base' }).filter((l) => !l.ok);
+  const bad = packDone(dir, ID, { base: 'base' }).lines.filter((l) => !l.ok);
   assert.match(bad.map((l) => l.label).join(), /still had TODO\(pack\) when the port began/);
 });
 
@@ -179,13 +180,49 @@ test('undecided defects, unknown rule ids, an empty Not covered and a claimed st
   const manifest = path.join(dir, 'packs', ID, 'pack.yaml');
   fs.appendFileSync(manifest, 'status: verified\n');
   const failed = packDone(dir, ID, { base: 'base' })
-    .filter((l) => !l.ok)
+    .lines.filter((l) => !l.ok)
     .map((l) => l.label)
     .join('\n');
   assert.match(failed, /without "caught" or "missed"/);
   assert.match(failed, /nothere\.07/);
   assert.match(failed, /Not covered/);
   assert.match(failed, /no status claimed/);
+});
+
+test('stages: a scaffold blocks nothing, a filled registration blocks only on itself', (t) => {
+  const dir = setup('prereg-first');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.rmSync(path.join(dir, 'examples', `api-${ID}`, 'port'), { recursive: true });
+  const proof = path.join(dir, 'packs', ID, 'proof');
+  git(dir, 'checkout', '-q', 'base');
+  fs.writeFileSync(path.join(proof, 'PREREG.md'), PREREG.replace(SHA, 'main'));
+  fs.rmSync(path.join(proof, 'DEFECTS.md'));
+  const reg = packDone(dir, ID, { base: 'base' });
+  assert.equal(reg.stage, 'registration');
+  assert.ok(reg.lines.some((l) => l.blocking && /no full 40-character commit/.test(l.label)));
+  assert.ok(reg.lines.some((l) => !l.ok && !l.blocking && /DEFECTS/.test(l.label)));
+  fs.writeFileSync(path.join(proof, 'PREREG.md'), PREREG.replace('- uploads', '- TODO(pack)'));
+  const start = packDone(dir, ID, { base: 'base' });
+  assert.equal(start.stage, 'scaffold');
+  assert.ok(start.lines.every((l) => !l.blocking));
+});
+
+test('a pack whose scaffold was merged without a report is still unproven', (t) => {
+  const dir = setup('prereg-first');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const f = path.join(dir, 'packs', ID, 'pack.yaml');
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^(\s+)report:/m, '$1# report:'));
+  git(dir, 'commit', '-qam', 'no report');
+  assert.equal(packIsUnproven(dir, ID, 'HEAD'), true);
+});
+
+test('the notes may live in one folder per application', (t) => {
+  const dir = setup('prereg-first');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const app = path.join(dir, 'packs', ID, 'proof', 'shop');
+  fs.mkdirSync(app);
+  fs.renameSync(path.join(app, '..', 'DEFECTS.md'), path.join(app, 'DEFECTS.md'));
+  assert.ok(packDone(dir, ID, { base: 'base' }).lines.every((l) => l.ok));
 });
 
 test('sections and tables are read the way the templates write them', () => {

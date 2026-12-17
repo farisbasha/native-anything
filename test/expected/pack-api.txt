@@ -190,7 +190,7 @@ instead. Cards: `harness/contrib/pack/1-original.md` and `harness/contrib/pack/2
 
 - Repository: TODO(pack) https://github.com/owner/name
 - Commit: TODO(pack) the full 40-character commit you pinned
-- Licence: TODO(pack) the SPDX id (MIT, Apache-2.0, BSD-3-Clause, ISC ...) and where it is written (a LICENSE file at that commit, or the licence field of the package manifest)
+- Licence: TODO(pack) the SPDX id (MIT, Apache-2.0, BSD-3-Clause, ISC ...) and the path of the LICENSE file at that commit
 - What it is and who uses it: TODO(pack) one line; stars, forks or a public deployment show real use
 - Size: TODO(pack) endpoints (api) or screens and states (web, app)
 - Candidates you looked at and why you did not use them: TODO(pack)

@@ -146,7 +146,8 @@ types:
       - rwa report validate <file>
       - rwa new web-proof <id> <name>
       - rwa prove api --config <file>
-      - scripts/api-proof/mutants.mjs <proof-dir>
+      - node scripts/api-proof/mutants.mjs examples/api-<from>-to-<to>
+      - node scripts/web-proof/check.mjs
     want: Add a migration pair (a pack)
     paths:
       - packs/{name}/**

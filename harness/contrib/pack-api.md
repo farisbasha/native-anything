@@ -16,7 +16,7 @@ Why:   two proofs on one machine must not collide.
 ## contrib.pack-api.02 Write requests for what users do
 - when: type=pack, step=implement
 - level: must
-- check: rwa pack done <id>
+- check: review
 
 The corpus follows PREREG.md: every request group, with a second user, anonymous access, bad input and missing records. The generated probes add the rest.
 Do:    sign in as two users and try each other's records.
@@ -28,7 +28,7 @@ Why:   access and error paths are where ports differ most.
 - level: must
 - check: rwa pack done <id>
 
-Run `scripts/api-proof/run.sh examples/api-<from>-to-<to> out`; `--no-probes --noise-runs 0` only while fixing. Copy the report, board and findings to `results/`. Put defects in `rig/mutants.json`, run `scripts/api-proof/mutants.mjs` on the proof folder and copy its table into DEFECTS.md.
+Run `scripts/api-proof/run.sh examples/api-<from>-to-<to> out`; `--no-probes --noise-runs 0` only while fixing. Copy the report, board and findings to `results/`. Put defects in `rig/mutants.json`, run `node scripts/api-proof/mutants.mjs examples/api-<from>-to-<to>` and copy its table into DEFECTS.md.
 Do:    say which flags the final run used.
 Don't: report a fast-loop run.
 Why:   only the full run measures the noise floor and the probes.

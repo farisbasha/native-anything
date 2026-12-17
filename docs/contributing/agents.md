@@ -47,9 +47,9 @@ It:
    template with its checklist for your type only. For a pack it writes the pack id into the template and, when the
    pack has a committed proof report, the numbers (`MATCH: 436/436 items pass; ...`) into the hosted-proof line.
 
-For a pack that is new on the branch it also shows the definition of done (`rwa pack done <id>`: pre-registration
+For a pack without a proof report on main it also shows the definition of done (`rwa pack done <id>`: pre-registration
 committed before the port, port log, evidence, local proof report, planted-defect table, "Not covered", no status) and
-blocks on it; for an existing pack it only names the command.
+blocks on it. A pull request with only a filled pre-registration is held to that part, a bare scaffold to none of it.
 
 It exits 1 while a TODO or FAIL line is left. `rwa pack ready <id>` stays: it is the pack-only view and the `pack` type
 runs it.

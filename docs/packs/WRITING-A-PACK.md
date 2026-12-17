@@ -21,20 +21,22 @@ CLAUDE.md and the Cursor and Copilot files all point there.
 ## The definition of done
 
 A new pack is ready for review when `rwa pack done <id>` is green; `rwa pr ready` blocks on the same lines for a pack
-that is new on the branch:
+that has no proof report on main (a pull request with only the pre-registration is held to that part, a bare scaffold to
+none of it):
 
 | Line | What it needs | Card |
 | --- | --- | --- |
 | status | no `status` in `pack.yaml` (the ledger decides it) | `pack.md` 04 |
 | evidence | every mapping file has an evidence link; no `TODO(pack)` left | `pack.md` 03 |
 | pre-registration | `proof/PREREG.md`: application URL, full commit, permissive licence, at least 3 states or requests, criteria, what is not compared | `pack/1-original.md`, `pack/2-prereg.md` |
-| order | PREREG.md committed before the first port file; a later edit has an "Amendments" entry | `pack/2-prereg.md` |
+| order | PREREG.md complete and committed before the first port file; after that only "Amendments" may change | `pack/2-prereg.md` |
 | port log | `proof/PORT-LOG.md`: what you read, at least 3 log entries, the rule ids they became (each must exist) | `pack/3-port.md` |
-| report | a local proof report linked as `proof.report`, valid schema v0 | `pack/4-prove.md` |
+| report | a local proof report linked as `proof.report`, valid schema v0; for api the noise floor is measured | `pack/4-prove.md` |
 | defects | `proof/DEFECTS.md`: at least 3 planted defects, each `caught` or `missed` with the reason | `pack/4-prove.md` |
 | not covered | `proof/README.md` "## Not covered" lists at least one thing | `pack/6-submit.md` |
 
-`rwa new pack` writes the three proof notes with `TODO(pack)` markers. A red proof result does not block: an honest
+`rwa new pack` writes the three proof notes with `TODO(pack)` markers. A pack with several applications keeps them per
+application (`proof/<app>/` or `examples/<app>/`). A red proof result does not block: an honest
 failing report is a valid pull request (card `pack/5-fails.md`).
 
 Never fear the checker: `rwa pack check` runs on your machine and in CI, reads files and nothing

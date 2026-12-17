@@ -11,7 +11,7 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import { syncAgents } from '../../agents/sync.js';
-import { packDone, packIsNew } from '../packs/done.js';
+import { type DoneResult, packDone, packIsUnproven } from '../packs/done.js';
 import { c } from '../util/log.js';
 import {
   type Classification,
@@ -49,7 +49,7 @@ export interface PrReadyResult {
   changelog: ReadyLine[];
   /** Is the branch behind main, and are the brand posters still current (when their inputs changed). */
   branch: ReadyLine[];
-  /** The definition of done of a pack (`rwa pack done`): blocking for a pack that is new on the branch. */
+  /** The definition of done of a pack (`rwa pack done`): for a pack without a proof report on the base. */
   done: ReadyLine[];
   commands: CommandResult[];
   body: string;
@@ -78,15 +78,8 @@ export interface PrReadyOptions {
   remotes?: (root: string) => { origin?: string; upstream?: string };
   /** Replace the brand poster check (tests). */
   brandCheck?: (root: string) => BrandCheck;
-  /** Replace the definition-of-done check (tests): the lines for a pack, and whether the pack is new on the branch. */
-  packDone?: (
-    root: string,
-    id: string,
-    base: string,
-  ) => {
-    isNew: boolean | undefined;
-    lines: { ok: boolean; label: string; fix?: string }[];
-  };
+  /** Replace the definition-of-done check (tests): does it apply to the pack, and the stage and lines. */
+  packDone?: (root: string, id: string, base: string) => { unproven: boolean | undefined } & DoneResult;
   types?: ContribTypes;
 }
 
@@ -328,25 +321,34 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
     const d = (
       o.packDone ??
       ((r: string, id: string, b: string) => ({
-        isNew: packIsNew(r, id, b),
-        lines: packDone(r, id, { base: b }),
+        unproven: packIsUnproven(r, id, b),
+        ...packDone(r, id, { base: b }),
       }))
     )(root, packId, base);
-    if (d.isNew)
-      for (const l of d.lines)
-        done.push({ ok: l.ok, blocking: !l.ok, label: l.label, fix: l.ok ? undefined : l.fix });
-    else if (d.isNew === undefined)
+    if (d.unproven === undefined)
       done.push({
         ok: false,
         blocking: false,
-        label: `cannot tell whether packs/${packId} is new: ${base} is not in this checkout`,
+        label: `cannot tell whether packs/${packId} has a proof on ${base}: it is not in this checkout`,
         fix: `git fetch origin main, then rwa pack done ${packId}`,
       });
-    else
+    else if (d.unproven) {
+      if (d.stage !== 'port')
+        done.push({
+          ok: true,
+          blocking: false,
+          label:
+            d.stage === 'registration'
+              ? 'stage registration: a filled pre-registration without a port may be its own pull request'
+              : 'stage scaffold: nothing registered yet; say in the pull request that it is a start for others',
+        });
+      for (const l of d.lines)
+        done.push({ ok: l.ok, blocking: l.blocking, label: l.label, fix: l.ok ? undefined : l.fix });
+    } else
       done.push({
         ok: true,
         blocking: false,
-        label: `existing pack: the definition of done is not required (rwa pack done ${packId} shows it)`,
+        label: `packs/${packId} has a proof report on ${base}: the definition of done is not required (rwa pack done ${packId} shows it)`,
       });
   }
 

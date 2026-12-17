@@ -26,7 +26,7 @@ Why:   a proof that cannot fail proves nothing.
 ## contrib.pack.20 Measure the noise floor
 - when: type=pack, step=prove
 - level: must
-- check: review
+- check: rwa pack done <id>
 
 Compare the original with itself (the proof does it with noise runs). Anything that differs there, such as clocks, ids or random order, is fixed in the setup: seed, clock, sort.
 Do:    freeze the clock and seed random values on both sides.

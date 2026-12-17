@@ -10,7 +10,7 @@ The pull request is ready when `rwa pack done <id>` is green and `rwa pr ready` 
 Run `rwa pack done <id>`. It checks: no status claimed, every mapping with evidence, no `TODO(pack)`, PREREG.md filled and committed before the port, PORT-LOG.md with entries and rule ids, a valid local proof report, DEFECTS.md decided, a "Not covered" list in `proof/README.md`.
 Do:    fix each line in the card it names.
 Don't: fill a section with filler to turn a line green.
-Why:   for a new pack `rwa pr ready` blocks on the same lines.
+Why:   until the pack has a proof on `main`, `rwa pr ready` blocks on the same lines.
 
 ## contrib.pack.26 Say what is not covered
 - when: type=pack, step=submit

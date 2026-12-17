@@ -6,7 +6,7 @@ For an original that runs in a browser. Guide: `docs/web-proofs.md`, "Add anothe
 ## contrib.pack-web.01 Scaffold the proof folder
 - when: type=pack, step=scaffold
 - level: must
-- check: rwa pack done <id>
+- check: node scripts/web-proof/check.mjs
 
 Run `rwa new web-proof <id> <name>`. Pin the original's full commit in `build-original.sh`, serve data from `mock-api/`, list the states of PREREG.md in `flow.json` with the devices you pre-registered.
 Do:    set a frozen clock and a seed in the flow.

@@ -18,7 +18,7 @@ Why:   two half packs help nobody.
 - level: must
 - check: rwa pack done <id>
 
-The original must be MIT, Apache-2.0, BSD, ISC or another permissive licence, written at the commit you pin: a LICENSE file, or the licence field of the package manifest. No licence, a copyleft licence or "all rights reserved": choose another application.
+The original must be MIT, Apache-2.0, BSD, ISC or another permissive licence, in a LICENSE file at the commit you pin. No licence file, a licence named only in `package.json`, a copyleft licence or "all rights reserved": choose another application.
 Do:    write the SPDX id and where you read it in PREREG.md.
 Don't: assume a licence from a README badge or a fork.
 Why:   the proof clones and runs the original; the project may only ship permissive samples.

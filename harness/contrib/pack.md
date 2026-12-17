@@ -50,7 +50,7 @@ Why:   only the proof workflow writes the ledger (kernel C6).
 - level: must
 - check: rwa pr ready
 
-Run `rwa pack ready <id>` and `rwa pack done <id>` while you work. `rwa pr ready` runs the checks and, for a new pack, the definition of done.
+Run `rwa pack ready <id>` and `rwa pack done <id>` while you work. `rwa pr ready` runs the checks and, for a pack without a proof on `main`, the definition of done.
 Do:    fix each TODO line with what it names.
 Don't: push with a red line and wait for CI to tell you.
 Why:   CI runs the same checks; the local run is faster.
