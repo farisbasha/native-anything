@@ -19,8 +19,6 @@ on:
     types: [completed]
   schedule:
     - cron: '23 6 * * *'
-  push: # TEMP-TEST
-    branches: [bot/facts-bot-workflow] # TEMP-TEST
   workflow_dispatch:
     inputs:
       dry_run:
