@@ -44,11 +44,13 @@ const quote = (label: string) => `"${label.length > 40 ? `${label.slice(0, 40)}â
 export function missingReason(frames: Pick<FrameResult, 'missing' | 'rows' | 'extra'>): string {
   const head = `${frames.missing} RN element(s) missing in the native hierarchy`;
   // records may lack rows (older reports, hand-made fixtures): then the line stays as it was
-  const missing = (frames.rows ?? []).filter((r) => r.status === 'missing').map((r) => r.label);
+  const missing = (frames.rows ?? [])
+    .filter((r) => r.status === 'missing' && typeof r.label === 'string' && r.label !== '')
+    .map((r) => r.label);
   if (missing.length === 0) return head;
   const more = (n: number) => (n > 4 ? ` and ${n - 4} more` : '');
   let reason = `${head}: ${missing.slice(0, 4).map(quote).join(', ')}${more(missing.length)}`;
-  const extra = frames.extra ?? [];
+  const extra = (frames.extra ?? []).filter((l) => typeof l === 'string' && l !== '');
   if (extra.length)
     reason += `; the port has ${extra.slice(0, 4).map(quote).join(', ')}${more(extra.length)}`;
   return reason;
