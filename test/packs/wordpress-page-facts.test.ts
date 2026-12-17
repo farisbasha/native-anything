@@ -69,6 +69,15 @@ describe('wordpress page-facts normaliser', () => {
     assert.notEqual(normaliseBody(rss), normaliseBody(rss.replace('<item><title>A</title></item>', '')));
   });
 
+  it('turns a media body into its hash and length, and still sees one changed character', () => {
+    const jpeg = `\ufffd\ufffd\ufffd\u0000JFIF${'a\ufffd'.repeat(50_000)}`;
+    const out = normaliseBody(jpeg) as string;
+    assert.match(out, /^media: sha256 [0-9a-f]{64}, 100008 characters$/);
+    assert.notEqual(normaliseBody(jpeg.replace('JFIF', 'JFIX')), out);
+    assert.notEqual(normaliseBody(`${jpeg}a`), out);
+    assert.equal(normaliseBody(out), out); // idempotent
+  });
+
   it('leaves other bodies unchanged and speaks the adapter protocol', async () => {
     assert.equal(normaliseBody('User-agent: *'), 'User-agent: *');
     const s = await AdapterSession.open({ command: `node ${file}`, kind: 'normaliser', cwd: repo });

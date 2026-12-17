@@ -123,8 +123,9 @@ one plain `GET` per address, redirects not followed, the original as the referen
    meta, every head link that is canonical, shortlink, prev, next or alternate (not the JSON and oEmbed alternates, which point at
    WordPress's REST API), the page's text in reading order, every link with its text and target, every image with its address and alt
    text, every form with its fields, every `<time>`. Scripts, styles, class names and whitespace between blocks are not compared there: the
-   web proof compares what they change on screen. Any other body (plain text, images, audio, video) whole, as the text the runner decodes;
-   a change inside bytes that are not valid UTF-8 can be missed there, and the size is not compared. The test
+   web proof compares what they change on screen. A plain text body whole. A media body (image, audio, video)
+   as the SHA-256 and the length of the text the runner decodes it to; a change only inside bytes that are not valid UTF-8 can be
+   missed there. The test
    `test/packs/wordpress-page-facts.test.ts` holds a "must still differ" case for each planted defect the facts must see.
 4. The built-in normalisers of `rwa prove api` (timestamps, ids, tokens, UUIDs, captured values) are **switched off**: nothing in this
    site is random, and a date in a feed is exactly what the proof must see. Probes and the access matrix are off: every address is a

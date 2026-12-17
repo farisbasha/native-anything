@@ -12,8 +12,10 @@
 // Not kept, on purpose: scripts, styles, class names, ids, data attributes, inline SVG drawings, srcset and sizes, comments,
 // whitespace between blocks. What they change on screen is the web proof's job (pixels and structure).
 // XML bodies (feeds, sitemaps) are kept whole, except the <generator> element, which names the software that wrote the feed.
-// Any other body is returned unchanged.
+// A media body (images, audio, video) becomes the SHA-256 and the length of its text as the runner decoded it: as strict as the
+// text itself, and small. Any other body is returned unchanged.
 // Reads JSON requests, one per line, on stdin; writes one JSON response per line on stdout. No dependency. MIT.
+import { createHash } from 'node:crypto';
 import readline from 'node:readline';
 
 const PROTOCOL = 'rwa.adapter/0';
@@ -138,6 +140,8 @@ export function normaliseBody(value) {
   if (head.startsWith('<!doctype html') || head.startsWith('<html')) return facts(value);
   if (head.startsWith('<?xml') || head.startsWith('<rss') || head.startsWith('<feed') || head.startsWith('<urlset') || head.startsWith('<sitemapindex'))
     return value.replace(/[ \t]*<generator\b[^>]*>[\s\S]*?<\/generator>[ \t]*\r?\n?/g, '');
+  // bytes that are not text: the runner decoded them with replacement characters
+  if (/[\u0000\ufffd]/.test(value)) return `media: sha256 ${createHash('sha256').update(value).digest('hex')}, ${value.length} characters`;
   return value;
 }
 
