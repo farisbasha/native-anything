@@ -1,0 +1,19 @@
+{
+  "states": [
+    { "name": "customers", "start": "/customers" },
+    { "name": "menu", "start": "/customers", "actions": [{ "tap": "Toggle menu" }] },
+    { "name": "customers-no-match", "start": "/customers", "actions": [{ "type": { "selector": "input[placeholder='Search name, phone, email, city…']", "text": "zzz" } }, { "blur": true }] },
+    { "name": "customer-form-invalid", "start": "/customers", "actions": [{ "tap": "+ Add customer" }, { "tap": "Add customer" }, { "blur": true }] },
+    { "name": "customer-detail", "start": "/customers", "actions": [{ "tap": "Ananya Sharma" }] },
+    { "name": "customer-delete-confirm", "start": "/customers", "actions": [{ "tap": "Ananya Sharma" }, { "tap": "🗑️ Delete" }] },
+    { "name": "products", "start": "/products" },
+    { "name": "products-scrolled", "start": "/products", "actions": [{ "scroll": 834 }] },
+    { "name": "product-form-invalid", "start": "/products", "actions": [{ "tap": "+ Add product" }, { "tap": "Add product" }, { "blur": true }] },
+    { "name": "bills", "start": "/bills" },
+    { "name": "bill-detail", "start": "/bills", "actions": [{ "tap": "INV-0001" }] },
+    { "name": "reports", "start": "/reports" },
+    { "name": "reports-scrolled", "start": "/reports", "actions": [{ "scroll": 430 }] },
+    { "name": "settings", "start": "/settings" },
+    { "name": "settings-reset-confirm", "start": "/settings", "actions": [{ "tap": "🗑️ Reset all data" }] }
+  ]
+}
