@@ -495,7 +495,6 @@ class ChevronRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
-    final dpr = MediaQuery.devicePixelRatioOf(context);
     return tap(
       RNView(
         row: true,
@@ -512,11 +511,6 @@ class ChevronRow extends StatelessWidget {
               child: child,
             ),
             child: RNView(
-              // iOS: RN measures the 24 dp line of the chevron one device pixel taller (the row is 121 px, not 120 px at 3x);
-              // the text stays at the top of that box, where the centred 24 dp line was
-              height: defaultTargetPlatform == TargetPlatform.iOS
-                  ? (24 * dpr + 1) / dpr
-                  : null,
               children: [
                 Txt('›', color: p.textSecondary, size: 22, lineHeight: 24),
               ],
