@@ -1,44 +1,48 @@
-# Example: RealWorld (Conduit): Laravel to Axum
+# Example: RealWorld (Conduit), Laravel 9 to Axum 0.8 (Rust)
 
-A Axum port of a Laravel backend, checked with `rwa prove api`. Pack: [packs/laravel-to-axum](../../packs/laravel-to-axum).
-
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
+A Rust port (Axum, Tokio, sqlx with PostgreSQL) of the Laravel RealWorld backend
+[f1amy/laravel-realworld-example-app](https://github.com/f1amy/laravel-realworld-example-app) (MIT, commit `c14fb83`,
+with the proof folder's mail, webhook, soft-delete and stable-order fixture patches), proven by `rwa prove api` **in
+this repository's CI on a GitHub-hosted ubuntu runner**.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
+| Laravel 9.17 + PHP 8.1 + PostgreSQL 17 | Axum 0.8 + Tokio + sqlx + PostgreSQL (Rust 1.92), same schema | 455 of 455 (verdict `pass`) | 0 / 0 / 0, two inherited waivers | 0 of 403 requests differ between two runs of the original |
+
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
+[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 50095376966 produced
+them. Pre-registration, port log and planted defects: [packs/laravel-to-axum/proof](../../packs/laravel-to-axum/proof).
 
 ## What is compared
 
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-laravel-express): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+403 requests per run: the RealWorld conformance collection (157, Bruno), the 11 `fx-*` side-effect requests of
+`examples/api-laravel-express`, imported with `examples/adapters/config-requests`, and 235 generated probes. With 46
+access-matrix rows (isolated write trials) and 6 database tables, 455 items. The sinks captured 16 mails and webhook
+calls on each side, the same. The same corpus, patches and waivers as the Express port of this original (455 of 455).
 
 ## How the port was made
 
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
+The original's recorded answers (ledger run 49856817020) were the specification and the Express port the map; every
+validator and middleware decision was read in Laravel 9.17's vendor folder, and the SQL in PostgreSQL's statement log
+of the original running locally on PHP 8.1. The input and validator (`port/src/input.rs`, `port/src/validate.rs`,
+`port/src/php.rs`), the JWT guard (`port/src/jwt.rs`), the routing and exception handler (`port/src/main.rs`,
+`port/src/errors.rs`), the data layer (`port/src/db.rs`, `port/src/handlers.rs`) and the listeners
+(`port/src/effects.rs`) each follow the original. The first local run was 455 of 455; the port log says what that took.
 
-## Reproduce it
+## Reproduce
 
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+In CI: Actions tab, workflow "API proof (hosted)", `pair` = `laravel-to-axum`; planted defects: "API seeded defects
+(hosted)", `pair` = `api-laravel-to-axum`. Locally, with Docker (bash 4: run it on Linux):
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-laravel-to-axum out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-laravel-to-axum out
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-la-*`
-and the host ports are 18281 (original) and 18282 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+## Limits
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/laravel-to-axum/pack.yaml`, and run `rwa report validate` on the report.
+One API shape, JSON only, PostgreSQL on both sides, sequential requests, no load. Not compared: requests without
+`Accept: application/json` (waived), the MySQL variant, rate limits. Nothing here says Axum is faster or better than
+Laravel.
 
-## Limits and licences
-
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-laravel-express: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+The Axum port is MIT licensed like the original (`port/LICENSE-original`, "Copyright (c) 2021 f1amy").
