@@ -9,8 +9,9 @@ A Rust port (Axum, Tokio, sqlx with SQLite) of the Flask RealWorld backend
 | Flask 2.0 + SQLAlchemy 1.3 + marshmallow 2 + SQLite (Python 3.12) | Axum 0.8 + Tokio + sqlx + SQLite (Rust 1.92), same tables | 541 of 541 (verdict `pass`) | 0 / 0 / 0, one inherited waiver | 0 of 518 requests differ between two runs of the original |
 
 The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
-[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 50094434029 produced
-them. Pre-registration, port log and planted defects: [packs/flask-to-axum/proof](../../packs/flask-to-axum/proof).
+[results/report.html](results/report.html), the agent file `results/findings.json`. They are the artifact of the
+ledger run 50100142201 from `main` (ledger entry `flask-to-axum/2026-12-17-50100142201`); the branch run 50094434029
+gave the same numbers. Pre-registration, port log and planted defects: [packs/flask-to-axum/proof](../../packs/flask-to-axum/proof).
 
 ## What is compared
 
