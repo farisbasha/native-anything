@@ -28,7 +28,11 @@ What Yoga does (facebook/yoga, `yoga/algorithm/PixelGrid.cpp`, `roundLayoutResul
 | layout.10 | `StyleSheet.hairlineWidth` is one device pixel | `rnHairline(context)` |
 
 Text (`RNText`, evidence in [text-and-fonts.md](text-and-fonts.md)): the box and baseline come from Android's `StaticLayout`
-through the `textBox` channel, the font size is `ceil(sp * density)` px, a text's width is `ceil` of the laid-out width.
+through the `textBox` channel, the font size is `ceil(sp * density)` px, a text's width is `ceil` of the laid-out width. Flutter draws a
+line on its baseline rounded to a whole logical pixel, so `RNText` shifts by the rounded baseline (text-and-fonts.md, row
+"Baseline"). React Native 0.88's `+ 0.001 pt` block rounding (below, iOS) has no Android counterpart: at v0.88.1 only
+`RCTTextLayoutManager.mm` calls `internal_roundTextMeasurementToPixelGrid`; Android measures through `FabricUIManager.measureText`,
+whose sizes are the `Layout`'s whole pixels (all 21 Settings frames match at 0 dp on the emulator).
 
 Strings with emoji or symbols (the gear, the flame, every habit icon): Flutter resolves their fallback fonts differently
 (the gear is a colour emoji in Flutter and a monochrome symbol in Android: 29.7 dp wide against 22.9 dp) and rasterises and positions

@@ -87,7 +87,7 @@ A folder with a seeded-defect table also implements `restart new` (restart only 
 restarts it, runs `rwa prove api` and records whether a finding (not waived, not noise, not a cascade) shows up. It
 first runs the unmodified port (the baseline must have no finding), and at the end rebuilds the untouched port. The
 defects are `rig/mutants.json` (schema `rewrite-anything/seeded-defect-patches@0`): per defect an `id`, a `file` below
-`port/src/`, the `old` text (must occur exactly once) and the `new` text, a one-line `defect`, and `expectedCaught`
+`port/src/` (or below the table's `root`, for example `"."` for a PHP port), the `old` text (must occur exactly once) and the `new` text, a one-line `defect`, and `expectedCaught`
 (`false` needs a `missReason`). The result is `results/mutants.json` (`rewrite-anything/seeded-defects@0`).
 A patch that does not apply or a port that does not build is an error (exit 1), never a miss; a result that differs
 from `expectedCaught` exits 2. `--only id,id` runs some, `--rwa-args "--noise-runs 0"` passes flags on to
@@ -177,6 +177,9 @@ commit, the port's git tree, and the stack versions actually used in the port im
 ```
 
 `probe` is a shell command run inside the port image; its output is recorded as the version used.
+
+`proof-meta.json` also records the original from `pins.env` (`OLD_REPO` and the full `OLD_SHA`), as `original` in the ledger entry: it
+is what an application alias is checked against ([proof-ledger.md](proof-ledger.md#application-aliases)).
 
 A run that is not green (the port still differs) is still worth committing as an `experimental` pack with its
 honest report; the README of the proof says so in its first line.

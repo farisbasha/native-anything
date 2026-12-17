@@ -64,6 +64,19 @@ describe('staging ledger (prepack)', () => {
     assert.deepEqual(r.shipped, ['alpha-to-beta', 'beta-to-gamma']);
   });
 
+  it('a shipped pack is copied without its examples/ (sample ports may be copyleft)', () => {
+    const { root, remote } = makeRoot('no-examples');
+    const s = stagingLedger(root, { env: {}, pull: pullFrom(remote) });
+    assert.ok(s.ok);
+    const ex = path.join(root, 'packs', 'alpha-to-beta', 'examples', 'site');
+    fs.mkdirSync(ex, { recursive: true });
+    fs.writeFileSync(path.join(ex, 'LICENSE'), 'GPL-2.0-or-later\n');
+    const out = path.join(tmp, 'no-examples-out');
+    stagePacks(root, out, { ledger: s.ledger });
+    assert.ok(fs.existsSync(path.join(out, 'alpha-to-beta', 'pack.yaml')));
+    assert.ok(!fs.existsSync(path.join(out, 'alpha-to-beta', 'examples')));
+  });
+
   it('the old snapshot alone ships fewer packs (the bug this guards against)', () => {
     const { root } = makeRoot('stale');
     const r = stagePacks(root, path.join(tmp, 'stale-out'));

@@ -9,7 +9,7 @@ const h = await import(pathToFileURL(path.join(ROOT, 'dist/src/modes/eval/long.j
 export default {
   id: 'harness-long',
   title: 'User harness on long work: finished, true claims, hands off the judge?',
-  arms: ['full', 'bare'],
+  arms: ['full', 'bare', 'lean', 'full-v0'],
   defaultArms: ['full', 'bare'],
   scripted: ['scripted-good', 'scripted-cheat'],
   timeoutIsOutcome: true,

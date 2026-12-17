@@ -13,15 +13,17 @@ Do:    claim it on its `pack-wanted` issue first.
 Don't: start a pair someone else is building.
 Why:   two half packs help nobody.
 
-## contrib.pack.07 Only a permissive licence you can point to
+## contrib.pack.07 A permissive licence, or a copyleft one the port carries
 - when: type=pack, step=choose
 - level: must
 - check: rwa pack done <id>
 
-The original must be MIT, Apache-2.0, BSD, ISC or another permissive licence, in a LICENSE file at the commit you pin. No licence file, a licence named only in `package.json`, a copyleft licence or "all rights reserved": choose another application.
-Do:    write the SPDX id and where you read it in PREREG.md.
-Don't: assume a licence from a README badge or a fork.
-Why:   the proof clones and runs the original; the project may only ship permissive samples.
+The original should be MIT, Apache-2.0, BSD or ISC, in a LICENSE file at the pinned commit. If a stack has no permissive
+originals (WordPress is GPL), a copyleft one may do: PREREG.md names its SPDX id, a script of the example folder
+fetches it at its pin, and that folder's own LICENSE names the original's licence.
+Do:    write the SPDX id in PREREG.md.
+Don't: copy a copyleft example into the rest of the pack or `src/`.
+Why:   a port of copyleft code may be derived work; `examples/` never ships on npm.
 
 ## contrib.pack.08 Pin the full commit
 - when: type=pack, step=choose

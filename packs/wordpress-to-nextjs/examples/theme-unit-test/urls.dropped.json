@@ -1,0 +1,58 @@
+[
+ {
+  "params": "_",
+  "links": 1
+ },
+ {
+  "params": "feed",
+  "links": 1
+ },
+ {
+  "params": "format&url",
+  "links": 84
+ },
+ {
+  "params": "p",
+  "links": 84
+ },
+ {
+  "params": "query-0-page",
+  "links": 4
+ },
+ {
+  "params": "query-1-page",
+  "links": 4
+ },
+ {
+  "params": "query-2-page",
+  "links": 4
+ },
+ {
+  "params": "query-5-page",
+  "links": 4
+ },
+ {
+  "params": "redirect_to",
+  "links": 1
+ },
+ {
+  "params": "rsd",
+  "links": 350
+ },
+ {
+  "params": "s",
+  "links": 2
+ },
+ {
+  "params": "url",
+  "links": 84
+ },
+ {
+  "params": "ver",
+  "links": 707
+ },
+ {
+  "params": "w",
+  "links": 3
+ }
+]

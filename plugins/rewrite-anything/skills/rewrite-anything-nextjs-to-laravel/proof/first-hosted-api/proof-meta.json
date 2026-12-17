@@ -1,0 +1,18 @@
+{
+  "pack": "nextjs-to-laravel",
+  "kind": "prove",
+  "mode": "api",
+  "judgeSha": "085119c1fab2caa969ea001a6fa2bb140d72b959",
+  "portSha": "085119c1fab2caa969ea001a6fa2bb140d72b959",
+  "portTree": "16bebf79b826de16d11d09630b8ad9b9095ba65b",
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "Laravel Framework 12.77.0"
+    },
+    {
+      "id": "php",
+      "version": "8.4.28"
+    }
+  ]
+}

@@ -71,10 +71,17 @@ original and corpus), its Sequelize query log, Node's own error texts, or a run 
     `sqlx-postgres` directly removed 28 packages from the lock and changed no other version; the local proof stayed
     522 of 522. Rule `build.07`.
 
+17. **More requests from the Go lane, nothing new found.** The 60 `edge/` and 5 `cors/` requests of
+    `examples/api-express-to-go/express-vs-go.api.json` and its header list (`vary` and the CORS response headers) were
+    imported with `examples/adapters/config-requests`; the shared `flow/` requests are imported the same way instead of
+    copied (they were byte-identical). First local run: 655 of 655, noise 0 of 630. The exchange files record only
+    `content-type` (the engine writes only that one there), but the comparison reads the whole list; checked with `curl` on a
+    preflight, where both sides send the same `Vary` and `Access-Control-*` headers. No new rule.
+
 ## What the judge does not see (recorded misses)
 
-- CORS headers: the comparison reads status, content type, `www-authenticate`, `allow` and `location`. Seeded defect
-  `cors-header-dropped` is a miss by design.
+- CORS headers: compared since entry 17 (the Go lane's header list); `cors-header-dropped` is caught since then
+  (hosted run 50025663310).
 - `ETag` and 304: not compared, and the judge's HTTP client sends `Cache-Control: no-cache` with `If-None-Match`.
 - Timestamp formats: missed in the first defect run (dates were masked whole); since #345 the mask keeps the shape,
   and `dates-without-millis` is caught (hosted run 49998996626).

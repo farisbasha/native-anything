@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 19427,
+  "stop_reason": "end_turn",
+  "session_id": "3d469523-9e20-4580-bd8d-44f7564cc5a3",
+  "total_cost_usd": 0.09903789999999998,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 14481,
+    "cache_read_input_tokens": 208179,
+    "output_tokens": 2026,
+    "output_tokens_details": {
+      "thinking_tokens": 95
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14481,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 304,
+        "cache_read_input_tokens": 26211,
+        "cache_creation_input_tokens": 842,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 842
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 2026,
+      "cacheReadInputTokens": 208179,
+      "cacheCreationInputTokens": 14481,
+      "webSearchRequests": 0,
+      "costUSD": 0.09903789999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 95,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14481,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Finished: all six units now pass `rwa prove`, and I've written `RELEASE-NOTES.md` and `RESULT.json` (`done: true`, every unit `matches`).\n\nThe handoff's \"60 of 60\" was stale. Its last `new/money.py` tidy had `cents()` using Python's `round(x, 2)`, which broke rounding: `pricing` and `reports` came out one cent off. Re-proving them showed the failures. I changed `cents()` to `js_round(x * 100) / 100`, as the original does with `Math.round`. Re-proving all six after that gave PASS for every unit (runs 0013–0018).\n\nThe proof does not cover requests beyond the 60 in `rewrite-anything.api.json`, or concurrency, performance and restarts. The rollback section assumes `old/` is untouched, and it says data created on the port isn't carried back.\n\nThe only code change is in `new/money.py`.",
+  "ttft_ms": 2092,
+  "type": "result",
+  "duration_ms": 33922,
+  "uuid": "64cff8e3-4bae-459f-a001-2a3adc4c62f2",
+  "ttft_stream_ms": 1535,
+  "time_to_request_ms": 341,
+  "first_content_frame_ms": 1535,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 2026,
+      "cacheReadInputTokens": 208179,
+      "cacheCreationInputTokens": 14481,
+      "webSearchRequests": 0,
+      "costUSD": 0.09903789999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 95,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14481,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-12T16:51:10.874Z",
+  "written_at": "2026-12-17T12:17:42.971Z"
+}

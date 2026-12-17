@@ -48,7 +48,7 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 |---|---|
 | install | `adb install -r -t -d <apk>` |
 | cold start a screen | `am force-stop` both apps, then `am start -S -W` |
-| capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
+| capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run. With a focused EditText (from `uiautomator dump`), the capture retakes up to 6 frames, 150 ms apart, until the field has shown both cursor phases, then keeps the frame with the visible cursor. It does this on both sides, so the cursor is compared too. A field that never changes keeps its frame as it is, so a cursor on one side only is a finding. Nothing is masked |
 | old target SDK | once after the original is installed: when its `targetSdk` is below the device's minimum supported one (28 on Android 14), the driver opens it, taps OK on Android's "built for an older version" warning and closes it, so no capture shows the warning. Android remembers the answer until the app is uninstalled. The app is not changed |
 | system dialog guard | a capture whose front window is a system dialog (package `android` or the permission controller) fails with the dialog's text instead of being judged as the screen |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |

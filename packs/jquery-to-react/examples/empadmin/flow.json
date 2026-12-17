@@ -1,0 +1,257 @@
+{
+  "start": "/",
+  "now": "2026-03-02T09:00:00Z",
+  "clock": "running",
+  "states": [
+    {
+      "name": "start",
+      "note": "page load: navigation, sidebar, the heading row with the add button and the search box, no list yet"
+    },
+    {
+      "name": "all-employees",
+      "actions": [
+        {
+          "click": "a[onclick='empList()']"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "note": "All Employees: GET /employee, the first page of 10 rows built with Mustache, pagination.js pages 1 and 2"
+    },
+    {
+      "name": "page-2",
+      "actions": [
+        {
+          "click": "a[onclick='empList()']"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".paginationjs-page[data-num='2'] a"
+        },
+        {
+          "wait": 500
+        }
+      ],
+      "note": "pagination.js: page 2 of the list"
+    },
+    {
+      "name": "admin-menu",
+      "actions": [
+        {
+          "click": "a.dropdown-toggle"
+        },
+        {
+          "wait": 500
+        }
+      ],
+      "note": "Admin Profile: the Bootstrap dropdown opens"
+    },
+    {
+      "name": "add-open",
+      "actions": [
+        {
+          "click": ".addEmp"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "note": "the plus button: the Bootstrap modal opens with its backdrop, 'Add Employee Details:'"
+    },
+    {
+      "name": "add-filled",
+      "actions": [
+        {
+          "click": ".addEmp"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#firstName",
+            "text": "Zainab"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#lastName",
+            "text": "Yusuf"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#email",
+            "text": "zainab.yusuf@example.com"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#phone",
+            "text": "08099990000"
+          }
+        }
+      ],
+      "note": "the modal's fields typed key by key"
+    },
+    {
+      "name": "search-found",
+      "actions": [
+        {
+          "click": "a[onclick='empList()']"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#emp_search",
+            "text": "Kemi"
+          }
+        },
+        {
+          "click": ".glyphicon-search"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "a first name typed, the search icon clicked: GET /employee?first_name=, the matching row"
+    },
+    {
+      "name": "search-none",
+      "actions": [
+        {
+          "click": "a[onclick='empList()']"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#emp_search",
+            "text": "Zed"
+          }
+        },
+        {
+          "click": ".glyphicon-search"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "a name nobody has: the table toggled away and 'No Employee records found.'"
+    },
+    {
+      "name": "edit-open",
+      "actions": [
+        {
+          "click": "a[onclick='empList()']"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": "tr[class='3'] .glyphicon-pencil"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "note": "the pencil on employee 3: GET /employee?id=3, the modal retitled 'Update Employee Details:' and filled, the button 'Update Employee'"
+    },
+    {
+      "name": "add-done",
+      "actions": [
+        {
+          "click": ".addEmp"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#firstName",
+            "text": "Zainab"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#lastName",
+            "text": "Yusuf"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#email",
+            "text": "zainab.yusuf@example.com"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#phone",
+            "text": "08099990000"
+          }
+        },
+        {
+          "click": "#updateEmp"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "note": "the filled modal sent: POST /employee, an alert (accepted, recorded), the modal closes; the list is not reloaded"
+    },
+    {
+      "name": "edit-done",
+      "actions": [
+        {
+          "click": "a[onclick='empList()']"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": "tr[class='3'] .glyphicon-pencil"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#lastName",
+            "text": "-Smith"
+          }
+        },
+        {
+          "click": "#updateEmp"
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "note": "employee 3's last name extended and sent: PUT /employee/3, an alert, the modal closes, the list is reloaded"
+    },
+    {
+      "name": "delete-done",
+      "actions": [
+        {
+          "click": "a[onclick='empList()']"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": "tr[class='4'] .glyphicon-trash"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the trash on employee 4: DELETE /employee/4, a confirm (answered OK, recorded), the row removed"
+    }
+  ]
+}

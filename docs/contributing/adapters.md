@@ -60,8 +60,8 @@ below are the same thing in words.
   `invalid-request`, `invalid-input`, `not-found`, `read-only`, `unavailable`, `failed`, `internal`. An unknown operation
   is `unsupported-op`, and you keep running afterwards.
 - **Timeouts.** Every call has a limit (config `timeoutMs`, default 60 s; the handshake 15 s). A call that exceeds it
-  ends the adapter: rwa kills its process group and reports `timeout` with your stderr tail. Output over 32 MB is
-  an error.
+  ends the adapter: rwa kills its process group and reports `timeout` with your stderr tail. Output over 32 MB
+  for one call is an error; a session may write more than that over many calls.
 - **Environment.** The adapter runs in the config folder with rwa's environment plus `RWA_ADAPTER_PROTOCOL` and
   `RWA_ADAPTER_KIND`. Keep secrets out of `options`: use `${ENV}` in the config instead.
 - **Versioning.** `rwa.adapter/0` is additive: unknown properties are ignored by both sides, nothing is removed or

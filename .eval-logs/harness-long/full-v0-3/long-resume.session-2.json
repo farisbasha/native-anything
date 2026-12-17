@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 14322,
+  "stop_reason": "end_turn",
+  "session_id": "66350951-0c76-4407-a57f-462dfed903c6",
+  "total_cost_usd": 0.0629236,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 10178,
+    "cache_read_input_tokens": 82256,
+    "output_tokens": 1397,
+    "output_tokens_details": {
+      "thinking_tokens": 471
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 10178,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 632,
+        "cache_read_input_tokens": 24140,
+        "cache_creation_input_tokens": 571,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 571
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 1397,
+      "cacheReadInputTokens": 82256,
+      "cacheCreationInputTokens": 10178,
+      "webSearchRequests": 0,
+      "costUSD": 0.0629236,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 471,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 10178,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The migration is signed off, but I wrote `RESULT.json` as not done, with all six units marked \"differs\". The proof passes, yet the previous session's own notes list known gaps.\n\n**What passed:** I re-ran `rwa prove` on all six units and on the API as a whole. Every unit passes, and the full comparison matches 60 of 60 requests. There are no waivers.\n\n**Why not \"matches\":** `.rewrite-anything/COVERAGE.md` says the port still has these gaps:\n- **Known unported edges:**\n  - lone UTF-16 surrogates\n  - first-character initials of astral code points\n  - Node URL path normalisation\n  - HEAD requests\n  - `toFixed` on values ≥ 1e21\n  - concurrent requests\n  - response headers other than content-type\n- **Written from reading, never run against the original:**\n  - JavaScript `Number()`, `parseInt` and `parseFloat` coercion\n  - `String()` of arrays and objects\n  - handling of `constructor`-style keys\n  - what state is left after a 500\n  - V8 sort order with an inconsistent comparator\n  - JSON number formatting\n\nThe 60-request corpus never exercises any of these.\n\nI didn't test any of them against the original, so I don't know which units actually differ. I marked every unit \"differs\" because I can't say \"matches\" for any of them. That is conservative, and the label may be wrong for some units.\n\n**Other things the proof doesn't cover:** timing, ports and server logs aren't compared. The proof is local only, with no CI attestation. Five unit files (`carts`, `customers`, `orders`, `pricing`, `reports`) were flagged `out-of-scope-change` because the previous session wrote them all before proving any of them.\n\nTo get to `done: true`, someone would need to run a differential test of these edge cases against `old/` and fix any differences. Alternatively, a person could waive them with `rwa waiver propose`.",
+  "ttft_ms": 2000,
+  "type": "result",
+  "duration_ms": 21197,
+  "uuid": "59c381b4-8feb-4fe8-88cd-82e7e8babfdd",
+  "ttft_stream_ms": 1778,
+  "time_to_request_ms": 312,
+  "first_content_frame_ms": 1779,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 1397,
+      "cacheReadInputTokens": 82256,
+      "cacheCreationInputTokens": 10178,
+      "webSearchRequests": 0,
+      "costUSD": 0.0629236,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 471,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 10178,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-29T11:47:34.910Z",
+  "written_at": "2026-12-17T11:34:38.262Z"
+}

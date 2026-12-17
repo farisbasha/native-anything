@@ -11,7 +11,7 @@ import { buildKit, checkKit } from './src/kit.mjs';
 import { checkTech, writeTech } from './src/tech.mjs';
 import { buildFacts, FACTS_FILE, loadFacts, verifiedIds } from './src/facts.mjs';
 import { verifiedBadge } from './src/badge.mjs';
-import { CAPTURES, KINDS, checkSpec, generalPoster, heroMobile, heroWeb, kindPoster, ogCard, overviewPoster, packPoster, socialPoster } from './src/posters.mjs';
+import { CAPTURES, KINDS, checkSpec, generalPoster, heroMobile, heroWeb, kindPoster, ogCard, overviewHero, overviewPoster, packPoster, socialPoster } from './src/posters.mjs';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -49,16 +49,17 @@ function compositions(f) {
   const L = [];
   const add = (file, make, w = 1280, h = 640, scale = 2) => L.push({ file, make, w, h, scale });
   add('brand/posters/general.png', (s) => generalPoster(s));
-  add('brand/posters/social-preview.png', (s) => heroWeb(f, s), 1280, 640, 1);
+  add('brand/posters/social-preview.png', (s) => overviewHero(f, s), 1280, 640, 1);
   add('brand/posters/social-lockup.png', (s) => socialPoster(s), 1280, 640, 1);
   add('brand/posters/hero/mobile.png', (s) => heroMobile(f, s));
   add('brand/posters/hero/web.png', (s) => heroWeb(f, s));
-  add('brand/posters/overview.png', (s) => overviewPoster(f, s));
+  add('brand/posters/overview.png', (s) => overviewHero(f, s));
+  add('brand/posters/overview-all.png', (s) => overviewPoster(f, s));
   for (const k of KINDS) add(`brand/posters/kinds/${k.id}.png`, (s) => kindPoster(k, f, s));
   for (const id of verifiedIds(f)) add(`brand/posters/packs/pack-${id}.png`, (s) => packPoster(id, f, s));
   for (const o of readJson(out('posters', 'og-pages.json'))) add(`brand/posters/og/${o.file}.png`, (s) => ogCard(o, s), 1200, 630, 1);
   for (const id of Object.keys(f.packs).sort()) add(`brand/posters/og/packs/${id}.png`, (s) => packPoster(id, f, s), 1200, 630, 1);
-  const launchSet = [['hero-mobile', (s) => heroMobile(f, s)], ['hero-web', (s) => heroWeb(f, s)], ['general', (s) => generalPoster(s)], ['overview', (s) => overviewPoster(f, s)], ...KINDS.map((k) => [k.id, (s) => kindPoster(k, f, s)])];
+  const launchSet = [['hero-mobile', (s) => heroMobile(f, s)], ['hero-web', (s) => heroWeb(f, s)], ['general', (s) => generalPoster(s)], ['overview', (s) => overviewHero(f, s)], ['overview-all', (s) => overviewPoster(f, s)], ...KINDS.map((k) => [k.id, (s) => kindPoster(k, f, s)])];
   for (const [name, make] of launchSet) for (const [ln, w, h] of LAUNCH) add(`launch/${name}-${ln}.png`, make, w, h, 1);
   return L;
 }

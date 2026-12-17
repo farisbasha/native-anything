@@ -19,15 +19,25 @@ export function trees(portDir, matrixJson, run = spawnSync) {
   const git = (...a) => run('git', ['-C', portDir, ...a], { encoding: 'utf8' });
   const sha = git('rev-parse', 'HEAD').stdout.trim();
   return JSON.parse(matrixJson).map((p) => {
-    const t = git('rev-parse', `HEAD:${p.dir}/${p.portDir}`);
+    // a portDir may point outside the proof folder (one port shared with an API proof): git needs the normalised path
+    const t = git('rev-parse', `HEAD:${path.posix.normalize(`${p.dir}/${p.portDir}`)}`);
     return { ...p, portSha: sha, portTree: t.status === 0 ? t.stdout.trim() : '' };
   });
 }
 
+/** web-proof.json `original` as the ledger records it (repository URL without a trailing `.git` or `/`), or undefined. */
+export function originalOf(proof) {
+  const o = proof.original;
+  if (!o || typeof o.repo !== 'string' || typeof o.sha !== 'string') return undefined;
+  return { repo: o.repo.trim().replace(/\.git$/, '').replace(/\/+$/, ''), sha: o.sha };
+}
+
 export function buildMeta(proof, f, stack) {
+  const original = originalOf(proof);
   return {
     pack: proof.pack ?? proof.id,
     ...(proof.app ? { app: proof.app } : {}), // a second application of the pack (docs/proof-ledger.md)
+    ...(original ? { original } : {}), // from the judge checkout's web-proof.json (check.mjs ties its sha to the build script)
     kind: f.kind,
     mode: 'web',
     judgeSha: f['judge-sha'],

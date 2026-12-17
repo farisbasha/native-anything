@@ -3,7 +3,6 @@
   "id": "angularjs-to-react-conduit",
   "title": "RealWorld (Conduit): AngularJS 1.5 to React 19",
   "pack": "angularjs-to-react",
-  "app": "conduit",
   "from": { "framework": "angularjs", "version": "1.5" },
   "to": { "framework": "react", "version": "19" },
   "flow": "flow.json",

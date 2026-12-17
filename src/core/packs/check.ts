@@ -3,9 +3,21 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
-import type { Ledger, Surface } from '../ledger/ledger.js';
+import type { Ledger, LedgerEntry, Surface } from '../ledger/ledger.js';
+import { type DerivedOriginal, originalAtJudge } from '../ledger/original.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
+
+/** `originalAtJudge` once per entry and repository: it runs git, and several aliases may ask for the same target. */
+const originals = new Map<string, DerivedOriginal>();
+function memoOriginal(root: string): (e: LedgerEntry) => DerivedOriginal {
+  return (e) => {
+    const k = `${root}\u0000${e.key}`;
+    if (!originals.has(k)) originals.set(k, originalAtJudge(root, e));
+    return originals.get(k) as DerivedOriginal;
+  };
+}
+
 import {
   boundaryRoot,
   declaredSurfaces,
@@ -55,6 +67,8 @@ export interface PackCheckResult {
       recorded: string;
       passed?: number;
       total?: number;
+      /** Set when an application alias counted this entry here: the name it was recorded under (same original). */
+      recordedAs?: string;
     }[];
   };
   /** The surfaces an app pack claims (`surfaces:` in pack.yaml, else the target's natural ones), with what the ledger says of each. */
@@ -101,6 +115,34 @@ export const PERMISSIVE = new Set([
   'blueoak-1.0.0',
 ]);
 export const COPYLEFT = /^(a?gpl|lgpl|mpl|epl|cddl|eupl|osl|sspl|busl|cc-by-nc|cc-by-sa|cc-by-nd)/i;
+
+/**
+ * A copyleft original is allowed (card contrib.pack.07) when its example folder carries the original's licence: a LICENSE,
+ * LICENSE.md or LICENSE.txt in that folder that names the SPDX id. Returns the ids such a file names, lower-case.
+ */
+export function licenceIdsIn(folder: string): string[] {
+  const out: string[] = [];
+  for (const n of ['LICENSE', 'LICENSE.md', 'LICENSE.txt']) {
+    const f = path.join(folder, n);
+    if (!fs.existsSync(f)) continue;
+    for (const w of fs
+      .readFileSync(f, 'utf8')
+      .toLowerCase()
+      .match(/[a-z0-9.+-]+/g) ?? [])
+      out.push(w.replace(/\.$/, ''));
+  }
+  return out;
+}
+
+/** The example folders of a pack that may carry a copyleft original's licence: `examples/<name>/` of the pack. */
+export function exampleFolders(packDir: string): string[] {
+  const ex = path.join(packDir, 'examples');
+  if (!fs.existsSync(ex)) return [];
+  return fs
+    .readdirSync(ex, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => path.join(ex, e.name));
+}
 
 /** Words and marks the voice rules in docs/packs/STYLE.md rule out. Checked in prose, not in code. */
 const BANNED_WORDS = [
@@ -435,14 +477,20 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
 
   // 7. examples licence -------------------------------------------------------------------
   const lic = m.examples.licence;
-  if (lic.split(/ (?:and|or|with) /i).some((p) => COPYLEFT.test(p)))
+  const parts = lic.split(/ (?:and|or|with) /i);
+  // a copyleft part is allowed only for an example folder that carries that licence (a port of a copyleft original)
+  const carried = new Set(exampleFolders(dir).flatMap(licenceIdsIn));
+  const uncarried = parts.filter((p) => COPYLEFT.test(p) && !carried.has(p.toLowerCase()));
+  if (uncarried.length)
     add(
       'error',
       'licence-copyleft',
-      `sample licence "${lic}" is copyleft: samples must be permissive`,
+      `sample licence "${lic}" is copyleft (${uncarried.join(', ')}): samples must be permissive, unless the example folder that ports a copyleft original carries that licence in its own LICENSE file (card contrib.pack.07)`,
       'pack.yaml',
     );
-  else if (lic === 'NOASSERTION')
+  else if (parts.some((p) => COPYLEFT.test(p))) {
+    // carried: no finding
+  } else if (lic === 'NOASSERTION')
     add('warn', 'licence', 'examples.licence is not decided yet (NOASSERTION)', 'pack.yaml');
   else if (!lic.split(/ (?:and|or|with) /i).every((p) => PERMISSIVE.has(p.toLowerCase())))
     add(
@@ -510,7 +558,16 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       `to.platform is ${m.to.platform} but \`surfaces\` does not list it: a pack cannot claim a surface it does not target`,
       'pack.yaml',
     );
-  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id), surfaces);
+  const ps = proofStatus(
+    opts.ledger,
+    m.id,
+    now,
+    currentPortTree(root, m.id),
+    surfaces,
+    m.applicationAliases ?? {},
+    memoOriginal(root),
+  );
+  for (const e of ps.aliasErrors) add('error', 'application-alias', `applicationAliases: ${e}`, 'pack.yaml');
   const hardErrors = findings.filter((f) => f.level === 'error').length;
   const gaps: string[] = [...ps.reasons];
   if (result.mappings.withEvidence < result.mappings.total) gaps.push('some mappings have no evidence');
@@ -546,6 +603,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
           recorded: a.entry.meta.recorded,
           passed: sum?.pass,
           total: sum?.total,
+          ...(a.recordedAs !== undefined ? { recordedAs: a.recordedAs } : {}),
         };
       }),
     };

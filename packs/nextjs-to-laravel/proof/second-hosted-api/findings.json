@@ -1,0 +1,367 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-17T08:38:48.099Z",
+  "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
+  "verdict": "fail",
+  "old": {
+    "name": "nextjs",
+    "baseUrl": "http://127.0.0.1:18241"
+  },
+  "new": {
+    "name": "laravel",
+    "baseUrl": "http://127.0.0.1:18242"
+  },
+  "totals": {
+    "requests": 42,
+    "findings": {
+      "high": 0,
+      "medium": 4,
+      "low": 6
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 42,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [
+    {
+      "id": "response:stripe/checkout-no-session:header:location",
+      "severity": "low",
+      "fix": "Set header location: http://localhost:3000/pricing on laravel for this request."
+    },
+    {
+      "id": "response:stripe/checkout-unknown-session:header:location",
+      "severity": "low",
+      "fix": "Set header location: http://localhost:3000/error on laravel for this request."
+    },
+    {
+      "id": "response:guard/dashboard-anon:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/dashboard-anon:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    },
+    {
+      "id": "response:guard/general-anon:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/general-anon:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    },
+    {
+      "id": "response:guard/action-anon:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/action-anon:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    }
+  ],
+  "findings": [
+    {
+      "id": "response:guard/action-anon:value",
+      "area": "response",
+      "step": "guard/action-anon",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "X-Action": "signOut",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+        },
+        "body": "------rwa-65e5e39ffeb9ae5e22aacb84--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Next-Action": "000e5109ffe233f36a11fbe78dd717bfe2e5c74807",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+          },
+          "body": "------rwa-65e5e39ffeb9ae5e22aacb84\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-65e5e39ffeb9ae5e22aacb84--\r\n"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "POST /dashboard: body text differs (\"http://127.0.0.1:18242/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-anon:value",
+      "area": "response",
+      "step": "guard/dashboard-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /dashboard: body text differs (\"http://127.0.0.1:18242/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:value",
+      "area": "response",
+      "step": "guard/dashboard-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /dashboard: body text differs (\"http://127.0.0.1:18242/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/general-anon:value",
+      "area": "response",
+      "step": "guard/general-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard/general"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /dashboard/general: body text differs (\"http://127.0.0.1:18242/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/action-anon:header:location",
+      "area": "response",
+      "step": "guard/action-anon",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "X-Action": "signOut",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+        },
+        "body": "------rwa-65e5e39ffeb9ae5e22aacb84--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Next-Action": "000e5109ffe233f36a11fbe78dd717bfe2e5c74807",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+          },
+          "body": "------rwa-65e5e39ffeb9ae5e22aacb84\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-65e5e39ffeb9ae5e22aacb84--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header location is \"http://127.0.0.1:18242/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-anon:header:location",
+      "area": "response",
+      "step": "guard/dashboard-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard: header location is \"http://127.0.0.1:18242/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:header:location",
+      "area": "response",
+      "step": "guard/dashboard-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard: header location is \"http://127.0.0.1:18242/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/general-anon:header:location",
+      "area": "response",
+      "step": "guard/general-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard/general"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard/general: header location is \"http://127.0.0.1:18242/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://127.0.0.1:18242/sign-in"
+      }
+    },
+    {
+      "id": "response:stripe/checkout-no-session:header:location",
+      "area": "response",
+      "step": "stripe/checkout-no-session",
+      "repro": {
+        "method": "GET",
+        "path": "/api/stripe/checkout"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/stripe/checkout: header location is \"http://127.0.0.1:18242/pricing\" on laravel, \"http://localhost:3000/pricing\" on nextjs",
+      "fixHint": "Set header location: http://localhost:3000/pricing on laravel for this request.",
+      "evidence": {
+        "old": "http://localhost:3000/pricing",
+        "new": "http://127.0.0.1:18242/pricing"
+      }
+    },
+    {
+      "id": "response:stripe/checkout-unknown-session:header:location",
+      "area": "response",
+      "step": "stripe/checkout-unknown-session",
+      "repro": {
+        "method": "GET",
+        "path": "/api/stripe/checkout?session_id=cs_test_unknown"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/stripe/checkout: header location is \"http://127.0.0.1:18242/error\" on laravel, \"http://localhost:3000/error\" on nextjs",
+      "fixHint": "Set header location: http://localhost:3000/error on laravel for this request.",
+      "evidence": {
+        "old": "http://localhost:3000/error",
+        "new": "http://127.0.0.1:18242/error"
+      }
+    }
+  ],
+  "db": {
+    "tables": [
+      {
+        "table": "users",
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "teams",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "team_members",
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "invitations",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "activity_logs",
+        "old": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        }
+      }
+    ],
+    "checks": []
+  },
+  "unusedWaivers": [],
+  "warnings": []
+}

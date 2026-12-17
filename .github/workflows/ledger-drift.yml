@@ -62,4 +62,6 @@ jobs:
         run: node scripts/ledger-drift-issue.mjs "$RUNNER_TEMP/findings.json"
       - name: Fail while they disagree
         if: steps.check.outcome != 'success'
-        run: echo "::error::the ledger and the repository disagree, see the issue"; exit 1
+        run: |
+          echo "::error::the ledger and the repository disagree, see the issue. The Ledger facts workflow opens one pull request (label ledger-facts, branch bot/ledger-facts) that regenerates the README table, badge and posters: merge it (docs/ci.md#ledger-facts)"
+          exit 1

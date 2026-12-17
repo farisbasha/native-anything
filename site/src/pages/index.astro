@@ -122,6 +122,7 @@ const desc = 'Move an application from one stack to another with your coding age
         <section class="s" id="see">
           <div class="intro"><h2>See it on real applications</h2><p>Captured by the proof runs, not drawn: the original next to the port. The numbers are the runs' results in the proof ledger.</p></div>
           <div class="heroes">
+            <a class="wide" href={`${b}/migrations/`}><img src={`${b}/posters/overview.png`} width="1280" height="640" loading="lazy" decoding="async" alt="Rewrite any application: web, backend, mobile and CMS stacks with a pack, old to new. Verified migrations, every one proved." /></a>
             <a href={`${b}/migrations/react-vite-to-nextjs/`}><img src={`${b}/posters/hero-web.png`} width="1280" height="640" loading="lazy" decoding="async" alt="An online tennis shop rewritten from React (Vite) to Next.js: the product page, left half from the original and right half from the port, with no visible seam." /></a>
             <a href={`${b}/migrations/expo-to-swiftui/`}><img src={`${b}/posters/hero-mobile.png`} width="1280" height="640" loading="lazy" decoding="async" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen." /></a>
           </div>
@@ -321,6 +322,7 @@ const desc = 'Move an application from one stack to another with your coding age
   .ann pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;min-width:0}
   .ann .now{background:var(--rwa-wash);margin:0 -24px;padding:20px 24px}
   .heroes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .heroes .wide{grid-column:1/-1}
   .heroes img{width:100%;height:auto;display:block;border-radius:var(--rwa-radius-panel)}
   .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
   .steps li{border-top:4px solid var(--rwa-blue);padding-top:18px}

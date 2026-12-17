@@ -1,44 +1,59 @@
 # Proof
 
-[`proof-report.v0.json`](proof-report.v0.json) (schema v0) is the proof report of the Streakly port to Flutter, produced by
-the hosted workflow [`android-proof.yml`](../../../.github/workflows/android-proof.yml): GitHub run 49854046830 (`ubuntu-latest`,
-Android emulator API 34 `google_apis` x86_64, profile `pixel_6`, default animation scales, light mode, Flutter 3.50.3, original =
-Streakly at commit 06649b9 built for x86_64), branch `flutter2-rnview`, port built on `RNView` and `RNText`.
+[`proof-report.v0.json`](proof-report.v0.json) (schema v0) is the proof report of the Streakly port to Flutter on Android, the
+artifact of the ledger run: [`android-proof.yml`](../../../.github/workflows/android-proof.yml), GitHub run 50029703965, dispatched
+on `main` (`ubuntu-latest`, Android emulator API 34 `google_apis` x86_64, profile `pixel_6`, default animation scales, light mode,
+Flutter 3.50.3, original = Streakly at commit 06649b9, React Native 0.88.1, built in the job for x86_64). Ledger entry
+`expo-to-flutter/2026-12-17-50029703965`. The full-resolution captures are committed in
+[`examples/streakly-flutter/proof-emulator/captures`](../../../examples/streakly-flutter/proof-emulator/captures) and re-judge to
+the same numbers offline (`node scripts/trust/check-captures.mjs --set streakly-flutter-emulator-ledger`).
 
-**iOS.** The same Streakly port is also proved on the hosted iOS simulator (iOS 26.5, light and dark), and the ledger holds that
-run: GitHub run 49985433958, dispatched on main, 5 of 5 screens in light (ink 99.91 to 100, every frame matched). That ledger
-entry is the `ios` surface; the report committed here is the Android branch run above and is compared only with Android entries.
-The status stays experimental until an Android proof is on main too.
+| Screen | Verdict | Ink match | Frames matched / missing | Worst frame offset |
+|---|---|---|---|---|
+| settings | pass | 99.66 % | 21 / 0 | 0.0 dp (21 of 21 within 2 dp) |
+| new | pass | 99.47 % | 69 / 0 | 0.0 dp (69 of 69) |
+| edit | pass | 99.67 % | 69 / 0 | 0.0 dp (69 of 69) |
+| today | pass | 99.77 % | 43 / 0 | 0.0 dp (43 of 43) |
+| habit | pass | 99.95 % | 72 / 0 | 0.0 dp (72 of 72) |
+
+**5 of 5 screens pass at the default line (98.5 % ink, no threshold changed).** Largest diff cluster 0 px² on every screen. Noise
+floor, measured on a branch run with the same original (50012450545, 3 captures per screen): 100 % ink on all five screens.
+
+**iOS.** The same port is proved on the hosted iOS simulator: ledger run 49985433958 (main, light, 5 of 5, ink 99.91 to 100). That
+entry is the `ios` surface; this report is the `android` surface and is compared only with Android entries.
 
 **This is an emulator capture, not a phone.** Fonts, the rasteriser and the system bars differ from a physical device, so these
 numbers are never mixed with the Compose numbers measured on the Galaxy A22 5G.
 
-| Screen | Verdict | Ink match | Frames matched / missing | Worst frame offset |
-|---|---|---|---|---|
-| settings | close | 97.4 % | 21 / 0 | 0.0 dp (21 of 21 within 2 dp) |
-| new | pass | 99.62 % | 69 / 0 | 0.4 dp (69 of 69) |
-| edit | pass | 99.33 % | 69 / 0 | 0.4 dp (69 of 69) |
-| today | pass | 99.08 % | 43 / 0 | 0.0 dp (43 of 43) |
-| habit | pass | 99.17 % | 72 / 0 | 0.4 dp (72 of 72) |
+## History on the emulator
 
-**4 of 5 screens pass (the line is 98.5 % ink); settings is `close` at 97.4 %.** The pack stays `experimental` until the ledger
-holds a passing run. History of this port on the emulator, all device-independent changes: first run 0 of 5 at 81.6 to 92.1 %;
-after text boxes from Android and whole-pixel painting 91.9 to 97.0 %; now 97.4 to 99.6 %. What moved the numbers:
+All changes are device-independent.
 
-- **`RNView`** (`snippets/rn_view.dart`): Yoga's float flexbox with Yoga's pixel rounding (offsets relative to the parent, sizes
-  from unrounded absolute edges, text offsets down), replacing `Column` / `Row` / `Padding`. Every frame of every screen is now
-  within 0.4 dp of the original (before: 1 to 1.6 dp drift down a page, 6.8 dp on the gear). Rules: `mappings/pixel-snapping.md`.
-- **`RNText`** (`snippets/rn_text.dart`): text boxes and baselines from Android's `StaticLayout` (`textBox` channel); lines with
-  emoji or symbols drawn by Android's own renderer (`renderText` channel), which fixed the gear (a colour emoji in Flutter's fallback,
-  29.7 dp wide against 22.9 dp) and the roughly one pixel shift of every colour emoji: new 98.3 to 99.6, edit 98.0 to 99.3, today 96.5 to 99.1.
-- The AppCompat switch is drawn with geometry measured from the original's pixels (14 dp track, 20 dp thumb, 46.5 x 31 dp).
+- First run: 0 of 5 at 81.6 to 92.1 %.
+- Text boxes from Android, whole-pixel painting: 91.9 to 97.0 %.
+- **`RNView`** (`snippets/rn_view.dart`): Yoga's float flexbox and pixel rounding replaced `Column` / `Row` / `Padding`, and every
+  frame came within 0.4 dp. **`RNText`** (`snippets/rn_text.dart`) takes text boxes and baselines from Android's `StaticLayout`, and
+  Android draws lines with emoji or symbols. Result: 4 of 5 (run 49854046830). Settings was `close` at 97.4 %, the others 99.08 to
+  99.62 %.
+- **Baseline rounding.** Settings was not anti-aliasing, as this README used to say. Each Flutter-drawn text block sat exactly 1 px
+  off vertically, depending on its size: 13-14 sp low, 15-17 sp high, the same on all five screens. Glyph shapes and widths matched
+  to the pixel. Moving only those text rows back in the captures gave Settings 99.57 %; the AppCompat switch accounted for 0.03.
+  The cause is in SkParagraph: it draws a line's glyphs on its baseline rounded to a whole logical pixel, while
+  `computeDistanceToActualBaseline` reports the baseline unrounded. `RNText` now shifts by the rounded value (rule in
+  `mappings/text-and-fonts.md`, test `examples/streakly-flutter/test/baseline_test.dart`). The same run also measured every frame at
+  0 dp, down from 0.4.
+- React Native 0.88's `+0.001 pt` text-block rounding is iOS only, so it has no Android counterpart (`mappings/pixel-snapping.md`).
 
-What is left, honestly: **Latin text is drawn by Flutter and differs from Android's rasteriser by anti-aliased edge pixels** (same
-glyph shapes and positions, 1.6 % more total ink, no drift along the line). Settings has the fewest ink pixels of the five screens and
-mostly bold one-line text, so its 2.6 % mismatch stays under the line. Switching to the Skia backend (`EnableImpeller=false`) gave
-the identical pixels. Drawing all text through Android's renderer would pass, but it stops being Flutter text (no selection, no
-accessibility scaling), so it was not done. The noise floor was not rerun for this report; the previous run (49831479959) measured the
-original at 100 % on settings, new, edit and habit and 97.7 % on today against itself.
+The earlier branch report (run 49854046830) and its captures stay in
+[`examples/streakly-flutter/aa-captures`](../../../examples/streakly-flutter/aa-captures), because the research notes in
+`docs/trust/` measured them.
+
+## Not covered
+
+- Dark mode on Android (light only here; iOS has a dark branch run).
+- A physical Android phone; other densities than 2.625 px/dp; font scale other than 1.0.
+- Latin text is still drawn by Flutter, not by Android. The remaining 0.05 to 0.53 % ink difference has not been analysed.
+- Flows and interaction (the proof captures five static screens).
 
 Status moves to `verified` only through the proof ledger (a hosted run that reproduces passing verdicts); see
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).

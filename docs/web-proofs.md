@@ -86,6 +86,9 @@ needs) or `none` (report only; use it while a port is still being fixed). Option
   run starts from what the first one wrote and the noise pair differs (on `nextjs/saas-starter` a state that invites a new member shows
   "Invitation sent" in the first run and "already been sent" in the second). The script must put the side back to the same data each
   time and leave its server answering.
+- `original`: `{ "repo": "https://github.com/<owner>/<app>", "sha": "<40-character commit>" }`, the original this proof builds. The
+  judge job records it in the ledger entry; `check.mjs` refuses a `sha` that does not appear in `build-original.sh`. It is what an
+  application alias is checked against ([proof-ledger.md](proof-ledger.md#application-aliases)).
 - `pageChecks.console`: the captures record console errors and uncaught exceptions, and a state fails when the port reports one that
   the original does not. This is how a hydration mismatch is caught: React repairs the page, so the settled screenshot looks right.
 - `pageChecks.withoutJavaScript`: for these states the address is loaded once more with JavaScript off, and the structure check compares
@@ -192,6 +195,12 @@ The page's clock is frozen (2 March 2026 unless the flow says otherwise), the br
 a cookie "for one hour" from the page's clock sets one that has already expired, and the sign-in is lost without an error: both sides
 then show the sign-in page and match. Put `"now": "2030-01-15T09:00:00Z"` in the flow file, and look at the original's signed-in captures
 before you trust them. For a control without text (an icon button, a `div` with a handler) use `{ "click": "<css selector>" }`.
+
+## Dialogs
+
+A page that calls `alert`, `confirm` or `prompt` stops until the dialog is answered. The capture answers each one as a person who clicks
+OK (`confirm` is accepted, `prompt` gets its default text) and writes it, in order, under `dialogs` in the state's `<state>.page.json`
+(with `--console`). Dialogs are recorded, not compared: no check reads them yet.
 
 ## Behaviour: keys, Enter and selects
 

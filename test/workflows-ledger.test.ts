@@ -58,3 +58,16 @@ test('no finished proof can be dropped by the publish queue or by a push that ke
     ) ?? [];
   assert.equal(pushes.length, 2, 'both ledger pushes retry and then fail loudly');
 });
+
+test('the attestation step covers entries of a named application (folder <date>-<run>-<app>)', () => {
+  const publish = wf('prove-publish.yml');
+  assert.match(publish, /ledger\/\*\/\*-\$\{\{ github\.event\.workflow_run\.id \}\}\/report\.json/);
+  assert.match(publish, /ledger\/\*\/\*-\$\{\{ github\.event\.workflow_run\.id \}\}-\*\/report\.json/);
+});
+
+test('no workflow uploads the whole runner temp folder (checkout writes credential files there)', () => {
+  for (const f of fs.readdirSync(path.join(root, '.github', 'workflows'))) {
+    const text = wf(f);
+    assert.doesNotMatch(text, /path:\s*\$\{\{\s*runner\.temp\s*\}\}\s*$/m, `${f} uploads all of runner.temp`);
+  }
+});

@@ -1,0 +1,1364 @@
+{
+  "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
+  "outDir": "results",
+  "old": {
+    "name": "nextjs",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_OLD:-18241}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/user",
+      "timeoutMs": 120000
+    }
+  },
+  "new": {
+    "name": "laravel",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_NEW:-18242}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/user",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "api/user-anon",
+          "method": "GET",
+          "path": "/api/user",
+          "area": "api"
+        },
+        {
+          "id": "api/team-anon",
+          "method": "GET",
+          "path": "/api/team",
+          "area": "api"
+        },
+        {
+          "id": "signin/ok",
+          "method": "POST",
+          "path": "/sign-in",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signIn}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "test@test.com",
+                  "1_password": "admin123"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signIn",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "test@test.com",
+                  "password": "admin123"
+                }
+              }
+            }
+          },
+          "captures": [
+            {
+              "var": "sess",
+              "from": "cookie.session"
+            }
+          ],
+          "area": "signin"
+        },
+        {
+          "id": "api/user-signed-in",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Cookie": "session={{sess}}"
+          },
+          "area": "api"
+        },
+        {
+          "id": "api/team-signed-in",
+          "method": "GET",
+          "path": "/api/team",
+          "headers": {
+            "Cookie": "session={{sess}}"
+          },
+          "area": "api"
+        },
+        {
+          "id": "api/user-bad-cookie",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Cookie": "session=garbage"
+          },
+          "area": "api"
+        },
+        {
+          "id": "api/team-bad-cookie",
+          "method": "GET",
+          "path": "/api/team",
+          "headers": {
+            "Cookie": "session=garbage"
+          },
+          "area": "api"
+        },
+        {
+          "id": "stripe/checkout-no-session",
+          "method": "GET",
+          "path": "/api/stripe/checkout",
+          "area": "stripe"
+        },
+        {
+          "id": "stripe/checkout-unknown-session",
+          "method": "GET",
+          "path": "/api/stripe/checkout?session_id=cs_test_unknown",
+          "area": "stripe"
+        },
+        {
+          "id": "stripe/webhook-unsigned",
+          "method": "POST",
+          "path": "/api/stripe/webhook",
+          "json": {
+            "type": "customer.subscription.updated"
+          },
+          "area": "stripe"
+        },
+        {
+          "id": "guard/dashboard-anon",
+          "method": "GET",
+          "path": "/dashboard",
+          "area": "guard"
+        },
+        {
+          "id": "guard/general-anon",
+          "method": "GET",
+          "path": "/dashboard/general",
+          "area": "guard"
+        },
+        {
+          "id": "guard/dashboard-bad-cookie",
+          "method": "GET",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=garbage"
+          },
+          "area": "guard"
+        },
+        {
+          "id": "guard/action-anon",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signOut}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signOut",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {}
+              }
+            }
+          },
+          "area": "guard"
+        },
+        {
+          "id": "signin/wrong-password",
+          "method": "POST",
+          "path": "/sign-in",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signIn}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "test@test.com",
+                  "1_password": "wrongpass1"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signIn",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "test@test.com",
+                  "password": "wrongpass1"
+                }
+              }
+            }
+          },
+          "area": "signin"
+        },
+        {
+          "id": "signin/unknown-email",
+          "method": "POST",
+          "path": "/sign-in",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signIn}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "nobody@test.com",
+                  "1_password": "admin12345"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signIn",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "nobody@test.com",
+                  "password": "admin12345"
+                }
+              }
+            }
+          },
+          "area": "signin"
+        },
+        {
+          "id": "signin/invalid-email",
+          "method": "POST",
+          "path": "/sign-in",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signIn}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "not-an-email",
+                  "1_password": "admin12345"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signIn",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "not-an-email",
+                  "password": "admin12345"
+                }
+              }
+            }
+          },
+          "area": "signin"
+        },
+        {
+          "id": "signin/short-password",
+          "method": "POST",
+          "path": "/sign-in",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signIn}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "test@test.com",
+                  "1_password": "short"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signIn",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "test@test.com",
+                  "password": "short"
+                }
+              }
+            }
+          },
+          "area": "signin"
+        },
+        {
+          "id": "signin/foreign-origin",
+          "method": "POST",
+          "path": "/sign-in",
+          "sides": {
+            "old": {
+              "headers": {
+                "Origin": "http://evil.example",
+                "Next-Action": "{{act_signIn}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "test@test.com",
+                  "1_password": "admin123"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Origin": "http://evil.example",
+                "X-Action": "signIn",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "test@test.com",
+                  "password": "admin123"
+                }
+              }
+            }
+          },
+          "area": "signin"
+        },
+        {
+          "id": "signup/ok",
+          "method": "POST",
+          "path": "/sign-up",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signUp}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "signup@test.com",
+                  "1_password": "signup1234"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signUp",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "signup@test.com",
+                  "password": "signup1234"
+                }
+              }
+            }
+          },
+          "captures": [
+            {
+              "var": "sess2",
+              "from": "cookie.session"
+            }
+          ],
+          "area": "signup"
+        },
+        {
+          "id": "signup/existing-email",
+          "method": "POST",
+          "path": "/sign-up",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signUp}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "test@test.com",
+                  "1_password": "admin12345"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signUp",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "test@test.com",
+                  "password": "admin12345"
+                }
+              }
+            }
+          },
+          "area": "signup"
+        },
+        {
+          "id": "signup/invalid-email",
+          "method": "POST",
+          "path": "/sign-up",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signUp}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "",
+                  "1_email": "nope",
+                  "1_password": "admin12345"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signUp",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "",
+                  "email": "nope",
+                  "password": "admin12345"
+                }
+              }
+            }
+          },
+          "area": "signup"
+        },
+        {
+          "id": "signup/unknown-invitation",
+          "method": "POST",
+          "path": "/sign-up",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signUp}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "999",
+                  "1_email": "ghost@test.com",
+                  "1_password": "ghost12345"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signUp",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "999",
+                  "email": "ghost@test.com",
+                  "password": "ghost12345"
+                }
+              }
+            }
+          },
+          "area": "signup"
+        },
+        {
+          "id": "signup/seeded-invitation",
+          "method": "POST",
+          "path": "/sign-up",
+          "sides": {
+            "old": {
+              "headers": {
+                "Next-Action": "{{act_signUp}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_redirect": "",
+                  "1_priceId": "",
+                  "1_inviteId": "1",
+                  "1_email": "invited@test.com",
+                  "1_password": "invited123"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "X-Action": "signUp",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "redirect": "",
+                  "priceId": "",
+                  "inviteId": "1",
+                  "email": "invited@test.com",
+                  "password": "invited123"
+                }
+              }
+            }
+          },
+          "area": "signup"
+        },
+        {
+          "id": "signout/signed-in",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_signOut}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "signOut",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {}
+              }
+            }
+          },
+          "area": "signout"
+        },
+        {
+          "id": "account/update-ok",
+          "method": "POST",
+          "path": "/dashboard/general",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updateAccount}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_name": "Tess Tester",
+                  "1_email": "test@test.com"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updateAccount",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "name": "Tess Tester",
+                  "email": "test@test.com"
+                }
+              }
+            }
+          },
+          "area": "account"
+        },
+        {
+          "id": "account/update-empty-name",
+          "method": "POST",
+          "path": "/dashboard/general",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updateAccount}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_name": "",
+                  "1_email": "test@test.com"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updateAccount",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "name": "",
+                  "email": "test@test.com"
+                }
+              }
+            }
+          },
+          "area": "account"
+        },
+        {
+          "id": "account/update-invalid-email",
+          "method": "POST",
+          "path": "/dashboard/general",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updateAccount}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_name": "Tess",
+                  "1_email": "tess"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updateAccount",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "name": "Tess",
+                  "email": "tess"
+                }
+              }
+            }
+          },
+          "area": "account"
+        },
+        {
+          "id": "password/wrong-current",
+          "method": "POST",
+          "path": "/dashboard/security",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updatePassword}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_currentPassword": "notmypassword",
+                  "1_newPassword": "newpassword1",
+                  "1_confirmPassword": "newpassword1"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updatePassword",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "currentPassword": "notmypassword",
+                  "newPassword": "newpassword1",
+                  "confirmPassword": "newpassword1"
+                }
+              }
+            }
+          },
+          "area": "password"
+        },
+        {
+          "id": "password/same-as-current",
+          "method": "POST",
+          "path": "/dashboard/security",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updatePassword}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_currentPassword": "admin123",
+                  "1_newPassword": "admin123",
+                  "1_confirmPassword": "admin123"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updatePassword",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "currentPassword": "admin123",
+                  "newPassword": "admin123",
+                  "confirmPassword": "admin123"
+                }
+              }
+            }
+          },
+          "area": "password"
+        },
+        {
+          "id": "password/confirm-differs",
+          "method": "POST",
+          "path": "/dashboard/security",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updatePassword}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_currentPassword": "admin123",
+                  "1_newPassword": "newpassword1",
+                  "1_confirmPassword": "newpassword2"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updatePassword",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "currentPassword": "admin123",
+                  "newPassword": "newpassword1",
+                  "confirmPassword": "newpassword2"
+                }
+              }
+            }
+          },
+          "area": "password"
+        },
+        {
+          "id": "password/too-short",
+          "method": "POST",
+          "path": "/dashboard/security",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updatePassword}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_currentPassword": "admin123",
+                  "1_newPassword": "short",
+                  "1_confirmPassword": "short"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updatePassword",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "currentPassword": "admin123",
+                  "newPassword": "short",
+                  "confirmPassword": "short"
+                }
+              }
+            }
+          },
+          "area": "password"
+        },
+        {
+          "id": "password/ok",
+          "method": "POST",
+          "path": "/dashboard/security",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_updatePassword}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_currentPassword": "admin123",
+                  "1_newPassword": "newpassword1",
+                  "1_confirmPassword": "newpassword1"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "updatePassword",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "currentPassword": "admin123",
+                  "newPassword": "newpassword1",
+                  "confirmPassword": "newpassword1"
+                }
+              }
+            }
+          },
+          "area": "password"
+        },
+        {
+          "id": "delete/wrong-password",
+          "method": "POST",
+          "path": "/dashboard/security",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess2}}",
+                "Next-Action": "{{act_deleteAccount}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_password": "notmypassword"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess2}}",
+                "X-Action": "deleteAccount",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "password": "notmypassword"
+                }
+              }
+            }
+          },
+          "area": "delete"
+        },
+        {
+          "id": "delete/ok",
+          "method": "POST",
+          "path": "/dashboard/security",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess2}}",
+                "Next-Action": "{{act_deleteAccount}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_password": "signup1234"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess2}}",
+                "X-Action": "deleteAccount",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "password": "signup1234"
+                }
+              }
+            }
+          },
+          "area": "delete"
+        },
+        {
+          "id": "invite/ok",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_inviteTeamMember}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_email": "new.person@test.com",
+                  "1_role": "member"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "inviteTeamMember",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "email": "new.person@test.com",
+                  "role": "member"
+                }
+              }
+            }
+          },
+          "area": "invite"
+        },
+        {
+          "id": "invite/pending-again",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_inviteTeamMember}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_email": "new.person@test.com",
+                  "1_role": "owner"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "inviteTeamMember",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "email": "new.person@test.com",
+                  "role": "owner"
+                }
+              }
+            }
+          },
+          "area": "invite"
+        },
+        {
+          "id": "invite/existing-member",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_inviteTeamMember}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_email": "member@test.com",
+                  "1_role": "member"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "inviteTeamMember",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "email": "member@test.com",
+                  "role": "member"
+                }
+              }
+            }
+          },
+          "area": "invite"
+        },
+        {
+          "id": "invite/invalid-role",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_inviteTeamMember}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_email": "x@test.com",
+                  "1_role": "admin"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "inviteTeamMember",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "email": "x@test.com",
+                  "role": "admin"
+                }
+              }
+            }
+          },
+          "area": "invite"
+        },
+        {
+          "id": "team/remove-member",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_removeTeamMember}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_memberId": "2"
+                },
+                "trailingFields": {
+                  "0": "[{},\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "removeTeamMember",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "memberId": "2"
+                }
+              }
+            }
+          },
+          "area": "team"
+        },
+        {
+          "id": "billing/portal-no-customer",
+          "method": "POST",
+          "path": "/dashboard",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_customerPortalAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "customerPortalAction",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {}
+              }
+            }
+          },
+          "area": "billing"
+        },
+        {
+          "id": "billing/checkout",
+          "method": "POST",
+          "path": "/pricing",
+          "sides": {
+            "old": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "Next-Action": "{{act_checkoutAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "1_priceId": "price_base"
+                },
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            },
+            "new": {
+              "headers": {
+                "Cookie": "session={{sess}}",
+                "X-Action": "checkoutAction",
+                "Accept": "application/json"
+              },
+              "form": {
+                "fields": {
+                  "priceId": "price_base"
+                }
+              }
+            }
+          },
+          "area": "billing"
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "matrix": {
+    "enabled": false
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 30000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "chain": {
+    "varsFile": "${RIG_DIR}/vars.json"
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "location",
+      "x-action-redirect"
+    ],
+    "body": {
+      "ids": true,
+      "timestamps": true,
+      "tokens": true,
+      "uuids": true,
+      "captured": true,
+      "flight": true
+    },
+    "cookies": true
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "email"
+        ],
+        "columns": {
+          "password_hash": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "teams": {
+        "key": [
+          "name"
+        ]
+      },
+      "team_members": {
+        "key": [
+          "email",
+          "team"
+        ]
+      },
+      "invitations": {
+        "key": [
+          "email",
+          "team"
+        ]
+      },
+      "activity_logs": {
+        "key": [
+          "email",
+          "team",
+          "action",
+          "n"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh old_db"
+      },
+      "tables": {
+        "users": "select email, name, role, password_hash, (deleted_at is not null) as deleted from users",
+        "teams": "select name, stripe_customer_id, stripe_subscription_id, stripe_product_id, plan_name, subscription_status from teams",
+        "team_members": "select u.email, t.name as team, m.role from team_members m join users u on u.id = m.user_id join teams t on t.id = m.team_id",
+        "invitations": "select i.email, t.name as team, i.role, i.status, u.email as invited_by from invitations i join teams t on t.id = i.team_id join users u on u.id = i.invited_by",
+        "activity_logs": "select u.email, t.name as team, a.action, a.ip_address, row_number() over (partition by a.user_id, a.team_id, a.action order by a.id) as n from activity_logs a left join users u on u.id = a.user_id join teams t on t.id = a.team_id"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh new_db"
+      },
+      "tables": {
+        "users": "select email, name, role, password_hash, (deleted_at is not null) as deleted from users",
+        "teams": "select name, stripe_customer_id, stripe_subscription_id, stripe_product_id, plan_name, subscription_status from teams",
+        "team_members": "select u.email, t.name as team, m.role from team_members m join users u on u.id = m.user_id join teams t on t.id = m.team_id",
+        "invitations": "select i.email, t.name as team, i.role, i.status, u.email as invited_by from invitations i join teams t on t.id = i.team_id join users u on u.id = i.invited_by",
+        "activity_logs": "select u.email, t.name as team, a.action, a.ip_address, row_number() over (partition by a.user_id, a.team_id, a.action order by a.id) as n from activity_logs a left join users u on u.id = a.user_id join teams t on t.id = a.team_id"
+      }
+    }
+  }
+}

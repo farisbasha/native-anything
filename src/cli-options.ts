@@ -123,6 +123,7 @@ export const OPTIONS = {
   keep: { type: 'boolean' },
   resume: { type: 'boolean' },
   'max-cost': { type: 'string' },
+  'max-sessions': { type: 'string' },
   limit: { type: 'string' },
   'per-operator': { type: 'string' },
   'prove-args': { type: 'string' },

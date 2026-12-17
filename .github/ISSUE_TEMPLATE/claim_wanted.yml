@@ -1,0 +1,53 @@
+name: Claim a wanted migration
+description: Take a pair from the wanted catalogue (packs/wanted.yaml) that has no issue yet
+title: "Wanted migration: <From> to <To> (<pack id>)"
+labels: ["pack-wanted", "claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Starter pairs already have an issue (label `wanted:starter`): comment "I'll take this" there instead.
+        For any other pair in [`packs/wanted.yaml`](https://github.com/farisbasha/rewrite-anything/blob/main/packs/wanted.yaml)
+        (`rwa wanted` lists the open ones), fill this form. A maintainer then adds `claim:` to the entry; a claim with no
+        pull request expires after 30 days.
+
+        Your agent, or you, follows the pack path from [`harness/contrib/pack.md`](https://github.com/farisbasha/rewrite-anything/blob/main/harness/contrib/pack.md)
+        in order. The pull request is ready when `rwa pack done <id>` and `rwa pr ready` are green. A first pull request
+        with only the filled pre-registration is welcome.
+  - type: input
+    id: id
+    attributes:
+      label: Pack id from the catalogue
+      placeholder: koa-to-hono
+    validations:
+      required: true
+  - type: input
+    id: original
+    attributes:
+      label: Original application you plan to prove on
+      description: Repository URL. Card contrib.pack.07 and 09; leave empty if you have not chosen yet.
+      placeholder: https://github.com/owner/name
+  - type: input
+    id: licence
+    attributes:
+      label: Its licence, as written in a LICENSE file at the commit you will pin
+      placeholder: MIT (LICENSE at the root)
+  - type: dropdown
+    id: proof
+    attributes:
+      label: Proof kind
+      options:
+        - api (endpoints)
+        - web (pages in a browser)
+        - app (native screens)
+    validations:
+      required: true
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Before you start
+      options:
+        - label: The pair has no pack folder and no open pull request.
+          required: true
+        - label: I will commit PREREG.md before any port file, and keep the pack experimental.
+          required: true

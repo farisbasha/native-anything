@@ -1,0 +1,9 @@
+W1-heading-case caught {"desktop-1280": ["fail", "fail"], "galaxy-a22-5g": ["fail", "fail"]}
+W2-button-colour caught {"desktop-1280": ["fail", "fail"], "galaxy-a22-5g": ["pass", "pass"]}
+W3-pricing-card-padding caught {"desktop-1280": ["fail", "fail"], "galaxy-a22-5g": ["fail", "fail"]}
+W4-deploy-button-removed caught {"desktop-1280": ["fail", "fail"], "galaxy-a22-5g": ["fail", "fail"]}
+W5-relative-time-off-by-one caught {"desktop-1280": ["fail", "fail"], "galaxy-a22-5g": ["fail", "fail"]}
+W6-signin-error-hidden caught {"desktop-1280": ["fail", "fail"], "galaxy-a22-5g": ["fail", "fail"]}
+W7-members-reversed caught {"desktop-1280": ["fail", "fail"], "galaxy-a22-5g": ["fail", "fail"]}
+W8-heading-weight caught {"desktop-1280": ["fail", "pass"], "galaxy-a22-5g": ["fail", "pass"]}
+W9-sidebar-breakpoint MISSED {"desktop-1280": ["pass", "pass"], "galaxy-a22-5g": ["pass", "pass"]}

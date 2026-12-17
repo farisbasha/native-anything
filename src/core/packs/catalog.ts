@@ -37,7 +37,15 @@ export interface CatalogEntry {
   freshness?: Freshness;
   demotions: string[];
   /** The newest proof of each application the ledger has for this pack (primary first). Failing ones are listed too. */
-  applications: { name: string; surface?: string; result: string; run: string; provenOn: string }[];
+  applications: {
+    name: string;
+    surface?: string;
+    result: string;
+    run: string;
+    provenOn: string;
+    /** The application name the entry was recorded under, when an application alias counted it here (same original). */
+    recordedAs?: string;
+  }[];
   /** App packs: what the ledger says of each surface the pack claims, e.g. "iOS ✓, Android ✗ (4/5)". Empty for API packs. */
   surfacesLine: string;
   /** "proven on 2 applications", or what is wrong: "1 of 2 applications pass (driftnote does not)". Empty without a proof. */
@@ -60,14 +68,24 @@ export function surfacesLine(p: PackCheckResult['surfaces']): string {
     .join(', ');
 }
 
-/** The wording is the claim: a failing application is named, and one application is "proven on 1 application", not hidden. */
+/**
+ * The wording is the claim: a failing application is named, and one application is "proven on 1 application", not hidden.
+ * `apps` has one row per application and surface; an application counts once and passes only when it passes on every surface.
+ */
 export function applicationsLine(apps: CatalogEntry['applications']): string {
   if (apps.length === 0) return '';
-  const ok = apps.filter((a) => a.result === 'pass');
+  const passes = new Map<string, boolean>();
+  for (const a of apps) passes.set(a.name, (passes.get(a.name) ?? true) && a.result === 'pass');
+  const names = [...passes.keys()];
+  const bad = names.filter((n) => !passes.get(n));
   const noun = (n: number) => `${n} application${n === 1 ? '' : 's'}`;
-  if (ok.length === apps.length) return `proven on ${noun(apps.length)}`;
-  const bad = apps.filter((a) => a.result !== 'pass').map((a) => a.name);
-  return `${ok.length} of ${noun(apps.length)} pass (${bad.join(', ')} ${bad.length === 1 ? 'does' : 'do'} not)`;
+  // an entry an application alias counted is never shown as if it had been recorded under the application's own name
+  const aliased = apps
+    .filter((a) => a.recordedAs !== undefined)
+    .map((a) => `${a.surface ? `${a.surface} ` : ''}entry recorded as ${a.recordedAs}, same original`);
+  const note = aliased.length ? ` (${aliased.join('; ')})` : '';
+  if (bad.length === 0) return `proven on ${noun(names.length)}${note}`;
+  return `${names.length - bad.length} of ${noun(names.length)} pass (${bad.join(', ')} ${bad.length === 1 ? 'does' : 'do'} not)${note}`;
 }
 
 export interface CatalogOptions {
@@ -85,6 +103,7 @@ function applications(r: PackCheckResult): CatalogEntry['applications'] {
     result: a.result,
     run: a.run,
     provenOn: a.recorded.slice(0, 10),
+    ...(a.recordedAs !== undefined ? { recordedAs: a.recordedAs } : {}),
   }));
 }
 
@@ -240,7 +259,7 @@ export interface PackIndexEntry {
   url: string;
 }
 
-/** Copies shippable packs (verified or stable) into `outDir/<id>` and writes `outDir/index.json`. */
+/** Copies shippable packs (verified or stable), without their `examples/`, into `outDir/<id>` and writes `outDir/index.json`. */
 export function stagePacks(
   root: string,
   outDir: string,
@@ -253,7 +272,13 @@ export function stagePacks(
   const skipped: string[] = [];
   for (const e of entries) {
     if (isShipped(e.status) && !e.flags.includes('archived')) {
-      fs.cpSync(path.join(root, e.path), path.join(outDir, e.id), { recursive: true });
+      // examples/ stays in the repository: it holds sample ports, some under their original's copyleft licence (card
+      // contrib.pack.07), and nothing in an installed package reads it
+      const src = path.join(root, e.path);
+      fs.cpSync(src, path.join(outDir, e.id), {
+        recursive: true,
+        filter: (f) => path.relative(src, f).split(path.sep)[0] !== 'examples',
+      });
       shipped.push(e.id);
     } else skipped.push(e.id);
   }

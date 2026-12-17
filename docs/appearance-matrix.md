@@ -29,6 +29,12 @@ rwa matrix report --report proof-report.v0.json           # rebuild from disk, a
 Each variant has its own references and runs under `<outDir>/variants/<id>/`, so `rwa report` boards work per variant.
 Exit codes: 0 every variant passes, 2 a difference.
 
+**Flats and appearance.** A variant keeps the config's `flats`, which are the surface colours of the config's own
+appearance. In another appearance they match no surface, and the judge's flats guard fails every screen of that variant
+with a config error (it would otherwise judge dark captures with light surface colours, see
+[ink-consistency](trust/ink-consistency.md)). `rwa matrix plan` and `run` warn about it up front. Prove another appearance
+with its own config and its own flats (for example `rewrite-anything.dark.config.json`), or use `"flats": "auto"`.
+
 ## What the drivers do
 
 | Setting | iOS simulator | Android device |

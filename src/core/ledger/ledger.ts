@@ -7,8 +7,10 @@ import path from 'node:path';
  * (`.github/workflows/prove-publish.yml`). Status is computed from it, never from a field a contributor types.
  *
  * Layout of a ledger folder (the root of the `proofs` branch, or a checkout of it):
- *   <pack-id>/<date>-<run-id>/meta.json     who ran what, on which commits, with which stack versions
- *   <pack-id>/<date>-<run-id>/report.json   the proof report, covered by a GitHub artifact attestation
+ *   <pack-id>/<date>-<run-id>[-<app>]/meta.json     who ran what, on which commits, with which stack versions
+ *   <pack-id>/<date>-<run-id>[-<app>]/report.json   the proof report, covered by a GitHub artifact attestation
+ * `-<app>` is there when the entry names an application, so one run can prove several applications of a pack. Readers take
+ * any folder name; the entry's own meta.json says which application it is.
  *
  * Internal module: the stable surface is `rwa ledger` and `rwa pack check --ledger`.
  */
@@ -62,6 +64,12 @@ export interface EntryMeta {
    * `verified` needs the newest proof of EVERY application to pass (status.ts).
    */
   app?: string;
+  /**
+   * The original the proof ran against: its repository and the pinned commit, written by the judge-side meta scripts from
+   * the judge checkout (an API proof's `pins.env`, a web proof's `original`). Absent on entries from before the field
+   * existed. An application alias (`applicationAliases` in pack.yaml) is accepted only between entries that record the same one.
+   */
+  original?: OriginalRef;
   kind: ProofKind;
   mode: string;
   /**
@@ -172,6 +180,23 @@ const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Structural check of a meta.json read as data. Returns the problems found (empty = well formed). */
+/** The original a proof ran against: repository URL and the full commit it was pinned to. */
+export interface OriginalRef {
+  repo: string;
+  sha: string;
+}
+
+/** Problems of a recorded original (empty when it is a repository URL and a full 40-character commit). */
+export function originalProblems(o: unknown): string[] {
+  if (!isObj(o)) return ['original must be { repo, sha }'];
+  const p: string[] = [];
+  if (!isStr(o.repo) || !/^https:\/\/[^\s]+$/.test(o.repo as string))
+    p.push('original.repo must be an https URL');
+  if (!isStr(o.sha) || !/^[0-9a-f]{40}$/.test(o.sha as string))
+    p.push('original.sha must be a full 40-character commit');
+  return p;
+}
+
 export function validateMeta(m: unknown, pack?: string): string[] {
   const p: string[] = [];
   if (!isObj(m)) return ['meta.json is not an object'];
@@ -181,6 +206,7 @@ export function validateMeta(m: unknown, pack?: string): string[] {
   if (m.app !== undefined && (!isStr(m.app) || !APP_SLUG.test(m.app as string)))
     p.push('app must be a lower-case slug such as "driftnote"');
   if (m.surface !== undefined && !isSurface(m.surface)) p.push('surface must be ios, android, web or api');
+  if (m.original !== undefined) p.push(...originalProblems(m.original));
   if (!KINDS.has(m.kind as string)) p.push('kind must be prove, repro or fresh');
   if (!RESULTS.has(m.result as string)) p.push('result must be pass, fail, error or cancelled');
   if ((m.result === 'cancelled') !== isStr(m.cancelledBy))
@@ -277,6 +303,9 @@ export const decidingEntries = (l: Ledger, pack: string): LedgerEntry[] =>
 export const proofEntries = (l: Ledger, pack: string): LedgerEntry[] =>
   l.forPack(pack).filter((e) => e.counts && (e.meta.kind === 'prove' || e.meta.kind === 'repro'));
 
-/** Folder name for a new entry: `2026-12-16-<run-id>`. */
-export const entryFolder = (recorded: string, runId: string): string =>
-  `${recorded.slice(0, 10)}-${runId.replace(/[^0-9a-z]/gi, '')}`;
+/**
+ * Folder name for a new entry: `2026-12-16-<run-id>`, plus `-<app>` for a proof of a named application (one run of the web proof
+ * can prove two applications of the same pack, and each needs its own entry). Entries of the first application keep the old name.
+ */
+export const entryFolder = (recorded: string, runId: string, app?: string): string =>
+  `${recorded.slice(0, 10)}-${runId.replace(/[^0-9a-z]/gi, '')}${app ? `-${app.replace(/[^0-9a-z-]/gi, '')}` : ''}`;

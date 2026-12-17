@@ -3,7 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
-import { buildCatalog, renderCatalog, renderIndex, stagePacks } from '../src/core/packs/catalog.js';
+import {
+  applicationsLine,
+  buildCatalog,
+  renderCatalog,
+  renderIndex,
+  stagePacks,
+} from '../src/core/packs/catalog.js';
 import { packCatalog } from '../src/core/packs/commands.js';
 import { listPackDirs } from '../src/core/packs/manifest.js';
 import { scaffoldPack } from '../src/core/packs/scaffold.js';
@@ -67,6 +73,22 @@ describe('catalog', () => {
     const migrated = makeRoot('migrated', { provenance: 'migrated' });
     assert.match(renderCatalog(buildCatalog(migrated)), /reproduced in CI, not yet attested/);
     assert.equal(buildCatalog(migrated)[0].provenance, 'migrated');
+  });
+
+  it('counts an application once when it is proven on several surfaces', () => {
+    const row = (name: string, surface: string, result: string) => ({
+      name,
+      surface,
+      result,
+      run: 'r',
+      provenOn: '2026-12-17',
+    });
+    const both = [row('first application', 'ios', 'pass'), row('first application', 'android', 'pass')];
+    assert.equal(applicationsLine(both), 'proven on 1 application');
+    const oneFails = [row('first application', 'ios', 'pass'), row('first application', 'android', 'fail')];
+    assert.equal(applicationsLine(oneFails), '0 of 1 application pass (first application does not)');
+    const twoApps = [...both, row('driftnote', 'ios', 'pass'), row('driftnote', 'android', 'fail')];
+    assert.equal(applicationsLine(twoApps), '1 of 2 applications pass (driftnote does not)');
   });
 
   it('says how many applications a pack is proven on, and names one that does not pass', () => {

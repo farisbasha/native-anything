@@ -26,11 +26,10 @@ One sample, measured 16 and 17 December 2026 on a GitHub-hosted runner and on a 
 | desktop-1280 | 11 PASS | 11 PASS (ink match 100 %) | 11 of 11 at 0 px |
 | galaxy-a22-5g | 11 PASS | 11 PASS | 11 of 11 at 0 px |
 
-Showcase run: [49910092674](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674), dispatched on `main` (judge
-and port at commit `ba70c81`, which wrote the attested ledger entry `react-vite-to-nextjs/2026-12-16-49910092674`). 22 of 22
+Showcase run: [50015931819](https://github.com/farisbasha/rewrite-anything/actions/runs/50015931819), dispatched on `main` (judge
+and port at commit `c143c92`, which wrote the ledger entry `react-vite-to-nextjs/2026-12-17-50015931819`; the earlier run was [49910092674](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674) at `ba70c81`). 22 of 22
 states pass, noise floor measured, Google Chrome 159.0.8154.58, Node 22.24.0, ubuntu26 image 20261214.36.1, React 19.3.1,
-Next.js 16.5.2. The report in [results](results/proof-report.v0.json) is that run's report, with its raw results next to it, and
-the screenshots of the original and the port are byte-identical (same md5) in all 22 pairs. Three of them are in [img](img).
+Next.js 16.5.2. The report in [results](results/proof-report.v0.json) is that run's report. The raw results and screenshots next to it are from the earlier run (49910092674) and were not re-extracted; in that run the screenshots of the original and the port are byte-identical (same md5) in all 22 pairs. Three of them are in [img](img).
 Two earlier runs gave the same: the pull-request branch run [49896296213](https://github.com/farisbasha/rewrite-anything/actions/runs/49896296213)
 (Chrome 158.0.8127.88) and the Linux box (Chrome for Testing 158.0.8127.18, Node 22.21.0), each 22 of 22 at 0 px.
 
