@@ -29,7 +29,7 @@ Why:   readers trust a result whose limits are written next to it.
 
 Write "please run the hosted proof" in the pull request. A maintainer reads your rig and port, then adds the `run-proof` label; that run only comments. After the merge a maintainer runs the proof from `main`, and only that entry in the ledger can make the pack verified.
 Do:    paste your local numbers and say they are local.
-Don't: try to start workflows or edit the ledger.
+Don't: start workflows yourself or edit the ledger.
 Why:   the judge must come from `main`, never from the branch it judges.
 
 ## contrib.pack.28 A second application comes later

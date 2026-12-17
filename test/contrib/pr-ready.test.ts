@@ -277,7 +277,10 @@ test('a new pack: the definition of done blocks; an existing pack only gets a no
   });
   assert.equal(fresh.ready, false);
   assert.ok(fresh.done.some((l) => l.blocking && /PREREG/.test(l.label)));
-  assert.ok(fresh.commands.every((c) => c.state === 'pass'), 'the checks still run');
+  assert.ok(
+    fresh.commands.every((c) => c.state === 'pass'),
+    'the checks still run',
+  );
   const old = ready(['packs/express-to-fastify/pack.yaml', 'changes/x.md'], {
     packDone: () => ({ isNew: false, lines }),
   });

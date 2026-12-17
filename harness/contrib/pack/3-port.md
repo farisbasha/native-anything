@@ -30,7 +30,7 @@ Why:   the proof compares behaviour; an improvement is a difference.
 An entry that would happen again in another application of this pair becomes a rule in `mappings/` or `checklists/`: id, source, target, why, evidence link. Name its id under "## Turned into rules". One-off quirks go under "## Not turned into rules".
 Do:    `routing.03: from entry 2`.
 Don't: write a rule no entry or upstream page backs.
-Why:   `rwa pack done` checks that each named id exists.
+Why:   `rwa pack done <id>` checks that each named id exists.
 
 ## contrib.pack.17 Write rules in the pack voice
 - when: type=pack, step=implement

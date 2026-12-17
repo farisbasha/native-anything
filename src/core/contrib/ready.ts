@@ -79,7 +79,11 @@ export interface PrReadyOptions {
   /** Replace the brand poster check (tests). */
   brandCheck?: (root: string) => BrandCheck;
   /** Replace the definition-of-done check (tests): the lines for a pack, and whether the pack is new on the branch. */
-  packDone?: (root: string, id: string, base: string) => { isNew: boolean; lines: { ok: boolean; label: string; fix?: string }[] };
+  packDone?: (
+    root: string,
+    id: string,
+    base: string,
+  ) => { isNew: boolean; lines: { ok: boolean; label: string; fix?: string }[] };
   types?: ContribTypes;
 }
 
@@ -320,10 +324,14 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
   if (packId && fs.existsSync(path.join(root, 'packs', packId, 'pack.yaml'))) {
     const d = (
       o.packDone ??
-      ((r: string, id: string, b: string) => ({ isNew: !packOnBase(r, id, b), lines: packDone(r, id, { base: b }) }))
+      ((r: string, id: string, b: string) => ({
+        isNew: !packOnBase(r, id, b),
+        lines: packDone(r, id, { base: b }),
+      }))
     )(root, packId, base);
     if (d.isNew)
-      for (const l of d.lines) done.push({ ok: l.ok, blocking: !l.ok, label: l.label, fix: l.ok ? undefined : l.fix });
+      for (const l of d.lines)
+        done.push({ ok: l.ok, blocking: !l.ok, label: l.label, fix: l.ok ? undefined : l.fix });
     else
       done.push({
         ok: true,

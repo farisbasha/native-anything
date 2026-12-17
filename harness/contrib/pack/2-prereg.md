@@ -11,7 +11,7 @@ compare and what counts as a pass while you cannot yet know the result.
 Fill PREREG.md, then commit it on its own. Port files come in later commits. A pre-registration that is already on `main` counts too.
 Do:    `git add packs/<id>/proof/PREREG.md` and commit it before the port.
 Don't: write it at the end to match what passed.
-Why:   criteria chosen after the result can be bent to fit it; `rwa pack done` checks the order in git.
+Why:   criteria chosen after the result can be bent to fit it; `rwa pack done <id>` checks the order in git.
 
 ## contrib.pack.11 List states and requests before porting
 - when: type=pack, step=scaffold
@@ -41,4 +41,4 @@ Why:   a reviewer compares the result with these lines.
 When the plan must change after the port began, add an entry under "## Amendments": date, what changed, why. Leave the sections above as they were.
 Do:    "18 Dec: dropped state `export`, the original needs a paid key."
 Don't: edit a criterion after a failing run.
-Why:   `rwa pack done` flags a pre-registration changed after the port without an amendment.
+Why:   `rwa pack done <id>` flags a pre-registration changed after the port without an amendment.

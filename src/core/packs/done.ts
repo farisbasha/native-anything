@@ -127,7 +127,10 @@ function preregOrder(
         fix: 'say in "## Amendments" what changed, when and why; never change a criterion to fit a result',
       };
   }
-  return { ok: true, label: `pre-registration ${added.slice(0, 7)} comes before the first port commit ${port.slice(0, 7)}` };
+  return {
+    ok: true,
+    label: `pre-registration ${added.slice(0, 7)} comes before the first port commit ${port.slice(0, 7)}`,
+  };
 }
 
 const SHA = /\b[0-9a-f]{40}\b/;
@@ -202,7 +205,11 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneLin
   // 4. port log, turned into rules
   const log = read(path.join(dir, PROOF_NOTES.portLog));
   if (log === undefined)
-    lines.push({ ok: false, label: `${PROOF_NOTES.portLog} is missing`, fix: 'harness/contrib/pack/3-port.md' });
+    lines.push({
+      ok: false,
+      label: `${PROOF_NOTES.portLog} is missing`,
+      fix: 'harness/contrib/pack/3-port.md',
+    });
   else {
     const s = sections(log);
     const entries = (s.get('log') ?? '').split('\n').filter((l) => /^(\s*[-*]|\s*\d+\.|###)\s/.test(l));
@@ -218,7 +225,9 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneLin
           : [];
       })
       .join('\n');
-    const unknown = ids.filter((x) => !new RegExp(`(^|[|\\s])${x.replace('.', '\\.')}\\b`, 'm').test(ruleText));
+    const unknown = ids.filter(
+      (x) => !new RegExp(`(^|[|\\s])${x.replace('.', '\\.')}\\b`, 'm').test(ruleText),
+    );
     const problems = [
       ...(filled(s.get('what i read')) ? [] : ['"## What I read" is empty']),
       ...(entries.length >= 3 ? [] : [`"## Log" has ${entries.length} entries (at least 3)`]),
@@ -250,7 +259,11 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneLin
   // 6. planted defects
   const defects = read(path.join(dir, PROOF_NOTES.defects));
   if (defects === undefined)
-    lines.push({ ok: false, label: `${PROOF_NOTES.defects} is missing`, fix: 'harness/contrib/pack/4-prove.md' });
+    lines.push({
+      ok: false,
+      label: `${PROOF_NOTES.defects} is missing`,
+      fix: 'harness/contrib/pack/4-prove.md',
+    });
   else {
     const t = tableRows(defects);
     const ri = t.header.findIndex((h) => h === 'result');

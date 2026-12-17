@@ -1,4 +1,4 @@
-# Card: pack, step 4: prove it locally and try to make it fail
+# Card: pack, step 4: prove it locally, then make it fail on purpose
 
 Pick the proof kind from what the original is, then read its card: `pack-api.md` (endpoints), `pack-web.md` (pages in
 a browser), `pack-app.md` (native screens).

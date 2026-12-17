@@ -67,7 +67,10 @@ const DEFECTS = `# Planted defects
 `;
 
 function git(dir: string, ...args: string[]): string {
-  const r = spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { cwd: dir, encoding: 'utf8' });
+  const r = spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+  });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;
 }
@@ -75,9 +78,13 @@ function git(dir: string, ...args: string[]): string {
 function setup(order: 'prereg-first' | 'port-first'): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-done-'));
   fs.cpSync(path.join(root, 'packs', ID), path.join(dir, 'packs', ID), { recursive: true });
-  fs.cpSync(path.join(root, 'examples', `api-${ID}`, 'results'), path.join(dir, 'examples', `api-${ID}`, 'results'), {
-    recursive: true,
-  });
+  fs.cpSync(
+    path.join(root, 'examples', `api-${ID}`, 'results'),
+    path.join(dir, 'examples', `api-${ID}`, 'results'),
+    {
+      recursive: true,
+    },
+  );
   git(dir, 'init', '-q', '-b', 'main');
   git(dir, 'add', '-A');
   git(dir, 'commit', '-qm', 'base');
@@ -149,7 +156,10 @@ test('undecided defects, unknown rule ids, an empty Not covered and a claimed st
   const dir = setup('prereg-first');
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const proof = path.join(dir, 'packs', ID, 'proof');
-  fs.writeFileSync(path.join(proof, 'DEFECTS.md'), DEFECTS.replace('| caught | |\n| d2', '| maybe | |\n| d2'));
+  fs.writeFileSync(
+    path.join(proof, 'DEFECTS.md'),
+    DEFECTS.replace('| caught | |\n| d2', '| maybe | |\n| d2'),
+  );
   fs.writeFileSync(path.join(proof, 'PORT-LOG.md'), LOG.replace('keep.01', 'nothere.07'));
   fs.writeFileSync(path.join(proof, 'README.md'), '# Proof\n\n## Not covered\n\n');
   const manifest = path.join(dir, 'packs', ID, 'pack.yaml');
@@ -177,6 +187,9 @@ test('the scaffold writes the proof notes with markers that rwa pack done report
     const text = fs.readFileSync(path.join(root, 'templates', 'pack', 'common', 'proof', f), 'utf8');
     assert.match(text, /TODO\(pack\)/, f);
   }
-  const readme = fs.readFileSync(path.join(root, 'templates', 'pack', 'common', 'proof', 'README.md.tpl'), 'utf8');
+  const readme = fs.readFileSync(
+    path.join(root, 'templates', 'pack', 'common', 'proof', 'README.md.tpl'),
+    'utf8',
+  );
   assert.ok(sections(readme).has('not covered'));
 });
