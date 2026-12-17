@@ -19,7 +19,8 @@ import { harnessAction, rootOf, who } from './harness-util.js';
 
 const USAGE = `usage:
   rwa rules --for-step [--unit <id>] [--json]   the rules for the step rwa next names
-  rwa rules show <id>                           one rule in full (K4, fix.01, express/run.01, express-to-fastify/query.04)
+  rwa rules show <id>                           one rule in full (K4, api.prove.03, express/run.01, express-to-fastify/query.04)
+  rwa rules show api|app|web                    the mode page: every phase of that mode on one page
   rwa rules lint [paths...] [--json]            check rule files (default: harness stacks packs)
   rwa rules add --id <area.nn> --title "..." --text "..." --run <run> [--level must|should]
   rwa rules export [--out <file>]               local rules as the draft of a pack
@@ -32,7 +33,7 @@ async function commandNames(): Promise<Set<string>> {
 }
 
 /**
- * `rwa rules`: the rules engine (docs/rules/STYLE.md, docs/loop.md). Reads the kernel, the phase and mode cards, the
+ * `rwa rules`: the rules engine (docs/rules/STYLE.md, docs/loop.md). Reads the kernel, the mode pages, the
  * stack playbooks, the pack and the project's local rules; selects the ones for a step by their `when`.
  */
 export async function cmdRules(values: Values, rest: string[]): Promise<number> {
@@ -61,6 +62,12 @@ export async function cmdRules(values: Values, rest: string[]): Promise<number> 
   if (sub === 'show') {
     const id = rest[1];
     if (!id) throw new Error(USAGE);
+    // a mode page (harness/modes/<mode>.md): every phase of that mode on one page, as `rwa next` points to it
+    const page = path.join(packageRoot(), 'harness', 'modes', `${id}.md`);
+    if (/^[a-z]+$/.test(id) && fs.existsSync(page)) {
+      process.stdout.write(fs.readFileSync(page, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, ''));
+      return 0;
+    }
     // the migration's own files first (local rules, the pinned pack), then everything the package has
     const mine = hasMigration(root)
       ? migrationRuleFiles(root, stepFacts(loadContext(root), 'plan').pack)

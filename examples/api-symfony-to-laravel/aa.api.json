@@ -1,0 +1,1236 @@
+{
+  "title": "A/A check: the Symfony Demo original against itself",
+  "outDir": "work/aa-out",
+  "headers": {
+    "Accept": "text/html,application/xhtml+xml",
+    "Accept-Language": "en"
+  },
+  "old": {
+    "name": "symfony",
+    "baseUrl": "http://127.0.0.1:18130",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/en/blog/",
+      "timeoutMs": 120000
+    },
+    "start": "${PAIR_DIR}/rig/rig.sh up",
+    "stop": "${PAIR_DIR}/rig/rig.sh down"
+  },
+  "new": {
+    "name": "symfony-again",
+    "baseUrl": "http://127.0.0.1:18132",
+    "reset": "RWA_RIG_AA=1 ${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/en/blog/",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "home",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "id": "home-en",
+          "method": "GET",
+          "path": "/en"
+        },
+        {
+          "id": "home-preferred-locale",
+          "method": "GET",
+          "path": "/",
+          "headers": {
+            "Accept-Language": "fr-FR,fr;q=0.9"
+          }
+        },
+        {
+          "id": "blog",
+          "method": "GET",
+          "path": "/en/blog/"
+        },
+        {
+          "id": "blog-page-2",
+          "method": "GET",
+          "path": "/en/blog/page/2"
+        },
+        {
+          "id": "blog-page-past-end",
+          "method": "GET",
+          "path": "/en/blog/page/9"
+        },
+        {
+          "id": "blog-page-zero",
+          "method": "GET",
+          "path": "/en/blog/page/0"
+        },
+        {
+          "id": "blog-tag",
+          "method": "GET",
+          "path": "/en/blog/?tag=lorem"
+        },
+        {
+          "id": "blog-tag-unknown",
+          "method": "GET",
+          "path": "/en/blog/?tag=no-such-tag"
+        },
+        {
+          "id": "rss",
+          "method": "GET",
+          "path": "/en/blog/rss.xml"
+        },
+        {
+          "id": "rss-tag",
+          "method": "GET",
+          "path": "/en/blog/rss.xml?tag=ipsum"
+        },
+        {
+          "id": "post",
+          "method": "GET",
+          "path": "/en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "post-unknown",
+          "method": "GET",
+          "path": "/en/blog/posts/no-such-post"
+        },
+        {
+          "id": "post-bad-slug",
+          "method": "GET",
+          "path": "/en/blog/posts/Not_A_Slug"
+        },
+        {
+          "id": "search",
+          "method": "GET",
+          "path": "/en/blog/search"
+        },
+        {
+          "id": "search-query",
+          "method": "GET",
+          "path": "/en/blog/search?q=lorem"
+        },
+        {
+          "id": "live-search",
+          "method": "POST",
+          "path": "/en/_components/blog_search",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/vnd.live-component+html"
+          },
+          "body": "data=%7B%22props%22%3A%7B%22query%22%3A%22%22%2C%22%40attributes%22%3A%7B%22id%22%3A%22live-2021304516-0%22%7D%2C%22%40checksum%22%3A%22HVtQu6ahOgQDCwjpQ5AxeAczX6wjE3dN6%2FKBKihlnUM%3D%22%7D%2C%22updated%22%3A%7B%22query%22%3A%22lorem%22%7D%7D"
+        },
+        {
+          "id": "live-search-bad-checksum",
+          "method": "POST",
+          "path": "/en/_components/blog_search",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/vnd.live-component+html"
+          },
+          "body": "data=%7B%22props%22%3A%7B%22query%22%3A%22%22%2C%22%40attributes%22%3A%7B%22id%22%3A%22live-2021304516-0%22%7D%2C%22%40checksum%22%3A%22AAAAAAAAOgQDCwjpQ5AxeAczX6wjE3dN6%2FKBKihlnUM%3D%22%7D%2C%22updated%22%3A%7B%22query%22%3A%22lorem%22%7D%7D"
+        },
+        {
+          "id": "live-search-no-accept",
+          "method": "POST",
+          "path": "/en/_components/blog_search",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "data=%7B%22props%22%3A%7B%22query%22%3A%22%22%2C%22%40attributes%22%3A%7B%22id%22%3A%22live-2021304516-0%22%7D%2C%22%40checksum%22%3A%22HVtQu6ahOgQDCwjpQ5AxeAczX6wjE3dN6%2FKBKihlnUM%3D%22%7D%2C%22updated%22%3A%7B%22query%22%3A%22lorem%22%7D%7D"
+        },
+        {
+          "id": "live-search-get",
+          "method": "GET",
+          "path": "/en/_components/blog_search?props=%7B%22query%22%3A%22%22%2C%22%40attributes%22%3A%7B%22id%22%3A%22live-2021304516-0%22%7D%2C%22%40checksum%22%3A%22HVtQu6ahOgQDCwjpQ5AxeAczX6wjE3dN6%2FKBKihlnUM%3D%22%7D&updated=%7B%22query%22%3A%22lorem%22%7D",
+          "headers": {
+            "Accept": "application/vnd.live-component+html"
+          }
+        },
+        {
+          "id": "login",
+          "method": "GET",
+          "path": "/en/login"
+        },
+        {
+          "id": "unknown-locale",
+          "method": "GET",
+          "path": "/xx/blog/"
+        },
+        {
+          "id": "unknown-page",
+          "method": "GET",
+          "path": "/en/no-such-page"
+        },
+        {
+          "id": "locale-blog-ar",
+          "method": "GET",
+          "path": "/ar/blog/"
+        },
+        {
+          "id": "locale-blog-bg",
+          "method": "GET",
+          "path": "/bg/blog/"
+        },
+        {
+          "id": "locale-blog-bn",
+          "method": "GET",
+          "path": "/bn/blog/"
+        },
+        {
+          "id": "locale-blog-bs",
+          "method": "GET",
+          "path": "/bs/blog/"
+        },
+        {
+          "id": "locale-blog-ca",
+          "method": "GET",
+          "path": "/ca/blog/"
+        },
+        {
+          "id": "locale-blog-cs",
+          "method": "GET",
+          "path": "/cs/blog/"
+        },
+        {
+          "id": "locale-blog-de",
+          "method": "GET",
+          "path": "/de/blog/"
+        },
+        {
+          "id": "locale-blog-es",
+          "method": "GET",
+          "path": "/es/blog/"
+        },
+        {
+          "id": "locale-blog-eu",
+          "method": "GET",
+          "path": "/eu/blog/"
+        },
+        {
+          "id": "locale-blog-fr",
+          "method": "GET",
+          "path": "/fr/blog/"
+        },
+        {
+          "id": "locale-blog-hr",
+          "method": "GET",
+          "path": "/hr/blog/"
+        },
+        {
+          "id": "locale-blog-id",
+          "method": "GET",
+          "path": "/id/blog/"
+        },
+        {
+          "id": "locale-blog-it",
+          "method": "GET",
+          "path": "/it/blog/"
+        },
+        {
+          "id": "locale-blog-ja",
+          "method": "GET",
+          "path": "/ja/blog/"
+        },
+        {
+          "id": "locale-blog-lt",
+          "method": "GET",
+          "path": "/lt/blog/"
+        },
+        {
+          "id": "locale-blog-ne",
+          "method": "GET",
+          "path": "/ne/blog/"
+        },
+        {
+          "id": "locale-blog-nl",
+          "method": "GET",
+          "path": "/nl/blog/"
+        },
+        {
+          "id": "locale-blog-pl",
+          "method": "GET",
+          "path": "/pl/blog/"
+        },
+        {
+          "id": "locale-blog-pt_BR",
+          "method": "GET",
+          "path": "/pt_BR/blog/"
+        },
+        {
+          "id": "locale-blog-ro",
+          "method": "GET",
+          "path": "/ro/blog/"
+        },
+        {
+          "id": "locale-blog-ru",
+          "method": "GET",
+          "path": "/ru/blog/"
+        },
+        {
+          "id": "locale-blog-sl",
+          "method": "GET",
+          "path": "/sl/blog/"
+        },
+        {
+          "id": "locale-blog-sq",
+          "method": "GET",
+          "path": "/sq/blog/"
+        },
+        {
+          "id": "locale-blog-sr_Cyrl",
+          "method": "GET",
+          "path": "/sr_Cyrl/blog/"
+        },
+        {
+          "id": "locale-blog-sr_Latn",
+          "method": "GET",
+          "path": "/sr_Latn/blog/"
+        },
+        {
+          "id": "locale-blog-tr",
+          "method": "GET",
+          "path": "/tr/blog/"
+        },
+        {
+          "id": "locale-blog-uk",
+          "method": "GET",
+          "path": "/uk/blog/"
+        },
+        {
+          "id": "locale-blog-vi",
+          "method": "GET",
+          "path": "/vi/blog/"
+        },
+        {
+          "id": "locale-blog-zh_CN",
+          "method": "GET",
+          "path": "/zh_CN/blog/"
+        },
+        {
+          "id": "locale-post-de",
+          "method": "GET",
+          "path": "/de/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "locale-login-de",
+          "method": "GET",
+          "path": "/de/login"
+        },
+        {
+          "id": "locale-post-fr",
+          "method": "GET",
+          "path": "/fr/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "locale-login-fr",
+          "method": "GET",
+          "path": "/fr/login"
+        },
+        {
+          "id": "locale-post-ar",
+          "method": "GET",
+          "path": "/ar/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "locale-login-ar",
+          "method": "GET",
+          "path": "/ar/login"
+        },
+        {
+          "id": "locale-post-ja",
+          "method": "GET",
+          "path": "/ja/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "locale-login-ja",
+          "method": "GET",
+          "path": "/ja/login"
+        },
+        {
+          "id": "locale-post-ru",
+          "method": "GET",
+          "path": "/ru/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "locale-login-ru",
+          "method": "GET",
+          "path": "/ru/login"
+        },
+        {
+          "id": "locale-post-zh_CN",
+          "method": "GET",
+          "path": "/zh_CN/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "locale-login-zh_CN",
+          "method": "GET",
+          "path": "/zh_CN/login"
+        },
+        {
+          "id": "locale-post-pt_BR",
+          "method": "GET",
+          "path": "/pt_BR/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "locale-login-pt_BR",
+          "method": "GET",
+          "path": "/pt_BR/login"
+        },
+        {
+          "id": "anon-admin",
+          "method": "GET",
+          "path": "/en/admin/post/"
+        },
+        {
+          "id": "anon-admin-new",
+          "method": "GET",
+          "path": "/en/admin/post/new"
+        },
+        {
+          "id": "anon-profile",
+          "method": "GET",
+          "path": "/en/profile/edit"
+        },
+        {
+          "id": "anon-comment",
+          "method": "POST",
+          "path": "/en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "comment%5Bcontent%5D=Hello+there&comment%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "login-no-origin",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "_username=jane_admin&_password=kitten&_csrf_token=csrf-token",
+          "captures": [
+            {
+              "var": "sid_noorigin",
+              "from": "cookie.PHPSESSID"
+            }
+          ]
+        },
+        {
+          "id": "login-no-origin-page",
+          "method": "GET",
+          "path": "/en/login",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_noorigin}}"
+          }
+        },
+        {
+          "id": "login-cross-origin",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://evil.example"
+          },
+          "body": "_username=jane_admin&_password=kitten&_csrf_token=csrf-token"
+        },
+        {
+          "id": "login-wrong-password",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=jane_admin&_password=wrong&_csrf_token=csrf-token",
+          "captures": [
+            {
+              "var": "sid_wrong",
+              "from": "cookie.PHPSESSID"
+            }
+          ]
+        },
+        {
+          "id": "login-wrong-password-page",
+          "method": "GET",
+          "path": "/en/login",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_wrong}}"
+          }
+        },
+        {
+          "id": "login-unknown-user",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=nobody&_password=kitten&_csrf_token=csrf-token"
+        },
+        {
+          "id": "login-redirect-to",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=tom_admin&_password=kitten&_csrf_token=csrf-token&_target_path=%2Fen%2Fblog%2Fsearch"
+        },
+        {
+          "id": "login-jane",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=jane_admin&_password=kitten&_csrf_token=csrf-token&_remember_me=on",
+          "captures": [
+            {
+              "var": "sid_jane",
+              "from": "cookie.PHPSESSID"
+            }
+          ]
+        },
+        {
+          "id": "login-when-signed-in",
+          "method": "GET",
+          "path": "/en/login",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-blog",
+          "method": "GET",
+          "path": "/en/blog/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-post",
+          "method": "GET",
+          "path": "/en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-admin",
+          "method": "GET",
+          "path": "/en/admin/post/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-admin-show",
+          "method": "GET",
+          "path": "/en/admin/post/1",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "captures": [
+            {
+              "var": "delete_token_jane_admin_show",
+              "from": "match:name=\"token\" value=\"([^\"]+)\""
+            }
+          ]
+        },
+        {
+          "id": "jane-admin-show-other",
+          "method": "GET",
+          "path": "/en/admin/post/3",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-admin-show-unknown",
+          "method": "GET",
+          "path": "/en/admin/post/9999",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-admin-edit",
+          "method": "GET",
+          "path": "/en/admin/post/1/edit",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "captures": [
+            {
+              "var": "delete_token_jane_admin_edit",
+              "from": "match:name=\"token\" value=\"([^\"]+)\""
+            }
+          ]
+        },
+        {
+          "id": "jane-admin-edit-other",
+          "method": "GET",
+          "path": "/en/admin/post/3/edit",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-admin-new",
+          "method": "GET",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-profile",
+          "method": "GET",
+          "path": "/en/profile/edit",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-change-password",
+          "method": "GET",
+          "path": "/en/profile/change-password",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-new-invalid",
+          "method": "POST",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Lorem+ipsum+dolor+sit+amet+consectetur+adipiscing+elit&post%5Bsummary%5D=S&post%5Bcontent%5D=short&post%5BpublishedAt%5D=2026-05-01+10%3A30&post%5Btags%5D=symfony%2Claravel&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-new-too-many-tags",
+          "method": "POST",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Proof+post+{{uid}}&post%5Bsummary%5D=A+short+summary&post%5Bcontent%5D=The+content+of+a+post+written+by+the+proof.&post%5BpublishedAt%5D=2026-05-01+10%3A30&post%5Btags%5D=a%2Cb%2Cc%2Cd%2Ce&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-new-no-date",
+          "method": "POST",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Proof+post+{{uid}}&post%5Bsummary%5D=A+short+summary&post%5Bcontent%5D=The+content+of+a+post+written+by+the+proof.&post%5BpublishedAt%5D=&post%5Btags%5D=symfony%2Claravel&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-new-bad-date",
+          "method": "POST",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Proof+post+{{uid}}&post%5Bsummary%5D=A+short+summary&post%5Bcontent%5D=The+content+of+a+post+written+by+the+proof.&post%5BpublishedAt%5D=not+a+date&post%5Btags%5D=symfony%2Claravel&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-new-no-origin",
+          "method": "POST",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Proof+post+{{uid}}&post%5Bsummary%5D=A+short+summary&post%5Bcontent%5D=The+content+of+a+post+written+by+the+proof.&post%5BpublishedAt%5D=2026-05-01+10%3A30&post%5Btags%5D=symfony%2Claravel&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-new",
+          "method": "POST",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Proof+post+{{uid}}&post%5Bsummary%5D=A+short+summary&post%5Bcontent%5D=The+content+of+a+post+written+by+the+proof.&post%5BpublishedAt%5D=2026-05-01+10%3A30&post%5Btags%5D=symfony%2Claravel&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-admin-after-new",
+          "method": "GET",
+          "path": "/en/admin/post/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-admin-flash-gone",
+          "method": "GET",
+          "path": "/en/admin/post/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-new-and-another",
+          "method": "POST",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Second+proof+post&post%5Bsummary%5D=A+short+summary&post%5Bcontent%5D=The+content+of+a+post+written+by+the+proof.&post%5BpublishedAt%5D=2026-05-01+10%3A30&post%5Btags%5D=lorem&post%5B_token%5D=csrf-token&saveAndCreateNew="
+        },
+        {
+          "id": "jane-new-page-flash",
+          "method": "GET",
+          "path": "/en/admin/post/new",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "blog-with-new-posts",
+          "method": "GET",
+          "path": "/en/blog/"
+        },
+        {
+          "id": "post-new-slug",
+          "method": "GET",
+          "path": "/en/blog/posts/second-proof-post"
+        },
+        {
+          "id": "rss-with-new-posts",
+          "method": "GET",
+          "path": "/en/blog/rss.xml"
+        },
+        {
+          "id": "jane-edit",
+          "method": "POST",
+          "path": "/en/admin/post/1/edit",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Edited+by+the+proof&post%5Bsummary%5D=Edited+summary&post%5Bcontent%5D=Edited+content+of+the+first+post.&post%5BpublishedAt%5D=2023-02-13+10%3A14&post%5Btags%5D=lorem%2Cipsum&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-edit-flash",
+          "method": "GET",
+          "path": "/en/admin/post/1/edit",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "captures": [
+            {
+              "var": "delete_token_jane_edit_flash",
+              "from": "match:name=\"token\" value=\"([^\"]+)\""
+            }
+          ]
+        },
+        {
+          "id": "jane-edit-other",
+          "method": "POST",
+          "path": "/en/admin/post/3/edit",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "post%5Btitle%5D=Not+mine&post%5Bsummary%5D=x&post%5Bcontent%5D=Not+my+post+at+all.&post%5BpublishedAt%5D=2023-02-11+08%3A29&post%5Btags%5D=&post%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-delete-page",
+          "method": "GET",
+          "path": "/en/admin/post/2",
+          "captures": [
+            {
+              "var": "delete_token",
+              "from": "match:name=\"token\" value=\"([^\"]+)\""
+            }
+          ],
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-delete-bad-token",
+          "method": "POST",
+          "path": "/en/admin/post/2/delete",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "token=not-the-token"
+        },
+        {
+          "id": "jane-delete-other",
+          "method": "POST",
+          "path": "/en/admin/post/3/delete",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "token={{delete_token}}"
+        },
+        {
+          "id": "jane-delete",
+          "method": "POST",
+          "path": "/en/admin/post/2/delete",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "token={{delete_token}}"
+        },
+        {
+          "id": "jane-admin-after-delete",
+          "method": "GET",
+          "path": "/en/admin/post/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "post-deleted",
+          "method": "GET",
+          "path": "/en/blog/posts/pellentesque-vitae-velit-ex"
+        },
+        {
+          "id": "jane-profile-invalid",
+          "method": "POST",
+          "path": "/en/profile/edit",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "user%5BfullName%5D=J&user%5Bemail%5D=jane%40example&user%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-profile",
+          "method": "POST",
+          "path": "/en/profile/edit",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "user%5BfullName%5D=Jane+Proof&user%5Bemail%5D=jane.proof%40example.com&user%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-profile-flash",
+          "method": "GET",
+          "path": "/en/profile/edit",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-password-wrong",
+          "method": "POST",
+          "path": "/en/profile/change-password",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "change_password%5BcurrentPassword%5D=nope&change_password%5BnewPassword%5D%5Bfirst%5D=abcdef1&change_password%5BnewPassword%5D%5Bsecond%5D=abcdef2&change_password%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-password-short",
+          "method": "POST",
+          "path": "/en/profile/change-password",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "change_password%5BcurrentPassword%5D=kitten&change_password%5BnewPassword%5D%5Bfirst%5D=abc&change_password%5BnewPassword%5D%5Bsecond%5D=abc&change_password%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-password",
+          "method": "POST",
+          "path": "/en/profile/change-password",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          },
+          "body": "change_password%5BcurrentPassword%5D=kitten&change_password%5BnewPassword%5D%5Bfirst%5D=new-secret-1&change_password%5BnewPassword%5D%5Bsecond%5D=new-secret-1&change_password%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "jane-after-password",
+          "method": "GET",
+          "path": "/en/admin/post/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane}}"
+          }
+        },
+        {
+          "id": "jane-login-old-password",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=jane_admin&_password=kitten&_csrf_token=csrf-token"
+        },
+        {
+          "id": "jane-login-new-password",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=jane_admin&_password=new-secret-1&_csrf_token=csrf-token",
+          "captures": [
+            {
+              "var": "sid_jane2",
+              "from": "cookie.PHPSESSID"
+            }
+          ]
+        },
+        {
+          "id": "jane-logout-no-referer",
+          "method": "GET",
+          "path": "/logout?_csrf_token=csrf-token",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane2}}"
+          }
+        },
+        {
+          "id": "jane-logout",
+          "method": "GET",
+          "path": "/logout?_csrf_token=csrf-token",
+          "headers": {
+            "Referer": "http://demo.test/en/blog/",
+            "Cookie": "PHPSESSID={{sid_jane2}}"
+          }
+        },
+        {
+          "id": "jane-after-logout",
+          "method": "GET",
+          "path": "/en/admin/post/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_jane2}}"
+          }
+        },
+        {
+          "id": "login-john",
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=john_user&_password=kitten&_csrf_token=csrf-token",
+          "captures": [
+            {
+              "var": "sid_john",
+              "from": "cookie.PHPSESSID"
+            }
+          ]
+        },
+        {
+          "id": "john-admin",
+          "method": "GET",
+          "path": "/en/admin/post/",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_john}}"
+          }
+        },
+        {
+          "id": "john-admin-edit",
+          "method": "GET",
+          "path": "/en/admin/post/1/edit",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_john}}"
+          }
+        },
+        {
+          "id": "john-comment-short",
+          "method": "POST",
+          "path": "/en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_john}}"
+          },
+          "body": "comment%5Bcontent%5D=abc&comment%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "john-comment-spam",
+          "method": "POST",
+          "path": "/en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_john}}"
+          },
+          "body": "comment%5Bcontent%5D=write+to+me+at+john%40example.com&comment%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "john-comment-no-origin",
+          "method": "POST",
+          "path": "/en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "PHPSESSID={{sid_john}}"
+          },
+          "body": "comment%5Bcontent%5D=A+comment+without+origin&comment%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "john-comment-unknown-post",
+          "method": "POST",
+          "path": "/en/blog/comment/no-such-post/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_john}}"
+          },
+          "body": "comment%5Bcontent%5D=Hello+there&comment%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "john-comment",
+          "method": "POST",
+          "path": "/en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_john}}"
+          },
+          "body": "comment%5Bcontent%5D=A+comment+written+by+the+proof+{{uid}}&comment%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "john-comment-fr",
+          "method": "POST",
+          "path": "/fr/blog/comment/mauris-dapibus-risus-quis-suscipit-vulputate/new",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test",
+            "Cookie": "PHPSESSID={{sid_john}}"
+          },
+          "body": "comment%5Bcontent%5D=Un+commentaire+de+la+preuve&comment%5B_token%5D=csrf-token"
+        },
+        {
+          "id": "post-with-comment",
+          "method": "GET",
+          "path": "/en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "id": "john-comment-get",
+          "method": "GET",
+          "path": "/en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+          "headers": {
+            "Cookie": "PHPSESSID={{sid_john}}"
+          }
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "chain": {
+    "autoCaptureKeys": []
+  },
+  "determinism": {
+    "runId": "r1",
+    "env": {
+      "TZ": "UTC"
+    }
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "location",
+      "allow",
+      "cache-control",
+      "www-authenticate"
+    ],
+    "cookies": true,
+    "commands": [
+      {
+        "id": "source-code",
+        "command": "node normalisers/source-code.mjs"
+      }
+    ]
+  },
+  "sinks": {
+    "smtp": {},
+    "settleMs": 300
+  },
+  "db": {
+    "logical": {
+      "schema": {
+        "key": [
+          "tbl",
+          "col"
+        ]
+      },
+      "indexes": {
+        "key": [
+          "tbl",
+          "cols"
+        ]
+      },
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "posts": {
+        "key": [
+          "slug"
+        ]
+      },
+      "comments": {
+        "key": [
+          "post",
+          "author",
+          "content"
+        ]
+      },
+      "tags": {
+        "key": [
+          "name"
+        ]
+      },
+      "post_tags": {
+        "key": [
+          "post",
+          "tag"
+        ]
+      },
+      "foreign_keys": {
+        "key": [
+          "tbl",
+          "col"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "sqlite",
+        "path": "/app/data/database.sqlite",
+        "exec": "docker exec -i rwa-sl-old"
+      },
+      "tables": {
+        "schema": "select m.name as tbl, p.name as col, case when upper(p.type) like '%INT%' then 'INTEGER' when upper(p.type) like '%CHAR%' or upper(p.type) like '%CLOB%' or upper(p.type) like '%TEXT%' then 'TEXT' when p.type = '' or upper(p.type) like '%BLOB%' then 'BLOB' when upper(p.type) like '%REAL%' or upper(p.type) like '%FLOA%' or upper(p.type) like '%DOUB%' then 'REAL' else 'NUMERIC' end as affinity, p.\"notnull\" as not_null, p.pk as pk, coalesce(p.dflt_value,'') as dflt from sqlite_master m join pragma_table_info(m.name) p where m.type='table' and m.name like 'symfony_demo_%'",
+        "indexes": "select m.name as tbl, (select group_concat(ii.name, ',') from (select name from pragma_index_info(il.name) order by seqno) ii) as cols, il.\"unique\" as uniq from sqlite_master m join pragma_index_list(m.name) il where m.type='table' and m.name like 'symfony_demo_%' and il.origin <> 'pk'",
+        "users": "select username, full_name, email, roles, password from symfony_demo_user",
+        "posts": "select p.slug, p.title, p.summary, p.content, p.published_at, u.username as author from symfony_demo_post p join symfony_demo_user u on u.id=p.author_id",
+        "comments": "select p.slug as post, u.username as author, c.content, c.published_at from symfony_demo_comment c join symfony_demo_post p on p.id=c.post_id join symfony_demo_user u on u.id=c.author_id",
+        "tags": "select name from symfony_demo_tag",
+        "post_tags": "select p.slug as post, t.name as tag from symfony_demo_post_tag pt join symfony_demo_post p on p.id=pt.post_id join symfony_demo_tag t on t.id=pt.tag_id",
+        "foreign_keys": "select m.name as tbl, f.\"from\" as col, f.\"table\" as ref, f.\"to\" as ref_col, f.on_delete as on_delete from sqlite_master m join pragma_foreign_key_list(m.name) f where m.type='table' and m.name like 'symfony_demo_%'"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "sqlite",
+        "path": "/app/data/database.sqlite",
+        "exec": "docker exec -i rwa-sl-new"
+      },
+      "tables": {
+        "schema": "select m.name as tbl, p.name as col, case when upper(p.type) like '%INT%' then 'INTEGER' when upper(p.type) like '%CHAR%' or upper(p.type) like '%CLOB%' or upper(p.type) like '%TEXT%' then 'TEXT' when p.type = '' or upper(p.type) like '%BLOB%' then 'BLOB' when upper(p.type) like '%REAL%' or upper(p.type) like '%FLOA%' or upper(p.type) like '%DOUB%' then 'REAL' else 'NUMERIC' end as affinity, p.\"notnull\" as not_null, p.pk as pk, coalesce(p.dflt_value,'') as dflt from sqlite_master m join pragma_table_info(m.name) p where m.type='table' and m.name like 'symfony_demo_%'",
+        "indexes": "select m.name as tbl, (select group_concat(ii.name, ',') from (select name from pragma_index_info(il.name) order by seqno) ii) as cols, il.\"unique\" as uniq from sqlite_master m join pragma_index_list(m.name) il where m.type='table' and m.name like 'symfony_demo_%' and il.origin <> 'pk'",
+        "users": "select username, full_name, email, roles, password from symfony_demo_user",
+        "posts": "select p.slug, p.title, p.summary, p.content, p.published_at, u.username as author from symfony_demo_post p join symfony_demo_user u on u.id=p.author_id",
+        "comments": "select p.slug as post, u.username as author, c.content, c.published_at from symfony_demo_comment c join symfony_demo_post p on p.id=c.post_id join symfony_demo_user u on u.id=c.author_id",
+        "tags": "select name from symfony_demo_tag",
+        "post_tags": "select p.slug as post, t.name as tag from symfony_demo_post_tag pt join symfony_demo_post p on p.id=pt.post_id join symfony_demo_tag t on t.id=pt.tag_id",
+        "foreign_keys": "select m.name as tbl, f.\"from\" as col, f.\"table\" as ref, f.\"to\" as ref_col, f.on_delete as on_delete from sqlite_master m join pragma_foreign_key_list(m.name) f where m.type='table' and m.name like 'symfony_demo_%'"
+      }
+    }
+  },
+  "matrix": {
+    "enabled": true,
+    "authHeaders": [
+      "cookie"
+    ],
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "isolatedWrites": true
+  },
+  "roles": [
+    {
+      "name": "john_user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=john_user&_password=kitten&_csrf_token=csrf-token",
+          "captures": [
+            {
+              "var": "sid_role_john",
+              "from": "cookie.PHPSESSID"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Cookie": "PHPSESSID={{sid_role_john}}"
+      }
+    },
+    {
+      "name": "tom_admin",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/en/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "http://demo.test"
+          },
+          "body": "_username=tom_admin&_password=kitten&_csrf_token=csrf-token",
+          "captures": [
+            {
+              "var": "sid_role_tom",
+              "from": "cookie.PHPSESSID"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Cookie": "PHPSESSID={{sid_role_tom}}"
+      }
+    }
+  ],
+  "noiseRuns": 1,
+  "timeoutMs": 30000
+}

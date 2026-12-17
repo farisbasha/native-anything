@@ -1,0 +1,28 @@
+# The port: Laravel 12 + Inertia + React. Built from the port directory; this Dockerfile always comes from the judge checkout.
+# RWA_FRESH=1 (build arg FRESH=1): the monthly fresh run resolves the newest versions the ranges allow, lock files ignored.
+FROM node:22-slim AS assets
+ARG FRESH=0
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN if [ "$FRESH" = 1 ]; then rm package-lock.json && npm install --no-audit --no-fund; else npm ci --no-audit --no-fund; fi
+COPY resources ./resources
+COPY public ./public
+COPY vite.config.js tsconfig.json postcss.config.mjs ./
+RUN npx vite build
+
+FROM composer:2 AS vendor
+ARG FRESH=0
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN if [ "$FRESH" = 1 ]; then composer update --no-dev --no-scripts --no-interaction; else composer install --no-dev --no-scripts --no-interaction; fi
+
+FROM php:8.4-cli
+RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev postgresql-client \
+  && docker-php-ext-install pdo_pgsql && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . ./
+COPY --from=vendor /app/vendor ./vendor
+COPY --from=assets /app/public/build ./public/build
+RUN cp .env.example .env && php artisan key:generate --force && php artisan package:discover
+ENV TZ=UTC PHP_CLI_SERVER_WORKERS=4
+CMD ["sh", "-c", "php artisan migrate --force >/dev/null && cd public && exec php -S 0.0.0.0:3000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]

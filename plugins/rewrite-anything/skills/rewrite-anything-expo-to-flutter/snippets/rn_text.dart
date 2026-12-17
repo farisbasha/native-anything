@@ -19,6 +19,9 @@ import 'package:flutter/widgets.dart';
 
 import 'rn_view.dart';
 
+/// React Native 0.88 adds this many pt to a measured text block before rounding it up (iOS). 0 for React Native older than 0.88.0.
+const double kRnTextEpsilonPt = 0.001;
+
 const platform = MethodChannel('dev.rewriteanything/platform');
 
 /// The box React Native gives one line of text, asked from Android itself: `android.text.StaticLayout` with RN's
@@ -403,6 +406,8 @@ class RenderRNText extends RenderBox with RNNode {
       strutStyle: height == null
           ? null
           : StrutStyle(
+              // the text's family: null on a device (the system font, as the text), debugFontFamily in tests
+              fontFamily: _family,
               fontSize: fs,
               fontWeight: fw,
               height: height,
@@ -412,7 +417,11 @@ class RenderRNText extends RenderBox with RNNode {
     );
   }
 
-  double _ceil(double v) => (v - 0.001).ceilToDouble();
+  /// iOS, React Native 0.88+: a measured block is rounded as ceil((pt + 0.001) * scale), width and height alike (set
+  /// [kRnTextEpsilonPt] to 0 for an original on React Native older than 0.88.0). Android keeps its plain rounding.
+  double _ceil(double v) => defaultTargetPlatform == TargetPlatform.iOS
+      ? (v + kRnTextEpsilonPt * _dpr).ceilToDouble()
+      : (v - 0.001).ceilToDouble();
 
   @override
   Size rnMeasure(double? w, double? h, double? availW) {
@@ -518,11 +527,15 @@ class RenderRNText extends RenderBox with RNNode {
     final p = _painter ??= (_build()
       ..layout(minWidth: size.width, maxWidth: size.width));
     final bl = _baselinePx;
-    // Flutter puts the baseline of its forced line box where its font says; RN wants `baseline` px below the top
+    // Flutter puts the baseline of its forced line box where its font says; RN wants `baseline` px below the top.
+    // SkParagraph draws the glyphs on the line's baseline rounded to a whole logical pixel (`SkScalarFloorToScalar(baseline
+    // + 0.5)` in skparagraph TextLine.cpp) and computeDistanceToActualBaseline reports it unrounded: shift by the rounded
+    // value, or the text lands up to half a dp (1.3 px at 2.625 px/dp) off RN's baseline.
     final shift = bl == null
         ? 0.0
         : bl / _dpr -
-              p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+              (p.computeDistanceToActualBaseline(TextBaseline.alphabetic) + 0.5)
+                  .floorToDouble();
     final g = _rasterForPaint();
     if (g != null) {
       // the platform's own drawing of the line: one image pixel per device pixel, at the text view's origin (a whole pixel)

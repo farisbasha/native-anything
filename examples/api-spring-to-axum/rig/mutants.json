@@ -1,0 +1,129 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "spring->axum",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. Each is a mistake a Rust port of a Spring service makes: a layer in the wrong place, a tidier rewrite of a quirk, a Jackson or Bean Validation detail.",
+  "defects": [
+    {
+      "id": "slash-stripped-before-security",
+      "defect": "the trailing slash is removed before Spring Security's check, so `GET /tags/` is public",
+      "file": "main.rs",
+      "old": "    let routes = tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(router(st.clone()));",
+      "new": "    let routes = router(st.clone());",
+      "expectedCaught": true
+    },
+    {
+      "id": "security-inside-router",
+      "defect": "Spring's layers are attached with Router::layer, inside the router",
+      "file": "main.rs",
+      "old": "    let routes = tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(router(st.clone()));\n    let app = tower::ServiceBuilder::new()\n        .layer(from_fn(spring::front))\n        .layer(from_fn(spring::boot_error_page))\n        .layer(from_fn_with_state(st, spring::security))\n        .layer(from_fn(spring::options))\n        .service(routes);",
+      "new": "    let routes = router(st.clone())\n        .layer(from_fn(spring::options))\n        .layer(from_fn_with_state(st, spring::security))\n        .layer(from_fn(spring::boot_error_page));\n    let app = tower::ServiceBuilder::new().layer(from_fn(spring::front)).service(tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(routes));",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-in-request-order",
+      "defect": "tags are stored in request order instead of Java's HashSet order",
+      "file": "handlers.rs",
+      "old": "    for name in java_hash_set_order(&tags) {",
+      "new": "    for name in {\n        let mut v: Vec<Option<String>> = Vec::new();\n        for t in &tags {\n            if !v.contains(t) {\n                v.push(t.clone());\n            }\n        }\n        v\n    } {",
+      "expectedCaught": true
+    },
+    {
+      "id": "cursor-dropped",
+      "defect": "the `cursor` key Jackson writes from getCursor() is left out of articles",
+      "file": "db.rs",
+      "old": "\"tagList\": self.tags, \"author\": self.profile.json(), \"cursor\": { \"data\": iso(self.updated_at) },",
+      "new": "\"tagList\": self.tags, \"author\": self.profile.json(),",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-id-dropped",
+      "defect": "the article's internal `id` is left out of the answer",
+      "file": "db.rs",
+      "old": "            \"id\": self.id, \"slug\": self.slug,",
+      "new": "            \"slug\": self.slug,",
+      "expectedCaught": true
+    },
+    {
+      "id": "bad-body-422",
+      "defect": "a body Jackson cannot read answers 422 instead of a 400 with no body",
+      "file": "spring.rs",
+      "old": "pub fn bad_request() -> Fail {\n    Fail::Empty(400, vec![])",
+      "new": "pub fn bad_request() -> Fail {\n    Fail::Empty(422, vec![])",
+      "expectedCaught": true
+    },
+    {
+      "id": "415-without-accept",
+      "defect": "the 415 answer leaves out the Accept header",
+      "file": "spring.rs",
+      "old": "    let accept = || Fail::Empty(415, vec![(\"accept\", \"application/json, application/*+json\".into())]);",
+      "new": "    let accept = || Fail::Empty(415, vec![]);",
+      "expectedCaught": false,
+      "missReason": "the comparison reads status, content type, www-authenticate, allow and location only; Accept is not compared"
+    },
+    {
+      "id": "password-hashed-on-update",
+      "defect": "PUT /user hashes the new password (the original stores it as sent)",
+      "file": "handlers.rs",
+      "old": "    set_if(&mut u.password, password);",
+      "new": "    set_if(&mut u.password, password.map(|p| bcrypt::hash(p, 10).unwrap_or_default()));",
+      "expectedCaught": true
+    },
+    {
+      "id": "anonymous-favorites-count",
+      "defect": "an anonymous reader gets the real favoritesCount of a single article (the original answers 0)",
+      "file": "handlers.rs",
+      "old": "    let Some(mut a) = group_articles(&rows)?.into_iter().next() else { return Ok(None) };\n    if let Some(u) = user {",
+      "new": "    let Some(mut a) = group_articles(&rows)?.into_iter().next() else { return Ok(None) };\n    a.favorites_count = sqlx_core::query::query(\"select count(1) c from article_favorites where article_id = ?\").bind(&a.id).fetch_one(db).await?.try_get(\"c\")?;\n    if let Some(u) = user {",
+      "expectedCaught": true
+    },
+    {
+      "id": "empty-page-guarded",
+      "defect": "the feed skips fillExtraInfo on an empty page (the original fails with 500 on the empty in-list)",
+      "file": "handlers.rs",
+      "old": "    fill_many(&st.db, &mut articles, Some(u)).await?;\n    let sql_q2",
+      "new": "    if !articles.is_empty() {\n        fill_many(&st.db, &mut articles, Some(u)).await?;\n    }\n    let sql_q2",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-user",
+      "defect": "any logged-in user can delete any comment",
+      "file": "handlers.rs",
+      "old": "    if a.user_id.as_ref() != Some(uid) && c_user.as_ref() != Some(uid) {\n        return Err(forbidden());\n    }\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-update-any-user",
+      "defect": "any logged-in user can update any article",
+      "file": "handlers.rs",
+      "old": "    let mut a = article_row(&st.db, &slug).await?.ok_or_else(not_found)?;\n    if a.user_id.as_deref() != Some(me(&p).id.as_str()) {\n        return Err(forbidden());\n    }\n",
+      "new": "    let mut a = article_row(&st.db, &slug).await?.ok_or_else(not_found)?;\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "null-bio-written",
+      "defect": "a null bio in PUT /user is written as NULL (the original ignores null and empty values)",
+      "file": "handlers.rs",
+      "old": "    set_if(&mut u.bio, bio);",
+      "new": "    match bio {\n        Some(b) if !b.is_empty() => u.bio = Some(b),\n        None => u.bio = None,\n        _ => {}\n    }",
+      "expectedCaught": true
+    },
+    {
+      "id": "updated-at-written",
+      "defect": "PUT /articles/{slug} also writes updated_at (the original's mapper never does)",
+      "file": "handlers.rs",
+      "old": "    sqlx_core::query::query(\"update articles set title = ?, slug = ?, description = ?, body = ? where id = ?\")",
+      "new": "    sqlx_core::query::query(\"update articles set updated_at = strftime('%s','now') * 1000, title = ?, slug = ?, description = ?, body = ? where id = ?\")",
+      "expectedCaught": false,
+      "missReason": "the judge masks timestamp values (since #345 it keeps their shape, which this patch does not change), and updated_at is not a column of the logical tables"
+    },
+    {
+      "id": "error-page-with-message",
+      "defect": "Spring Boot's error JSON gains a `message` key (server.error.include-message=always)",
+      "file": "spring.rs",
+      "old": "json!({ \"timestamp\": ts, \"status\": s, \"error\": reason(s), \"path\": path })",
+      "new": "json!({ \"timestamp\": ts, \"status\": s, \"error\": reason(s), \"message\": \"\", \"path\": path })",
+      "expectedCaught": true
+    }
+  ]
+}

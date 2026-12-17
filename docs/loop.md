@@ -11,7 +11,7 @@ rwa validate <file>                  check discovery.json, plan.json, mapping.js
 rwa start --check                    run the original from discovery.json, wait until it answers, stop it (G2, G3)
 rwa approve plan                     a person approves plan.json as it is now (G7)
 rwa judge lock                       prove the rig on both sides, then lock the judge config (G8, G9, G10, G5, G6)
-rwa claim <unit> [--as <name>]       take a unit; a second claim by someone else exits 1 (G11)
+rwa claim <unit> [--as <name>]       several agents: take a unit; a second claim by someone else exits 1 (G11)
 rwa release <unit>                   give it back
 rwa prove <unit>...|--all            prove units on fresh captures of both sides and record the run (G13-G16)
 rwa block <unit> --reason "..."      the honest exit; the unit goes to the person (--undo reopens it)
@@ -39,8 +39,9 @@ In a migration, `rwa prove <unit>` (unit ids from plan.json):
    captures every screen of the unit again, web mode captures both targets of `plan.targets`;
 3. writes one prove record per unit to `.rewrite-anything/proofs/<run>.json` and appends `run-recorded` with the
    record's digest and the fingerprints of the original, the judge config, the unit's port files and the shared files;
-4. lists port files changed since the claim that are outside the unit's `port_paths` and the shared paths
-   (`out-of-scope-change`; a warning, the plan can be wrong).
+4. lists port files changed outside the unit (`out-of-scope-change`; a warning, the plan can be wrong): with a claim,
+   files changed since the claim outside the unit's `port_paths` and the shared paths; without one, files changed
+   since the judge lock that belong to no unit and are not shared.
 
 Only a PASS marks a unit passed. After 20 runs that do not pass (`attempt_budget` in phases.yaml) the unit is
 `blocked`. Outside a migration, or with screen names instead of unit ids, `rwa prove` is the direct comparison as
@@ -112,7 +113,8 @@ not passed: find the nondeterminism.
 
 ## Sign-off
 
-When every unit is passed or blocked, `rwa next` says `rwa signoff`. It checks, cheapest first:
+When every unit is passed or blocked, `rwa next` says to write `.rewrite-anything/COVERAGE.md` (if it is missing) and
+run `rwa signoff`. It checks, cheapest first:
 
 | Gate | What |
 |---|---|
@@ -139,14 +141,15 @@ commit's judge; so does one that changes the original and the port the same way.
 
 ## Rules for each step
 
-`rwa next` prints the rules for the step it names: the phase card, the mode card, the stack playbooks of the pair
-(DISCOVER and LEAVING of the original's framework, ARRIVING of the target's), the pack and your local rules, filtered
-by each rule's `when` (phase, mode, the unit's kind and areas from plan.json, features from discovery.json). Musts come
-first; the step stays under about 1,300 words and the rest is listed by id.
+`rwa next` prints the rules for the step it names: the stack playbooks of the pair (DISCOVER and LEAVING of the
+original's framework, ARRIVING of the target's), the pack and your local rules, filtered by each rule's `when` (phase,
+mode, the unit's kind and areas from plan.json, features from discovery.json). Musts come first; the rest is listed by
+id. What each phase means in your mode is on one page, which `rwa next` names: `rwa rules show api` (or `app`, `web`).
 
 ```
 rwa rules --for-step [--json]      the same bundle on its own
-rwa rules show <id>                one rule in full (K4, fix.01, express/run.01, express-to-fastify/query.04)
+rwa rules show <id>                one rule in full (K4, api.prove.03, express/run.01, express-to-fastify/query.04)
+rwa rules show api|app|web         the mode page
 rwa rules add --id query.01 --title "..." --text "..." --run 0012    a local rule, with the run that showed it
 rwa rules export [--out file]      local rules as the first draft of a pack
 rwa rules upgrade                  move the pin (below) to the rule files as they are now
@@ -154,8 +157,7 @@ rwa rules lint [paths]             check rule files (docs/rules/STYLE.md)
 rwa new stack <framework-id>       scaffold stacks/<id>/ from templates/stack
 ```
 
-With no pack for the pair, the step says so and the stack playbooks are the rules. When a unit passes after a failed
-run, `rwa prove` prints the `rwa rules add` command with that run filled in; each one you keep grows the
-draft of the pack. Approving the plan pins the rule set (`rules-pinned`: the phase table version, the pack and a
-digest of the files); every run record carries that digest. When the files change later (a new package version),
-`rwa next` says so and a person runs `rwa rules upgrade`.
+With no pack for the pair, the step says so and the stack playbooks are the rules. A local rule is written only when
+you run `rwa rules add`; each one you keep grows the draft of the pack. Approving the plan pins the rule set
+(`rules-pinned`: the phase table version, the pack and a digest of the files); every run record carries that digest.
+When the files change later (a new package version), `rwa next` says so and a person runs `rwa rules upgrade`.

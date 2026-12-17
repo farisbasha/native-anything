@@ -41,6 +41,19 @@ describe('flight decoder', () => {
     assert.deepEqual(decodeFlight('0:{"b":"id","i":false,"t":{"s":""}}\n'), { value: null });
   });
 
+  it('reads the navigation payload of Next.js 15.6 ({b,f,S}, no a) as null, whatever page it carries', () => {
+    const page = (p: string) => `0:{"b":"id","f":[[["",{"children":["${p}",{}]}],null]],"S":false}\n`;
+    assert.deepEqual(decodeFlight(page('dashboard')), { value: null });
+    assert.deepEqual(decodeFlight(page('sign-in')), { value: null });
+  });
+
+  it('does not drop a result: an action root keeps a, and a root without the flag is compared as it is', () => {
+    assert.deepEqual(decodeFlight('0:{"a":"$@1","f":"","b":"id","S":false}\n1:{"error":"no"}\n'), {
+      value: { error: 'no' },
+    });
+    assert.deepEqual(decodeFlight('0:{"b":"id","f":[1]}\n'), { value: { b: 'id', f: [1] } });
+  });
+
   it('keeps {success:false,error}', () => {
     assert.deepEqual(decodeFlight(FIXTURES.failure), { value: { success: false, error: 'File too large' } });
   });

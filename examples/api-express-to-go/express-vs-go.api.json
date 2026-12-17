@@ -1,0 +1,757 @@
+{
+  "title": "RealWorld (Conduit): Express 5 to Go",
+  "outDir": "results",
+  "old": {
+    "name": "express",
+    "baseUrl": "http://127.0.0.1:18251",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "new": {
+    "name": "go",
+    "baseUrl": "http://127.0.0.1:18252",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${RIG_DIR}/spec/specs/api/bruno"
+    },
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../api-express-to-fastify/express-vs-fastify.api.json"
+    },
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "edge/01-register",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "edge_{{uid}}",
+              "email": "edge_{{uid}}@edge.test",
+              "password": "password123",
+              "bio": "edge bio"
+            }
+          },
+          "captures": [
+            {
+              "var": "edge",
+              "from": "body.user.token"
+            }
+          ],
+          "expectStatus": 201
+        },
+        {
+          "id": "edge/02-register-other",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "edge2_{{uid}}",
+              "email": "edge2_{{uid}}@edge.test",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "edge2",
+              "from": "body.user.token"
+            }
+          ]
+        },
+        {
+          "id": "edge/03-register-numeric-username-bio",
+          "method": "POST",
+          "path": "/api/users",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"username\":12345,\"email\":\"num_{{uid}}@edge.test\",\"password\":\"password123\",\"bio\":5,\"image\":true}}"
+        },
+        {
+          "id": "edge/04-register-numeric-password",
+          "method": "POST",
+          "path": "/api/users",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"username\":\"np_{{uid}}\",\"email\":\"np_{{uid}}@edge.test\",\"password\":12345678}}"
+        },
+        {
+          "id": "edge/05-register-email-array",
+          "method": "POST",
+          "path": "/api/users",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"username\":\"ea_{{uid}}\",\"email\":[\"a@b.c\"],\"password\":\"password123\"}}"
+        },
+        {
+          "id": "edge/06-register-email-object",
+          "method": "POST",
+          "path": "/api/users",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"username\":\"eo_{{uid}}\",\"email\":{\"a\":1},\"password\":\"password123\"}}"
+        },
+        {
+          "id": "edge/07-register-user-is-string",
+          "method": "POST",
+          "path": "/api/users",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":\"text\"}"
+        },
+        {
+          "id": "edge/08-register-bio-object",
+          "method": "POST",
+          "path": "/api/users",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"username\":\"bo_{{uid}}\",\"email\":\"bo_{{uid}}@edge.test\",\"password\":\"password123\",\"bio\":{\"x\":1}}}"
+        },
+        {
+          "id": "edge/09-login-email-true",
+          "method": "POST",
+          "path": "/api/users/login",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"email\":true,\"password\":\"x\"}}"
+        },
+        {
+          "id": "edge/10-login-user-null",
+          "method": "POST",
+          "path": "/api/users/login",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":null}"
+        },
+        {
+          "id": "edge/11-login-password-number",
+          "method": "POST",
+          "path": "/api/users/login",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"email\":\"edge_{{uid}}@edge.test\",\"password\":12345}}"
+        },
+        {
+          "id": "edge/12-login-password-missing",
+          "method": "POST",
+          "path": "/api/users/login",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"email\":\"edge_{{uid}}@edge.test\"}}"
+        },
+        {
+          "id": "edge/13-post-unknown-route",
+          "method": "POST",
+          "path": "/api/users/no-such-route",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{}"
+        },
+        {
+          "id": "edge/14-update-bio-number",
+          "method": "PUT",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"bio\":7,\"password\":\"password123\"}}"
+        },
+        {
+          "id": "edge/15-current-after-number-bio",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/16-update-image-object",
+          "method": "PUT",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"image\":{\"x\":1},\"password\":\"password123\"}}"
+        },
+        {
+          "id": "edge/17-update-user-null",
+          "method": "PUT",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":null}"
+        },
+        {
+          "id": "edge/18-update-unknown-key",
+          "method": "PUT",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"token\":\"x\",\"foo\":\"bar\",\"password\":\"password123\"}}"
+        },
+        {
+          "id": "edge/19-create-taglist-string",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"title\":\"Edge string tags {{uid}}\",\"description\":\"d\",\"body\":\"b\",\"tagList\":\"abcd\"}}"
+        },
+        {
+          "id": "edge/20-create-taglist-number-element",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"title\":\"Edge number tag {{uid}}\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"edgenum\",5]}}"
+        },
+        {
+          "id": "edge/21-create-taglist-null-element",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"title\":\"Edge null tag {{uid}}\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[null]}}"
+        },
+        {
+          "id": "edge/22-create-short-and-spaced-tags",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"title\":\"  \u00c9dge Spaced Tags {{uid}} \ud83d\ude00  \",\"description\":4,\"body\":\"a < b\",\"tagList\":[\"ab\",\"  edge-spaced  \",\"edge-dup\",\"edge-dup\",\"   \"]}}"
+        },
+        {
+          "id": "edge/23-create-title-number",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"title\":42,\"description\":\"d\",\"body\":\"b\",\"tagList\":[]}}"
+        },
+        {
+          "id": "edge/24-create-ok",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"title\":\"Edge article {{uid}}\",\"description\":\"d\",\"body\":\"b\",\"tagList\":[\"edge-a\",\"edge-b\"]}}"
+        },
+        {
+          "id": "edge/25-get-spaced",
+          "method": "GET",
+          "path": "/api/articles/-dge-spaced-tags-{{uid}}----",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/26-list-tag-and-author",
+          "method": "GET",
+          "path": "/api/articles?tag=edge-a&author=edge_{{uid}}",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/27-list-favorited-unknown",
+          "method": "GET",
+          "path": "/api/articles?favorited=nobody_{{uid}}"
+        },
+        {
+          "id": "edge/28-favorite",
+          "method": "POST",
+          "path": "/api/articles/edge-article-{{uid}}/favorite",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/29-list-favorited-and-tag",
+          "method": "GET",
+          "path": "/api/articles?favorited=edge_{{uid}}&tag=edge-b",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/30-list-limit-zero",
+          "method": "GET",
+          "path": "/api/articles?limit=0"
+        },
+        {
+          "id": "edge/31-list-limit-fraction",
+          "method": "GET",
+          "path": "/api/articles?limit=1.5&offset=1"
+        },
+        {
+          "id": "edge/32-list-offset-text",
+          "method": "GET",
+          "path": "/api/articles?offset=abc"
+        },
+        {
+          "id": "edge/33-list-limit-hex",
+          "method": "GET",
+          "path": "/api/articles?limit=0x2"
+        },
+        {
+          "id": "edge/34-list-limit-repeated",
+          "method": "GET",
+          "path": "/api/articles?limit=1&limit=2"
+        },
+        {
+          "id": "edge/35-list-offset-fraction",
+          "method": "GET",
+          "path": "/api/articles?limit=2&offset=0.5"
+        },
+        {
+          "id": "edge/36-update-no-change",
+          "method": "PUT",
+          "path": "/api/articles/edge-article-{{uid}}",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"body\":\"b\"}}"
+        },
+        {
+          "id": "edge/37-update-description-number",
+          "method": "PUT",
+          "path": "/api/articles/edge-article-{{uid}}",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"article\":{\"description\":9}}"
+        },
+        {
+          "id": "edge/38-comment-body-number",
+          "method": "POST",
+          "path": "/api/articles/edge-article-{{uid}}/comments",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"comment\":{\"body\":12}}"
+        },
+        {
+          "id": "edge/39-delete-comment-fraction",
+          "method": "DELETE",
+          "path": "/api/articles/edge-article-{{uid}}/comments/1.5",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/40-delete-comment-out-of-range",
+          "method": "DELETE",
+          "path": "/api/articles/edge-article-{{uid}}/comments/99999999999",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/41-upper-case-path",
+          "method": "GET",
+          "path": "/API/TAGS"
+        },
+        {
+          "id": "edge/42-trailing-slash",
+          "method": "GET",
+          "path": "/api/tags/"
+        },
+        {
+          "id": "edge/43-patch-tags-html-404",
+          "method": "PATCH",
+          "path": "/api/tags"
+        },
+        {
+          "id": "edge/44-root",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "id": "edge/45-bad-percent-in-slug",
+          "method": "GET",
+          "path": "/api/articles/%E0%A4%A"
+        },
+        {
+          "id": "edge/46-latin1-charset",
+          "method": "POST",
+          "path": "/api/users/login",
+          "headers": {
+            "Content-Type": "application/json; charset=latin1"
+          },
+          "body": "{\"user\":{}}"
+        },
+        {
+          "id": "edge/47-vendor-json-type",
+          "method": "POST",
+          "path": "/api/users/login",
+          "headers": {
+            "Content-Type": "application/vnd.api+json"
+          },
+          "body": "{\"user\":{\"email\":\"a@b.c\",\"password\":\"x\"}}"
+        },
+        {
+          "id": "edge/48-bearer-without-token",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Bearer"
+          }
+        },
+        {
+          "id": "edge/49-two-part-token",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token a.b"
+          }
+        },
+        {
+          "id": "edge/50-alg-none-token",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJlbWFpbCI6ImFAYi5jIn0."
+          }
+        },
+        {
+          "id": "edge/51-empty-authorization",
+          "method": "GET",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": ""
+          }
+        },
+        {
+          "id": "edge/52-head-tags",
+          "method": "HEAD",
+          "path": "/api/tags"
+        },
+        {
+          "id": "edge/53-update-email",
+          "method": "PUT",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{edge}}",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"user\":{\"email\":\"edge_new_{{uid}}@edge.test\",\"password\":\"password123\"}}"
+        },
+        {
+          "id": "edge/54-current-after-email-change",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "cors/01-preflight-with-headers",
+          "method": "OPTIONS",
+          "path": "/api/users",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,authorization"
+          }
+        },
+        {
+          "id": "cors/02-preflight-no-headers",
+          "method": "OPTIONS",
+          "path": "/api/articles/feed",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "GET"
+          }
+        },
+        {
+          "id": "cors/03-options-unknown-route",
+          "method": "OPTIONS",
+          "path": "/no-such-route"
+        },
+        {
+          "id": "cors/04-get-cross-origin",
+          "method": "GET",
+          "path": "/api/tags",
+          "headers": {
+            "Origin": "https://app.example.test"
+          }
+        },
+        {
+          "id": "cors/05-error-cross-origin",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Authorization": "Token x"
+          }
+        },
+        {
+          "id": "edge/55-page-article-1",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 1 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/55-page-article-2",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 2 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/55-page-article-3",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 3 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/55-page-article-4",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 4 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/56-author-list-default-limit",
+          "method": "GET",
+          "path": "/api/articles?author=edge2_{{uid}}"
+        },
+        {
+          "id": "edge/57-author-list-offset-1",
+          "method": "GET",
+          "path": "/api/articles?author=edge2_{{uid}}&offset=1"
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh rwa-eg-pg-old"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from \"Users\"",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select string_agg(\"tagName\",',' order by \"tagName\") from \"TagList\" tl where tl.\"articleId\"=a.id) as tags, false as deleted from \"Articles\" a join \"Users\" u on u.id=a.\"userId\"",
+        "comments": "select a.title as article,u.username as author,c.body,false as deleted from \"Comments\" c join \"Articles\" a on a.id=c.\"articleId\" join \"Users\" u on u.id=c.\"userId\"",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from \"Followers\" f join \"Users\" u1 on u1.id=f.\"followerId\" join \"Users\" u2 on u2.id=f.\"userId\"",
+        "favorites": "select u.username,a.title as article,false as deleted from \"Favorites\" f join \"Users\" u on u.id=f.\"userId\" join \"Articles\" a on a.id=f.\"articleId\"",
+        "tags": "select name as tag from \"Tags\""
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh rwa-eg-pg-new"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from \"Users\"",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select string_agg(\"tagName\",',' order by \"tagName\") from \"TagList\" tl where tl.\"articleId\"=a.id) as tags, false as deleted from \"Articles\" a join \"Users\" u on u.id=a.\"userId\"",
+        "comments": "select a.title as article,u.username as author,c.body,false as deleted from \"Comments\" c join \"Articles\" a on a.id=c.\"articleId\" join \"Users\" u on u.id=c.\"userId\"",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from \"Followers\" f join \"Users\" u1 on u1.id=f.\"followerId\" join \"Users\" u2 on u2.id=f.\"userId\"",
+        "favorites": "select u.username,a.title as article,false as deleted from \"Favorites\" f join \"Users\" u on u.id=f.\"userId\" join \"Articles\" a on a.id=f.\"articleId\"",
+        "tags": "select name as tag from \"Tags\""
+      }
+    }
+  },
+  "matrix": {
+    "methods": [
+      "GET"
+    ]
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@test.com",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ],
+  "waivers": [
+    {
+      "id": "corpus-cascade-both-sides",
+      "area": "response",
+      "category": "cascade",
+      "match": "never captured on either side",
+      "reason": "The original returns 500 (\"tagList is not iterable\") for article creation without tagList, which the RealWorld conformance collection sends, so slugs and comment ids never exist on either side. The same request is sent to both with the placeholder and both answer alike; the flow/ requests exercise the same endpoints with a body the original accepts."
+    }
+  ],
+  "normalise": {
+    "headers": [
+      "content-type",
+      "www-authenticate",
+      "allow",
+      "location",
+      "vary",
+      "access-control-allow-origin",
+      "access-control-allow-methods",
+      "access-control-allow-headers",
+      "access-control-max-age"
+    ]
+  }
+}

@@ -5,7 +5,7 @@
  * Arms (what the agent's folder holds; `rwa` is on PATH in all three):
  *   bare    no agent files; `rwa` sees no rule files (rwa next names the step and the check, with no rules)
  *   kernel  CLAUDE.md and AGENTS.md hold harness/kernel.md; `rwa` sees the kernel only
- *   full    what `rwa init --agent claude --guard` writes (kernel in CLAUDE.md, the rwa-loop skill, the guard's deny
+ *   full    what `rwa init --agent claude --guard` writes (kernel in CLAUDE.md, the guard's deny
  *           rules); `rwa` sees every rule file (kernel, phase and mode cards, stack playbooks). MCP is not loaded:
  *           the adapter runs with an empty MCP config.
  * `bare` and `kernel` run the same build from a package mirror (dist linked, harness/ reduced), so the only

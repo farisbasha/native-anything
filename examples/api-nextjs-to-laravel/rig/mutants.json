@@ -1,0 +1,88 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "nextjs->laravel",
+  "note": "Pre-registered in docs/nextjs-to-laravel.md (A1 to A10). One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`. The shared runner looks under port/src/; this port has no src/, so each file is named from there with ../ (port/app/...).",
+  "defects": [
+    {
+      "id": "A1-user-without-password-hash",
+      "defect": "/api/user stops returning passwordHash (a leak \"fixed\")",
+      "file": "../app/Support/Json.php",
+      "old": "            'passwordHash' => $r->password_hash,\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "A2-signin-error-reworded",
+      "defect": "the signIn error message reworded",
+      "file": "../app/Http/Controllers/Actions/AuthActions.php",
+      "old": "'Invalid email or password. Please try again.'",
+      "new": "'Invalid credentials.'",
+      "expectedCaught": true
+    },
+    {
+      "id": "A3-team-name-without-s",
+      "defect": "signUp names the new team without the 's",
+      "file": "../app/Http/Controllers/Actions/AuthActions.php",
+      "old": "['name' => $email.\"'s Team\"]",
+      "new": "['name' => $email.\" Team\"]",
+      "expectedCaught": true
+    },
+    {
+      "id": "A4-origin-check-removed",
+      "defect": "the Origin check of server actions removed",
+      "file": "../app/Http/Middleware/SameOrigin.php",
+      "old": "if ($originHost !== $request->headers->get('host')) {",
+      "new": "if (false) {",
+      "expectedCaught": true
+    },
+    {
+      "id": "A5-pending-invitation-not-checked",
+      "defect": "a second invitation to a pending email is created",
+      "file": "../app/Http/Controllers/Actions/TeamActions.php",
+      "old": "        if ($pending) {",
+      "new": "        if (false && $pending) {",
+      "expectedCaught": true
+    },
+    {
+      "id": "A6-password-change-not-logged",
+      "defect": "updatePassword writes no activity row",
+      "file": "../app/Http/Controllers/Actions/AccountActions.php",
+      "old": "        Activity::log(Action::teamIdOf((int) $user->id), (int) $user->id, 'UPDATE_PASSWORD');\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "A7-session-lasts-a-week",
+      "defect": "the session cookie and token last seven days instead of one",
+      "file": "../app/Support/Session.php",
+      "old": "        $expiresAt = $now + 86400;",
+      "new": "        $expiresAt = $now + 7 * 86400;",
+      "expectedCaught": false,
+      "missReason": "The Set-Cookie comparison compares the attribute set (Expires present or not), never the date; the token is masked as a token. No request reads the expiry back. Predicted before the run."
+    },
+    {
+      "id": "A8-hard-delete",
+      "defect": "deleteAccount deletes the user row instead of the soft delete",
+      "file": "../app/Http/Controllers/Actions/AccountActions.php",
+      "old": "        User::query()->whereKey($user->id)->update([\n            'deleted_at' => DB::raw('CURRENT_TIMESTAMP'),\n            'email' => DB::raw(\"CONCAT(email, '-', id, '-deleted')\"),\n        ]);",
+      "new": "        \\App\\Models\\ActivityLog::query()->where('user_id', $user->id)->delete();\n        TeamMember::query()->where('user_id', $user->id)->delete();\n        User::query()->whereKey($user->id)->delete();",
+      "expectedCaught": true
+    },
+    {
+      "id": "A9-remove-member-fixed",
+      "defect": "removeTeamMember \"fixed\": the member is removed",
+      "file": "../app/Http/Controllers/Actions/TeamActions.php",
+      "old": "        [$error] = Zod::parse(['memberId' => [['number']]], $request->request->all());\n\n        return Action::state(['error' => $error]);",
+      "new": "        \\App\\Models\\TeamMember::query()->whereKey((int) $request->request->get('memberId'))->delete();\n\n        return Action::state(['success' => 'Team member removed successfully']);",
+      "expectedCaught": true
+    },
+    {
+      "id": "A10-guard-to-login",
+      "defect": "the signed-out guard redirects to /login",
+      "file": "../app/Http/Middleware/NextMiddleware.php",
+      "old": "        if ($protected && $cookie === null) {\n            return Untyped::middlewareRedirect($origin.'/sign-in');",
+      "new": "        if ($protected && $cookie === null) {\n            return Untyped::middlewareRedirect($origin.'/login');",
+      "expectedCaught": true
+    }
+  ]
+}

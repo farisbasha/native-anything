@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "nextjs-to-laravel",
+  "title": "saas-starter: full-stack Next.js 15 to Laravel 12 (route handlers and server actions)",
+  "pack": "nextjs-to-laravel",
+  "config": "nextjs-vs-laravel.api.json",
+  "newImage": "rwa-nl-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "12",
+      "probe": "php /app/artisan --version"
+    },
+    {
+      "id": "php",
+      "version": "8.4",
+      "probe": "php -r \"echo PHP_VERSION;\""
+    }
+  ]
+}

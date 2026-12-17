@@ -9,7 +9,7 @@
   "baseline": {
     "verdict": "pass",
     "summary": "436/436 items pass, 0 counted finding(s)",
-    "seconds": 22
+    "seconds": 23
   },
   "summary": {
     "planned": 27,
@@ -345,7 +345,7 @@
         "articles/08-list-articles-without-auth",
         "articles/09-get-single-article"
       ],
-      "seconds": 23
+      "seconds": 24
     },
     {
       "id": "pagination-off-by-one-2",
@@ -363,7 +363,7 @@
       "firstFailing": [
         "flow/18-feed"
       ],
-      "seconds": 23
+      "seconds": 24
     },
     {
       "id": "date-format-2",
@@ -498,7 +498,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 23,
+      "seconds": 24,
       "why": {
         "class": "corpus-gap",
         "text": "The mutant answers a preflight with 200 instead of 204. No request of the corpus, matrix or probes uses OPTIONS. Probe: send OPTIONS to every route."
@@ -531,7 +531,7 @@
         "articles/04-list-by-author",
         "articles/05-list-all-articles-with-auth"
       ],
-      "seconds": 23
+      "seconds": 24
     },
     {
       "id": "null-vs-missing-3",
@@ -550,7 +550,7 @@
         "profiles/03-get-profile-without-auth",
         "probe/flow-17-profile-authed/auth-missing-no-authorization-header"
       ],
-      "seconds": 23
+      "seconds": 24
     },
     {
       "id": "pagination-off-by-one-3",
@@ -564,7 +564,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 23,
+      "seconds": 24,
       "why": {
         "class": "corpus-gap",
         "text": "The default page size of the feed changes from 3 to 4, but the feed never has more than three articles in the corpus, so both sizes return the same rows. Probe: seed more than the default page size and ask without a limit."
@@ -633,9 +633,9 @@
     }
   ],
   "environment": {
-    "node": "v22.24.0",
+    "node": "v22.23.5",
     "platform": "linux x64",
-    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49914195560",
-    "runner": "ubuntu26 20261214.36.1"
+    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49985708754",
+    "runner": "ubuntu26 20261129.15.1"
   }
 }

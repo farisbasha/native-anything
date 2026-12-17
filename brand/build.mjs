@@ -10,7 +10,8 @@ import { closeBrowser, htmlToPng, out, readJson, rootOut, write } from './src/li
 import { buildKit, checkKit } from './src/kit.mjs';
 import { checkTech, writeTech } from './src/tech.mjs';
 import { buildFacts, FACTS_FILE, loadFacts, verifiedIds } from './src/facts.mjs';
-import { KINDS, checkSpec, generalPoster, kindPoster, ogCard, overviewPoster, packPoster, socialPoster } from './src/posters.mjs';
+import { verifiedBadge } from './src/badge.mjs';
+import { CAPTURES, KINDS, checkSpec, generalPoster, heroMobile, heroWeb, kindPoster, ogCard, overviewHero, overviewPoster, packPoster, socialPoster } from './src/posters.mjs';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -30,6 +31,10 @@ const INPUTS = [
   'brand/fonts/DMMono-Regular.woff2',
   'brand/src/posters.mjs',
   'brand/src/tech.mjs',
+  'brand/captures.json',
+  ...Object.values(readJson(out('captures.json')))
+    .filter((c) => typeof c === 'object')
+    .flatMap((c) => [c.original, c.port, c.report]),
 ];
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(rootOut(f))).digest('hex').slice(0, 16);
 const manifest = () => ({ schema: 'rewrite-anything/poster-manifest@2', note: 'Posters are generated from these committed inputs. Run `node build.mjs` in brand/ after any of them changes.', inputs: Object.fromEntries(INPUTS.map((f) => [f, sha(f)])) });
@@ -44,13 +49,17 @@ function compositions(f) {
   const L = [];
   const add = (file, make, w = 1280, h = 640, scale = 2) => L.push({ file, make, w, h, scale });
   add('brand/posters/general.png', (s) => generalPoster(s));
-  add('brand/posters/social-preview.png', (s) => socialPoster(s), 1280, 640, 1);
-  add('brand/posters/overview.png', (s) => overviewPoster(f, s));
+  add('brand/posters/social-preview.png', (s) => overviewHero(f, s), 1280, 640, 1);
+  add('brand/posters/social-lockup.png', (s) => socialPoster(s), 1280, 640, 1);
+  add('brand/posters/hero/mobile.png', (s) => heroMobile(f, s));
+  add('brand/posters/hero/web.png', (s) => heroWeb(f, s));
+  add('brand/posters/overview.png', (s) => overviewHero(f, s));
+  add('brand/posters/overview-all.png', (s) => overviewPoster(f, s));
   for (const k of KINDS) add(`brand/posters/kinds/${k.id}.png`, (s) => kindPoster(k, f, s));
   for (const id of verifiedIds(f)) add(`brand/posters/packs/pack-${id}.png`, (s) => packPoster(id, f, s));
   for (const o of readJson(out('posters', 'og-pages.json'))) add(`brand/posters/og/${o.file}.png`, (s) => ogCard(o, s), 1200, 630, 1);
   for (const id of Object.keys(f.packs).sort()) add(`brand/posters/og/packs/${id}.png`, (s) => packPoster(id, f, s), 1200, 630, 1);
-  const launchSet = [['general', (s) => generalPoster(s)], ['overview', (s) => overviewPoster(f, s)], ...KINDS.map((k) => [k.id, (s) => kindPoster(k, f, s)])];
+  const launchSet = [['hero-mobile', (s) => heroMobile(f, s)], ['hero-web', (s) => heroWeb(f, s)], ['general', (s) => generalPoster(s)], ['overview', (s) => overviewHero(f, s)], ['overview-all', (s) => overviewPoster(f, s)], ...KINDS.map((k) => [k.id, (s) => kindPoster(k, f, s)])];
   for (const [name, make] of launchSet) for (const [ln, w, h] of LAUNCH) add(`launch/${name}-${ln}.png`, make, w, h, 1);
   return L;
 }
@@ -94,6 +103,8 @@ async function main() {
   if (check) {
     const f = loadFacts();
     const problems = [...checkKit(), ...checkTech(), ...checkPosters(f)];
+    const badge = rootOut('docs', 'badges', 'verified-packs.svg');
+    if (!fs.existsSync(badge) || fs.readFileSync(badge, 'utf8') !== verifiedBadge(verifiedIds(f).length)) problems.push('docs/badges/verified-packs.svg differs from the verified packs in facts.json (run node build.mjs facts)');
     const cur = readJson(out('posters', 'manifest.json'));
     const man = manifest();
     for (const i of INPUTS) if (cur.inputs?.[i] !== man.inputs[i]) problems.push(`posters are stale: ${i} changed since brand/posters/manifest.json (run node build.mjs in brand/)`);
@@ -110,6 +121,7 @@ async function main() {
   if (run('facts')) {
     const f = await buildFacts();
     write(out('posters', 'pack-status.json'), `${JSON.stringify({ schema: 'rewrite-anything/poster-pack-status@1', note: 'Packs the proof ledger counts as verified, for the packs that have a poster. A poster may claim a verdict only for these. Written by `node build.mjs facts`; scripts/check-proofs.mjs fails when this file and the ledger disagree.', verified: verifiedIds(f) }, null, 2)}\n`);
+    write(rootOut('docs', 'badges', 'verified-packs.svg'), verifiedBadge(verifiedIds(f).length));
     console.log(`facts: ${Object.keys(f.packs).length} packs, ${verifiedIds(f).length} verified, ${f.ledgerEntries} ledger entries`);
   }
   if (run('tech')) console.log('tech layer:', writeTech().length, 'logo files');

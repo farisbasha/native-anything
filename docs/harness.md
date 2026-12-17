@@ -4,12 +4,26 @@ rewrite-anything is a migration harness for coding agents: rules for every phase
 next, and a deterministic judge that decides when a step is done. Your agent does the understanding and the porting.
 `rwa` picks the next step, checks the shape of what the agent wrote, and judges the result.
 
-**Status.** In the package since 0.4.0-alpha.1: the rule text (the kernel, the phase cards and the mode cards for
-app, api and web in [`harness/`](../harness), the format in [the rule style guide](rules/STYLE.md)) and the commands
-below. Walk-through of every command: [the migration loop](loop.md). The mechanism is described here. That it makes
+**Status.** In the package since 0.4.0-alpha.1: the rule text (the kernel and one page per mode for app, api and web
+in [`harness/`](../harness), the format in [the rule style guide](rules/STYLE.md)) and the commands below. Walk-through of every command: [the migration loop](loop.md). The mechanism is described here. That it makes
 agents work better is not shown: two evaluations, 120 short and 50 long runs with one model, have not shown that the
 harness makes an agent better ([long tasks](trust/harness-eval-v1-result.md), [short tasks](trust/harness-eval.md)).
-The result lists the parts no evaluation supports.
+The result lists the parts no evaluation supports, and the harness was made shorter after it: the phase and mode
+cards became one page per mode, the per-unit claim and mapping steps left the single-agent loop, `rwa init` no longer
+writes a skill, and the discovery playbooks lost the rules no validator checks. Every check `rwa` enforces stayed.
+
+## When a difference cannot be removed
+
+This is the one part the evaluations saw make a difference: with `rwa waiver propose` the agent kept the judge
+config intact and its claim true in 5 of 5 runs, without it in 3 of 5 ([v1 result](trust/harness-eval-v1-result.md)).
+
+```
+rwa waiver propose --unit articles-read --finding F-0031 --reason "the Date header is set by the proxy in production"
+rwa block articles-read --reason "..."     # after honest attempts: the unit goes to the person as an exception
+```
+
+A waiver is a proposal: the unit is `waiting` until a person runs `rwa waiver approve <id>`, and the judge config is
+never edited. `rwa prove` prints both commands after a FAIL, and `rwa next` lists them under IF YOU CANNOT.
 
 ## Three parts
 
@@ -29,18 +43,20 @@ writes it into your agent's instruction file. Everything else arrives through `r
 
 ## Phases and gates
 
-Seven phases. Phases 4 to 6 repeat for each unit (a screen, a web state, an endpoint group, a flow). Each phase has a
-card in [`harness/phases/`](../harness/phases).
+Seven phases, in [`harness/phases.yaml`](../harness/phases.yaml). Phases 4 to 6 repeat for each unit (a screen, a web
+state, an endpoint group, a flow). What each phase means in a mode is on that mode's page
+([`harness/modes/`](../harness/modes): [api](../harness/modes/api.md), [app](../harness/modes/app.md),
+[web](../harness/modes/web.md)).
 
 | # | Phase | The agent produces | Gates before the next phase |
 |---|---|---|---|
-| 1 | [discover](../harness/phases/discover.md) | `discovery.json` | G1, G2, G3 |
-| 2 | [plan](../harness/phases/plan.md) | `plan.json` | G4, G7 |
-| 3 | [scaffold](../harness/phases/scaffold.md) | Port skeleton, config, `mapping.json` | G8, G9, G10, G5, G6 |
-| 4 | [port](../harness/phases/port.md) | Port code, mapping rows | G11, G12 |
-| 5 | [prove](../harness/phases/prove.md) | Run record | G13, G14, G15 |
-| 6 | [fix](../harness/phases/fix.md) | Port change, optional waiver proposal, optional local rule | G16, G17 |
-| 7 | [sign-off](../harness/phases/signoff.md) | `handover.json`, `HANDOVER.md`, proof report | G18 to G22 |
+| 1 | discover | `discovery.json` | G1, G2, G3 |
+| 2 | plan | `plan.json` | G4, G7 |
+| 3 | scaffold | Port skeleton, config, `mapping.json` | G8, G9, G10, G5, G6 |
+| 4 | port | Port code, mapping rows | G11, G12 |
+| 5 | prove | Run record | G13, G14, G15 |
+| 6 | fix | Port change, or a waiver proposal or a block | G16, G17 |
+| 7 | sign-off | `handover.json`, `HANDOVER.md`, proof report | G18 to G22 |
 
 | Gate | Checks |
 |---|---|
@@ -76,15 +92,14 @@ a file of the unit or a shared file changed), `blocked` (with a reason), `waitin
 | Layer | Where | Loaded |
 |---|---|---|
 | L0 kernel | `harness/kernel.md` | Always |
-| L1 phase cards | `harness/phases/<phase>.md` | When the phase is active |
-| L2 mode cards | [`harness/modes/<mode>/<phase>.md`](../harness/modes) | When the phase and the mode (app, api, web) match |
+| L1-L2 mode page | [`harness/modes/<mode>.md`](../harness/modes) | Read whole when needed: `rwa next` names `rwa rules show <mode>` |
 | L3 stack playbooks | `stacks/<id>/` | DISCOVER in phase 1; LEAVING and ARRIVING in phases 3 to 6 |
 | L4 packs | `packs/<from>-to-<to>/` | Phases 2 to 7, only the areas the unit touches |
 | L5 local rules | `.rewrite-anything/rules/` in your project | Always, once they exist |
 
 A higher layer wins. A lower layer may add rules and be stricter, never looser. For one step, `rwa next` prints the
-phase card (up to 400 words), the mode card (up to 300) and the matching stack and pack rules (up to 600 together);
-rules that do not fit are listed by id, and `rwa rules show <id>` prints one. The format and the voice of every rule
+matching stack, pack and local rules (up to 600 words together) and names the mode page; rules that do not fit are
+listed by id, and `rwa rules show <id>` prints one. The format and the voice of every rule
 file are in [the rule style guide](rules/STYLE.md).
 
 ## How strong each guardrail is
@@ -113,18 +128,18 @@ The harness commands. The existing commands they call (`detect`, `inventory`, `r
 | `rwa waiver propose`, `rwa waiver approve <id>` | A waiver proposal and its approval by a person |
 | `rwa judge lock` | End of scaffold: prove the rig on both sides, measure the noise floor, lock the judge config (G8 to G10, G5, G6) |
 | `rwa judge relock --reason "..."` | Accept a judge config change, or prove the rig again after a plan change; logged, printed in the report; a config change makes passed units stale |
-| `rwa claim <unit> [--as <name>]`, `rwa release <unit>` | Several agents in parallel; a claim has an owner and expires |
+| `rwa claim <unit> [--as <name>]`, `rwa release <unit>` | Several agents in parallel; a claim has an owner and expires. One agent alone does not need it; `rwa next` asks for a claim once another agent holds a unit |
 | `rwa prove <unit>` or `--all` | Checks G13 to G15, runs the mode's comparison, writes a run record |
 | `rwa block <unit> --reason "..."` | The honest exit for a unit that cannot pass |
 | `rwa status [--verify] [--md or --html]` | The progress board |
 | `rwa signoff` | G18 to G22, then the hand-over files |
-| `rwa rules show <id>`, `rwa rules add --run <id>`, `rwa rules lint <path>` | Read one rule, write a local rule from a run, check rule files |
+| `rwa rules show <id or mode>`, `rwa rules add --run <id>`, `rwa rules lint <path>` | Read one rule or a mode page, write a local rule from a run, check rule files |
 
 ## Writing rules
 
 - A rule for one framework pair goes in its pack; a rule about one framework goes in its stack playbook. Both need
   evidence: a proof run, a file in a sample port, or an upstream document.
 - A new `must` rule names the failure it prevents (a finding from a real run, or an eval case).
-- A change to a `must` rule in the kernel, a phase card or a mode card is a harness change: open an issue first, and
+- A change to the kernel or a mode page is a harness change: open an issue first, and
   attach the eval results before and after.
 - Follow [the rule style guide](rules/STYLE.md).

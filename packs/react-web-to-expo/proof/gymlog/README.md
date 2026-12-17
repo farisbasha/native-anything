@@ -32,7 +32,7 @@ Two of these (title and description as inline siblings; a label wrapping an inpu
 
 ## Re-read after the run (lane expogate4, report only)
 
-The reading above of the lessons and workouts failures ("title and description joined into one Text") was wrong for the port: it nests. The failures were checker faults (a text with a comma inside a link was never owned by the link; a `<label>` wrapping an input counted as inside the input; relation and order used element boxes). With those fixed and the same Android trees, every text of all five states matches and the three failing states fail on geometry only. Details and numbers: [rerun-inline-runs](rerun-inline-runs/README.md). The verdict of the run itself (NO-GO) is unchanged.
+The reading above of the lessons and workouts failures ("title and description joined into one Text") was wrong for the port: it nests. The failures were checker faults (a text with a comma inside a link was never owned by the link; a `<label>` wrapping an input counted as inside the input; relation and order used element boxes). With those fixed and the same Android trees, every text of all five states matches and the three failing states fail on geometry only. Details and numbers: [rerun-inline-runs](../../../../examples/expo-trust/gymlog/rerun-inline-runs/README.md). The verdict of the run itself (NO-GO) is unchanged.
 
 ## Claim
 

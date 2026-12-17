@@ -91,7 +91,8 @@ function noGoGates(root) {
 export async function loadModel({ root, dist, base, repo, requireLedger = false }) {
   const { buildCatalog } = await import(path.join(dist, 'core/packs/catalog.js'));
   const { parseManifest } = await import(path.join(dist, 'core/packs/manifest.js'));
-  const { loadLedgerFor, decidingEntries } = await import(path.join(dist, 'core/ledger/ledger.js'));
+  const { loadLedgerFor, decidingEntries, entryApp, entrySurface, PRIMARY_APP } = await import(path.join(dist, 'core/ledger/ledger.js'));
+  const { shownEntry, shownBySurface } = await import(path.join(root, 'scripts/showcase.mjs'));
   const { loadWanted, wantedRows, CATEGORIES: wantedCategories } = await import(path.join(dist, 'core/packs/wanted.js'));
   const ledger = loadLedgerFor(root);
   if (requireLedger && !ledger.root) throw new Error('no proof ledger was read (run `rwa ledger pull`): the site would show every pack as experimental');
@@ -102,7 +103,10 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
     if (!m.ok) throw new Error(`${e.path}/pack.yaml: ${m.errors.join('; ')}`);
     const manifest = m.manifest;
     const deciding = decidingEntries(ledger, e.id);
-    const latest = deciding[0];
+    // The numbers shown are the first application's newest deciding run on the showcase report's surface (scripts/showcase.mjs).
+    const lib = { entryApp, PRIMARY_APP, entrySurface };
+    const latest = shownEntry(deciding, lib, e.proof ? path.join(root, e.proof) : undefined);
+    const bySurface = shownBySurface(deciding, lib);
     const committed = e.proof && exists(path.join(root, e.proof)) ? readJson(path.join(root, e.proof)) : undefined;
     // The attested report of the latest deciding run is the first source; the committed showcase report the fallback.
     const report = summaryOf(latest?.report ?? committed);
@@ -138,6 +142,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       provenOn: e.provenOn,
       provenance: e.provenance,
       isolation: e.isolation,
+      surfaces: Object.fromEntries(Object.entries(bySurface).map(([k, x]) => [k, { pass: x.report?.summary?.pass, total: x.report?.summary?.total, run: x.meta.run.id }])),
       run: latest ? { id: latest.meta.run.id, url: latest.meta.run.url, key: latest.key, sha256: latest.meta.report.sha256, judge: latest.meta.judge.sha, workflow: latest.meta.run.workflow, provenance: latest.meta.provenance, stack: latest.meta.stack } : undefined,
       hasPoster: exists(path.join(root, `brand/posters/packs/pack-${e.id}.png`)),
       hasSkill: exists(path.join(root, e.path, 'SKILL.md')),

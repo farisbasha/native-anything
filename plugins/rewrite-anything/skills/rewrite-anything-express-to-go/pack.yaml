@@ -1,0 +1,34 @@
+# From the wanted catalogue (packs/wanted.yaml, entry express-to-go): A Go service ships as one static binary and handles concurrent requests on goroutines.
+# Proof: api. Difficulty M: Loose JavaScript JSON (missing fields, numbers as strings) has to be reproduced with Go types.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready express-to-go` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: express-to-go
+title: Express to Go
+mode: api
+from:
+  framework: express
+  tested_versions: ["Express 5.2.1", "body-parser 2.2.2", "Sequelize 6.37.8", "pg 8.20", "jsonwebtoken 9.0.3", "bcrypt 6.0.0", "cors 2.8.6", "Node 22", "Postgres 17"]
+to:
+  framework: gin
+  tested_versions: ["Go 1.26", "net/http", "pgx 5", "sqlc 1.31", "golang.org/x/crypto bcrypt", "log/slog", "Postgres 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/TonyMckes/conduit-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof:
+  report: ../../examples/api-express-to-go/results/proof-report.v0.json
+  board: ../../examples/api-express-to-go/results/report.html

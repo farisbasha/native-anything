@@ -67,7 +67,7 @@ from `dumpsys window`.
 The same driver runs on an Android emulator. `.github/workflows/android-proof.yml` boots an API 34 x86_64 emulator on a hosted runner, builds
 the apps for x86_64, runs `rwa prove` and uploads the board and report ([docs/ci.md](ci.md#reproducing-an-android-proof-on-a-hosted-emulator)).
 An original that targets an SDK below 26 is letterboxed by Android at a 1.86 aspect ratio on a taller screen such as the Pixel 6; dispatch
-with `emu_profile=pixel_2` (1080 x 1920) so it fills the screen as it did on the phones it was written for. Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
+with `emu_profile=pixel_2` (1080 x 1920) so it fills the screen as it did on the phones it was written for. Behaviour: `flows` (Maestro files, space separated) runs `rwa flows run` after the proof, on the original and the port, and judges every checkpoint like a screen ([docs/flows.md](flows.md)). Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
 apart. Flutter apps: [docs/flutter.md](flutter.md).
 
 ## Porting tip: layout and text helpers

@@ -162,6 +162,28 @@ describe('web-proof meta.mjs', () => {
     );
   });
 
+  it('trees: a port folder named with .. (shared with an API proof) resolves to its normal path', () => {
+    const r = path.join(tmp, 'portsrc-shared');
+    fs.mkdirSync(path.join(r, 'examples/api-p/port'), { recursive: true });
+    fs.mkdirSync(path.join(r, 'packs/p/examples/x'), { recursive: true });
+    fs.writeFileSync(path.join(r, 'examples/api-p/port/a.php'), '1');
+    fs.writeFileSync(path.join(r, 'packs/p/examples/x/flow.json'), '{}');
+    const git = (...a: string[]) => spawnSync('git', ['-C', r, ...a], { encoding: 'utf8' });
+    git('init', '-q');
+    git('add', '-A');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'x');
+    const out = node(
+      'meta.mjs',
+      'trees',
+      r,
+      JSON.stringify([{ id: 'x', dir: 'packs/p/examples/x', portDir: '../../../../examples/api-p/port' }]),
+    );
+    assert.equal(out.status, 0, out.stderr);
+    const want = git('rev-parse', 'HEAD:examples/api-p/port').stdout.trim();
+    assert.ok(want);
+    assert.equal(JSON.parse(out.stdout)[0].portTree, want);
+  });
+
   it('write: mode web, pack, judge commit, the judge-written stack, no port-supplied versions', () => {
     const out = path.join(tmp, 'out');
     const stack = path.join(tmp, 'stack.json');

@@ -16,15 +16,6 @@ Use the `CMD` of the project's Dockerfile, else `./mvnw spring-boot:run` or `./g
 Do: `"run": {"command": "java -Duser.home=/tmp -jar /app.jar", "evidence": {"file": "examples/api-spring-to-nestjs/rig/Dockerfile.old", "quote": "CMD [\"java\", \"-Duser.home=/tmp\", \"-jar\", \"/app.jar\"]"}}`.
 Don't: run the tests as part of `run`; add `-x test` or `-DskipTests` to the build instead.
 
-## run.02 Read the port and the context path from application.properties or yml
-- level: should
-- check: review
-
-`server.port=8081` gives `ports: [8081]` (test/fixtures/detect/spring-boot-maven/src/main/resources/application.properties).
-No `server.port` means 8080. `SERVER_PORT` overrides it. Check every `application-<profile>` file the run activates.
-`server.servlet.context-path=/api` puts `/api` in front of every route. Set `readyPath` to `/actuator/health` only
-when `spring-boot-starter-actuator` is a dependency.
-
 ## routes.01 Join the class mapping, the method mapping and the context path
 - level: must
 - check: G1

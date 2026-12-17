@@ -24,6 +24,8 @@ export const CASES: DetectCase[] = [
   { fixture: 'nuxt', about: 'Nuxt 3', expect: ['. nuxt web-app'] },
   { fixture: 'vue', about: 'Vue 3 + Vite + vue-router', expect: ['. vue web-app'] },
   { fixture: 'angular', about: 'Angular standalone routes', expect: ['. angular web-app'] },
+  { fixture: 'jquery', about: 'jQuery page with no manifest (script tag)', expect: ['. jquery web-app'] },
+  { fixture: 'jquery-npm', about: 'jQuery from package.json', expect: ['. jquery web-app'] },
   { fixture: 'angularjs', about: 'AngularJS 1.x + ui-router, gulp', expect: ['. angularjs web-app'] },
   {
     fixture: 'angularjs-bower',
@@ -45,6 +47,16 @@ export const CASES: DetectCase[] = [
   { fixture: 'fastapi', about: 'FastAPI in a package, uv, SQLModel', expect: ['. fastapi backend'] },
   // PHP, Ruby
   { fixture: 'laravel', about: 'Laravel + Sanctum, Vue in package.json', expect: ['. laravel backend'] },
+  {
+    fixture: 'wordpress',
+    about: 'WordPress core, a classic and a block theme',
+    expect: ['. wordpress web-app'],
+  },
+  {
+    fixture: 'wordpress-bedrock',
+    about: 'WordPress through Composer (Bedrock)',
+    expect: ['. wordpress web-app'],
+  },
   { fixture: 'symfony', about: 'Symfony + Doctrine', expect: ['. symfony backend'] },
   { fixture: 'rails', about: 'Rails + Devise + PostgreSQL', expect: ['. rails backend'] },
   // JVM, Apple, Dart

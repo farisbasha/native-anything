@@ -63,8 +63,9 @@ private struct SettingsRow: View {
         Button(action: action) {
             HStack {
                 Txt(label).frame(maxWidth: .infinity, alignment: .leading)
-                RNText(text: "›", font: .systemFont(ofSize: 22), color: UIColor(theme.textSecondary)).fixedSize()
-                    .frame(height: 24)
+                // `chevron: { fontSize: 22, lineHeight: 24 }`: 73 px tall at 3x, not 72 (rule text.11); never a fixed frame
+                RNText(text: "›", font: .systemFont(ofSize: 22), color: UIColor(theme.textSecondary), lineHeight: 24)
+                    .fixedSize()
                     .rotationEffect(.degrees(open ? 90 : 0))
             }
             .padding(.vertical, Spacing.two)

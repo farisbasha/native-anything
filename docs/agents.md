@@ -19,8 +19,9 @@ rwa signoff        # every unit passed and fresh, a full re-run, then the hand-o
 ```
 
 **Rules.** Ten short kernel rules ([harness/kernel.md](../harness/kernel.md)) are always loaded: run `rwa next`, never
-edit the original, never loosen the judge, one unit at a time. Everything else (the phase card, the mode card, the
-stack playbooks and the pack for your pair) arrives with `rwa next`, only for the step at hand.
+edit the original, never loosen the judge, one unit at a time. A difference the port cannot remove goes to a person
+with `rwa waiver propose`, never into the judge config. Everything else (one page per mode, the stack playbooks and
+the pack for your pair) is reached from `rwa next`, only for the step at hand.
 
 **State.** `.rewrite-anything/` holds a hash-chained journal, the plan and the run records. The state is derived from
 them, never typed in: a unit is passed because a run record says so. A new session, or another agent, runs `rwa next`
@@ -42,7 +43,7 @@ npx rewrite-anything init --agent claude --guard --original ../old-app   # Claud
 ```
 
 `rwa init` writes the kernel ([`harness/kernel.md`](../harness/kernel.md)) as a marked section into files you own
-(`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, a Cursor rule), the `rwa-loop` skill, and one server
+(`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, a Cursor rule) and one server
 entry in your MCP JSON files. It never overwrites your own text. Run it again to refresh; `--dry-run` shows what
 would happen; `--force` replaces a file or server entry of yours that differs. `--cli <path>` points the MCP entry at
 a local build (`node <path> mcp`) instead of `npx`.
@@ -65,9 +66,9 @@ gives the stack playbooks as the rules, and each `rwa rules add` grows a draft p
 
 | Agent | What `rwa init --agent ...` writes | MCP server (exact snippet) | Checked how |
 |---|---|---|---|
-| **Claude Code** | `CLAUDE.md` section, `.mcp.json`, `.claude/skills/rwa-loop/SKILL.md` (+ one skill per `--pack`) | `.mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` or `claude mcp add rewrite-anything -- npx -y rewrite-anything mcp` | Live: `claude -p` called `pack_list` and `report_summary` through the server (Claude Code 2.1.347). `claude plugin validate` passes on the marketplace and the plugin. |
+| **Claude Code** | `CLAUDE.md` section, `.mcp.json` (+ one skill per `--pack`) | `.mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` or `claude mcp add rewrite-anything -- npx -y rewrite-anything mcp` | Live: `claude -p` called `pack_list` and `report_summary` through the server (Claude Code 2.1.347). `claude plugin validate` passes on the marketplace and the plugin. |
 | **OpenAI Codex CLI** | `AGENTS.md` section | `codex mcp add rewrite-anything -- npx -y rewrite-anything mcp` (printed by `init`) | Not run end to end: the test account has no usable model. Server side proven by the smoke test. |
-| **Cursor** | `.cursor/rules/rewrite-anything.mdc`, `.cursor/rules/rwa-loop.mdc`, `.cursor/mcp.json` | `.cursor/mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` | Not run end to end (Cursor not installed on the test machines). Server side proven by the smoke test. |
+| **Cursor** | `.cursor/rules/rewrite-anything.mdc`, `.cursor/mcp.json` | `.cursor/mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` | Not run end to end (Cursor not installed on the test machines). Server side proven by the smoke test. |
 | **GitHub Copilot (VS Code)** | `.github/copilot-instructions.md` section, `.vscode/mcp.json` | `.vscode/mcp.json`: `{"servers":{"rewrite-anything":{"type":"stdio","command":"npx","args":["-y","rewrite-anything","mcp"]}}}` | Not run end to end. Server side proven by the smoke test. |
 | Any other MCP client | `AGENTS.md` (read by many agents) | command `npx`, args `-y rewrite-anything mcp` over stdio | Smoke test (below). |
 
@@ -122,9 +123,10 @@ Long runs go through the CLI as a child process, so the server and the command l
 ## One source for the agent's instructions
 
 The kernel, [`harness/kernel.md`](../harness/kernel.md), is the only text `rwa init` writes into AGENTS.md,
-CLAUDE.md, the Cursor rule, the Copilot instructions and the `rwa-loop` skill. Everything else (the phase and mode
-cards, the stack playbooks, the pack, local rules) reaches the agent through `rwa next` or the `next_step` tool, one
-step at a time ([loop.md](loop.md)). `rwa agents sync` regenerates `templates/agents/`, the plugin and llms-full.txt
+CLAUDE.md, the Cursor rule, the Copilot instructions and the plugin's `rwa-loop` skill (a project gets no skill: the
+kernel in its instruction file is the same text, always loaded). Everything else reaches the agent through `rwa next`
+or the `next_step` tool, one step at a time: the mode page (`rwa rules show api`), the stack playbooks, the pack and
+local rules ([loop.md](loop.md)). `rwa agents sync` regenerates `templates/agents/`, the plugin and llms-full.txt
 from the kernel, and the loop description above from [how-it-works.md](how-it-works.md); `rwa agents sync --check`
 fails in CI when a copy is stale.
 

@@ -67,8 +67,14 @@ enum RwaText {
         return (storage, manager, container)
     }
 
-    /// RN's `RCTCeilPixelValue` after measuring: ceil(value * scale), no tolerance.
-    static func ceilPx(_ v: CGFloat) -> Int { Int((v * scale).rounded(.up)) }
+    /// React Native 0.88 adds 0.001 pt to a measured text block (width and height, once per block, not per line) before rounding it
+    /// up to the pixel grid: ceil((pt + 0.001) * scale) / scale, so a size that is already whole pixels gains one (lineHeight 24 at
+    /// 3x: 72 px becomes 73). docs/trust/ink-consistency.md. SET THIS TO 0 when the original uses React Native older than 0.88.0
+    /// (0.87 and 0.81.5 round plainly: ceil(pt * scale)).
+    static let epsilonPt: CGFloat = 0.001
+
+    static func ceilPx(_ v: CGFloat) -> Int { Int(((v + epsilonPt) * scale).rounded(.up)) }
+    static func ceilHeightPx(_ v: CGFloat) -> Int { ceilPx(v) }
 
     /// [height, baseline] in device pixels of the first line.
     static func box(text: String, sizePx: CGFloat, weight: Int, lineHeightPx: CGFloat) -> [Int] {
@@ -82,7 +88,7 @@ enum RwaText {
             let loc = manager.location(forGlyphAt: 0)
             // where drawGlyphs puts the baseline: the fragment's origin + the glyph location - the baseline offset
             let baseline = frag.minY + loc.y - off
-            return [ceilPx(used.height), Int((baseline * scale).rounded())]
+            return [ceilHeightPx(used.height), Int((baseline * scale).rounded())]
         }
     }
 
@@ -101,7 +107,7 @@ enum RwaText {
         return withExtendedLifetime(storage) {
             manager.ensureLayout(for: container)
             let used = manager.usedRect(for: container)
-            let size = CGSize(width: widthPx > 0 ? widthPx / scale : CGFloat(ceilPx(used.width)) / scale, height: CGFloat(ceilPx(used.height)) / scale)
+            let size = CGSize(width: widthPx > 0 ? widthPx / scale : CGFloat(ceilPx(used.width)) / scale, height: CGFloat(ceilHeightPx(used.height)) / scale)
             guard size.width > 0, size.height > 0 else { return nil }
             let fmt = UIGraphicsImageRendererFormat()
             fmt.scale = scale

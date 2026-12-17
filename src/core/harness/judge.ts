@@ -7,7 +7,7 @@ import { describeChanges } from './judge-change.js';
 import { harnessFile } from './layout.js';
 import { type ApprovalWho, approver, HarnessError } from './loop.js';
 import type { ModeRunner } from './prove.js';
-import { itemsOf, unassignedItems } from './prove.js';
+import { itemsOf, unassignedItems, writePortBaseline } from './prove.js';
 import {
   type Context,
   currentJudge,
@@ -86,6 +86,7 @@ export async function lockJudge(root: string, runner: ModeRunner, by?: string): 
   const gates = await runRig(root, ctx, runner, by);
   if (gates.every((x) => x.ok)) {
     const lock = writeLock(root, cfg);
+    writePortBaseline(root, plan);
     appendEvent(
       root,
       'judge-locked',

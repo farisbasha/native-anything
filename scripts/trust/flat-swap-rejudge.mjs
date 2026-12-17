@@ -5,7 +5,7 @@
 // Usage: node scripts/trust/flat-swap-rejudge.mjs [--out docs/trust/flat-swap-rejudge.json]
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildIgnoreMask, comparePngs, dominantColors } from '../../dist/src/modes/app/comparators/pixel.js';
+import { buildIgnoreMask, comparePngs, flatsMismatch as guard } from '../../dist/src/modes/app/comparators/pixel.js';
 import { readPng } from '../../dist/src/core/util/png.js';
 import { capturePath, coveredScreens, defaultRoot, loadManifest, pixelPass, recordedResults } from './capture-sets.mjs';
 
@@ -29,11 +29,8 @@ function coverage(img, ignore, flats) {
   return Math.round((1000 * n) / Math.max(1, t)) / 10;
 }
 
-/** The guard: true when no declared flat is within the tolerance of a dominant colour (>= 10 %) of either capture. */
-function flatsMismatch(a, b, ignore, flats) {
-  const dom = [...dominantColors(a, ignore, 0.1), ...dominantColors(b, ignore, 0.1)].map(hex);
-  return !flats.map(hex).some((f) => dom.some((d) => d.every((v, k) => Math.abs(v - f[k]) <= TOL)));
-}
+/** The guard, as the judge applies it (comparators/pixel.ts `flatsMismatch`). */
+const flatsMismatch = (a, b, ignore, flats) => guard(a, b, ignore, flats, TOL, 0.1).mismatch;
 
 function judgeOne(a, b, g, flats) {
   const o = { scale: g.scale, topMaskPt: g.topPt, bottomMaskPt: g.bottomPt, flats };
@@ -98,11 +95,11 @@ for (const set of manifest.sets) {
 const LIGHT = ['#FFFFFF', '#F0F0F3', '#E0E1E6'];
 const DARK = ['#000000', '#1A1B1E', '#2E3135'];
 const lightOrig = 'examples/streakly-swiftui/trust/recorded/settings/original.png';
-const darkOrig = 'examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png';
+const darkOrig = 'examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/original.png';
 const extra = [
   ['flutter-ios-light-settings', lightOrig, 'docs/trust/ink-consistency/flutter-ios-light-settings-native.png', LIGHT],
   ['flutter-ios-dark-settings', darkOrig, 'docs/trust/ink-consistency/flutter-ios-dark-settings-native.png', DARK],
-  ['swiftui-hosted-dark-settings-dark-flats', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png', DARK],
+  ['swiftui-hosted-dark-settings-dark-flats', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/native.png', DARK],
 ];
 for (const [id, ao, bo, fl] of extra)
   rows.push({ set: 'extra', screen: id, recorded: null, ...judgeOne(readPng(path.join(root, ao)), readPng(path.join(root, bo)), { scale: 3, topPt: 62, bottomPt: 34 }, fl) });

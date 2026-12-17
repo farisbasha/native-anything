@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./resources/js/*"],
+      "next/link": ["./resources/js/shims/next-link.tsx"],
+      "next/navigation": ["./resources/js/shims/next-navigation.ts"]
+    }
+  },
+  "include": ["resources/js"]
+}

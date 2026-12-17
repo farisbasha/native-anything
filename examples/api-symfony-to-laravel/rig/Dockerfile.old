@@ -1,0 +1,8 @@
+# The Symfony Demo original as built by the web proof's build-original.sh (production vendor/, compiled assets, warm cache),
+# on the shared PHP image. The database file is mounted at run time (rig.sh), so a reset is a fresh copy of the pinned one.
+ARG PHP_IMAGE=rwa-sl-php
+FROM ${PHP_IMAGE}
+COPY app /app
+WORKDIR /app
+ENV APP_ENV=prod APP_DEBUG=0
+CMD ["sh", "-c", "exec php -S 127.0.0.1:${PORT} -t public public/.rwa-router.php"]

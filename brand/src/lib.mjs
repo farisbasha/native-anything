@@ -100,6 +100,14 @@ const PROBE = function probe(W, H) {
     const textual = [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
     if (textual && (e.scrollWidth > e.clientWidth + 1 || (cs.overflow !== 'visible' && e.scrollHeight > e.clientHeight + 1))) P.push(`text overflows its box: "${name(e)}"`);
   }
+  // anything drawn outside the marked box that holds it (content spilling out of a block)
+  for (const e of document.querySelectorAll('[data-box] *')) {
+    const box = e.parentElement.closest('[data-box]');
+    const r = e.getBoundingClientRect();
+    const o = box.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || getComputedStyle(e).position === 'absolute') continue;
+    if (r.left < o.left - 1 || r.top < o.top - 1 || r.right > o.right + 1 || r.bottom > o.bottom + 1) P.push(`spills out of "${box.dataset.box}": ${e.tagName.toLowerCase()} "${name(e)}"`);
+  }
   const boxes = [...document.querySelectorAll('[data-box]')].map((e) => ({ e, r: e.getBoundingClientRect() }));
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {

@@ -69,6 +69,9 @@ on:
         description: Noise probe instead of a proof (scripts/android-noise-probe.sh, screens = the screens to probe, empty = today habit)
         default: false
         type: boolean
+      flows:
+        description: Maestro flow files in the repo, space separated; after the proof each runs on the original and the port (rwa flows run, checkpoints judged like screens)
+        default: ''
       defects:
         description: After the proof, build and prove each planted defect of defects.json next to the config (RWA_DEFECT=<id>, only the screen it touches)
         default: false
@@ -148,6 +151,11 @@ jobs:
             ~/.gradle/wrapper
           key: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('examples/**/pubspec.yaml', 'examples/**/build.gradle.kts', 'examples/**/package-lock.json') }}
           restore-keys: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+      - name: Maestro (flows only)
+        if: ${{ inputs.flows != '' && inputs.flows != null }}
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -204,14 +212,15 @@ jobs:
               fi
               git clone --quiet "$SOURCE_REPO" "$RUNNER_TEMP/streakly"
               git -C "$RUNNER_TEMP/streakly" checkout --quiet "$SOURCE_SHA"
-              mkdir -p ~/.gradle/init.d
-              cp packs/expo-to-compose/snippets/debuggable-release.gradle ~/.gradle/init.d/rwa-debuggable.gradle
+              # the debuggable-Release init script is for this build only: in ~/.gradle/init.d it would also reach the port's
+              # Gradle build, and a Flutter port then builds in debug mode and leaves no release APK (a cache miss of the original)
+              INIT="$GITHUB_WORKSPACE/packs/expo-to-compose/snippets/debuggable-release.gradle"
               cd "$RUNNER_TEMP/streakly"
               if [ -n "$ANDROID_PACKAGE" ]; then
                 node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.android={...j.expo.android,package:process.env.ANDROID_PACKAGE};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
               fi
               $INSTALL_CMD && npx expo prebuild -p android --no-install
-              cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -q
+              cd android && ./gradlew --init-script "$INIT" assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -q
               cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/orig/original.apk" ;;
             run:*)
               IFS=: read -r _ RUN NAME <<< "${{ inputs.original }}"
@@ -268,6 +277,17 @@ jobs:
         timeout-minutes: 90
         run: bash scripts/android-proof.sh
 
+      - name: Behavioural flows (rwa flows run)
+        if: ${{ !inputs.probe && inputs.flows != '' && inputs.flows != null }}
+        timeout-minutes: 60
+        env:
+          FLOWS: ${{ inputs.flows }}
+        run: |
+          export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
+          cd "$CI_DIR"
+          ARGS=""; for f in $FLOWS; do ARGS="$ARGS $GITHUB_WORKSPACE/$f"; done
+          node "$GITHUB_WORKSPACE/dist/src/cli.js" flows run $ARGS --no-build --config "$CI_CONFIG" --report "$RWA_OUT/report/proof-report.v0.json" | tee -a "$GITHUB_STEP_SUMMARY" || echo "flows exit $? (differences are reported above)"
+
       - name: Planted defects, one by one
         if: ${{ !inputs.probe && inputs.defects }}
         timeout-minutes: 120
@@ -285,6 +305,7 @@ jobs:
             ${{ runner.temp }}/rwa-out/noise
             ${{ runner.temp }}/rwa-out/probe
             ${{ runner.temp }}/rwa-out/defects
+            ${{ runner.temp }}/rwa-out/flows
           if-no-files-found: warn
           retention-days: 30
 
@@ -307,23 +328,11 @@ jobs:
           # a Flutter original has no package.json: the Expo stack is the port's
           [ "$LEDGER_PACK" = "flutter-to-expo" ] && cp "$LEDGER_PORT_DIR/package.json" "$RUNNER_TEMP/streakly-package.json"
           export PKG_JSON="$RUNNER_TEMP/streakly-package.json"
-          node -e '
-            const fs = require("node:fs");
-            const e = process.env;
-            const dep = JSON.parse(fs.readFileSync(e.PKG_JSON, "utf8")).dependencies ?? {};
-            const meta = {
-              pack: e.LEDGER_PACK, app: e.LEDGER_APP || undefined, kind: e.KIND, mode: "app",
-              judgeSha: e.GITHUB_SHA, portSha: e.GITHUB_SHA, portTree: e.PORT_TREE || undefined,
-              pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
-              stack: [
-                { id: "expo", version: dep.expo ?? "unknown" }, { id: "react-native", version: dep["react-native"] ?? "unknown" },
-                ...(e.LEDGER_PACK === "expo-to-flutter" || e.LEDGER_PACK === "flutter-to-expo" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
-                { id: "android", version: "API " + e.API_LEVEL + " " + e.EMU_TARGET + " " + e.EMU_ARCH + " (emulator, " + e.EMU_PROFILE + ")" },
-                { id: "runner", version: (e.ImageOS || "ubuntu") + " " + (e.ImageVersion || "") }
-              ]
-            };
-            fs.writeFileSync(e.RUNNER_TEMP + "/ledger-out/proof-meta.json", JSON.stringify(meta, null, 2) + "\n");
-          '
+          # an Android Views original: its app/build.gradle at the pinned commit names its views library, language and targetSdk
+          RAW="$(echo "$SOURCE_REPO" | sed 's#https://github.com/#https://raw.githubusercontent.com/#')/$SOURCE_SHA"
+          curl -fsSL "$RAW/app/build.gradle" -o "$RUNNER_TEMP/original-build.gradle" || curl -fsSL "$RAW/app/build.gradle.kts" -o "$RUNNER_TEMP/original-build.gradle" || true
+          export ORIGINAL_GRADLE="$RUNNER_TEMP/original-build.gradle"
+          node scripts/android-proof-meta.mjs "$RUNNER_TEMP/ledger-out/proof-meta.json"
       - name: Upload the ledger artifact
         if: >-
           always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' &&

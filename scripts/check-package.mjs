@@ -19,8 +19,8 @@ for (const must of [
   'templates/agents/core.md',
   'stacks/express/DISCOVER.md',
   'harness/phases.yaml',
+  'harness/modes/api.md',
   'dist/src/core/schema/plan.v0.json',
-  'templates/agents/skills/rwa-loop/SKILL.md',
   'llms-full.txt',
   'dist/src/cli.js',
 ])

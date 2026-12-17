@@ -41,6 +41,12 @@ export interface Determinism {
   css?: string;
   /** What `prefers-color-scheme` answers. Default light. */
   colorScheme?: 'light' | 'dark';
+  /**
+   * `frozen` (default): every reading of the clock gives `now`. `running`: the clock starts at `now` when the page loads and then
+   * runs at real speed. For pages whose script animations time themselves with `Date.now()` (jQuery `fadeIn`, `slideUp`,
+   * `animate`): with a frozen clock they never end and the capture shows a state no person sees.
+   */
+  clock?: 'frozen' | 'running';
 }
 
 export const DEFAULT_DETERMINISM: Determinism = {
@@ -57,12 +63,15 @@ const FREEZE_CSS =
 export const determinismScript = (d: Determinism): string => `(() => {
   const base = new Date(${JSON.stringify(d.now)}).getTime();
   const RealDate = Date;
+  const running = ${JSON.stringify(d.clock === 'running')};
+  const start = RealDate.now();
+  const now = running ? () => base + (RealDate.now() - start) : () => base;
   class FixedDate extends RealDate {
-    constructor(...a) { if (a.length === 0) super(base); else super(...a); }
-    static now() { return base; }
+    constructor(...a) { if (a.length === 0) super(now()); else super(...a); }
+    static now() { return now(); }
   }
   window.Date = FixedDate;
-  if (window.performance) { const t0 = performance.now(); performance.now = () => t0; }
+  if (window.performance && !running) { const t0 = performance.now(); performance.now = () => t0; }
   const seed0 = ${d.seed >>> 0};
   let s = seed0;
   window.__rwaReseed = () => { s = seed0; };
@@ -96,6 +105,16 @@ export interface PageMessage {
   kind: 'exception' | 'console-error';
   text: string;
 }
+
+interface NavigationWatch {
+  started: boolean;
+  loaded: boolean;
+  offs: (() => void)[];
+}
+
+/** What Chrome answers to an evaluation that a page load interrupted. */
+const NAVIGATED =
+  /navigated or closed|Execution context was destroyed|Cannot find context with specified id/i;
 
 export class WebSession {
   private readonly messages: PageMessage[] = [];
@@ -279,7 +298,8 @@ export class WebSession {
     const loaded = this.cdp.waitFor('Page.loadEventFired', 30_000);
     await this.send('Page.navigate', { url });
     await loaded;
-    await this.settle();
+    // A page can send the visitor on while it loads (`location.href = ...` when nobody is signed in): settle through that load.
+    await this.settleAfterAction(await this.watchNavigation());
     // Frameworks draw a few random numbers while mounting (React: instance keys). Restart the
     // sequence so the first draw made by the app's own code is draw #1, as in the native build.
     if (this.opts.determinism !== false) await this.eval('window.__rwaReseed && window.__rwaReseed()');
@@ -309,7 +329,10 @@ export class WebSession {
    * without aria-hidden parts, like the element tree), or whose full text equals it.
    */
   async tapText(label: string, nth = 0): Promise<void> {
-    const ok = await this.eval<boolean>(`(() => {
+    const nav = await this.watchNavigation();
+    const ok = await this.evalOrNavigated<boolean>(
+      nav,
+      `(() => {
       const want = ${JSON.stringify(label)};
       const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim();
       const accName = (root) => {
@@ -337,22 +360,94 @@ export class WebSession {
       if (!el) return false;
       el.click();
       return true;
-    })()`);
+    })()`,
+    );
     if (!ok) throw new Error(`nothing to tap with text "${label}"`);
-    await this.settle();
+    await this.settleAfterAction(nav);
   }
 
   async clickSelector(selector: string): Promise<void> {
-    const ok = await this.eval<boolean>(`(() => {
+    const nav = await this.watchNavigation();
+    const ok = await this.evalOrNavigated<boolean>(
+      nav,
+      `(() => {
       const el = Array.from(document.querySelectorAll(${JSON.stringify(selector)})).find((e) => {
         const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
       });
       if (!el) return false;
       el.click();
       return true;
-    })()`);
+    })()`,
+    );
     if (!ok) throw new Error(`nothing to click at "${selector}"`);
-    await this.settle();
+    await this.settleAfterAction(nav);
+  }
+
+  /**
+   * Starts watching for a page load that an action may cause: a form submit or a plain link (a server-rendered
+   * application) replaces the document, and an evaluation running at that moment fails with "Inspected target
+   * navigated or closed". Call before the action, then `settleAfterAction`.
+   */
+  private async watchNavigation(): Promise<NavigationWatch> {
+    // The load event is the top frame's only: an iframe that starts loading must not count, or the wait never ends.
+    const { frameTree } = await this.send<{ frameTree: { frame: { id: string } } }>('Page.getFrameTree');
+    const mainFrame = frameTree.frame.id;
+    const w: NavigationWatch = { started: false, loaded: false, offs: [] };
+    w.offs.push(
+      this.cdp.on('Page.frameStartedLoading', (p, sid) => {
+        const mine = sid === undefined || sid === this.sessionId;
+        if (mine && (p as { frameId: string }).frameId === mainFrame) w.started = true;
+      }),
+      // Stopped, not the load event: a same-document navigation (a hash route, pushState) also starts and stops loading
+      // but never fires a load event. For a new document, the frame stops loading after its load event.
+      this.cdp.on('Page.frameStoppedLoading', (p, sid) => {
+        const mine = sid === undefined || sid === this.sessionId;
+        if (mine && (p as { frameId: string }).frameId === mainFrame) w.loaded = true;
+      }),
+    );
+    return w;
+  }
+
+  /** Runs an expression; when the page navigates away during it, the navigation is recorded instead of failing. */
+  private async evalOrNavigated<T>(w: NavigationWatch, expression: string): Promise<T | true> {
+    try {
+      return await this.eval<T>(expression);
+    } catch (e) {
+      if (!NAVIGATED.test(String((e as Error).message))) throw e;
+      w.started = true;
+      return true;
+    }
+  }
+
+  /** After an action: when it started a page load, wait for the new page's load event, then settle as usual. */
+  private async settleAfterAction(w: NavigationWatch): Promise<void> {
+    try {
+      // a submit starts its request in the next task; give it a moment to show up
+      await new Promise((r) => setTimeout(r, 150));
+      for (let tries = 0; tries < 3; tries++) {
+        if (w.started) {
+          const end = Date.now() + 30_000;
+          while (!w.loaded && Date.now() < end) await new Promise((r) => setTimeout(r, 25));
+          if (!w.loaded)
+            throw new Error('the page started loading after the action and did not finish within 30 s');
+        }
+        try {
+          await this.settle();
+          // a new page: restart its random sequence, as after `goto`
+          if (w.started && this.opts.determinism !== false)
+            await this.eval('window.__rwaReseed && window.__rwaReseed()');
+          return;
+        } catch (e) {
+          // a redirect chain or a late navigation: wait for the next load and settle again
+          if (!NAVIGATED.test(String((e as Error).message))) throw e;
+          w.started = true;
+          w.loaded = false;
+        }
+      }
+      await this.settle();
+    } finally {
+      for (const off of w.offs) off();
+    }
   }
 
   async type(selector: string, text: string): Promise<void> {
@@ -450,8 +545,9 @@ export class WebSession {
   /** One key press on the focused element, or on `selector` after focusing it. */
   async press(name: string, selector?: string): Promise<void> {
     if (selector) await this.focus(selector);
+    const nav = await this.watchNavigation();
     await this.key(name);
-    await this.settle();
+    await this.settleAfterAction(nav);
   }
 
   /** Chooses an option of a `<select>` by value, then fires `input` and `change` as a person's choice does. */

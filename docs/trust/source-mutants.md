@@ -25,7 +25,7 @@ How it is kept honest:
 
 | Pack | Mode | Judged | Caught | Missed | Catch rate |
 |---|---|---:|---:|---:|---:|
-| django-to-express | api | 17 | 12 | 5 | 70.6% |
+| django-to-express | api | 25 | 21 | 4 | 84% |
 | express-to-hono | api | 27 | 20 | 7 | 74.1% |
 | express-to-nestjs | api | 26 | 21 | 5 | 80.8% |
 | vue-to-react | web | 24 | 13 | 11 | 54.2% |
@@ -37,20 +37,20 @@ Reproduce: `rwa trust mutate <pack> --out docs/trust` (needs Docker for API pack
 
 API proof `examples/api-django-express`, port source `examples/api-django-express/port` (digest `a41b155be1c7`). Clean baseline: **pass** (219/219 items pass, 0 counted finding(s)). Proof arguments, the same for the baseline and every mutant: `--no-probes --noise-runs 0`.
 
-**12 of 17 mutants caught (70.6%)**, 5 missed, 1 stillborn (did not build or start, not counted).
+**21 of 25 mutants caught (84%)**, 4 missed, 3 stillborn (did not build or start, not counted).
 
 | Class of mistake | Judged | Caught | Missed |
 |---|---:|---:|---:|
-| a handler answers with the wrong HTTP status code | 2 | 2 | 0 |
-| a field of the response (or of a stored row) is not written | 2 | 2 | 0 |
+| a handler answers with the wrong HTTP status code | 3 | 3 | 0 |
+| a field of the response (or of a stored row) is not written | 3 | 3 | 0 |
 | a value that was null (or false) is left out of the JSON instead | 1 | 1 | 0 |
-| the page size, limit or offset is one too many or too few | 2 | 1 | 1 |
-| a timestamp is written in another format or zone | 2 | 0 | 2 |
-| an authentication or ownership check is left out | 2 | 2 | 0 |
+| the page size, limit or offset is one too many or too few | 3 | 2 | 1 |
+| a timestamp is written in another format or zone | 2 | 2 | 0 |
+| an authentication or ownership check is left out | 3 | 3 | 0 |
 | an error answers with a different JSON shape or message | 2 | 2 | 0 |
 | a response header the original sends is not sent | 2 | 1 | 1 |
-| a number is serialised as a string | 1 | 1 | 0 |
-| a list comes back in another order | 1 | 0 | 1 |
+| a number is serialised as a string | 3 | 3 | 0 |
+| a list comes back in another order | 3 | 1 | 2 |
 
 | Mutant | Where | Planted | Result | Fired | Why it was missed |
 |---|---|---|---|---|---|
@@ -58,7 +58,7 @@ API proof `examples/api-django-express`, port source `examples/api-django-expres
 | missing-field-1 | `src/routes/articles.ts:134` | `, articlesCount: Number(total.n)` to `` | caught | response:field-removed |  |
 | null-vs-missing-1 | `src/resources.ts:16` | `\|\| null` to `\|\| undefined` | caught | response:field-removed |  |
 | pagination-off-by-one-1 | `src/routes/articles.ts:105` | `.offset(offset)` to `.offset(offset + 1)` | caught | response:field-removed, response:value |  |
-| date-format-1 | `src/resources.ts:90` | `createdAt: c.created` to `createdAt: new Date(c.created).toISOString().slice(0, 19)` | **missed** |  | comparator-gap: The mutant prints the comment time as 2026-01-01T00:00:00 instead of 2026-01-01T00:00:00.123456Z. The timestamps normaliser masks every ISO date-time to <ts> whatever its precision or zone designator (timestamps in src/modes/api/normalisers/builtin.ts), so a client that parses the old precision would break while the proof stays green. Probe: mask the value but keep a shape class (fraction digits, zone designator) in the masked form. |
+| date-format-1 | `src/resources.ts:90` | `createdAt: c.created` to `createdAt: new Date(c.created).toISOString().slice(0, 19)` | caught | response:value |  |
 | missing-auth-1 | `src/routes/users.ts:107` | `auth: 'required'` to `auth: 'none'` | caught | permission:access-class, permission:error, permission:now-rejected +5 |  |
 | error-body-1 | `src/errors.ts:22` | `new Reply(status, { errors: errs }` to `new Reply(status, { error: errs }` | caught | response:error-shape |  |
 | dropped-header-1 | `src/app.ts:55` | `.type('application/json; charset=utf-8')` to `` | caught | response:content-type |  |
@@ -68,10 +68,20 @@ API proof `examples/api-django-express`, port source `examples/api-django-expres
 | missing-field-2 | `src/resources.ts:72` | `title: a.title,` to `` | caught | response:field-removed |  |
 | null-vs-missing-2 | `src/routes/users.ts:16` | `?? null` to `?? undefined` | stillborn: the port does not build: 10 \| RUN for p in $(echo "$PLANT" … |  |  |
 | pagination-off-by-one-2 | `src/routes/articles.ts:57` | `intParam(c, 'limit', last(req.query.limit), 20)` to `intParam(c, 'limit', last(req.query.limit), 21)` | **missed** |  | corpus-gap: The default page size changes from 20 to 21, but no list in the corpus has more than 20 rows, so both sizes return every row. Probe: seed more than the default page size and ask without a limit. |
-| date-format-2 | `src/resources.ts:75` | `createdAt: a.created` to `createdAt: new Date(a.created).toISOString().slice(0, 19)` | **missed** |  | comparator-gap: Same blind spot as date-format-1, on the article time: precision and zone designator of an ISO date-time disappear in the <ts> mask. |
+| date-format-2 | `src/resources.ts:75` | `createdAt: a.created` to `createdAt: new Date(a.created).toISOString().slice(0, 19)` | caught | response:value |  |
 | missing-auth-2 | `src/routes/articles.ts:204` | `auth: 'required'` to `auth: 'none'` | caught | permission:error, response:content-type, response:field-added +2 |  |
 | error-body-2 | `src/errors.ts:24` | `['not found']` to `['Not found']` | caught | response:error-text |  |
 | dropped-header-2 | `src/app.ts:56` | `.type('text/html; charset=utf-8')` to `` | **missed** |  | equivalent: Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so dropping the explicit .type() call gives the same header. |
+| number-as-string-2 | `src/resources.ts:78` | `favoritesCount: a.num_favorites,` to `favoritesCount: String(a.num_favorites),` | caught | response:field-type |  |
+| sort-order-2 | `src/resources.ts:80` | `.slice().sort(byCodePoint)` to `.slice()` | caught | response:value |  |
+| status-code-3 | `src/errors.ts:24` | `errors(404` to `errors(400` | caught | response:status |  |
+| missing-field-3 | `src/routes/users.ts:47` | `bio: '',` to `` | caught | db:check, db:retention, db:row-missing +7 |  |
+| null-vs-missing-3 | `src/routes/articles.ts:180` | `?? null` to `?? undefined` | stillborn: the port does not build: 10 \| RUN for p in $(echo "$PLANT" … |  |  |
+| pagination-off-by-one-3 | `src/routes/articles.ts:132` | `.offset(offset)` to `.offset(offset + 1)` | caught | response:field-removed, response:value |  |
+| date-format-3 | `src/resources.ts:76` | `updatedAt: s.updated` to `updatedAt: new Date(s.updated).toISOString().slice(0, 19)` | stillborn: the port does not build: 10 \| RUN for p in $(echo "$PLANT" … |  |  |
+| missing-auth-3 | `src/routes/comments.ts:41` | `auth: 'required'` to `auth: 'none'` | caught | db:retention, db:row-missing, permission:access-class +5 |  |
+| number-as-string-3 | `src/routes/articles.ts:108` | `articlesCount: Number(total.n),` to `articlesCount: String(Number(total.n)),` | caught | response:field-type |  |
+| sort-order-3 | `src/routes/articles.ts:105` | `.orderBy('a.id', 'desc'` to `.orderBy('a.id', 'asc'` | **missed** |  | corpus-gap: The article list holds at most one article in the corpus, so descending and ascending id order return the same rows. Probe: seed two or more articles before every list request. |
 
 ## express-to-hono
 

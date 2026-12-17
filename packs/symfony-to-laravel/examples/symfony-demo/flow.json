@@ -1,0 +1,565 @@
+{
+  "start": "/en",
+  "states": [
+    {
+      "name": "home",
+      "start": "/en",
+      "note": "landing page with the two entry cards, no sidebar"
+    },
+    {
+      "name": "blog",
+      "start": "/en/blog/",
+      "note": "post list page 1, sidebar, language menu, signed out"
+    },
+    {
+      "name": "blog-page-2",
+      "start": "/en/blog/page/2",
+      "note": "second page of the paginator"
+    },
+    {
+      "name": "blog-tag",
+      "start": "/en/blog/?tag=lorem",
+      "note": "list filtered by a tag"
+    },
+    {
+      "name": "post",
+      "start": "/en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "note": "post with Markdown body, tags, comments, sign-in prompt for comments"
+    },
+    {
+      "name": "search",
+      "start": "/en/blog/search",
+      "note": "search page, live component with an empty query"
+    },
+    {
+      "name": "search-typed",
+      "start": "/en/blog/search",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=search]",
+            "text": "lorem"
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "note": "typing in the live search field re-renders the result list"
+    },
+    {
+      "name": "login",
+      "start": "/en/login",
+      "note": "sign-in form"
+    },
+    {
+      "name": "login-error",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "wrong"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "wrong password: error message and last user name"
+    },
+    {
+      "name": "not-found",
+      "start": "/en/blog/posts/no-such-post",
+      "note": "404 page of the application"
+    },
+    {
+      "name": "admin-signed-out",
+      "start": "/en/admin/post/",
+      "note": "protected page while signed out: ends on the sign-in form"
+    },
+    {
+      "name": "blog-fr",
+      "start": "/fr/blog/",
+      "note": "French: translated interface and dates"
+    },
+    {
+      "name": "blog-ar",
+      "start": "/ar/blog/",
+      "note": "Arabic: right-to-left layout"
+    },
+    {
+      "name": "blog-signed-in",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/blog/"
+        }
+      ],
+      "note": "signed in as an admin: user menu and Admin link"
+    },
+    {
+      "name": "post-signed-in",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "john_user"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        }
+      ],
+      "note": "post page with the comment form"
+    },
+    {
+      "name": "comment-invalid",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "john_user"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+        },
+        {
+          "type": {
+            "selector": "#comment_content",
+            "text": "abc"
+          }
+        },
+        {
+          "click": "#post-add-comment button[type=submit]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "a three-letter comment: server-side Length message on the comment error page, nothing saved"
+    },
+    {
+      "name": "admin-index",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/admin/post/"
+        }
+      ],
+      "note": "the admin's own posts"
+    },
+    {
+      "name": "admin-show",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/admin/post/1"
+        }
+      ],
+      "note": "admin view of one post"
+    },
+    {
+      "name": "admin-new",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/admin/post/new"
+        }
+      ],
+      "note": "new post form (date picker, tags input)"
+    },
+    {
+      "name": "admin-new-invalid",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/admin/post/new"
+        },
+        {
+          "type": {
+            "selector": "#post_title",
+            "text": "Lorem ipsum dolor sit amet consectetur adipiscing elit"
+          }
+        },
+        {
+          "type": {
+            "selector": "#post_summary",
+            "text": "S"
+          }
+        },
+        {
+          "type": {
+            "selector": "#post_content",
+            "text": "short"
+          }
+        },
+        {
+          "click": "form[name=post] button[type=submit]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "a title that is taken and a short content: UniqueEntity and Length messages, nothing saved"
+    },
+    {
+      "name": "admin-edit",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/admin/post/1/edit"
+        }
+      ],
+      "note": "edit form filled from the database"
+    },
+    {
+      "name": "admin-edit-forbidden",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "jane_admin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/admin/post/3/edit"
+        }
+      ],
+      "note": "another author's post: the voter answers 403"
+    },
+    {
+      "name": "admin-as-user",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "john_user"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/admin/post/"
+        }
+      ],
+      "note": "a ROLE_USER on the admin: 403 page"
+    },
+    {
+      "name": "profile",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "john_user"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/profile/edit"
+        }
+      ],
+      "note": "profile form"
+    },
+    {
+      "name": "change-password",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "john_user"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/profile/change-password"
+        }
+      ],
+      "note": "change password form"
+    },
+    {
+      "name": "profile-invalid",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "john_user"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/profile/edit"
+        },
+        {
+          "type": {
+            "selector": "#user_email",
+            "text": "john@example"
+          }
+        },
+        {
+          "click": "form[name=user] button[type=submit]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "an e-mail address the browser accepts and the Email constraint refuses, nothing saved"
+    },
+    {
+      "name": "change-password-invalid",
+      "start": "/en/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "john_user"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "kitten"
+          }
+        },
+        {
+          "click": "form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/en/profile/change-password"
+        },
+        {
+          "type": {
+            "selector": "#change_password_currentPassword",
+            "text": "wrong-one"
+          }
+        },
+        {
+          "type": {
+            "selector": "#change_password_newPassword_first",
+            "text": "abcdef1"
+          }
+        },
+        {
+          "type": {
+            "selector": "#change_password_newPassword_second",
+            "text": "abcdef2"
+          }
+        },
+        {
+          "click": "form[name=change_password] button[type=submit]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "wrong current password and two different new ones: both messages, nothing saved"
+    }
+  ]
+}

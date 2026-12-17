@@ -1,0 +1,6 @@
+{
+  "name": "fixture",
+  "private": true,
+  "scripts": { "start": "http-server public" },
+  "dependencies": { "jquery": "^3.7.1" }
+}

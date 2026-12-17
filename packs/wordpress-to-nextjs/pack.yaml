@@ -12,6 +12,7 @@ to:
   tested_versions: ["Next.js 16 (App Router, pages generated at build time, next start): planned, the port is not written yet"]
 profiles: []
 driver: web
+surfaces: [web, api]   # pages by the web proof, every old address by the API proof; verified needs both
 comparator: structural
 maintainers:
   - farisbasha
