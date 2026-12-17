@@ -209,6 +209,25 @@ pub fn express_path(mut req: Request) -> Request {
 /// What Express answered when no route matched: `app.get("/*any")` gives the JSON 404 for GET (and HEAD); any other
 /// method reaches Express' final handler and its HTML page. Axum's 405 for a known path never happens in Express.
 pub async fn not_found(req: Request) -> Response {
+    // Express decodes a route's parameters when the route's path matches, before it looks at the method: a path that
+    // fits a route with a parameter it cannot decode is a 500, whatever the method.
+    let path = req.uri().path();
+    let trimmed = if path.len() > 1 { path.strip_suffix('/').unwrap_or(path) } else { path };
+    let segs: Vec<&str> = trimmed.split('/').skip(1).collect();
+    for (_, tpl) in ROUTES {
+        let t: Vec<&str> = tpl.split('/').skip(1).collect();
+        if *tpl == "/" || t.len() != segs.len() {
+            continue;
+        }
+        let fits = t.iter().zip(&segs).all(|(a, b)| if a.starts_with(':') { !b.is_empty() } else { a.eq_ignore_ascii_case(b) });
+        if fits {
+            for (a, b) in t.iter().zip(&segs) {
+                if a.starts_with(':') && crate::js::decode_uri_component(b).is_none() {
+                    return AppError::js(format!("Failed to decode param '{b}'")).into_response();
+                }
+            }
+        }
+    }
     if req.method() == Method::GET || req.method() == Method::HEAD {
         return json(StatusCode::NOT_FOUND, j!({ "errors": { "body": ["Not found"] } }));
     }

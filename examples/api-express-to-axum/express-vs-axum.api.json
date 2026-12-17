@@ -566,6 +566,38 @@
               ]
             }
           }
+        },
+        {
+          "id": "quirks/23-favorite",
+          "method": "POST",
+          "path": "/api/articles/h-llo-w-rld-{{uid}}/favorite",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "quirks/24-favorite-again",
+          "method": "POST",
+          "path": "/api/articles/h-llo-w-rld-{{uid}}/favorite",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "quirks/25-follow-twice",
+          "method": "POST",
+          "path": "/api/profiles/ann_{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "quirks/26-follow-twice-again",
+          "method": "POST",
+          "path": "/api/profiles/ann_{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
         }
       ]
     }

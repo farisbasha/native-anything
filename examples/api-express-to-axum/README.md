@@ -1,44 +1,75 @@
-# Example: RealWorld (Conduit): Express to Axum
+# Example: RealWorld (Conduit), Express 5 to Axum 0.8 (Rust)
 
-A Axum port of an Express backend, checked with `rwa prove api`. Pack: [packs/express-to-axum](../../packs/express-to-axum).
-
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
+A Rust port of an Express backend (Axum, Tokio, sqlx), proven by `rwa prove api` **in this repository's CI on a
+GitHub-hosted ubuntu runner**, with nothing run on a maintainer's machine.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
+| Express 5 + Sequelize + Postgres (Node 22) | Axum 0.8 + Tokio + sqlx + Postgres (Rust 1.92), same schema | RESULT_ITEMS | RESULT_FINDINGS | RESULT_NOISE |
+
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
+[results/report.html](results/report.html), the agent file `results/findings.json`, the seeded-defect result
+[results/mutants.json](results/mutants.json). The hosted runs are named below.
 
 ## What is compared
 
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-express-to-fastify): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+- The corpus of the other Express ports of this original (`api-express-to-fastify`, `-hono`, `-nestjs`): 157 requests
+  of the RealWorld conformance collection (Bruno), 30 `flow/` requests, and generated edge probes. On top of it,
+  26 `quirks/` requests that reach what an Axum port changes and the shared corpus never sends: a mixed-case path, a
+  trailing slash, `PUT /api/articles/feed`, a parameter that cannot be decoded, a `latin1` charset, an empty JSON body,
+  text after the JSON, `tagList` as a string and with a number in it, a repeated query key, values of the wrong type
+  in `PUT /api/user`, a password that is a number, a favorite and a follow sent twice, `OPTIONS` and `HEAD`.
+- Status, content type, `www-authenticate`/`allow`/`location` headers and the normalised JSON body of every response.
+- The database after the run, through six logical tables (users, articles, comments, follows, favorites, tags) with
+  one SQL per table, the same on both sides because the port creates the original's schema.
+- The access matrix: 11 GET endpoints by three roles (anonymous, a second user, as written).
 
 ## How the port was made
 
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
+The original's answers are the specification: 107 of its 419 answers to the shared corpus are 500s whose body is a
+JavaScript, Postgres, jsonwebtoken or bcrypt message, so the port reproduces those texts at the same statements. The
+HTTP layer is rebuilt as tower layers in Express' order (`port/src/express.rs`): `cors()`, `express.json()` with
+V8's JSON.parse messages (`port/src/v8json.rs`, tested against a table Node produced), and Express' case-insensitive
+path matching in front of Axum's router. The data layer replaces Sequelize with sqlx runtime queries on the same
+tables, sending the SQL of Sequelize's query log where the row order or the error depends on it (`port/src/db.rs`).
+Handlers follow the original's statement order (`port/src/handlers.rs`). Where the pack was wrong or silent, and the
+rule each case became, is in [PORT-LOG.md](PORT-LOG.md); the rules are in
+[packs/express-to-axum](../../packs/express-to-axum).
 
-## Reproduce it
+## Can the proof fail? Seeded defects
 
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+`scripts/api-proof/mutants.mjs` planted RESULT_MUTANTS_TOTAL Rust porting mistakes one at a time
+([rig/mutants.json](rig/mutants.json)): RESULT_MUTANTS_CAUGHT caught.
+
+RESULT_MUTANTS_TABLE
+
+## The Rust build in CI
+
+`proof.json` names `Cargo.lock` as `buildCache`; `rig/Dockerfile.new` builds the dependencies in their own layer.
+RESULT_BUILD_TIMES
+
+## Reproduce
+
+In CI: Actions tab, workflow "API proof (hosted)", `pair` = `express-to-axum`; the seeded defects: workflow "API
+seeded defects (hosted)", same `pair`. Locally, with Docker:
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-express-to-axum out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-express-to-axum out
+node scripts/api-proof/mutants.mjs examples/api-express-to-axum --rwa-args "--noise-runs 0"
+cd examples/api-express-to-axum/port && cargo test      # the JavaScript-semantics unit tests (V8 table, jwt, numbers)
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-ea-*`
-and the host ports are 18241 (original) and 18242 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+The original is cloned at run time from its pinned commit (`pins.env`, MIT, never vendored), as is the spec repo.
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/express-to-axum/pack.yaml`, and run `rwa report validate` on the report.
+## Limits
 
-## Limits and licences
+One API shape, JSON only, one database engine on both sides. CORS headers and the format of timestamps are not
+compared (two recorded misses of the seeded defects). No side effects were captured (neither backend sends mail or
+calls a webhook). The access matrix ran `GET` endpoints only. Not covered: request bodies with `Content-Encoding`,
+JSON numbers beyond 2^53 echoed back (the port prints them in exponent form), lone UTF-16 surrogates in strings (the
+port stores U+FFFD), query keys given as arrays for `tag` and `author`, and `PUT /api/user` with `id`, `createdAt` or
+`updatedAt` keys (the original writes them to the model; the port ignores them). Nothing here says Axum is faster or
+better than Express; no load was measured.
 
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-express-to-fastify: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+The Axum port is MIT licensed like the original (`port/LICENSE-original`, copyright the RealWorld authors).
