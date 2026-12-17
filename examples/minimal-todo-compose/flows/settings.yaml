@@ -1,0 +1,12 @@
+appId: com.avjindersinghsekhon.minimaltodo
+name: Open Settings from the menu and switch Night mode
+---
+- launchApp
+- tapOn: "More options"
+- takeScreenshot: 01-menu
+- tapOn: "Settings"
+- takeScreenshot: 02-settings
+- tapOn: "Night Mode"
+- takeScreenshot: 03-settings-switched
+- back
+- takeScreenshot: 04-list-switched

@@ -117,3 +117,27 @@ the region listed in [defects.json](defects.json) (`scripts/android-defects.mjs`
 Scrolling below the first viewport, swipe to delete and drag to reorder, the snackbar after a delete, the time picker, the snooze
 spinner's open list, notifications and alarms, rotation, font scale, other locales (the application has 11 string translations),
 an AlertDialog, a physical phone, iOS.
+
+## Amendment 1 (17 December 2026, before any run of the rewritten port)
+
+Written after review. The port that produced 15 of 16 on the lane branch (runs 50009525925 and 50009556985) was a static visual replica.
+It had no behaviour, its geometry was tuned to one device, and its accessibility frames were placed at coordinates read from the
+original's captures. **Those numbers do not count** and are not published as evidence. The port is rewritten under these rules:
+
+1. **No number read from a capture of the original goes into the port's code.** Layout comes from the original's XML and resources
+   (dp, weights, padding, gravity, styles of the Support Library 23.1 and the platform) through Compose layout. Measured *platform rules*
+   are allowed because they are general and named in the pack's mappings: whole-pixel XML text sizes, 16 dp popup and dialog elevation,
+   `Editor`'s caret, and so on. Captures may be looked at while writing, never copied.
+2. **Behaviour is part of the proof.** The rewritten port must navigate, add, edit and save, use the date picker, act on menu items and
+   change settings. Four Maestro flows, judged by `rwa flows run` on the same hosted runs (`android-proof.yml`, input `flows`, #381):
+
+| Flow | Checkpoints (each judged like a screen) | Also required |
+|---|---|---|
+| [flows/add.yaml](flows/add.yaml) | 01-list, 02-add-empty, 03-title-typed | the new to-do is on the list after send (assert; its circle colour is random in the original) |
+| [flows/edit-date.yaml](flows/edit-date.yaml) | 01-edit, 02-picker, 03-edit-new-date, 04-list-updated | every step runs on the port |
+| [flows/settings.yaml](flows/settings.yaml) | 01-menu, 02-settings, 03-settings-switched, 04-list-switched | |
+| [flows/about.yaml](flows/about.yaml) | 01-about, 02-list | |
+
+13 checkpoints per appearance, light and dark: 26 flow results next to the 16 screen results. The application passes only with **16 of
+16 screens and 26 of 26 checkpoints**, with no failed step. The first complete run of the rewritten port is reported as it is. Screens,
+defects and thresholds are unchanged.

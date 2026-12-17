@@ -1,0 +1,9 @@
+appId: com.avjindersinghsekhon.minimaltodo
+name: Open About from the menu and come back
+---
+- launchApp
+- tapOn: "More options"
+- tapOn: "About"
+- takeScreenshot: 01-about
+- back
+- takeScreenshot: 02-list

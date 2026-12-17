@@ -1,0 +1,13 @@
+appId: com.avjindersinghsekhon.minimaltodo
+name: Edit a to-do's reminder date with the date picker and save
+---
+- launchApp
+- tapOn: "Water the plants"
+- takeScreenshot: 01-edit
+- tapOn: "15 Mar, 2030"
+- takeScreenshot: 02-picker
+- tapOn: "20 March 2030"
+- tapOn: "OK"
+- takeScreenshot: 03-edit-new-date
+- tapOn: { point: "89%,27%" }
+- takeScreenshot: 04-list-updated

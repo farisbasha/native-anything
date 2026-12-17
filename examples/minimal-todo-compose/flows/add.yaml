@@ -1,0 +1,14 @@
+appId: com.avjindersinghsekhon.minimaltodo
+name: Add a to-do from the list and save it
+---
+- launchApp
+- takeScreenshot: 01-list
+# the original's FAB has no label: tap its centre (bottom right of the list)
+- tapOn: { point: "89%,91%" }
+- takeScreenshot: 02-add-empty
+- inputText: "Pay the rent"
+- takeScreenshot: 03-title-typed
+# send FAB, anchored to the bottom right of the title panel
+- tapOn: { point: "89%,27%" }
+# the new row's letter circle has a random colour in the original, so the list is asserted, not compared
+- assertVisible: "Pay the rent"
