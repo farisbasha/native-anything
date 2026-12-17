@@ -1,0 +1,122 @@
+{
+  "about": "Planted defects of the Streakly Flutter port, written and committed before any run (defect-patches.json holds the edits; build.sh RWA_DEFECT=<id>). Regions are dp from the top-left of the screen where no element name fits.",
+  "defects": [
+    {
+      "id": "f01-today-title-regular",
+      "screen": "today",
+      "what": "the Today title in regular weight",
+      "element": "Today"
+    },
+    {
+      "id": "f02-date-not-upper",
+      "screen": "today",
+      "what": "the date line above the title no longer upper case",
+      "element": "[A-Za-z]{3}, \\d+"
+    },
+    {
+      "id": "f03-cards-gap-tight",
+      "screen": "today",
+      "what": "habit cards 8 dp closer together",
+      "region": [
+        16,
+        330,
+        380,
+        300
+      ]
+    },
+    {
+      "id": "f04-plus-button-smaller",
+      "screen": "today",
+      "what": "the + button 44 dp instead of 48 dp",
+      "element": "New habit",
+      "region": [
+        300,
+        50,
+        100,
+        80
+      ]
+    },
+    {
+      "id": "f05-progress-label-case",
+      "screen": "today",
+      "what": "Daily progress written Daily Progress",
+      "element": "Daily progress|Daily Progress"
+    },
+    {
+      "id": "f06-today-letter-muted",
+      "screen": "today",
+      "what": "the letter of today under the week dots in the muted colour",
+      "region": [
+        16,
+        330,
+        380,
+        300
+      ]
+    },
+    {
+      "id": "f07-version-text",
+      "screen": "settings",
+      "what": "version 1.0.1 instead of 1.0.0",
+      "element": "1\\.0\\.[01]"
+    },
+    {
+      "id": "f08-appearance-label-missing",
+      "screen": "settings",
+      "what": "the Appearance section label missing",
+      "element": "Appearance"
+    },
+    {
+      "id": "f09-reminders-note-text",
+      "screen": "settings",
+      "what": "shorter note under Reminders",
+      "element": "Habits with reminders"
+    },
+    {
+      "id": "f10-title-left",
+      "screen": "settings",
+      "what": "the page title aligned left instead of centred",
+      "element": "Settings"
+    },
+    {
+      "id": "f12-name-placeholder-text",
+      "screen": "new",
+      "what": "another placeholder in the name field",
+      "element": "Drink water|Read"
+    },
+    {
+      "id": "f13-field-height",
+      "screen": "new",
+      "what": "text fields 44 dp high instead of 48 dp",
+      "region": [
+        16,
+        240,
+        380,
+        200
+      ]
+    },
+    {
+      "id": "f14-description-label-text",
+      "screen": "edit",
+      "what": "Short description label shortened to Description",
+      "element": "Short description|Description"
+    },
+    {
+      "id": "f15-stat-label-text",
+      "screen": "habit",
+      "what": "the Best tile labelled Longest",
+      "element": "Best|Longest"
+    },
+    {
+      "id": "f17-edit-chip-stronger",
+      "screen": "habit",
+      "what": "the Edit chip background stronger",
+      "element": "Edit",
+      "region": [
+        320,
+        50,
+        80,
+        50
+      ]
+    }
+  ]
+}

@@ -6,10 +6,13 @@ import { describe, it } from 'node:test';
 // examples/<port>/defect-patches.json (planted by scripts/android-defect-patch.mjs, scored through defects.json): every edit applies
 // to the port exactly once, changes something, and has an entry in defects.json under the same id.
 const examples = path.join(path.resolve(import.meta.dirname, '../..'), 'examples');
-const dirs = fs.readdirSync(examples).filter((d) => fs.existsSync(path.join(examples, d, 'defect-patches.json')));
+const dirs = fs
+  .readdirSync(examples)
+  .filter((d) => fs.existsSync(path.join(examples, d, 'defect-patches.json')));
 
 describe('app defect patch tables', () => {
-  it('exist for the Streakly Compose port', () => assert.ok(dirs.includes('streakly-compose')));
+  it('exist for the Streakly Compose and Flutter ports', () =>
+    assert.ok(dirs.includes('streakly-compose') && dirs.includes('streakly-flutter')));
   for (const d of dirs) {
     it(`${d}: every edit applies exactly once and is scored`, () => {
       const table = JSON.parse(fs.readFileSync(path.join(examples, d, 'defect-patches.json'), 'utf8'));
@@ -19,7 +22,11 @@ describe('app defect patch tables', () => {
         assert.ok(!ids.has(p.id), `duplicate ${p.id}`);
         ids.add(p.id);
         const text = fs.readFileSync(path.join(examples, d, p.file), 'utf8');
-        assert.equal(text.split(p.old).length - 1, 1, `${p.id}: old text must occur exactly once in ${p.file}`);
+        assert.equal(
+          text.split(p.old).length - 1,
+          1,
+          `${p.id}: old text must occur exactly once in ${p.file}`,
+        );
         assert.notEqual(p.old, p.new, `${p.id}: changes nothing`);
       }
       assert.deepEqual(
