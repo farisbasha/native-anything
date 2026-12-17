@@ -7,6 +7,7 @@ import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { type ProofLang, scaffoldProof } from './proof-scaffold.js';
+import { packDoneCommand } from './done.js';
 import { packReady, staleGenerated } from './ready.js';
 import {
   scaffoldAdapter,
@@ -25,6 +26,8 @@ export interface PackFlags {
   json?: boolean;
   /** Proof ledger folder (default: RWA_LEDGER, then ./proofs). */
   ledger?: string;
+  /** `pack done`: the ref the branch started from. */
+  base?: string;
 }
 
 /** Folders to check: the given path, or every pack under the repo root (`--all`, or no path outside a pack). */
@@ -108,9 +111,11 @@ export function packCommand(rest: string[], flags: PackFlags): number {
       const ledger = loadLedgerFor(boundaryRoot(path.resolve(args[0] ?? '.')), flags.ledger);
       return packReady(args[0], { ledger });
     }
+    case 'done':
+      return packDoneCommand(args[0], { base: flags.base });
     default:
       throw new Error(
-        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
+        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack done <pack-id> [--base <ref>]\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
       );
   }
 }

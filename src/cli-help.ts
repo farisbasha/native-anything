@@ -121,6 +121,7 @@ ${BENCH_HELP}
                                           computed from the proof ledger, never from pack.yaml
   rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
                                           (checker, stale generated files, proof folder contract, report, changelog fragment)
+  rwa pack done <pack-id> [--base <ref>]  the definition of done of a new pack: pre-registration, port log, report, defects
   rwa pr ready [file...] [--base <ref>] [--type <id>] [--no-run] [--no-changelog "<reason>"]
                                           everything a pull request to this repository needs, any contribution type: names
                                           the type (harness/contrib/types.yaml), checks scope and never-list, generated

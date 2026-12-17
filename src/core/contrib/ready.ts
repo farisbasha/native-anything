@@ -11,6 +11,7 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import { syncAgents } from '../../agents/sync.js';
+import { packDone, packOnBase } from '../packs/done.js';
 import { c } from '../util/log.js';
 import {
   type Classification,
@@ -48,6 +49,8 @@ export interface PrReadyResult {
   changelog: ReadyLine[];
   /** Is the branch behind main, and are the brand posters still current (when their inputs changed). */
   branch: ReadyLine[];
+  /** The definition of done of a pack (`rwa pack done`): blocking for a pack that is new on the branch. */
+  done: ReadyLine[];
   commands: CommandResult[];
   body: string;
   ready: boolean;
@@ -75,6 +78,8 @@ export interface PrReadyOptions {
   remotes?: (root: string) => { origin?: string; upstream?: string };
   /** Replace the brand poster check (tests). */
   brandCheck?: (root: string) => BrandCheck;
+  /** Replace the definition-of-done check (tests): the lines for a pack, and whether the pack is new on the branch. */
+  packDone?: (root: string, id: string, base: string) => { isNew: boolean; lines: { ok: boolean; label: string; fix?: string }[] };
   types?: ContribTypes;
 }
 
@@ -310,6 +315,23 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
     );
   }
 
+  const done: ReadyLine[] = [];
+  const packId = type?.id === 'pack' ? cls.captures.name : undefined;
+  if (packId && fs.existsSync(path.join(root, 'packs', packId, 'pack.yaml'))) {
+    const d = (
+      o.packDone ??
+      ((r: string, id: string, b: string) => ({ isNew: !packOnBase(r, id, b), lines: packDone(r, id, { base: b }) }))
+    )(root, packId, base);
+    if (d.isNew)
+      for (const l of d.lines) done.push({ ok: l.ok, blocking: !l.ok, label: l.label, fix: l.ok ? undefined : l.fix });
+    else
+      done.push({
+        ok: true,
+        blocking: false,
+        label: `existing pack: the definition of done is not required (rwa pack done ${packId} shows it)`,
+      });
+  }
+
   const commands: CommandResult[] = [];
   const blockedSoFar = [...scope, ...generated, ...changelog, ...branch].some((l) => !l.ok && l.blocking);
   for (const raw of type?.must_pass ?? []) {
@@ -332,7 +354,7 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
   }
 
   const ready =
-    [...scope, ...generated, ...changelog, ...branch].every((l) => l.ok || !l.blocking) &&
+    [...scope, ...generated, ...changelog, ...branch, ...done].every((l) => l.ok || !l.blocking) &&
     commands.every((x) => x.state !== 'fail' && x.state !== 'skipped');
   const result: PrReadyResult = {
     base,
@@ -343,6 +365,7 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
     generated,
     changelog,
     branch,
+    done,
     commands,
     body: '',
     ready,
@@ -362,7 +385,7 @@ const MARK: Record<CommandResult['state'], string> = {
 /** The checks as plain lines (for the pull request body and the terminal). */
 export function checkLines(r: PrReadyResult): string[] {
   const out: string[] = [];
-  for (const l of [...r.scope, ...r.generated, ...r.changelog, ...r.branch])
+  for (const l of [...r.scope, ...r.generated, ...r.changelog, ...r.branch, ...r.done])
     out.push(`${l.ok ? 'done' : l.blocking ? 'TODO' : 'todo'}  ${l.label}`);
   for (const x of r.commands) out.push(`${MARK[x.state].padEnd(12)}  ${x.command}`);
   return out;
@@ -507,6 +530,7 @@ export function renderPrReady(r: PrReadyResult): string {
   section('GENERATED FILES', r.generated);
   section('CHANGELOG', r.changelog);
   section('BRANCH', r.branch);
+  section('DEFINITION OF DONE (harness/contrib/pack.md)', r.done);
   if (r.commands.length) {
     out.push('', c.bold('CHECKS'));
     for (const x of r.commands) {

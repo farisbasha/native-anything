@@ -21,6 +21,10 @@ export interface ContribType {
   scaffold_api?: string[];
   guide?: string;
   card?: string;
+  /** More cards after `card`, read in this order (the pack path: one card per step, then one per proof kind). */
+  cards?: string[];
+  /** Commands the cards may teach that `rwa pr ready` does not run (a proof, a defect run, the definition of done). */
+  tools?: string[];
   must_pass: string[];
   pr_template: string;
   changelog: 'required' | 'optional';
@@ -72,6 +76,15 @@ export function validateTypes(raw: unknown, exists?: (rel: string) => boolean): 
       for (const c of t.must_pass)
         if (!/^(rwa|npm|node|[A-Z_]+=\S+ npm) /.test(c))
           errs.push(`${at}.must_pass: "${c}" must start with rwa, npm or node`);
+    if (t?.cards !== undefined && (!Array.isArray(t.cards) || t.cards.some((x) => typeof x !== 'string')))
+      errs.push(`${at}.cards: a list of card files`);
+    if (t?.tools !== undefined) {
+      if (!Array.isArray(t.tools)) errs.push(`${at}.tools: a list of commands`);
+      else
+        for (const c of t.tools)
+          if (typeof c !== 'string' || !/^(rwa|npm|node|scripts\/)\S*/.test(c))
+            errs.push(`${at}.tools: "${c}" must start with rwa, npm, node or scripts/`);
+    }
     if (typeof t?.pr_template !== 'string') errs.push(`${at}.pr_template: required`);
     if (t?.changelog !== 'required' && t?.changelog !== 'optional')
       errs.push(`${at}.changelog: required or optional`);
@@ -82,6 +95,8 @@ export function validateTypes(raw: unknown, exists?: (rel: string) => boolean): 
         const v = t?.[k];
         if (v && !exists(v.split('#')[0])) errs.push(`${at}.${k}: ${v} does not exist`);
       }
+      for (const v of Array.isArray(t?.cards) ? t.cards : [])
+        if (typeof v === 'string' && !exists(v)) errs.push(`${at}.cards: ${v} does not exist`);
       if (t?.pr_template && t.pr_template !== 'default' && !exists(templatePath(t.pr_template)))
         errs.push(`${at}.pr_template: ${templatePath(t.pr_template)} does not exist`);
     }

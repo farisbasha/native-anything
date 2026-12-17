@@ -63,7 +63,7 @@ const WARN_BYTES = 1_000_000;
 const MAX_BYTES = 5_000_000;
 const SCRIPT_EXT = /\.(sh|bash|zsh|js|mjs|cjs|ts|py|rb|php|ps1|bat|cmd)$/i;
 const SCRIPT_OK_DIRS = new Set(['snippets', 'examples']);
-const PERMISSIVE = new Set([
+export const PERMISSIVE = new Set([
   'mit',
   'apache-2.0',
   'bsd-2-clause',
@@ -76,7 +76,7 @@ const PERMISSIVE = new Set([
   'zlib',
   'blueoak-1.0.0',
 ]);
-const COPYLEFT = /^(a?gpl|lgpl|mpl|epl|cddl|eupl|osl|sspl|busl|cc-by-nc|cc-by-sa|cc-by-nd)/i;
+export const COPYLEFT = /^(a?gpl|lgpl|mpl|epl|cddl|eupl|osl|sspl|busl|cc-by-nc|cc-by-sa|cc-by-nd)/i;
 
 /** Words and marks the voice rules in docs/packs/STYLE.md rule out. Checked in prose, not in code. */
 const BANNED_WORDS = [
