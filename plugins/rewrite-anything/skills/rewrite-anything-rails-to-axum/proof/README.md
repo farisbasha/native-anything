@@ -6,12 +6,12 @@ agent file `findings.json` next to them. Produced by the hosted workflow `API pr
 ubuntu runner against Ruby China itself; the run is named in
 [examples/api-rails-to-axum/README.md](../../../examples/api-rails-to-axum/README.md).
 
-Status: experimental until a run from `main` is on the proof ledger. See
+Status comes from the proof ledger, not from this file. See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
 
 ## Result
 
-Hosted run 50104492232: 925 of 925 (818 requests, 99 access rows, 8 database tables), noise floor 0 of 818, no
+Ledger run 50177817842 from `main` (entry `rails-to-axum/2026-12-17-50177817842`), and the branch run 50104492232 before it: 925 of 925 (818 requests, 99 access rows, 8 database tables), noise floor 0 of 818, no
 waiver. The local runs on a Mac used the proven Express port as a stand-in for Ruby China (384 of 384 without probes,
 925 of 925 with them); they are not evidence on their own. Planted defects: see [DEFECTS.md](DEFECTS.md).
 

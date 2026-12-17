@@ -13,8 +13,9 @@ repository's CI on a GitHub-hosted ubuntu runner** against Ruby China itself. Th
 | noise floor | Rails differs from itself on 0 of 818 requests |
 | compared | responses, 8 logical DB tables, access matrix (anonymous, a second user, as written) with isolated write trials |
 
-Board: [results/report.html](results/report.html). Agent file: `results/findings.json`. Hosted run 50104492232 produced
-them. Pre-registration, port log and planted defects: [packs/rails-to-axum/proof](../../packs/rails-to-axum/proof).
+Board: [results/report.html](results/report.html). Agent file: `results/findings.json`. They are the artifact of the
+ledger run 50177817842 from `main` (ledger entry `rails-to-axum/2026-12-17-50177817842`); the branch run 50104492232
+gave the same numbers. Pre-registration, port log and planted defects: [packs/rails-to-axum/proof](../../packs/rails-to-axum/proof).
 
 ## How the port was made
 
