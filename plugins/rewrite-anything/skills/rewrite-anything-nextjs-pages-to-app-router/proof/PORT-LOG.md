@@ -9,7 +9,8 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - Before the port: every file under `pages/` of boxyhq/saas-starter-kit at `abc9b686`, `middleware.ts`, `next.config.js`,
   `next-i18next.config.js`, `lib/env.ts`, `lib/auth.ts`, `lib/svix.ts`, `lib/retraced.ts`, `lib/email/sendEmail.ts`,
   `hooks/useTeam.ts`, `components/layouts/`, `components/team/TeamTab.tsx`, `prisma/seed.ts`, `package.json`, `.env.example`,
-  `docker-compose.yml`; the Next.js guide "How to migrate from Pages to the App Router" (linked in `mappings/README.md`); this
+  `docker-compose.yml`, `components/shared/shell/Brand.tsx`, `components/account/UploadAvatar.tsx`, `lib/permissions.ts`,
+  `prisma/schema.prisma` and the method switches of the API routes the corpus calls; the Next.js guide "How to migrate from Pages to the App Router" (linked in `mappings/README.md`); this
   repository's `packs/nextjs-to-laravel`, `packs/nextjs-api-to-hono`, `packs/react-vite-to-nextjs`, `docs/web-proofs.md`,
   `docs/api-proofs.md`, `docs/api-mode.md`.
 
