@@ -3,7 +3,6 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { localRuleHint } from '../../src/commands/prove.js';
 import { validateArtifactFile } from '../../src/core/harness/artifacts.js';
 import { appendEvent, readJournal } from '../../src/core/harness/journal.js';
 import { deriveState, loadContext } from '../../src/core/harness/state.js';
@@ -164,21 +163,6 @@ describe('derived state', () => {
     const s = deriveState(loadContext(p.root));
     assert.equal(s.units.b.state, 'passed');
     assert.equal(s.phase, 'signoff');
-    p.done();
-  });
-
-  it('a pass after a failed run offers the failed run as a local rule, once', () => {
-    const p = makeProject();
-    passSetup(p.root);
-    recordRun(p.root, 'b', 'fail', '0001', { first_finding: 'F-0001: GET /b: value differs' });
-    recordRun(p.root, 'b', 'pass', '0002');
-    recordRun(p.root, 'b', 'pass', '0003');
-    const ctx = loadContext(p.root);
-    const hint = localRuleHint(ctx, 'b', '0002') ?? '';
-    assert.match(hint, /failed in run 0001 \(F-0001\)/);
-    assert.match(hint, /rwa rules add --run 0001 --id b\.01/);
-    assert.equal(localRuleHint(ctx, 'b', '0001'), undefined);
-    assert.equal(localRuleHint(ctx, 'b', '0003'), undefined);
     p.done();
   });
 

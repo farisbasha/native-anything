@@ -177,7 +177,8 @@ export function ladderFromProof(
  */
 export function currentPortTree(root: string, pack: string): string | undefined {
   const tree = (rel: string): string | undefined => {
-    const r = spawnSync('git', ['rev-parse', `HEAD:${rel}`], {
+    // a port folder shared by two proofs is named with `..` from one of them; git wants the normal path
+    const r = spawnSync('git', ['rev-parse', `HEAD:${path.posix.normalize(rel)}`], {
       cwd: root,
       encoding: 'utf8',
       timeout: 10_000,

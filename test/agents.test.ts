@@ -20,9 +20,7 @@ describe('rwa init', () => {
     for (const f of [
       'CLAUDE.md',
       '.mcp.json',
-      '.claude/skills/rwa-loop/SKILL.md',
       '.cursor/rules/rewrite-anything.mdc',
-      '.cursor/rules/rwa-loop.mdc',
       '.cursor/mcp.json',
       'AGENTS.md',
       '.github/copilot-instructions.md',
@@ -181,7 +179,7 @@ describe('generated agent files in the repo', () => {
         .filter(Boolean),
     );
     const md = r.actions.map((a) => a.file).filter((f) => /\.(md|mdc)$/.test(f));
-    assert.ok(md.length >= 5, md.join(', '));
+    assert.ok(md.length >= 4, md.join(', '));
     for (const f of md) {
       const body = read(d, f).replace(/^---\n[\s\S]*?\n---\n/, '');
       for (const l of body.split('\n').map((x) => x.trim()))

@@ -1,0 +1,210 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "spring->axum",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "slash-stripped-before-security",
+      "defect": "the trailing slash is removed before Spring Security's check, so `GET /tags/` is public",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /tags/ returns 405 on axum; spring returns 200",
+      "findings": 4,
+      "top": [
+        "GET /tags/ returns 405 on axum; spring returns 200",
+        "GET /tags/ as other-user: spring allowed (200), axum rejected (405)",
+        "GET /tags/: content type is \"none\" on axum, \"application/json\" on spring",
+        "GET /tags/: header allow is \"GET\" on axum, \"(absent)\" on spring"
+      ]
+    },
+    {
+      "id": "security-inside-router",
+      "defect": "Spring's layers are attached with Router::layer, inside the router",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /tags/ anonymously: spring denied (401), axum allowed (200) - NEW OPENED A DOOR",
+      "findings": 23,
+      "top": [
+        "GET /tags/ anonymously: spring denied (401), axum allowed (200) - NEW OPENED A DOOR",
+        "GET /tags/ with the credentials the corpus uses: spring denied (401), axum allowed (200) - NEW OPENED A DOOR",
+        "GET /tags/ returns 200 on axum; spring returns 401",
+        "GET /tags/ (limit=0) returns 200 on axum; spring returns 401"
+      ]
+    },
+    {
+      "id": "tags-in-request-order",
+      "defect": "tags are stored in request order instead of Java's HashSet order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /tags: value of `tags[3]`, `tags[4]`, `tags[5]`, `tags[6]`, `tags[7]`, `tags[9]` (+1) differs",
+      "findings": 23,
+      "top": [
+        "GET /tags: value of `tags[3]`, `tags[4]`, `tags[5]`, `tags[6]`, `tags[7]`, `tags[9]` (+1) differs",
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]` differs",
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]`, `article.tagList[2]`, `article.tagList[3]`, `article.tagList[4]` differs",
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]` differs"
+      ]
+    },
+    {
+      "id": "cursor-dropped",
+      "defect": "the `cursor` key Jackson writes from getCursor() is left out of articles",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /articles: axum omits field(s) `article.cursor` that spring returns",
+      "findings": 49,
+      "top": [
+        "POST /articles: axum omits field(s) `article.cursor` that spring returns",
+        "GET /articles: axum omits field(s) `articles[0].cursor` that spring returns",
+        "GET /articles: axum omits field(s) `articles[0].cursor` that spring returns",
+        "GET /articles: axum omits field(s) `articles[0].cursor` that spring returns"
+      ]
+    },
+    {
+      "id": "article-id-dropped",
+      "defect": "the article's internal `id` is left out of the answer",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /articles: axum omits field(s) `article.id` that spring returns",
+      "findings": 49,
+      "top": [
+        "POST /articles: axum omits field(s) `article.id` that spring returns",
+        "GET /articles: axum omits field(s) `articles[0].id` that spring returns",
+        "GET /articles: axum omits field(s) `articles[0].id` that spring returns",
+        "GET /articles: axum omits field(s) `articles[0].id` that spring returns"
+      ]
+    },
+    {
+      "id": "bad-body-422",
+      "defect": "a body Jackson cannot read answers 422 instead of a 400 with no body",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles returns 422 on axum; spring returns 400",
+      "findings": 30,
+      "top": [
+        "GET /articles returns 422 on axum; spring returns 400",
+        "POST /users/login returns 422 on axum; spring returns 400",
+        "POST /users (body is not valid JSON) returns 422 on axum; spring returns 400",
+        "POST /users (body is {}) returns 422 on axum; spring returns 400"
+      ]
+    },
+    {
+      "id": "415-without-accept",
+      "defect": "the 415 answer leaves out the Accept header",
+      "expectedCaught": false,
+      "missReason": "the comparison reads status, content type, www-authenticate, allow and location only; Accept is not compared",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "password-hashed-on-update",
+      "defect": "PUT /user hashes the new password (the original stores it as sent)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users/login returns 200 on axum; spring returns 422",
+      "findings": 2,
+      "top": [
+        "POST /users/login returns 200 on axum; spring returns 422",
+        "users.password: stored value differs for 2 row(s), e.g. {username=ea_dup_r1}: \"other(64)\" vs \"bcrypt10\""
+      ]
+    },
+    {
+      "id": "anonymous-favorites-count",
+      "defect": "an anonymous reader gets the real favoritesCount of a single article (the original answers 0)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/{{slug}}: value of `article.favoritesCount` differs",
+      "findings": 1,
+      "top": [
+        "GET /articles/{{slug}}: value of `article.favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "empty-page-guarded",
+      "defect": "the feed skips fillExtraInfo on an empty page (the original fails with 500 on the empty in-list)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/feed returns 200 on axum; spring returns 500",
+      "findings": 4,
+      "top": [
+        "GET /articles/feed returns 200 on axum; spring returns 500",
+        "GET /articles/feed returns 200 on axum; spring returns 500",
+        "GET /articles/feed returns 200 on axum; spring returns 500",
+        "GET /articles/feed returns 200 on axum; spring returns 500"
+      ]
+    },
+    {
+      "id": "comment-delete-any-user",
+      "defect": "any logged-in user can delete any comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /articles/{{slug}}/comments/{{cid}} returns 204 on axum; spring returns 403",
+      "findings": 4,
+      "top": [
+        "DELETE /articles/{{slug}}/comments/{{cid}} returns 204 on axum; spring returns 403",
+        "DELETE /articles/{{slug}}/comments/{{cid}} returns 404 on axum; spring returns 204",
+        "DELETE /articles/{{slug}}/comments/{{cid}}: content type is \"none\" on axum, \"application/json\" on spring",
+        "DELETE /articles/{{slug}}/comments/{{cid}}: content type is \"application/json\" on axum, \"none\" on spring"
+      ]
+    },
+    {
+      "id": "article-update-any-user",
+      "defect": "any logged-in user can update any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /articles/{{slug}} returns 200 on axum; spring returns 403",
+      "findings": 6,
+      "top": [
+        "PUT /articles/{{slug}} returns 200 on axum; spring returns 403",
+        "PUT /articles/{{slug}} (Authorization uses the scheme Bearer) returns 200 on axum; spring returns 403",
+        "articles.body: stored value differs for 1 row(s), e.g. {author=edge_r1, title=Edge article r1}: \"a < b & c\" vs \"Updated body content\"",
+        "PUT /articles/{{slug}}: value of `article.title` differs"
+      ]
+    },
+    {
+      "id": "null-bio-written",
+      "defect": "a null bio in PUT /user is written as NULL (the original ignores null and empty values)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /user: type of `user.bio` differs",
+      "findings": 2,
+      "top": [
+        "PUT /user: type of `user.bio` differs",
+        "GET /user: type of `user.bio` differs"
+      ]
+    },
+    {
+      "id": "updated-at-written",
+      "defect": "PUT /articles/{slug} also writes updated_at (the original's mapper never does)",
+      "expectedCaught": false,
+      "missReason": "the judge masks timestamp values (since #345 it keeps their shape, which this patch does not change), and updated_at is not a column of the logical tables",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "error-page-with-message",
+      "defect": "Spring Boot's error JSON gains a `message` key (server.error.include-message=always)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/{{slug}}: error body shape differs (status 404)",
+      "findings": 146,
+      "top": [
+        "GET /articles/{{slug}}: error body shape differs (status 404)",
+        "POST /articles: error body shape differs (status 500)",
+        "POST /articles/{{slug}}/comments: error body shape differs (status 404)",
+        "GET /articles/{{slug}}/comments: error body shape differs (status 404)"
+      ]
+    }
+  ]
+}

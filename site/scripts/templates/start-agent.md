@@ -16,7 +16,7 @@ In the project you are migrating, with Node.js 20 or newer:
 npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
 ```
 
-`init` writes the ten short kernel rules into a file you own (`CLAUDE.md`, `AGENTS.md`, a Cursor rule or `.github/copilot-instructions.md`), the `rwa-loop` skill and one MCP server entry. It never overwrites your own text; `--dry-run` shows what would change.
+`init` writes the ten short kernel rules into a file you own (`CLAUDE.md`, `AGENTS.md`, a Cursor rule or `.github/copilot-instructions.md`) and one MCP server entry. It never overwrites your own text; `--dry-run` shows what would change.
 
 ## 2. Open the migration
 

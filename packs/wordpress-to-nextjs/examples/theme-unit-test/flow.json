@@ -1,0 +1,148 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "name": "home",
+      "start": "/",
+      "note": "blog index, page 1: the sticky post first; Twenty Twenty-One shows each post in full on the index"
+    },
+    {
+      "name": "home-page-2",
+      "start": "/page/2/",
+      "note": "blog index, page 2 (pagination with both directions)"
+    },
+    {
+      "name": "home-last-page",
+      "start": "/page/6/",
+      "note": "last page of the index"
+    },
+    {
+      "name": "post-markup",
+      "start": "/2013/01/11/markup-html-tags-and-formatting/",
+      "note": "a post: headings, lists, tables, code, quotes"
+    },
+    {
+      "name": "post-featured-image",
+      "start": "/2012/03/15/template-featured-image-horizontal/",
+      "note": "a post with a featured image"
+    },
+    {
+      "name": "post-image-alignment",
+      "start": "/2013/01/10/markup-image-alignment/",
+      "note": "images with alignment, captions and alt text"
+    },
+    {
+      "name": "post-gallery",
+      "start": "/2010/09/10/post-format-gallery/",
+      "note": "[gallery] shortcode"
+    },
+    {
+      "name": "post-blocks-cover",
+      "start": "/2018/11/03/block-cover/",
+      "note": "block content (cover, columns), block-supports styles"
+    },
+    {
+      "name": "post-spacing-presets",
+      "start": "/2023/01/16/wp-6-1-spacing-presets/",
+      "note": "block layout containers with generated class names"
+    },
+    {
+      "name": "post-comments",
+      "start": "/2012/01/03/template-comments/#comments",
+      "note": "threaded comments, read-only (comments are closed)"
+    },
+    {
+      "name": "post-meta-footer",
+      "start": "/2009/07/02/edge-case-many-categories/#colophon",
+      "note": "post footer: date, author, many categories, tags; site footer"
+    },
+    {
+      "name": "post-paginated-2",
+      "start": "/2012/01/08/template-paginated/2/",
+      "note": "second page of a post split with <!--nextpage-->"
+    },
+    {
+      "name": "post-password",
+      "start": "/2012/01/04/template-password-protected/",
+      "note": "password form instead of the content"
+    },
+    {
+      "name": "post-no-title",
+      "start": "/2009/09/05/edge-case-no-title/",
+      "note": "a post without a title"
+    },
+    {
+      "name": "page-about",
+      "start": "/about/",
+      "note": "a page"
+    },
+    {
+      "name": "page-child",
+      "start": "/level-1/level-2/level-3/",
+      "note": "a child page three levels down"
+    },
+    {
+      "name": "category",
+      "start": "/category/markup/",
+      "note": "category archive"
+    },
+    {
+      "name": "category-page-2",
+      "start": "/category/classic/page/2/",
+      "note": "category archive, page 2"
+    },
+    {
+      "name": "category-child",
+      "start": "/category/parent-category/child-category-03/",
+      "note": "child category archive"
+    },
+    {
+      "name": "tag",
+      "start": "/tag/content-2/",
+      "note": "tag archive"
+    },
+    {
+      "name": "date-month",
+      "start": "/2012/01/",
+      "note": "month archive"
+    },
+    {
+      "name": "author",
+      "start": "/author/themedemos/",
+      "note": "author archive"
+    },
+    {
+      "name": "post-format",
+      "start": "/type/aside/",
+      "note": "post format archive"
+    },
+    {
+      "name": "search",
+      "start": "/?s=lorem",
+      "note": "search results"
+    },
+    {
+      "name": "search-none",
+      "start": "/?s=zzzzzz",
+      "note": "search without results"
+    },
+    {
+      "name": "not-found",
+      "start": "/no-such-page/",
+      "note": "the 404 page"
+    },
+    {
+      "name": "menu-open",
+      "start": "/",
+      "actions": [
+        {
+          "click": "#primary-mobile-menu, .primary-menu-container .menu-item-has-children > .sub-menu-toggle"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "one click on the first visible of: the menu button (phone, opens the primary menu) or the first submenu toggle (desktop, the menu button is hidden there)"
+    }
+  ]
+}

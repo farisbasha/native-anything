@@ -11,7 +11,7 @@
 deterministic judge that decides when a step is done.</p>
 
 <p align="center">
-  <img src="brand/posters/overview.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, mobile, and full-stack and CMS packs in progress" width="100%">
+  <a href="packs/react-vite-to-nextjs/examples/tennis-shop"><img src="brand/posters/hero/web.png" alt="An online tennis shop rewritten from React (Vite) to Next.js: the product page, left half from the original and right half from the port, with no visible seam. 34 of 34 page states match, 0 px different on every one." width="100%"></a>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
@@ -41,8 +41,9 @@ rwa signoff        # every unit passed and fresh, a full re-run, then the hand-o
 ```
 
 **Rules.** Ten short kernel rules ([harness/kernel.md](harness/kernel.md)) are always loaded: run `rwa next`, never
-edit the original, never loosen the judge, one unit at a time. Everything else (the phase card, the mode card, the
-stack playbooks and the pack for your pair) arrives with `rwa next`, only for the step at hand.
+edit the original, never loosen the judge, one unit at a time. A difference the port cannot remove goes to a person
+with `rwa waiver propose`, never into the judge config. Everything else (one page per mode, the stack playbooks and
+the pack for your pair) is reached from `rwa next`, only for the step at hand.
 
 **State.** `.rewrite-anything/` holds a hash-chained journal, the plan and the run records. The state is derived from
 them, never typed in: a unit is passed because a run record says so. A new session, or another agent, runs `rwa next`
@@ -76,14 +77,15 @@ DO NOW
 
 READ
   .rewrite-anything/proofs/0003.json
+  rwa rules show api   (api mode: every phase on one page)
   No pack for this pair: the stack playbooks are your rules.
 
 RULES FOR THIS STEP (kernel K1-K10 always apply)
-  fix.01  Fix one cause per run. Several findings with one cause count as one.
-      Do: fix the body-parser difference, run `rwa prove <unit>`, read the new list.
-      Don't: change five files for five findings and prove once.
-      Why: when the next run fails you know which change did it.
-  ... 14 more: fix.03, fix.05, fix.06, fix.02, api.fix.01 to .05, express/keep.01 to .05 ...
+  express/keep.01  Express leaves `req.body` undefined when the content type is not JSON. Reproduce what the handler then does.
+      Do: register only the parsers the original registers (`express.json()` and nothing for `text/plain`).
+      Don't: let the target parse `text/plain` into a string the handler never saw.
+      Why: the first express-to-fastify run had 6 findings from this alone.
+  ... 4 more: express/keep.02 to .05 ...
 
 PRODUCE
   port change  new/src/profiles.ts or the shared paths
@@ -105,7 +107,7 @@ tool. Walk-through of every command: [docs/loop.md](docs/loop.md).
 
 | Tier | What it means |
 |---|---|
-| Instructed | A rule in the kernel or a phase card. The agent can ignore it. |
+| Instructed | A rule in the kernel or a mode page. The agent can ignore it. |
 | Tamper-evident | `rwa` on your machine refuses, or records the event in the journal and the hand-over: an edited threshold, a skipped proof, a changed original. |
 | Attested | The proof runs in CI with the judge and its config from the base commit; the result goes to the proof ledger with an attestation. |
 
@@ -123,7 +125,7 @@ without it 96.8, but the two were equal in three of five rounds ([result](docs/t
 ```sh
 npx rewrite-anything assess ../my-app      # no build: framework, screens or routes, risky modules, packs
 rwa detect                                 # every app and service in a repo, with the file behind each guess
-rwa init --agent claude                    # or codex | cursor | copilot | all: the kernel, the rwa-loop skill, MCP config
+rwa init --agent claude                    # or codex | cursor | copilot | all: the kernel, MCP config
 rwa start                                  # then tell your agent: "port this with rewrite-anything, follow rwa next"
 ```
 
@@ -143,12 +145,14 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | Pack | Mode | Status | Proven on | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- |
 | [Angular to React](packs/angular-to-react) | app | verified | 2026-12-16 | [report](packs/angular-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49912899361) | Web ✓ |
+| [AngularJS to React](packs/angularjs-to-react) | app | verified | 2026-12-17 | [report](packs/angularjs-to-react/proof/results/first-local-run.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50004294299) | Web ✓ |
 | [Django to Express](packs/django-to-express) | api | verified | 2026-12-16 | [report](packs/django-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Django to FastAPI](packs/django-to-fastapi) | api | verified | 2026-12-16 | [report](examples/api-django-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49886609476) | none |
 | [React Native / Expo to Jetpack Compose](packs/expo-to-compose) | app | verified | 2026-12-16 | [report](packs/expo-to-compose/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49827054399) | Android ✓ |
-| [React Native / Expo to SwiftUI](packs/expo-to-swiftui) | app | verified | 2026-12-16 | [report](examples/streakly-swiftui/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49778233481) | hosted macOS simulator, run as the runner user; iOS ✓ |
-| [Express to Axum (Rust)](packs/express-to-axum) | api | verified | 2026-12-17 | [report](examples/api-express-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49983951559) | none |
+| [React Native / Expo to SwiftUI](packs/expo-to-swiftui) | app | verified | 2026-12-17 | [report](examples/streakly-swiftui/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50005872605) | hosted macOS simulator, run as the runner user; iOS ✓ |
+| [Express to Axum (Rust)](packs/express-to-axum) | api | verified | 2026-12-17 | [report](examples/api-express-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50006976201) | none |
 | [Express to Fastify](packs/express-to-fastify) | api | verified | 2026-12-16 | [report](examples/api-express-to-fastify/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Express to Go](packs/express-to-go) | api | verified | 2026-12-17 | [report](examples/api-express-to-go/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50005395884) | none |
 | [Express to Hono](packs/express-to-hono) | api | verified | 2026-12-16 | [report](examples/api-express-to-hono/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Express to NestJS](packs/express-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-express-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Flask to FastAPI](packs/flask-to-fastapi) | api | verified | 2026-12-16 | [report](examples/api-flask-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
@@ -177,6 +181,14 @@ or with `rwa wanted`; `rwa new pack <id>` starts a pack from its entry. None of 
 ## Proof, by kind of migration
 
 Every number is read from the proof ledger (`brand/posters/facts.json`, checked against the ledger in CI), not typed.
+
+<p align="center">
+  <a href="examples/driftnote-swiftui"><img src="brand/posters/hero/mobile.png" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen. 7 of 7 screens match." width="100%"></a>
+</p>
+
+<p align="center">
+  <img src="brand/posters/overview.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS packs in progress" width="100%">
+</p>
 
 <table>
 <tr>

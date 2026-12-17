@@ -279,6 +279,7 @@ const bp = path.join(root, 'brand/posters');
 // posters: one per verified pack, one per kind of migration, the overview (brand/, generated from the proof ledger)
 for (const d of ['packs', 'kinds']) if (fs.existsSync(path.join(bp, d))) for (const f of fs.readdirSync(path.join(bp, d))) cp(path.join(bp, d, f), path.join(pub, 'posters', f));
 cp(path.join(bp, 'overview.png'), path.join(pub, 'posters', 'overview.png'));
+for (const f of ['mobile.png', 'web.png']) cp(path.join(bp, 'hero', f), path.join(pub, 'posters', `hero-${f}`));
 // social cards: brand/posters/og (brand lane); sections without one fall back to the default card; one card per pack
 const ogMap = { default: 'home', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing', migrations: 'packs', evidence: 'trust' };
 for (const [section, file] of Object.entries(ogMap)) cp(path.join(root, `brand/posters/og/${file}.png`), path.join(pub, `og/${section}.png`));

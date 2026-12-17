@@ -444,3 +444,45 @@ describe('command adapters inside API mode', () => {
     await closePooledSessions();
   });
 });
+
+describe('the output limit of an adapter session is per call', () => {
+  // normalise answers one string of params.options.mb megabytes
+  const source = `
+import readline from 'node:readline';
+const P = 'rwa.adapter/0';
+readline.createInterface({ input: process.stdin }).on('line', (l) => {
+  const r = JSON.parse(l);
+  const result = r.op === 'handshake'
+    ? { protocol: P, kind: 'normaliser', name: 'x', version: '1', capabilities: ['normalise'] }
+    : { items: [{ value: 'x'.repeat(r.params.options.mb * 1024 * 1024) }] };
+  console.log(JSON.stringify({ protocol: P, id: r.id, ok: true, result }));
+});
+`;
+  const call = (s: AdapterSession, mb: number) => s.call('normalise', { items: [], options: { mb } });
+
+  it('many calls may add up to more than 32 MB', async () => {
+    const s = await AdapterSession.open({
+      command: script('out-many', source),
+      kind: 'normaliser',
+      cwd: tmp,
+    });
+    try {
+      for (let i = 0; i < 4; i++) {
+        const r = (await call(s, 12)) as { items: { value: string }[] };
+        assert.equal(r.items[0].value.length, 12 * 1024 * 1024);
+      }
+    } finally {
+      await s.close();
+    }
+  });
+
+  it('one call over 32 MB still ends the adapter, also after earlier calls', async () => {
+    const s = await AdapterSession.open({ command: script('out-one', source), kind: 'normaliser', cwd: tmp });
+    try {
+      await call(s, 1);
+      await assert.rejects(call(s, 33), /more than 32 MB to stdout for one call/);
+    } finally {
+      await s.close();
+    }
+  });
+});

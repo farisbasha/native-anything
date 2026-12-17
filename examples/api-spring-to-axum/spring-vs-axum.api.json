@@ -1,0 +1,190 @@
+{
+  "title": "RealWorld (Conduit): Spring Boot to Axum",
+  "outDir": "results",
+  "old": {
+    "name": "spring",
+    "baseUrl": "http://127.0.0.1:18251",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/tags",
+      "timeoutMs": 120000
+    }
+  },
+  "new": {
+    "name": "axum",
+    "baseUrl": "http://127.0.0.1:18252",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/tags",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${RIG_DIR}/bruno"
+    },
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../api-spring-to-nestjs/spring-vs-nestjs.api.json"
+    },
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../api-spring-to-go/spring-vs-go.api.json"
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py ${RIG_DIR}/data/old/dev.db"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select group_concat(tg.name,',') from (select t.name as name from article_tags atg join tags t on t.id=atg.tag_id where atg.article_id=a.id order by t.name) tg) as tags, 0 as deleted from articles a join users u on u.id=a.user_id",
+        "comments": "select a.title as article,u.username as author,c.body,0 as deleted from comments c join articles a on a.id=c.article_id join users u on u.id=c.user_id",
+        "follows": "select u1.username as follower,u2.username as followed,0 as deleted from follows f join users u1 on u1.id=f.user_id join users u2 on u2.id=f.follow_id",
+        "favorites": "select u.username,a.title as article,0 as deleted from article_favorites f join users u on u.id=f.user_id join articles a on a.id=f.article_id",
+        "tags": "select name as tag from tags"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py ${RIG_DIR}/data/new/dev.db"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select group_concat(tg.name,',') from (select t.name as name from article_tags atg join tags t on t.id=atg.tag_id where atg.article_id=a.id order by t.name) tg) as tags, 0 as deleted from articles a join users u on u.id=a.user_id",
+        "comments": "select a.title as article,u.username as author,c.body,0 as deleted from comments c join articles a on a.id=c.article_id join users u on u.id=c.user_id",
+        "follows": "select u1.username as follower,u2.username as followed,0 as deleted from follows f join users u1 on u1.id=f.user_id join users u2 on u2.id=f.follow_id",
+        "favorites": "select u.username,a.title as article,0 as deleted from article_favorites f join users u on u.id=f.user_id join articles a on a.id=f.article_id",
+        "tags": "select name as tag from tags"
+      }
+    }
+  },
+  "matrix": {
+    "methods": [
+      "GET"
+    ]
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@test.com",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ],
+  "waivers": [
+    {
+      "id": "corpus-cascade-both-sides",
+      "area": "response",
+      "category": "cascade",
+      "match": "never captured on either side",
+      "reason": "The original answers 500 (NullPointerException in new HashSet<>(tagList)) for article creation without tagList, which many RealWorld collection requests send, so the slugs and comment ids those requests capture never exist on either side. The same request goes to both sides with the placeholder and both answer alike; the flow/ requests exercise the same endpoints with a body the original accepts."
+    }
+  ],
+  "normalise": {
+    "body": {
+      "sortArrays": [
+        {
+          "path": "articles[].tagList",
+          "by": []
+        }
+      ]
+    },
+    "headers": [
+      "content-type",
+      "www-authenticate",
+      "allow",
+      "location",
+      "vary",
+      "access-control-allow-origin",
+      "access-control-allow-methods",
+      "access-control-allow-headers",
+      "access-control-max-age"
+    ]
+  }
+}

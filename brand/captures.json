@@ -1,0 +1,38 @@
+{
+  "note": "Real captures from our proofs, shown on the hero posters. Every file is committed; the licence column is the application's.",
+  "mobile": {
+    "pack": "expo-to-swiftui",
+    "application": "driftnote",
+    "kind": "Mobile",
+    "head": "The same application, rewritten in native code.",
+    "sub": "Driftnote, an Expo application, rewritten in SwiftUI. Every screen compared with the original on an iPhone 16 simulator.",
+    "screen": "notes",
+    "original": "examples/driftnote-swiftui/trust/recorded/notes/original.png",
+    "port": "examples/driftnote-swiftui/trust/recorded/notes/native.png",
+    "report": "examples/driftnote-swiftui/proof-hosted/light/proof-report.v0.json",
+    "width": 1179,
+    "height": 2556,
+    "originalName": "Expo",
+    "portName": "SwiftUI",
+    "credit": "Driftnote by Kelvin Agyare Yeboah, MIT",
+    "licence": "MIT, examples/driftnote-swiftui/LICENSE-driftnote",
+    "source": "Committed captures of the hosted iOS proof (iPhone 16 simulator, macos-26 runner, light mode, 16 Dec 2026); the same frames as examples/driftnote-swiftui/proof-hosted/light/img. Ledger: expo-to-swiftui, application driftnote."
+  },
+  "web": {
+    "pack": "react-vite-to-nextjs",
+    "application": "tennis-shop",
+    "kind": "Web frontend",
+    "head": "The same pages, on a new framework.",
+    "sub": "An online tennis shop rewritten from React (Vite) to Next.js. Left half: the original. Right half: the port. Every page state compared in the same browser.",
+    "original": "brand/captures/tennis-shop/product-original.png",
+    "port": "brand/captures/tennis-shop/product-port.png",
+    "report": "packs/react-vite-to-nextjs/examples/tennis-shop/results/main-49970122300.proof-report.v0.json",
+    "width": 1080,
+    "height": 640,
+    "originalName": "React (Vite)",
+    "portName": "Next.js",
+    "credit": "online-tennis-shop by Damian Bartosiak, MIT; product pictures drawn by our mock API",
+    "licence": "MIT, github.com/bartosiak/online-tennis-shop (pinned in packs/react-vite-to-nextjs/examples/tennis-shop/web-proof.json)",
+    "source": "Ledger run 49970122300 (attested), artifact web-proof-react-vite-to-nextjs-tennis-shop, state product at desktop-1280, side a of each; cropped to x 60-1140, y 0-640 (the header and the product, without the empty margins and the page footer). The two files are pixel-identical, as the run reported (0 px different)."
+  }
+}

@@ -1,0 +1,41 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: wordpress-to-nextjs
+title: WordPress to Next.js
+mode: app
+from:
+  framework: wordpress
+  tested_versions: ["WordPress 7.2.0 (PHP 8.3, Apache, MariaDB 11.8)", "Twenty Twenty-One 2.9 (classic theme)", "Theme Unit Test data at b47acf9"]
+to:
+  framework: nextjs
+  platform: web
+  tested_versions: ["Next.js 16 (App Router, pages generated at build time, next start): planned, the port is not written yet"]
+profiles: []
+driver: web
+surfaces: [web, api]   # pages by the web proof, every old address by the API proof; verified needs both
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: this repository (examples/theme-unit-test); WordPress, the theme and the content are fetched at their pins, never copied
+commands:
+  - run: examples/theme-unit-test/site.sh build <out>
+    purpose: Build the pinned WordPress original (Docker), import the Theme Unit Test content and freeze its clock-stamped dates.
+  - run: examples/theme-unit-test/site.sh serve <out> 18110
+    purpose: Start the built original at its own address in the foreground; SIGTERM removes its containers.
+  - run: node examples/theme-unit-test/crawl.mjs http://127.0.0.1:18110 urls.json --variants variants.json
+    purpose: List every address the original answers (links, sitemaps, redirect targets, old-address variants) with status, Location and Content-Type.
+  - run: npx rewrite-anything web capture <url> --flow flow.json --device desktop-1280 --out out/desktop/original
+    purpose: Capture one side in headless Chrome, one screenshot and one element tree per state.
+  - run: npx rewrite-anything web compare out/desktop/original out/desktop/port --pixel --device desktop-1280 --noise out/desktop/original,out/desktop/original-b
+    purpose: Pixel check of the port against the original, budget measured from the original against itself.
+  - run: npx rewrite-anything prove api --config <config>.api.json
+    purpose: Ask both sides every address of the list and compare status, Location, Content-Type and the facts of each body.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}

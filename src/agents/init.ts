@@ -42,14 +42,6 @@ export interface InitResult {
 
 const marker = (kind: 'md' | 'json') => (kind === 'md' ? `<!-- ${MANAGED} -->` : '');
 
-/** `description` front matter of a SKILL.md or .mdc body, used to build Cursor rules. */
-function skillBody(text: string): { name: string; description: string; body: string } {
-  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
-  if (!m) throw new Error('template without front matter');
-  const get = (k: string) => new RegExp(`^${k}:\\s*(.+)$`, 'm').exec(m[1])?.[1].trim() ?? '';
-  return { name: get('name'), description: get('description'), body: m[2].trim() };
-}
-
 function mcpEntry(o: InitOptions, vscode: boolean): Record<string, unknown> {
   const base = o.cli
     ? { command: 'node', args: [path.resolve(o.cli), 'mcp'] }
@@ -94,20 +86,14 @@ export function initAgents(o: InitOptions): InitResult {
   const hints: string[] = [];
   const packs = o.packs ?? [];
   // one source: harness/kernel.md (templates/agents/ is generated from it by `rwa agents sync`); packs reach the
-  // agent as rules through `rwa next`
+  // agent as rules through `rwa next`. No rwa-loop skill in a project: the kernel in the instruction file is the same
+  // text, always loaded (the harness evals found the skill loaded in 4 of 15 runs); the plugin keeps the skill.
   const block = readTemplate('core.md').trim();
-  const loop = readTemplate('skills/rwa-loop/SKILL.md');
-  const loopParts = skillBody(loop);
 
   for (const a of o.agents) {
     if (a === 'claude') {
       upsertBlock(w, path.join(dir, 'CLAUDE.md'), block);
       mergeMcp(w, path.join(dir, '.mcp.json'), 'mcpServers', mcpEntry(o, false));
-      writeManaged(
-        w,
-        path.join(dir, '.claude/skills/rwa-loop/SKILL.md'),
-        loop.replace(/^(---\n[\s\S]*?\n---\n)/, `$1${marker('md')}\n`),
-      );
       for (const id of packs) {
         const src = packDir(id);
         if (!src) throw new Error(`pack "${id}" is not available in this install`);
@@ -132,11 +118,6 @@ export function initAgents(o: InitOptions): InitResult {
         w,
         path.join(dir, '.cursor/rules/rewrite-anything.mdc'),
         `${fm('Rules for rewriting, porting or migrating an app or backend and proving the port matches the original with rewrite-anything (rwa).')}${block}\n`,
-      );
-      writeManaged(
-        w,
-        path.join(dir, '.cursor/rules/rwa-loop.mdc'),
-        `${fm(loopParts.description)}${loopParts.body}\n`,
       );
       mergeMcp(w, path.join(dir, '.cursor/mcp.json'), 'mcpServers', mcpEntry(o, false));
     }

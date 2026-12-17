@@ -18,6 +18,7 @@ import { gin } from './detectors/gin.js';
 import { go } from './detectors/go.js';
 import { hono } from './detectors/hono.js';
 import { jetpackCompose } from './detectors/jetpack-compose.js';
+import { jquery } from './detectors/jquery.js';
 import { koa } from './detectors/koa.js';
 import { laravel } from './detectors/laravel.js';
 import { nestjs } from './detectors/nestjs.js';
@@ -38,6 +39,7 @@ import { swiftui } from './detectors/swiftui.js';
 import { symfony } from './detectors/symfony.js';
 import { uikit } from './detectors/uikit.js';
 import { vue } from './detectors/vue.js';
+import { wordpress } from './detectors/wordpress.js';
 import type { Detector } from './types.js';
 
 /**
@@ -74,6 +76,7 @@ for (const d of [
   fastapi,
   flask,
   laravel,
+  wordpress,
   symfony,
   rails,
   springBoot,
@@ -84,6 +87,7 @@ for (const d of [
   axum,
   actixWeb,
   // generic fallbacks
+  jquery,
   node,
   python,
   php,

@@ -1,0 +1,47 @@
+# Port log: jquery-to-react
+
+Written while preparing the pre-registration and, later, during the port. The first entries came before any port file.
+
+## What I read
+
+- This repository: LANE-RULES, docs/web-proofs.md, docs/packs/WRITING-A-PACK.md, the pack cards in harness/contrib/pack/, the
+  angularjs-to-react and vue-to-react packs and their proof folders, packs/wanted.yaml (jquery-to-react), the web capture driver
+  (src/modes/app/drivers/web/capture.ts and flow.ts) and #328.
+- The original at fc2b91ef: every file of public/ (5 pages, app.js, index.js, single.js, dashboard.js, the CSS), db.json, the
+  README; then its DOM and screenshots in all 18 states of the flow, twice, at both viewports.
+- Upstream: the jQuery API pages for `.on`, `.val`, `.fadeIn` and `jQuery.ajax`; json-server's REST routes; Bootstrap 4 carousel.
+
+## Log
+
+1. First choice was a one-page inventory application with DataTables and Bootstrap modals. It was dropped because it is themed as a
+   real clothing brand's system, and proofs store and publish captures. This job board was chosen instead: `$.ajax` against a REST
+   API is the most common jQuery pattern. It has no modal, so `modal.*` stays docs only.
+2. The upstream `db.json` names real companies. The mock serves our own invented fixtures in json-server's shapes.
+3. The Signin button's handler sets `location.href` after a request; the capture failed with "Inspected target navigated or closed".
+   #328 (another lane) made clicks follow a page load; #365 adds Enter and the reseed.
+4. The dashboard sends a visitor with no stored user to signin.html while it loads; that one state stopped the capture of every state
+   at that viewport. #365 makes `goto` settle through it.
+5. Under the frozen clock, the dashboard's `fadeIn` and `fadeOut` never end: the table stays and the create form is invisible. Added
+   the opt-in `"clock": "running"` (#365); with it the original captures what a person sees, 0 px between two runs.
+6. json-server keeps what the flow writes; a second capture run would start from the first one's jobs. The mock resets on
+   `POST /__reset`, `reset.sh` calls it before every run, and the writing states come last in the flow.
+7. Sign-in and sign-up report errors with `alert()`: a flow cannot read them. The browser's required-field message is what shows.
+8. The update form "selects" the stored job type by renaming the selected option (`$('#job_type_u option:selected').text(...)`).
+9. The create and update forms send the selected option's text, not its value.
+10. The home carousel shows three photographs of a person. Proof artifacts must not hold them: both builds replace them with
+    pinned neutral pictures of the same size and format (placeholders/), so layout is still compared and the photos are not.
+
+## Turned into rules
+
+- dom.12: from entries 3 and 4
+- dom.13: from entry 5
+- ajax.06: from entry 2
+- pre-port.05: from entry 6
+- dom.11: from entry 7
+- dom.14: from entry 8
+- dom.15: from entry 9
+- pre-port.07: from entry 10
+
+## Not turned into rules
+
+- Entry 1: the choice of this application, not a rule of the pair.

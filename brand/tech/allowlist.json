@@ -482,6 +482,18 @@
       "clause": "Placing the Go Logo \"close to, within, or around another logo, badge, or stylized trademark\" needs review and approval; nominative fair use covers the word mark only."
     },
     {
+      "id": "angularjs",
+      "name": "AngularJS",
+      "category": "web",
+      "decision": "text",
+      "simpleIconsSlug": null,
+      "guidelineUrl": "https://angular.dev/press-kit",
+      "checked": "2026-12-17",
+      "reason": "The press kit advises against using the AngularJS logo, and the current Angular logo must not stand in for AngularJS. Name as text.",
+      "owner": "Google LLC",
+      "clause": "\"We advise against using this logo to prevent confusion.\" (the AngularJS logo, angular.dev/press-kit)"
+    },
+    {
       "id": "simple-icons",
       "name": "simple-icons",
       "category": "meta",

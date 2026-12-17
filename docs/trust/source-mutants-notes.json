@@ -121,16 +121,6 @@
     }
   },
   "django-to-express": {
-    "date-format-1": {
-      "file": "src/resources.ts",
-      "class": "comparator-gap",
-      "text": "The mutant prints the comment time as 2026-01-01T00:00:00 instead of 2026-01-01T00:00:00.123456Z. The timestamps normaliser masks every ISO date-time to <ts> whatever its precision or zone designator (timestamps in src/modes/api/normalisers/builtin.ts), so a client that parses the old precision would break while the proof stays green. Probe: mask the value but keep a shape class (fraction digits, zone designator) in the masked form."
-    },
-    "date-format-2": {
-      "file": "src/resources.ts",
-      "class": "comparator-gap",
-      "text": "Same blind spot as date-format-1, on the article time: precision and zone designator of an ISO date-time disappear in the <ts> mask."
-    },
     "sort-order-1": {
       "file": "src/routes/comments.ts",
       "class": "corpus-gap",
@@ -145,6 +135,11 @@
       "file": "src/app.ts",
       "class": "equivalent",
       "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so dropping the explicit .type() call gives the same header."
+    },
+    "sort-order-3": {
+      "file": "src/routes/articles.ts",
+      "class": "corpus-gap",
+      "text": "The article list holds at most one article in the corpus, so descending and ascending id order return the same rows. Probe: seed two or more articles before every list request."
     }
   }
 }

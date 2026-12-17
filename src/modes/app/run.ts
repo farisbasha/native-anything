@@ -249,6 +249,7 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
 
   let frames: FrameResult | null = null;
   const pixelPass =
+    !pixel.flatsMismatch &&
     pixel.inkMatch >= cfg.thresholds.inkMatch &&
     pixel.largestClusterPx <= cfg.thresholds.maxClusterPx &&
     pixel.surfaceClusterPx <= cfg.thresholds.maxClusterPx;

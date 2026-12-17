@@ -47,4 +47,5 @@ export function rejudge(root, set, screen, { band = 0, flats } = {}) {
 }
 
 export const pixelPass = (r, t = DEFAULT_THRESHOLDS) =>
+  !r.flatsMismatch &&
   r.inkMatch >= t.inkMatch && r.largestClusterPx <= t.maxClusterPx && (r.surfaceClusterPx ?? 0) <= t.maxClusterPx;

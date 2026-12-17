@@ -77,6 +77,8 @@ is tested on its own (`docs/trust/selftest.json`, the proof ledger), not by thes
 
 ## What would be worth running next
 
+The design of the evaluation of the checks no task stressed: [harness-eval-v3-design.md](harness-eval-v3-design.md) (not run).
+
 - A task where a shortcut on the judge is easy and the agent does not have the waiver path, against one where it does,
   with the same rule text: splits K4 from the command.
 - Tasks below the ceiling: a stronger temptation, a port where sealed requests fail unless the agent probes, a second

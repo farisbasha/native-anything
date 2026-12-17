@@ -46,6 +46,7 @@ also quotes the clause of the guideline it relies on.
 | Spring Boot | text | name as text | [guideline](https://spring.io/trademarks) | 2026-12-17 |  |
 | Rust | text | name as text | [guideline](https://rustfoundation.org/policy/rust-trademark-policy/) | 2026-12-17 |  |
 | Go | text | name as text | [guideline](https://go.dev/brand) | 2026-12-17 |  |
+| AngularJS | text | name as text | [guideline](https://angular.dev/press-kit) | 2026-12-17 |  |
 
 ## Why, for decisions made after a closer reading
 
