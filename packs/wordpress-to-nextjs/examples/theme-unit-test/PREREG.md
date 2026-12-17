@@ -265,3 +265,6 @@ the order WordPress shows.
   three phone states, the submenu of `menu-open` did not open, `page-about` lacked `aria-current`). After the fixes in PORT-LOG entries
   17 and 18, 54 of 54 (branch run 50065988011). API, the first hosted run of the port (branch run 50065994264, after the feed fixes of
   entries 13 to 16 found on the local mirror): 1,272 of 1,272. The proofs that count are the runs on `main`.
+- 17 December 2026. **A planted defect was missed by a check named for it; the judge, not the criterion, changed.** lost-alt-text
+  passed the web proof (run 50080034951): the structure check did not compare image names (#306). The structure check was made
+  stricter for every web pack in #459 (no committed verdict flips) and a new run caught it (50096916182). Both runs are in DEFECTS.md.

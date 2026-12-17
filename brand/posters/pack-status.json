@@ -26,6 +26,7 @@
     "spring-to-axum",
     "spring-to-go",
     "spring-to-nestjs",
+    "symfony-to-laravel",
     "vue-to-react"
   ]
 }

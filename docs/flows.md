@@ -47,6 +47,24 @@ changes data. Captures land in `<outDir>/flows/<flow>/{original,native}/` (`run.
   compared, so a broken flow can never look like a passing port.
 - Exit codes: 0 all flows pass, 2 a difference, 1 an invalid flow or an error.
 
+### When the original varies (A/A)
+
+A checkpoint can be left out of a result only when **the original disagrees with itself**. The rule is the same for every pack:
+
+1. **Measure.** Run the original alone through the same flow, on the same device, settings and settle conditions, at least
+   **5 times in each appearance**. The A/A runs must not land in the same state every time: different pixels at the checkpoint,
+   or a step that fails on some runs only.
+2. **Publish before using it.** Add a dated pre-registration amendment, merged in public, with the A/A table (run ids, the
+   state of each run, hashes of the captures) and the data committed next to it. The checkpoint is marked "not judgeable: the
+   original varies (A/A x of n)".
+3. **Report it.** Results read "N of N judgeable checkpoints, K excluded because the original varies", in the proof README and
+   the pull request, next to the A/A table.
+
+An original that is **consistent**, even in a way that looks like a bug, is the behaviour to match: a faithful port reproduces
+it, and a difference stays a failure. A checkpoint is never left out because of the port's result, and never per pack without
+the A/A data. Settle first: a transient state that a wait in the flow can outlast is
+not variation. When later A/A runs agree, the checkpoint is judged again.
+
 ## What it does not cover
 
 Only what the listed flows do, on one device and appearance per run. Animations between checkpoints, gestures Maestro

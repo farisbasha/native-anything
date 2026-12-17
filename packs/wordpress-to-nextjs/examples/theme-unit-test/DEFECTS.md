@@ -29,10 +29,14 @@ has two rows.
 | wrong-date-format | the same | web | pixels, structure | [50079291997](https://github.com/farisbasha/rewrite-anything/actions/runs/50079291997) | caught | 41 of 54 pass | |
 | lost-alt-text | `alt` emptied on images in a single view's content | API | facts: image alt | 50069500510 | caught | 15 findings | |
 | lost-alt-text | the same | web | structure (an image's name is its alt) | [50080034951](https://github.com/farisbasha/rewrite-anything/actions/runs/50080034951) | missed | 54 of 54 pass | An empty `alt` draws nothing, so the pixels are the same; the structure check of this proof compares text frames by lines and reported no difference for the images in the captured first screens. The pre-registration expected the structure to name images by their alt; it did not here. The API proof catches it. |
+| lost-alt-text | the same, a new run after the judge change [#459](https://github.com/farisbasha/rewrite-anything/pull/459) (image names compared, #306) | web | structure (an image's name is its alt) | [50096916182](https://github.com/farisbasha/rewrite-anything/actions/runs/50096916182) | caught | 52 of 54 pass; post-gallery fails at both viewports: image "canola" (and others) without a name in the port | |
 | canonical-without-slash | canonical link without the slash | API | facts: head link | 50069500510 | caught | 84 findings | |
 | feed-content-type | a feed served as `text/xml` | API | content type | 50069500510 | caught | 202 findings | |
 
-14 of 15 rows caught; all ten defects are caught by at least one proof. Against the pass criterion of PREREG.md ("each caught by the
-check named"): nine defects are caught by every check named for them; lost-alt-text is not caught by the web proof. missing-category
-was caught by the web proof on another state than the one named (post-comments, the post itself, not post-meta-footer, which shows
-another post).
+The first run of lost-alt-text on the web proof (50080034951) is kept as it was: missed, because the structure check did not compare
+image names then (#306). The judge was fixed for every web pack in #459 (stricter only, no committed verdict flips), and a new run with
+it (50096916182) caught the defect; the unchanged port passes 54 of 54 with that judge (50096947871).
+
+15 of 16 rows caught. Against the pass criterion of PREREG.md ("each caught by the check named"): with the judge of #459 all ten
+defects are caught by every check named for them. missing-category was caught by the web proof on another state than the one named
+(post-comments, the post itself, not post-meta-footer, which shows another post).

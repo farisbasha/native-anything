@@ -13,6 +13,13 @@
   (https://github.com/bartosiak/online-tennis-shop/blob/f27acb010f5ef6ad77ef9b26c65420231fb87bd3/LICENSE). Its pictures stay there.
 - `tennis-shop/mock-api/server.mjs`: written for this pack; product names and pictures are made up.
 
+- The third original (fetched at build time, not copied): https://github.com/actualbudget/actual, MIT, (c) James Long, pinned at commit
+  e36b31a8112dd71a4a4f184c46db2e0331ca1220
+  (https://github.com/actualbudget/actual/blob/e36b31a8112dd71a4a4f184c46db2e0331ca1220/LICENSE.txt). "Actual" and its logo are the
+  project's; they appear in the captures only as the application being converted.
+- `examples/api-react-vite-to-nextjs/actual-budget/seed/` and `.../serve.mjs` (repository root): written for this pack; the budget, its accounts and payees are made up.
+  `seed/server-data.tgz` is a data folder of Actual's sync-server holding that budget, made by `seed/make-seed.sh`.
+
 MIT License. Copyright (c) 2021 RealWorld. Copyright (c) 2026 rewrite-anything contributors.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
 files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,

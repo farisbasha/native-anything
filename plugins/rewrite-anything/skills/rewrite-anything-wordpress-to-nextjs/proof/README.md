@@ -17,7 +17,16 @@ Status: the ledger decides (`rwa ledger show wordpress-to-nextjs`). Verified nee
 
 ## Result
 
-Branch runs before the proofs on `main` (not ledger entries):
+The proofs on `main` (ledger entries, judge `8b2698e`, port `b8a9185`):
+
+| Proof | Run | Result |
+|---|---|---|
+| Web | [50104815537](https://github.com/farisbasha/rewrite-anything/actions/runs/50104815537) | 54 of 54, both comparators, noise floor measured (Chrome 158.0.8127.88) |
+| API | [50104822674](https://github.com/farisbasha/rewrite-anything/actions/runs/50104822674) | 1,272 of 1,272, no finding, noise floor 0 |
+
+The committed report in [results](results/proof-report.v0.json) is the web run's report.
+
+Branch runs before them (not ledger entries):
 
 | Proof | Run | Result |
 |---|---|---|

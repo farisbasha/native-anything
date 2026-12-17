@@ -172,6 +172,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Spring Boot to Rust (Axum)](packs/spring-to-axum) | api | verified | 2026-12-17 | [report](examples/api-spring-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50020054667) | none |
 | [Spring Boot to Go](packs/spring-to-go) | api | verified | 2026-12-17 | [report](examples/api-spring-to-go/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49985222161) | none |
 | [Spring Boot to NestJS](packs/spring-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-spring-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Symfony to Laravel](packs/symfony-to-laravel) | api | verified | 2026-12-17 | [report](examples/api-symfony-to-laravel/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50090683833) | Web ✓, API ✓ |
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49912878709) | Web ✓ |
 <!-- readme:packs:end -->
 

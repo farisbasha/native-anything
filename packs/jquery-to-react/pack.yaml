@@ -31,4 +31,4 @@ commands:
     purpose: Check the machine before the first port.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
 proof:
-  report: proof/results/ledger-50076864470.proof-report.v0.json   # the newest first-application ledger run (fail, 35 of 36)
+  report: proof/results/ledger-50101104715.proof-report.v0.json   # the newest first-application ledger run (pass, 36 of 36)

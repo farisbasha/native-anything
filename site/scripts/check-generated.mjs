@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadModel } from './lib/model.mjs';
-import { evidencePage, matrixRows, packPage, wantedPageRows } from './lib/render.mjs';
+import { evidencePage, matrixRows, packPage, verifiedPage, wantedPageRows } from './lib/render.mjs';
 import { startPages } from './lib/start.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -33,6 +33,7 @@ if (rows.length !== folders.length) fail(`the matrix has ${rows.length} rows for
 
 const pages = new Map(model.packs.map((p) => [`migrations/${p.id}.md`, packPage(p, model)]));
 pages.set('evidence.md', evidencePage(model));
+pages.set('verified.md', verifiedPage(model));
 for (const [k, v] of Object.entries(startPages(root, (t) => t, BASE))) pages.set(k, v);
 
 for (const p of model.packs) {
@@ -53,6 +54,31 @@ for (const p of model.packs) {
 }
 if (JSON.stringify(rows) !== JSON.stringify(matrixRows(again))) fail('the matrix is not a function of its inputs');
 for (const p of again.packs) if (pages.get(`migrations/${p.id}.md`) !== packPage(p, again)) fail(`${p.id}: the page differs between two renders`);
+
+// What's verified: with a ledger, exactly the verified packs are in its table, each with every declared surface and the run of each.
+if (verifiedPage(model) !== verifiedPage(again)) fail('the verified page differs between two renders');
+{
+  const text = pages.get('verified.md');
+  const table = text.split('## Verified today')[1]?.split('\n## ')[0] ?? '';
+  for (const p of model.packs) {
+    const row = table.split('\n').find((l) => l.startsWith(`| [${p.title.replace(/\|/g, '\\|')}](`)) ?? '';
+    if (p.status === 'experimental') {
+      if (row) fail(`verified page: the experimental pack ${p.id} is in the verified table`);
+      continue;
+    }
+    if (!model.ledgerRead) continue;
+    if (!row) {
+      fail(`verified page: ${p.id} is ${p.status} but has no row`);
+      continue;
+    }
+    for (const s of p.declaredSurfaces) {
+      const x = p.surfaces[s];
+      if (!x) fail(`verified page: ${p.id} is ${p.status} but surface ${s} has no deciding run`);
+      else if (!row.includes(`run [${x.run}](`)) fail(`verified page: ${p.id} does not link the run of surface ${s} (${x.run})`);
+    }
+    if (p.planted && !row.includes(`${p.planted.caught} of ${p.planted.total}`)) fail(`verified page: ${p.id} does not show its planted defects`);
+  }
+}
 
 // Wanted migrations: one row per entry, statuses joined from the packs (a pack folder never shows as wanted or claimed).
 const wanted = wantedPageRows(model);
