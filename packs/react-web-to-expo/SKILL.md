@@ -72,7 +72,7 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 | [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
 | [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (12) |
 | [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
-| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (12) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (13) |
 | [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (9) |
 | [mappings/tailwind.md](mappings/tailwind.md) | plan, scaffold, port, fix | styling, theme | `tw.*` (10) |
 | [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (13) |
