@@ -1,0 +1,178 @@
+{
+  "schema": "rewrite-anything/seeded-defects-local@0",
+  "machine": "this Mac (headless Chrome), both sides on one PostgreSQL",
+  "defects": [
+    {
+      "id": "W1-heading-case",
+      "defect": "\"Team Settings\" heading written \"Team settings\"",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "fail"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "fail",
+          "structure": "fail"
+        }
+      }
+    },
+    {
+      "id": "W2-button-colour",
+      "defect": "the Invite Member button orange-500 to orange-600",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "fail"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "pass",
+          "structure": "pass"
+        }
+      }
+    },
+    {
+      "id": "W3-pricing-card-padding",
+      "defect": "pricing card top padding pt-6 to pt-8",
+      "states": [
+        "pricing"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "fail"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "fail",
+          "structure": "fail"
+        }
+      }
+    },
+    {
+      "id": "W4-deploy-button-removed",
+      "defect": "the \"Deploy your own\" button removed from the home page",
+      "states": [
+        "home"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "fail"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "fail",
+          "structure": "fail"
+        }
+      }
+    },
+    {
+      "id": "W5-relative-time-off-by-one",
+      "defect": "hours ago one too many on the activity page",
+      "states": [
+        "dashboard-activity"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "fail"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "fail",
+          "structure": "fail"
+        }
+      }
+    },
+    {
+      "id": "W6-signin-error-hidden",
+      "defect": "the sign-in error not shown",
+      "states": [
+        "sign-in-error"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "fail"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "fail",
+          "structure": "fail"
+        }
+      }
+    },
+    {
+      "id": "W7-members-reversed",
+      "defect": "team members in reverse order",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "fail"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "fail",
+          "structure": "fail"
+        }
+      }
+    },
+    {
+      "id": "W8-heading-weight",
+      "defect": "the Team Settings heading at weight 400 instead of 500",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true,
+      "caught": true,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "fail",
+          "structure": "pass"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "fail",
+          "structure": "pass"
+        }
+      }
+    },
+    {
+      "id": "W9-sidebar-breakpoint",
+      "defect": "the dashboard sidebar breakpoint lg to md (the mobile header)",
+      "states": [
+        "dashboard-team",
+        "dashboard-general"
+      ],
+      "expectedCaught": false,
+      "caught": false,
+      "viewports": {
+        "desktop-1280": {
+          "pixel": "pass",
+          "structure": "pass"
+        },
+        "galaxy-a22-5g": {
+          "pixel": "pass",
+          "structure": "pass"
+        }
+      }
+    }
+  ]
+}
