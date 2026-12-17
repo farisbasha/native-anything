@@ -1,0 +1,1 @@
+select table_name as "table", column_name as "column", data_type, character_maximum_length, numeric_precision, is_nullable, is_identity, identity_generation, column_default from information_schema.columns where table_schema = 'public' and table_name not in ('django_migrations', 'alembic_version')

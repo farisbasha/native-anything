@@ -1,0 +1,1 @@
+select 'height' as kind, sex, count(*) as n, round(sum(p50_height)::numeric, 3)::text as p50_sum, min(age_in_days)::text as first_age, max(age_in_days)::text as last_age from core_heightpercentile group by sex union all select 'weight', sex, count(*), round(sum(p50_weight)::numeric, 3)::text, min(age_in_days)::text, max(age_in_days)::text from core_weightpercentile group by sex

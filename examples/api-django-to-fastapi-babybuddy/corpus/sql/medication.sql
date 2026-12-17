@@ -1,0 +1,1 @@
+select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x."time" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as time, x."name" as "name", x."dosage" as "dosage", x."dosage_unit" as "dosage_unit", x."next_dose_interval"::text as next_dose_interval, x."notes" as "notes" from core_medication x

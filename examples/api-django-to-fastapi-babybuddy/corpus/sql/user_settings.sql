@@ -1,0 +1,1 @@
+select u.username, s.dashboard_refresh_rate::text as refresh, s.dashboard_hide_empty, s.dashboard_hide_age::text as hide_age, s.language, s.timezone, s.pagination_count, to_char(s.access_expires at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as access_expires from babybuddy_settings s join auth_user u on u.id = s.user_id

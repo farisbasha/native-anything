@@ -1,0 +1,1 @@
+select g.name as "group", ct.app_label, p.codename from auth_group_permissions gp join auth_group g on g.id = gp.group_id join auth_permission p on p.id = gp.permission_id join django_content_type ct on ct.id = p.content_type_id

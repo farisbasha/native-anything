@@ -1,0 +1,1 @@
+select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x."time" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as time, x."note" as "note", x."image" as "image" from core_note x

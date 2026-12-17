@@ -1,0 +1,1 @@
+select cl.relname as "table", c.conname as "constraint", c.contype, pg_get_constraintdef(c.oid) as definition, c.condeferrable, c.condeferred from pg_constraint c join pg_class cl on cl.oid = c.conrelid join pg_namespace n on n.oid = c.connamespace where n.nspname = 'public' and cl.relname not in ('django_migrations', 'alembic_version')

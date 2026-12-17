@@ -124,3 +124,17 @@ ORM with migrations (SQLAlchemy 2.0 and Alembic) on the port side.
 - The original on another database: only PostgreSQL.
 
 ## Amendments
+
+- 17 Dec 2026, while building the rig, before any port file: the read-only and the caregiver account cannot read
+  `GET /api/profile` (the original answers 403: neither group has `babybuddy.view_settings`), so they cannot get
+  their API key through the API. The rig writes one fixed key for each into `authtoken_token` on both sides after
+  `createuser`. The admin's key is still read from `/api/profile` after a session sign-in, and caregivers made with
+  `POST /api/caregivers` still get theirs in that answer. Both accounts still sign in with a session cookie in R1.
+- 17 Dec 2026, same: the original builds absolute URLs (the API root, a list's `next` and `previous`) from the `Host`
+  header, and the judge runs the two sides at two addresses. Each side therefore answers behind the same small proxy
+  of the proof folder (`rig/hostproxy.py`), which sends `Host: babybuddy.test`, as a deployment behind a proxy with one
+  public name does. The URLs are compared in full, not masked.
+- 17 Dec 2026, same: added to R11 and R12, nothing removed: the access log django-axes writes on every successful
+  sign-in (`axes_accesslog`), the permissions and group permissions, the nap settings (`dbsettings_setting`), the
+  percentile tables (counts and sums), the sequences of the schema, and a count of signed-in sessions. R10's unknown
+  routes and a duplicate child's name are answered by Baby Buddy's own HTML error pages; they are compared as text.
