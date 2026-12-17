@@ -206,3 +206,24 @@ Flows: **3 of 13 checkpoints, 0 of 4 flows** (settings 3/4; about 0/2; add 0/3; 
 Known causes to work on, in order: the overflow button's frame at x 0 (my FloorCenter fills the width; list, and every list checkpoint);
 the form's label line and field heights (add, edit: frames 64 dp off); the picker's date cells not taking taps (flow step 6) and its
 layout; the reminder's text block; the About icon in dark mode.
+
+### Honest iteration 1 (from runs 50024969444 / 50025002884; every cause read from the frame table and the original's sources)
+
+H1. **A View with gravity wraps its content unless its own size is fixed.** `FloorCenter` filled the parent's width, so the overflow
+    button sat at x 0 and the picker's CANCEL took the row and pushed OK off the dialog (the flow's step 6 then failed on "OK").
+H2. **The TextInputLayout is the labelled node**, full width, its 20 dp top padding inside its frame; an empty EditText inside it reports
+    nothing of its own. The port labelled the inner field (frames 64 dp off, "Title" missing on edit).
+H3. **LinearLayout margins are outside the weights.** The reminder container's 30 dp top margin and the copy button's 8 dp margins were
+    inside the weighted space in Compose (row 9.5 dp high, date block 21 dp high, switch 31.6 dp off).
+H4. **A horizontal LinearLayout is baseline-aligned by default** ("@" between the date fields, Snooze next to the spinner). `ViewText`
+    now reports its first baseline and those rows use `alignByBaseline`.
+H5. **A wrap_content EditText is as tall as its text plus its background's padding**; the date fields had a fixed 45 dp in the first
+    rewrite, a number taken from the frame table. Removed: the height now comes from the line and `getPadding`.
+H6. **Compose widens clickables to 48 dp** in the accessibility tree; a View's frame is its own bounds. The port's root sets the minimum
+    touch target to zero.
+H7. **MaterialSpinner's geometry is computed by the library** (top 4 + 12 + 8 dp, bottom 8 + 4 dp, line over the full width, arrow 8 dp
+    from the end); the first rewrite guessed it.
+H8. **The Remove button and the reminder body are their whole Views**, not their text (frames 355.8 and 123 dp off).
+H9. **A TextView with no textColor uses textAppearanceSmall**, AppCompat's textColorSecondary (#8A000000 light, #B3FFFFFF dark). The
+    About text used colorForeground and failed in dark (96.46 %).
+H10. **The picker opens after `hideKeyboard`**, so the window regains its full height; the port kept the keyboard bar.
