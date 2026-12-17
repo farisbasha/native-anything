@@ -1,5 +1,5 @@
 # Chrome's width for a <select> sized by its options: ceil(widest option text) + padding + border + rest
-# Measured 17 Dec 2026 with select-width.mjs. Linux = the Chromium build the hosted runs use (Playwright 1254, headless); macOS = the lane's Mac.
+# Measured 17 Dec 2026 with snippets/select-width.mjs. Linux = the Chromium build the hosted runs use (Playwright 1254, headless); macOS = the lane's Mac.
 
 ## Linux
 linux Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
