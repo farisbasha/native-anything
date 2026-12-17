@@ -1,0 +1,7 @@
+{
+  "title": "Symfony to Laravel",
+  "subtitle": "TODO(pack): one line, what this pack proves",
+  "from": { "label": "Symfony" },
+  "to": { "label": "Laravel" },
+  "status": "experimental"
+}
