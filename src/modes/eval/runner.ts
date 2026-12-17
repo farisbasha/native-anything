@@ -63,7 +63,13 @@ export interface RunOptions {
   done?: EvalRow[];
   /** Start no further run once the rows (earlier ones included) have cost this much. */
   maxCostUsd?: number;
+  /** Start no run whose sessions would take the total (earlier rows included, every session of a task) past this. */
+  maxSessions?: number;
 }
+
+/** Sessions a run of the task starts: one per entry of `sessions` (a task that resumes has two), else one. */
+const sessionsOf = (t: EvalTask | undefined) =>
+  ((t as { sessions?: unknown[] } | undefined)?.sessions?.length ?? 0) || 1;
 
 /**
  * Rounds outermost (both arms see the same stretch of time: model load, rate limits), then arms, agents, tasks. One
@@ -103,6 +109,8 @@ export async function runEval(o: RunOptions): Promise<EvalRow[]> {
   const rows: EvalRow[] = [];
   let errorsInRow = 0;
   let spent = (o.done ?? []).reduce((n, r) => n + (r.cost_usd ?? 0), 0);
+  // every row counts its task's sessions, valid or not: an invalid run used them too
+  let sessions = (o.done ?? []).reduce((n, r) => n + sessionsOf(all.find((t) => t.id === r.task)), 0);
   const have = new Set(
     (o.done ?? [])
       .filter((r) => r.valid !== false)
@@ -115,6 +123,10 @@ export async function runEval(o: RunOptions): Promise<EvalRow[]> {
           if (have.has([adapterFor(agent)?.id ?? agent, arm, task.id, run].join('/'))) continue;
           if (o.maxCostUsd !== undefined && spent >= o.maxCostUsd) {
             log(`stopped before #${run} ${arm} ${task.id}: ${spent.toFixed(2)} of ${o.maxCostUsd} USD spent`);
+            return rows;
+          }
+          if (o.maxSessions !== undefined && sessions + sessionsOf(task) > o.maxSessions) {
+            log(`stopped before #${run} ${arm} ${task.id}: ${sessions} of ${o.maxSessions} sessions used`);
             return rows;
           }
           const p = await o.suite.prepare(task, arm, ctx);
@@ -130,6 +142,7 @@ export async function runEval(o: RunOptions): Promise<EvalRow[]> {
             const s = await o.suite.score(task, p, ctx);
             const valid = !meta.error && (!meta.timedOut || !!o.suite.timeoutIsOutcome);
             spent += meta.cost_usd ?? 0;
+            if (!scripted) sessions += sessionsOf(task);
             if (logFile) await o.suite.evidence?.(p, logFile.replace(/\.json$/, ''), ctx);
             const row: EvalRow = {
               suite: o.suite.id,
@@ -142,6 +155,10 @@ export async function runEval(o: RunOptions): Promise<EvalRow[]> {
               base_commit: base,
               valid,
               ...s,
+              // turns as a metric too, so the report lists them per arm (a model run reports them; scripted runs do not)
+              ...(typeof meta.turns === 'number'
+                ? { metrics: { ...(s.metrics ?? {}), turns: meta.turns } }
+                : {}),
             };
             rows.push(row);
             if (o.jsonl) fs.appendFileSync(path.resolve(o.jsonl), `${JSON.stringify(row)}\n`);

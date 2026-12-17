@@ -1,0 +1,857 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-17T08:13:11.120Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.6"
+  },
+  "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "nextjs"
+    },
+    "to": {
+      "framework": "laravel"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location, x-action-redirect",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "42 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset",
+      "Database state after the run, through the logical mapping: tables users, teams, team_members, invitations, activity_logs"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 47,
+    "items": [
+      {
+        "id": "api/user-anon",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "api/team-anon",
+        "locator": "GET /api/team"
+      },
+      {
+        "id": "signin/ok",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "api/user-signed-in",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "api/team-signed-in",
+        "locator": "GET /api/team"
+      },
+      {
+        "id": "api/user-bad-cookie",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "api/team-bad-cookie",
+        "locator": "GET /api/team"
+      },
+      {
+        "id": "stripe/checkout-no-session",
+        "locator": "GET /api/stripe/checkout"
+      },
+      {
+        "id": "stripe/checkout-unknown-session",
+        "locator": "GET /api/stripe/checkout?session_id=cs_test_unknown"
+      },
+      {
+        "id": "stripe/webhook-unsigned",
+        "locator": "POST /api/stripe/webhook"
+      },
+      {
+        "id": "guard/dashboard-anon",
+        "locator": "GET /dashboard"
+      },
+      {
+        "id": "guard/general-anon",
+        "locator": "GET /dashboard/general"
+      },
+      {
+        "id": "guard/dashboard-bad-cookie",
+        "locator": "GET /dashboard"
+      },
+      {
+        "id": "guard/action-anon",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "signin/wrong-password",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/unknown-email",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/invalid-email",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/short-password",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/foreign-origin",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signup/ok",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/existing-email",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/invalid-email",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/unknown-invitation",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/seeded-invitation",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signout/signed-in",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "account/update-ok",
+        "locator": "POST /dashboard/general"
+      },
+      {
+        "id": "account/update-empty-name",
+        "locator": "POST /dashboard/general"
+      },
+      {
+        "id": "account/update-invalid-email",
+        "locator": "POST /dashboard/general"
+      },
+      {
+        "id": "password/wrong-current",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/same-as-current",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/confirm-differs",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/too-short",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/ok",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "delete/wrong-password",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "delete/ok",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "invite/ok",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "invite/pending-again",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "invite/existing-member",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "invite/invalid-role",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "team/remove-member",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "billing/portal-no-customer",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "billing/checkout",
+        "locator": "POST /pricing"
+      },
+      {
+        "id": "db:users",
+        "locator": "logical table users"
+      },
+      {
+        "id": "db:teams",
+        "locator": "logical table teams"
+      },
+      {
+        "id": "db:team_members",
+        "locator": "logical table team_members"
+      },
+      {
+        "id": "db:invitations",
+        "locator": "logical table invitations"
+      },
+      {
+        "id": "db:activity_logs",
+        "locator": "logical table activity_logs"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "nextjs was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 42,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 0,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "api/user-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "api/team-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signin/ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "api/user-signed-in",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "api/team-signed-in",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "api/user-bad-cookie",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "api/team-bad-cookie",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "stripe/checkout-no-session",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "stripe/checkout-unknown-session",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "stripe/webhook-unsigned",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/dashboard-anon",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": [
+          {
+            "id": "response:guard/dashboard-anon:header:location",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /dashboard: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs"
+          },
+          {
+            "id": "response:guard/dashboard-anon:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /dashboard: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header location: /sign-in on laravel for this request.",
+        "Return the body nextjs returns: \"/sign-in\"."
+      ]
+    },
+    {
+      "id": "guard/general-anon",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": [
+          {
+            "id": "response:guard/general-anon:header:location",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /dashboard/general: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs"
+          },
+          {
+            "id": "response:guard/general-anon:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /dashboard/general: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header location: /sign-in on laravel for this request.",
+        "Return the body nextjs returns: \"/sign-in\"."
+      ]
+    },
+    {
+      "id": "guard/dashboard-bad-cookie",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": [
+          {
+            "id": "response:guard/dashboard-bad-cookie:header:location",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /dashboard: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs"
+          },
+          {
+            "id": "response:guard/dashboard-bad-cookie:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /dashboard: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header location: /sign-in on laravel for this request.",
+        "Return the body nextjs returns: \"/sign-in\"."
+      ]
+    },
+    {
+      "id": "guard/action-anon",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": [
+          {
+            "id": "response:guard/action-anon:header:location",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs"
+          },
+          {
+            "id": "response:guard/action-anon:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "POST /dashboard: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header location: /sign-in on laravel for this request.",
+        "Return the body nextjs returns: \"/sign-in\"."
+      ]
+    },
+    {
+      "id": "signin/wrong-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signin/unknown-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signin/invalid-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signin/short-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signin/foreign-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "signup/ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "signup/existing-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signup/invalid-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signup/unknown-invitation",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "signup/seeded-invitation",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "signout/signed-in",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "account/update-ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "account/update-empty-name",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "account/update-invalid-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "password/wrong-current",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "password/same-as-current",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "password/confirm-differs",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "password/too-short",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "password/ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "delete/wrong-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "delete/ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "invite/ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invite/pending-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invite/existing-member",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invite/invalid-role",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "team/remove-member",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "billing/portal-no-customer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "billing/checkout",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": [
+          {
+            "id": "response:billing/checkout:content-type",
+            "severity": "medium",
+            "category": "content-type",
+            "summary": "POST /pricing: content type is \"application/json\" on laravel, \"none\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Send Content-Type (none) from laravel for this request."
+      ]
+    },
+    {
+      "id": "db:users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:teams",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:team_members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:invitations",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:activity_logs",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 47,
+    "pass": 42,
+    "candidate": 0,
+    "close": 0,
+    "fail": 5,
+    "verdict": "fail"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.23.5",
+      "rewrite-anything": "0.4.0-alpha.6",
+      "old": "nextjs (http://127.0.0.1:18241)",
+      "new": "laravel (http://127.0.0.1:18242)"
+    }
+  }
+}

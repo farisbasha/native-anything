@@ -1,0 +1,524 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "name": "home",
+      "note": "page load",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "pricing",
+      "start": "/pricing",
+      "note": "two plans read from Stripe by a server component",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "sign-in",
+      "start": "/sign-in",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "sign-up",
+      "start": "/sign-up",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "sign-in-error",
+      "start": "/sign-in",
+      "note": "wrong password: the action returns an error, shown under the form",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "wrongpass1"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "sign-up-error",
+      "start": "/sign-up",
+      "note": "an email that exists",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin12345"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "guard-signed-out",
+      "start": "/dashboard",
+      "note": "no session: the middleware sends the visitor to /sign-in",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "dashboard-team",
+      "start": "/sign-in",
+      "note": "signed in: the action redirects to /dashboard",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "dashboard-general",
+      "start": "/sign-in",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard/general"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "dashboard-activity",
+      "start": "/sign-in",
+      "note": "seeded rows and the sign-in just made, relative times from the server clock",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard/activity"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "dashboard-security",
+      "start": "/sign-in",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard/security"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "invite-sent",
+      "start": "/sign-in",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "type": {
+            "selector": "#email",
+            "text": "new.person@test.com"
+          }
+        },
+        {
+          "click": "form:has(#email) button[type=submit]"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "invite-duplicate",
+      "start": "/sign-in",
+      "note": "the email of the seeded pending invitation",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "type": {
+            "selector": "#email",
+            "text": "invited@test.com"
+          }
+        },
+        {
+          "click": "form:has(#email) button[type=submit]"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "general-saved",
+      "start": "/sign-in",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard/general"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "type": {
+            "selector": "#name",
+            "text": "Tess Tester"
+          }
+        },
+        {
+          "click": "form:has(#name) button[type=submit]"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "password-wrong",
+      "start": "/sign-in",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard/security"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "type": {
+            "selector": "#current-password",
+            "text": "notmypassword"
+          }
+        },
+        {
+          "type": {
+            "selector": "#new-password",
+            "text": "newpassword1"
+          }
+        },
+        {
+          "type": {
+            "selector": "#confirm-password",
+            "text": "newpassword1"
+          }
+        },
+        {
+          "click": "form:has(#current-password) button[type=submit]"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "user-menu",
+      "start": "/sign-in",
+      "note": "the avatar menu open",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "press": "Enter",
+          "selector": "header button[aria-haspopup=menu]"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "name": "home-signed-in",
+      "start": "/sign-in",
+      "note": "header with the avatar instead of Sign Up",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "name": "signed-out",
+      "start": "/sign-in",
+      "note": "avatar menu, Sign out: ends on the home page signed out",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "test@test.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "admin123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "goto": "/dashboard"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "press": "Enter",
+          "selector": "header button[aria-haspopup=menu]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "tap": "Sign out"
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "name": "not-found",
+      "start": "/no-such-page",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ]
+    }
+  ]
+}

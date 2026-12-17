@@ -1,0 +1,108 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "nextjs->laravel (pages)",
+  "note": "Pre-registered in docs/nextjs-to-laravel.md (W1 to W9). One defect at a time in the port (file under the port folder); `states` are the flow states where it is visible: the port is captured for those states only and judged against the original captures of the same run (noise pair included).",
+  "defects": [
+    {
+      "id": "W1-heading-case",
+      "defect": "\"Team Settings\" heading written \"Team settings\"",
+      "file": "resources/js/app/(dashboard)/dashboard/page.tsx",
+      "old": "font-medium mb-6\">Team Settings</h1>",
+      "new": "font-medium mb-6\">Team settings</h1>",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W2-button-colour",
+      "defect": "the Invite Member button orange-500 to orange-600",
+      "file": "resources/js/app/(dashboard)/dashboard/page.tsx",
+      "old": "className=\"bg-orange-500 hover:bg-orange-600 text-white\"",
+      "new": "className=\"bg-orange-600 hover:bg-orange-600 text-white\"",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W3-pricing-card-padding",
+      "defect": "pricing card top padding pt-6 to pt-8",
+      "file": "resources/js/app/(dashboard)/pricing/page.tsx",
+      "old": "<div className=\"pt-6\">",
+      "new": "<div className=\"pt-8\">",
+      "states": [
+        "pricing"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W4-deploy-button-removed",
+      "defect": "the \"Deploy your own\" button removed from the home page",
+      "file": "resources/js/app/(dashboard)/page.tsx",
+      "old": "                  <Button\n                    size=\"lg\"\n                    variant=\"outline\"\n                    className=\"text-lg rounded-full\"\n                  >\n                    Deploy your own\n                    <ArrowRight className=\"ml-2 h-5 w-5\" />\n                  </Button>\n",
+      "new": "",
+      "states": [
+        "home"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W5-relative-time-off-by-one",
+      "defect": "hours ago one too many on the activity page",
+      "file": "resources/js/app/(dashboard)/dashboard/activity/page.tsx",
+      "old": "return `${Math.floor(diffInSeconds / 3600)} hours ago`;",
+      "new": "return `${Math.floor(diffInSeconds / 3600) + 1} hours ago`;",
+      "states": [
+        "dashboard-activity"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W6-signin-error-hidden",
+      "defect": "the sign-in error not shown",
+      "file": "resources/js/app/(login)/login.tsx",
+      "old": "{state?.error && (",
+      "new": "{false && state?.error && (",
+      "states": [
+        "sign-in-error"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W7-members-reversed",
+      "defect": "team members in reverse order",
+      "file": "resources/js/app/(dashboard)/dashboard/page.tsx",
+      "old": "{teamData.teamMembers.map((member, index) => (",
+      "new": "{[...teamData.teamMembers].reverse().map((member, index) => (",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W8-heading-weight",
+      "defect": "the Team Settings heading at weight 400 instead of 500",
+      "file": "resources/js/app/(dashboard)/dashboard/page.tsx",
+      "old": "<h1 className=\"text-lg lg:text-2xl font-medium mb-6\">Team Settings</h1>",
+      "new": "<h1 className=\"text-lg lg:text-2xl font-normal mb-6\">Team Settings</h1>",
+      "states": [
+        "dashboard-team"
+      ],
+      "expectedCaught": true
+    },
+    {
+      "id": "W9-sidebar-breakpoint",
+      "defect": "the dashboard sidebar breakpoint lg to md (the mobile header)",
+      "file": "resources/js/app/(dashboard)/dashboard/layout.tsx",
+      "old": "<div className=\"lg:hidden flex items-center",
+      "new": "<div className=\"md:hidden flex items-center",
+      "states": [
+        "dashboard-team",
+        "dashboard-general"
+      ],
+      "expectedCaught": false,
+      "missReason": "Neither viewport is between 768 and 1023 px wide (384 and 1280), where md and lg differ; the page looks the same at both. Predicted before the run."
+    }
+  ]
+}

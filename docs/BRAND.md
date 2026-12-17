@@ -65,11 +65,12 @@ writes from the proof ledger. `scripts/check-proofs.mjs` fails when that file an
 | File | What |
 | --- | --- |
 | `posters/general.png` | The tagline and the mark. |
-| `posters/overview.png` | Every verified migration by kind, with its result. |
+| `posters/overview.png` | The overview hero: "Rewrite any application.", the verified count, and the stacks with a pack, grouped by kind (Web, Backend, Mobile, CMS), old to new, logos only. Also the GitHub social preview. |
+| `posters/overview-all.png` | Every verified migration by kind, with its result. |
 | `posters/kinds/*.png` | One per kind of migration: web frontend, backend and API (server frameworks; other languages; to Rust and Go), mobile, full-stack and CMS. |
 | `posters/packs/pack-<id>.png` | One per verified pack: its two technologies, the result and what was compared. |
 | `posters/hero/web.png`, `posters/hero/mobile.png` | The result on real captures from our proofs, original next to port (sources and licences in `brand/captures.json`). |
-| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the web hero; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
+| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the overview hero; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
 | `posters/og/*.png`, `posters/og/packs/*.png` | Docs-site social cards (1200 x 630), per section and per pack. |
 | `../launch/*.png` | Launch sizes of the general, overview and kind posters (1600 x 900, 1200 x 627). |
 
@@ -87,10 +88,12 @@ Rules, checked by `npm run check` on every poster:
 
 ## Technology logos
 
-A logo is drawn only when [`brand/tech/allowlist.json`](../brand/tech/allowlist.json) says `logo` for it; everything else
-is its name as text beside our own category glyph. The artwork is unmodified, in its own colours, on a white plate,
-never larger than our mark. The list with sources, guidelines and dates is
-[brand/THIRD-PARTY-LOGOS.md](../brand/THIRD-PARTY-LOGOS.md); the policy is [TRADEMARKS.md](../TRADEMARKS.md).
+Every technology on our posters is shown with its logo, for referential use (owner decision, 17 Dec 2026; removed on
+request, see [TRADEMARKS.md](../TRADEMARKS.md)). Apple marks (Swift, SwiftUI, iOS) are text with our phone icon. The
+artwork is unmodified, in its own colours, on a white plate, and never larger than our mark: the poster build fails a
+poster where a logo is taller or larger than the mark in its lockup. The decision for each technology is in
+[`brand/tech/allowlist.json`](../brand/tech/allowlist.json); the list with sources is
+[brand/THIRD-PARTY-LOGOS.md](../brand/THIRD-PARTY-LOGOS.md).
 
 ## Do and don't
 

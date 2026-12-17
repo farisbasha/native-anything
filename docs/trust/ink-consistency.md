@@ -162,7 +162,7 @@ The dark score is closer to the truth about this screen: both ports really are 1
 
 ## Proposed fixes (both stricter only; measured, not adopted)
 
-### Fix A: a flats guard (proposed)
+### Fix A: a flats guard (adopted 17 Dec)
 
 Fail a comparison, with a config error, when **none** of the declared flats is within the flat tolerance of a dominant
 colour (≥ `autoFlatMinShare`, 10 %) of either capture. No new number is involved. On every committed set
@@ -287,8 +287,10 @@ Fix A is clean: it fires on the five mis-configured hosted-dark screens and on n
 
 ### Adoption rule
 
-- **Fix A** can be adopted once the hosted-dark SwiftUI set is re-run with its dark config. Until then it would turn
-  `check-captures` red on a run that was mis-configured, not mis-judged.
+- **Fix A** is adopted (17 Dec): `flatsMismatch` in `src/modes/app/comparators/pixel.ts`, a config error in `judge`. The
+  hosted-dark SwiftUI set was first re-run with its dark config (run 49987302292, 5 of 5), so no committed set fails it; the
+  wrong-flats run 49833826615 is kept as `displayOnly`. It also fires when flats are declared but no colour covers 10 % of
+  either capture. `rwa matrix` warns when a variant's appearance differs from the config's.
 - **Fix B** cannot be the default while a clean selftest pair carries the defect it exists to catch. It becomes
   adoptable when:
   - the SwiftUI port's Settings is fixed and re-recorded (the fixture must pass cleanly again);

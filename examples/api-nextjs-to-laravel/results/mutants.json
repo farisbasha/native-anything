@@ -1,0 +1,140 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "nextjs->laravel",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "A1-user-without-password-hash",
+      "defect": "/api/user stops returning passwordHash (a leak \"fixed\")",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/user: laravel omits field(s) `passwordHash` that nextjs returns",
+      "findings": 1,
+      "top": [
+        "GET /api/user: laravel omits field(s) `passwordHash` that nextjs returns"
+      ]
+    },
+    {
+      "id": "A2-signin-error-reworded",
+      "defect": "the signIn error message reworded",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /sign-in: value of `error` differs",
+      "findings": 2,
+      "top": [
+        "POST /sign-in: value of `error` differs",
+        "POST /sign-in: value of `error` differs"
+      ]
+    },
+    {
+      "id": "A3-team-name-without-s",
+      "defect": "signUp names the new team without the 's",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "activity_logs: 3 row(s) stored by laravel that nextjs does not store",
+      "findings": 4,
+      "top": [
+        "activity_logs: 3 row(s) stored by laravel that nextjs does not store",
+        "activity_logs: 3 row(s) stored by nextjs are not stored by laravel after the same requests",
+        "teams: 1 row(s) stored by laravel that nextjs does not store",
+        "teams: 1 row(s) stored by nextjs are not stored by laravel after the same requests"
+      ]
+    },
+    {
+      "id": "A4-origin-check-removed",
+      "defect": "the Origin check of server actions removed",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "activity_logs: 1 row(s) stored by laravel that nextjs does not store",
+      "findings": 4,
+      "top": [
+        "activity_logs: 1 row(s) stored by laravel that nextjs does not store",
+        "POST /sign-in returns 303 on laravel; nextjs returns 500",
+        "POST /sign-in: laravel sets cookie session ([HttpOnly; Secure; SameSite=lax; Path=/; Expires]), nextjs does not",
+        "POST /sign-in: header x-action-redirect is \"/dashboard;push\" on laravel, \"(absent)\" on nextjs"
+      ]
+    },
+    {
+      "id": "A5-pending-invitation-not-checked",
+      "defect": "a second invitation to a pending email is created",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "activity_logs: 1 row(s) stored by laravel that nextjs does not store",
+      "findings": 4,
+      "top": [
+        "activity_logs: 1 row(s) stored by laravel that nextjs does not store",
+        "invitations: 1 duplicate key(s) stored by laravel, 0 by nextjs",
+        "POST /dashboard: laravel adds field(s) `success` that nextjs does not return",
+        "POST /dashboard: laravel omits field(s) `error` that nextjs returns"
+      ]
+    },
+    {
+      "id": "A6-password-change-not-logged",
+      "defect": "updatePassword writes no activity row",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "activity_logs: 1 row(s) stored by nextjs are not stored by laravel after the same requests",
+      "findings": 1,
+      "top": [
+        "activity_logs: 1 row(s) stored by nextjs are not stored by laravel after the same requests"
+      ]
+    },
+    {
+      "id": "A7-session-lasts-a-week",
+      "defect": "the session cookie and token last seven days instead of one",
+      "expectedCaught": false,
+      "missReason": "The Set-Cookie comparison compares the attribute set (Expires present or not), never the date; the token is masked as a token. No request reads the expiry back. Predicted before the run.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "A8-hard-delete",
+      "defect": "deleteAccount deletes the user row instead of the soft delete",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "activity_logs: 3 row(s) stored by nextjs are not stored by laravel after the same requests",
+      "findings": 2,
+      "top": [
+        "activity_logs: 3 row(s) stored by nextjs are not stored by laravel after the same requests",
+        "users: 1 row(s) stored by nextjs are not stored by laravel after the same requests"
+      ]
+    },
+    {
+      "id": "A9-remove-member-fixed",
+      "defect": "removeTeamMember \"fixed\": the member is removed",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "team_members: 1 row(s) stored by nextjs are not stored by laravel after the same requests",
+      "findings": 3,
+      "top": [
+        "team_members: 1 row(s) stored by nextjs are not stored by laravel after the same requests",
+        "POST /dashboard: laravel adds field(s) `success` that nextjs does not return",
+        "POST /dashboard: laravel omits field(s) `error` that nextjs returns"
+      ]
+    },
+    {
+      "id": "A10-guard-to-login",
+      "defect": "the signed-out guard redirects to /login",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /dashboard: body text differs (\"/login\" vs \"/sign-in\")",
+      "findings": 6,
+      "top": [
+        "POST /dashboard: body text differs (\"/login\" vs \"/sign-in\")",
+        "GET /dashboard: body text differs (\"/login\" vs \"/sign-in\")",
+        "GET /dashboard/general: body text differs (\"/login\" vs \"/sign-in\")",
+        "POST /dashboard: header location is \"/login\" on laravel, \"/sign-in\" on nextjs"
+      ]
+    }
+  ]
+}

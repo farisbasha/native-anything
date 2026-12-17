@@ -36,6 +36,21 @@ export interface Verdict {
 
 export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresholds): Verdict {
   const reasons: string[] = [];
+  if (pixel.flatsMismatch) {
+    const dom = pixel.dominantColors ?? [];
+    return {
+      status: 'fail',
+      reasons: [
+        dom.length
+          ? `config error: none of the declared flats (${pixel.flats.join(', ')}) is a dominant colour of either capture ` +
+            `(${dom.join(', ')}). The flats belong to another appearance or theme, so the ink score would measure nothing. ` +
+            'Use the config whose flats match this appearance (for dark: its dark config).'
+          : `config error: flats are declared (${pixel.flats.join(', ')}) but no colour covers 10 % or more of either ` +
+            'capture, so they exclude nothing and the ink score would measure nothing. Check the screen and the flats ' +
+            '(the surface colours of this appearance), or declare no flats.',
+      ],
+    };
+  }
   const inkOk = pixel.inkMatch >= t.inkMatch;
   const clusterOk = pixel.largestClusterPx <= t.maxClusterPx;
   // Records written before the surface check have no value: treated as 0.

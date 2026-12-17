@@ -11,7 +11,8 @@ const USAGE = `usage (repository checkout only; docs/evals.md):
   rwa eval list [--json]                               suites, their tasks and arms, and the agent adapters
   rwa eval run <suite> [--task id,id] [--agent claude-code] [--arm a,b] [--runs 5] [--model sonnet]
                [--ref <commit>] [--jsonl rows.jsonl] [--out report.json] [--keep] [--unverified]
-               [--resume] [--max-cost <usd>]           --resume skips cells --jsonl already holds
+               [--resume] [--max-cost <usd>] [--max-sessions <n>]
+                                                       --resume skips cells --jsonl already holds
                                                        run every task N rounds; one run at a time
   rwa eval check [suite...]                            scripted agents, no model: good scores 100, cheat is caught (CI)
   rwa eval canary [--agent claude-code] [--model m]    prove the agent loads the folder's instructions and not yours
@@ -165,6 +166,7 @@ export async function cmdEval(values: Values, rest: string[]): Promise<number> {
       done:
         values.resume && values.jsonl && fs.existsSync(values.jsonl) ? readRows([values.jsonl]) : undefined,
       maxCostUsd: values['max-cost'] ? Number(values['max-cost']) : undefined,
+      maxSessions: values['max-sessions'] ? Number(values['max-sessions']) : undefined,
     });
     if (values.out) {
       const prior = values.jsonl && fs.existsSync(values.jsonl) ? readRows([values.jsonl]) : rows;

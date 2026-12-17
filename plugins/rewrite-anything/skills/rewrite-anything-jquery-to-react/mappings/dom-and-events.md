@@ -1,0 +1,29 @@
+---
+when: phase=port|fix, mode=web
+level: should
+check: review
+evidence: https://github.com/an-apluss/job-listing/blob/fc2b91ef239bc589ccde86f3fb6d8ea33b95a7ad/public/js/dashboard.js
+---
+# DOM, events and state
+
+jQuery keeps the application's state in the DOM: an input's value, a row's cells, a `hidden` attribute. A component must hold that
+state itself and render the same DOM. Written before the port of the first sample from the jQuery API documentation and the pinned
+sample (an-apluss/job-listing); a row marked *docs only* is not used by the sample.
+
+| id | jQuery | React | Why |
+|---|---|---|---|
+| dom.01 | `$(document).ready(fn)` / `$(fn)` | The component's first render, then `useEffect(fn, [])` for what must run after it | Code that reads the DOM at ready time reads the first render. |
+| dom.02 | `$('#x').val()` read at the moment of an event | Controlled state for every field the code reads or writes | The value lives in state, not in the input; read it from state. |
+| dom.03 | `$('#x').val(v)` written by a handler (rewriting what the person typed) | Set the state to the rewritten value in the same handler | Otherwise the field shows what was typed, not what the handler wrote. *Docs only.* |
+| dom.04 | `.on('keyup', fn)` / `.bind('keyup', fn)` | `onKeyUp` on the same element | Not `onChange`: keyup runs after the key, once per key, and not for a paste with the mouse. Prove it with a flow that types with `keys`. *Docs only.* |
+| dom.05 | `.on('submit', fn)` with `event.preventDefault()` and `required` fields | `onSubmit` on the form, `required` kept | The browser checks `required` before submit fires: the handler never runs on an empty field, and the browser shows its own message. |
+| dom.06 | `elem.hidden = true` / `.attr('hidden', true)` | `hidden={...}` from state | The node stays in the DOM; `hidden` is an attribute, not a removal. *Docs only.* |
+| dom.07 | `$('#a').append('<tr>...')` building HTML strings | Map state to elements | The string's whitespace and attribute order are the DOM; read the rendered DOM, not the string. |
+| dom.08 | Delegated `$('#table').on('click', 'td.edit', fn)` | `onClick` on each cell, or one handler on the table reading `event.target.closest` | The handler runs for rows added later; so must the port's. |
+| dom.09 | A handler bound inside another handler (`$('#m').on('click', '#ok', ...)` each time a row is chosen) | One handler that reads the row chosen last | Each binding adds a handler: the original may act more than once. Find out what it really does before porting it. *Docs only.* |
+| dom.10 | Two elements with the same `id` in two forms, selected as `$('#form').find('input[id=x]')` | Scope state per form | `document.getElementById` returns the first one only. *Docs only.* |
+| dom.11 | Inline `onclick="..."` attributes and `alert()` | `onClick` calling the same function, `window.alert` kept | An alert blocks the page; keep it if the original has it. The job board reports a wrong password, a taken user name and a short password this way; a flow cannot read them. |
+| dom.12 | `window.location.href = 'dashboard.html'` after a request, a guard on page load that sends the visitor to `signin.html` | Keep the pages as pages (one entry per HTML file), or one router with the same addresses; navigate with `location.href` where the original does | A full page load resets everything held in memory; only `localStorage` survives, as in the original. |
+| dom.13 | `.fadeIn()`, `.fadeOut()` (400 ms by default) to switch panels | Show and hide by state, and animate opacity over the same 400 ms with the same end state (`display: none` after fading out) | A person sees both panels for a moment, then one; a flow that waits sees only the end state. Capture with `"clock": "running"`. |
+| dom.14 | `$('#select option:selected').text(value)` to "select" a value | Change the selected option's text, as the original does | It does not select anything: it renames the option that was selected. A select can end up with two options of the same text. |
+| dom.15 | `.text()` of the selected option sent instead of `.val()` | Send the option's text | The API stores what the original sends. |

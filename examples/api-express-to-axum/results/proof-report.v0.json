@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-17T04:41:06.911Z",
+  "generated": "2026-12-17T11:19:21.653Z",
   "tool": {
     "name": "rewrite-anything",
     "version": "0.4.0-alpha.6"
@@ -18,11 +18,11 @@
   "boundary": {
     "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
     "covers": [
-      "Status code, content type and these headers: content-type, www-authenticate, allow, location",
+      "Status code, content type and these headers: content-type, www-authenticate, allow, location, vary, access-control-allow-origin, access-control-allow-methods, access-control-allow-headers, access-control-max-age",
       "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
-      "213 corpus request(s) and 288 generated edge probe(s), replayed on both sides from a clean reset",
+      "278 corpus request(s) and 352 generated edge probe(s), replayed on both sides from a clean reset",
       "Database state after the run, through the logical mapping: tables users, articles, comments, follows, favorites, tags",
-      "Access matrix: 15 endpoint(s) x roles anon, other-user, as-written"
+      "Access matrix: 19 endpoint(s) x roles anon, other-user, as-written"
     ],
     "excludes": [
       "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
@@ -37,7 +37,7 @@
   },
   "corpus": {
     "kind": "requests",
-    "count": 522,
+    "count": 655,
     "items": [
       {
         "id": "articles/01-setup-register",
@@ -786,6 +786,266 @@
       {
         "id": "flow/30-get-deleted-article",
         "locator": "GET /api/articles/{{slug}}"
+      },
+      {
+        "id": "edge/01-register",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/02-register-other",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/03-register-numeric-username-bio",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/04-register-numeric-password",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/05-register-email-array",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/06-register-email-object",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/07-register-user-is-string",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/08-register-bio-object",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "edge/09-login-email-true",
+        "locator": "POST /api/users/login"
+      },
+      {
+        "id": "edge/10-login-user-null",
+        "locator": "POST /api/users/login"
+      },
+      {
+        "id": "edge/11-login-password-number",
+        "locator": "POST /api/users/login"
+      },
+      {
+        "id": "edge/12-login-password-missing",
+        "locator": "POST /api/users/login"
+      },
+      {
+        "id": "edge/13-post-unknown-route",
+        "locator": "POST /api/users/no-such-route"
+      },
+      {
+        "id": "edge/14-update-bio-number",
+        "locator": "PUT /api/user"
+      },
+      {
+        "id": "edge/15-current-after-number-bio",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "edge/16-update-image-object",
+        "locator": "PUT /api/user"
+      },
+      {
+        "id": "edge/17-update-user-null",
+        "locator": "PUT /api/user"
+      },
+      {
+        "id": "edge/18-update-unknown-key",
+        "locator": "PUT /api/user"
+      },
+      {
+        "id": "edge/19-create-taglist-string",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/20-create-taglist-number-element",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/21-create-taglist-null-element",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/22-create-short-and-spaced-tags",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/23-create-title-number",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/24-create-ok",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/25-get-spaced",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----"
+      },
+      {
+        "id": "edge/26-list-tag-and-author",
+        "locator": "GET /api/articles?tag=edge-a&author=edge_{{uid}}"
+      },
+      {
+        "id": "edge/27-list-favorited-unknown",
+        "locator": "GET /api/articles?favorited=nobody_{{uid}}"
+      },
+      {
+        "id": "edge/28-favorite",
+        "locator": "POST /api/articles/edge-article-{{uid}}/favorite"
+      },
+      {
+        "id": "edge/29-list-favorited-and-tag",
+        "locator": "GET /api/articles?favorited=edge_{{uid}}&tag=edge-b"
+      },
+      {
+        "id": "edge/30-list-limit-zero",
+        "locator": "GET /api/articles?limit=0"
+      },
+      {
+        "id": "edge/31-list-limit-fraction",
+        "locator": "GET /api/articles?limit=1.5&offset=1"
+      },
+      {
+        "id": "edge/32-list-offset-text",
+        "locator": "GET /api/articles?offset=abc"
+      },
+      {
+        "id": "edge/33-list-limit-hex",
+        "locator": "GET /api/articles?limit=0x2"
+      },
+      {
+        "id": "edge/34-list-limit-repeated",
+        "locator": "GET /api/articles?limit=1&limit=2"
+      },
+      {
+        "id": "edge/35-list-offset-fraction",
+        "locator": "GET /api/articles?limit=2&offset=0.5"
+      },
+      {
+        "id": "edge/36-update-no-change",
+        "locator": "PUT /api/articles/edge-article-{{uid}}"
+      },
+      {
+        "id": "edge/37-update-description-number",
+        "locator": "PUT /api/articles/edge-article-{{uid}}"
+      },
+      {
+        "id": "edge/38-comment-body-number",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments"
+      },
+      {
+        "id": "edge/39-delete-comment-fraction",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/1.5"
+      },
+      {
+        "id": "edge/40-delete-comment-out-of-range",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/99999999999"
+      },
+      {
+        "id": "edge/41-upper-case-path",
+        "locator": "GET /API/TAGS"
+      },
+      {
+        "id": "edge/42-trailing-slash",
+        "locator": "GET /api/tags/"
+      },
+      {
+        "id": "edge/43-patch-tags-html-404",
+        "locator": "PATCH /api/tags"
+      },
+      {
+        "id": "edge/44-root",
+        "locator": "GET /"
+      },
+      {
+        "id": "edge/45-bad-percent-in-slug",
+        "locator": "GET /api/articles/%E0%A4%A"
+      },
+      {
+        "id": "edge/46-latin1-charset",
+        "locator": "POST /api/users/login"
+      },
+      {
+        "id": "edge/47-vendor-json-type",
+        "locator": "POST /api/users/login"
+      },
+      {
+        "id": "edge/48-bearer-without-token",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "edge/49-two-part-token",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "edge/50-alg-none-token",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "edge/51-empty-authorization",
+        "locator": "GET /api/articles"
+      },
+      {
+        "id": "edge/52-head-tags",
+        "locator": "HEAD /api/tags"
+      },
+      {
+        "id": "edge/53-update-email",
+        "locator": "PUT /api/user"
+      },
+      {
+        "id": "edge/54-current-after-email-change",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "cors/01-preflight-with-headers",
+        "locator": "OPTIONS /api/users"
+      },
+      {
+        "id": "cors/02-preflight-no-headers",
+        "locator": "OPTIONS /api/articles/feed"
+      },
+      {
+        "id": "cors/03-options-unknown-route",
+        "locator": "OPTIONS /no-such-route"
+      },
+      {
+        "id": "cors/04-get-cross-origin",
+        "locator": "GET /api/tags"
+      },
+      {
+        "id": "cors/05-error-cross-origin",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "edge/55-page-article-1",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/55-page-article-2",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/55-page-article-3",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/55-page-article-4",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "edge/56-author-list-default-limit",
+        "locator": "GET /api/articles?author=edge2_{{uid}}"
+      },
+      {
+        "id": "edge/57-author-list-offset-1",
+        "locator": "GET /api/articles?author=edge2_{{uid}}&offset=1"
       },
       {
         "id": "quirks/01-case-insensitive-path",
@@ -2047,6 +2307,356 @@
         "note": "probe (unknown-id): resource id is a negative number"
       },
       {
+        "id": "probe/edge-13-post-unknown-route/body-empty-object-body-is",
+        "locator": "POST /api/users/no-such-route",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/edge-13-post-unknown-route/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/users/no-such-route",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/edge-13-post-unknown-route/body-null-body-is-null",
+        "locator": "POST /api/users/no-such-route",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/edge-13-post-unknown-route/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/users/no-such-route",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/edge-13-post-unknown-route/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/users/no-such-route",
+        "note": "probe (method-unsupported): DELETE on a POST route"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/auth-missing-no-authorization-header",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/unknown-id-resource-id-that-does-not-exist",
+        "locator": "GET /api/articles/-dge-spaced-tags-rwa-does-not-exist-0----",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/unknown-id-resource-id-is-a-negative-number",
+        "locator": "GET /api/articles/-dge-spaced-tags--1----",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/pagination-limit-0",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/pagination-limit-1",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-25-get-spaced/pagination-limit-abc",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-28-favorite/auth-missing-no-authorization-header",
+        "locator": "POST /api/articles/edge-article-{{uid}}/favorite",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-28-favorite/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "POST /api/articles/edge-article-{{uid}}/favorite",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-28-favorite/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "POST /api/articles/edge-article-{{uid}}/favorite",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-28-favorite/unknown-id-resource-id-that-does-not-exist",
+        "locator": "POST /api/articles/edge-article-rwa-does-not-exist-0/favorite",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/edge-28-favorite/unknown-id-resource-id-is-a-negative-number",
+        "locator": "POST /api/articles/edge-article--1/favorite",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/auth-missing-no-authorization-header",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/body-empty-object-body-is",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/body-bad-json-body-is-not-valid-json",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/body-null-body-is-null",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/edge-36-update-no-change/body-no-content-type-sent-without-content-type",
+        "locator": "PUT /api/articles/edge-article-{{uid}}",
+        "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/auth-missing-no-authorization-header",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/body-empty-object-body-is",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/body-null-body-is-null",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/edge-38-comment-body-number/body-no-content-type-sent-without-content-type",
+        "locator": "POST /api/articles/edge-article-{{uid}}/comments",
+        "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/edge-39-delete-comment-fraction/auth-missing-no-authorization-header",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/1.5",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-39-delete-comment-fraction/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/1.5",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-39-delete-comment-fraction/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/1.5",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-39-delete-comment-fraction/unknown-id-resource-id-that-does-not-exist",
+        "locator": "DELETE /api/articles/edge-article-rwa-does-not-exist-0/comments/1.5",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/edge-39-delete-comment-fraction/unknown-id-resource-id-is-a-negative-number",
+        "locator": "DELETE /api/articles/edge-article--1/comments/1.5",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/edge-40-delete-comment-out-of-range/auth-missing-no-authorization-header",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/99999999999",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-40-delete-comment-out-of-range/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/99999999999",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-40-delete-comment-out-of-range/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "DELETE /api/articles/edge-article-{{uid}}/comments/99999999999",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-40-delete-comment-out-of-range/unknown-id-resource-id-that-does-not-exist",
+        "locator": "DELETE /api/articles/edge-article-rwa-does-not-exist-0/comments/99999999999",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/edge-40-delete-comment-out-of-range/unknown-id-resource-id-is-a-negative-number",
+        "locator": "DELETE /api/articles/edge-article--1/comments/99999999999",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/edge-41-upper-case-path/pagination-limit-0",
+        "locator": "GET /API/TAGS?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-41-upper-case-path/pagination-limit-1",
+        "locator": "GET /API/TAGS?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-41-upper-case-path/pagination-limit-abc",
+        "locator": "GET /API/TAGS?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-41-upper-case-path/pagination-limit-1000000",
+        "locator": "GET /API/TAGS?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-41-upper-case-path/pagination-offset-1",
+        "locator": "GET /API/TAGS?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-41-upper-case-path/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /API/TAGS",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/edge-42-trailing-slash/pagination-limit-0",
+        "locator": "GET /api/tags/?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-42-trailing-slash/pagination-limit-1",
+        "locator": "GET /api/tags/?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-42-trailing-slash/pagination-limit-abc",
+        "locator": "GET /api/tags/?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-42-trailing-slash/pagination-limit-1000000",
+        "locator": "GET /api/tags/?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-42-trailing-slash/pagination-offset-1",
+        "locator": "GET /api/tags/?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-42-trailing-slash/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/tags/",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/edge-44-root/pagination-limit-0",
+        "locator": "GET /?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-44-root/pagination-limit-1",
+        "locator": "GET /?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-44-root/pagination-limit-abc",
+        "locator": "GET /?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-44-root/pagination-limit-1000000",
+        "locator": "GET /?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-44-root/pagination-offset-1",
+        "locator": "GET /?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-44-root/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-0",
+        "locator": "GET /api/articles/%E0%A4%A?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-1",
+        "locator": "GET /api/articles/%E0%A4%A?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-abc",
+        "locator": "GET /api/articles/%E0%A4%A?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-1000000",
+        "locator": "GET /api/articles/%E0%A4%A?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-45-bad-percent-in-slug/pagination-offset-1",
+        "locator": "GET /api/articles/%E0%A4%A?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-45-bad-percent-in-slug/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/articles/%E0%A4%A",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/cors-01-preflight-with-headers/method-unsupported-delete-on-a-options-route",
+        "locator": "DELETE /api/users",
+        "note": "probe (method-unsupported): DELETE on a OPTIONS route"
+      },
+      {
+        "id": "probe/cors-03-options-unknown-route/method-unsupported-delete-on-a-options-route",
+        "locator": "DELETE /no-such-route",
+        "note": "probe (method-unsupported): DELETE on a OPTIONS route"
+      },
+      {
         "id": "probe/quirks-01-case-insensitive-path/pagination-limit-0",
         "locator": "GET /API/Tags?limit=0",
         "note": "probe (pagination): limit=0"
@@ -2074,36 +2684,6 @@
       {
         "id": "probe/quirks-01-case-insensitive-path/method-unsupported-delete-on-a-get-route",
         "locator": "DELETE /API/Tags",
-        "note": "probe (method-unsupported): DELETE on a GET route"
-      },
-      {
-        "id": "probe/quirks-02-trailing-slash/pagination-limit-0",
-        "locator": "GET /api/tags/?limit=0",
-        "note": "probe (pagination): limit=0"
-      },
-      {
-        "id": "probe/quirks-02-trailing-slash/pagination-limit-1",
-        "locator": "GET /api/tags/?limit=-1",
-        "note": "probe (pagination): limit=-1"
-      },
-      {
-        "id": "probe/quirks-02-trailing-slash/pagination-limit-abc",
-        "locator": "GET /api/tags/?limit=abc",
-        "note": "probe (pagination): limit=abc"
-      },
-      {
-        "id": "probe/quirks-02-trailing-slash/pagination-limit-1000000",
-        "locator": "GET /api/tags/?limit=1000000",
-        "note": "probe (pagination): limit=1000000"
-      },
-      {
-        "id": "probe/quirks-02-trailing-slash/pagination-offset-1",
-        "locator": "GET /api/tags/?offset=-1",
-        "note": "probe (pagination): offset=-1"
-      },
-      {
-        "id": "probe/quirks-02-trailing-slash/method-unsupported-delete-on-a-get-route",
-        "locator": "DELETE /api/tags/",
         "note": "probe (method-unsupported): DELETE on a GET route"
       },
       {
@@ -2411,13 +2991,33 @@
         "note": "roles: anon, other-user, as-written"
       },
       {
-        "id": "permission:GET /API/Tags",
-        "locator": "GET /API/Tags",
+        "id": "permission:GET /api/articles/-dge-spaced-tags-{{uid}}----",
+        "locator": "GET /api/articles/-dge-spaced-tags-{{uid}}----",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /API/TAGS",
+        "locator": "GET /API/TAGS",
         "note": "roles: anon, other-user, as-written"
       },
       {
         "id": "permission:GET /api/tags/",
         "locator": "GET /api/tags/",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /",
+        "locator": "GET /",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/articles/%E0%A4%A",
+        "locator": "GET /api/articles/%E0%A4%A",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /API/Tags",
+        "locator": "GET /API/Tags",
         "note": "roles: anon, other-user, as-written"
       },
       {
@@ -2436,7 +3036,7 @@
     "status": "measured",
     "method": "express was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
     "runs": 2,
-    "total": 501,
+    "total": 630,
     "differing": 0,
     "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
   },
@@ -4620,6 +5220,657 @@
       "metrics": {
         "oldStatus": 404,
         "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/01-register",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "sourceExpectedStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/02-register-other",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/03-register-numeric-username-bio",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/04-register-numeric-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/05-register-email-array",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/06-register-email-object",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/07-register-user-is-string",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/08-register-bio-object",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/09-login-email-true",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/10-login-user-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/11-login-password-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/12-login-password-missing",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/13-post-unknown-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/14-update-bio-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/15-current-after-number-bio",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/16-update-image-object",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/17-update-user-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/18-update-unknown-key",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/19-create-taglist-string",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/20-create-taglist-number-element",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/21-create-taglist-null-element",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/22-create-short-and-spaced-tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/23-create-title-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/24-create-ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/25-get-spaced",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/26-list-tag-and-author",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/27-list-favorited-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/28-favorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/29-list-favorited-and-tag",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/30-list-limit-zero",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/31-list-limit-fraction",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/32-list-offset-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/33-list-limit-hex",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/34-list-limit-repeated",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/35-list-offset-fraction",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/36-update-no-change",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/37-update-description-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/38-comment-body-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/39-delete-comment-fraction",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/40-delete-comment-out-of-range",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/41-upper-case-path",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/42-trailing-slash",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/43-patch-tags-html-404",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/44-root",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/45-bad-percent-in-slug",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/46-latin1-charset",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/47-vendor-json-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/48-bearer-without-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/49-two-part-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/50-alg-none-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/51-empty-authorization",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/52-head-tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/53-update-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/54-current-after-email-change",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/01-preflight-with-headers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 204,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/02-preflight-no-headers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 204,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/03-options-unknown-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 204,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/04-get-cross-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/05-error-cross-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/55-page-article-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/55-page-article-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/55-page-article-3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/55-page-article-4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/56-author-list-default-limit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/57-author-list-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
         "findings": []
       }
     },
@@ -7338,6 +8589,706 @@
       }
     },
     {
+      "id": "probe/edge-13-post-unknown-route/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-13-post-unknown-route/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-13-post-unknown-route/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-13-post-unknown-route/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-13-post-unknown-route/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-25-get-spaced/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-favorite/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-favorite/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-favorite/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-favorite/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-favorite/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-36-update-no-change/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-38-comment-body-number/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-39-delete-comment-fraction/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-39-delete-comment-fraction/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-39-delete-comment-fraction/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-39-delete-comment-fraction/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-39-delete-comment-fraction/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-40-delete-comment-out-of-range/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-40-delete-comment-out-of-range/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-40-delete-comment-out-of-range/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-40-delete-comment-out-of-range/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-40-delete-comment-out-of-range/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-41-upper-case-path/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-41-upper-case-path/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-41-upper-case-path/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-41-upper-case-path/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-41-upper-case-path/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-41-upper-case-path/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-42-trailing-slash/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-42-trailing-slash/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-42-trailing-slash/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-42-trailing-slash/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-42-trailing-slash/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-42-trailing-slash/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-44-root/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-44-root/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-44-root/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-44-root/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-44-root/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-44-root/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-45-bad-percent-in-slug/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-45-bad-percent-in-slug/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-45-bad-percent-in-slug/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/cors-01-preflight-with-headers/method-unsupported-delete-on-a-options-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/cors-03-options-unknown-route/method-unsupported-delete-on-a-options-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/quirks-01-case-insensitive-path/pagination-limit-0",
       "status": "pass",
       "iterations": 1,
@@ -7389,66 +9340,6 @@
     },
     {
       "id": "probe/quirks-01-case-insensitive-path/method-unsupported-delete-on-a-get-route",
-      "status": "pass",
-      "iterations": 1,
-      "metrics": {
-        "oldStatus": 404,
-        "newStatus": 404,
-        "findings": []
-      }
-    },
-    {
-      "id": "probe/quirks-02-trailing-slash/pagination-limit-0",
-      "status": "pass",
-      "iterations": 1,
-      "metrics": {
-        "oldStatus": 200,
-        "newStatus": 200,
-        "findings": []
-      }
-    },
-    {
-      "id": "probe/quirks-02-trailing-slash/pagination-limit-1",
-      "status": "pass",
-      "iterations": 1,
-      "metrics": {
-        "oldStatus": 200,
-        "newStatus": 200,
-        "findings": []
-      }
-    },
-    {
-      "id": "probe/quirks-02-trailing-slash/pagination-limit-abc",
-      "status": "pass",
-      "iterations": 1,
-      "metrics": {
-        "oldStatus": 200,
-        "newStatus": 200,
-        "findings": []
-      }
-    },
-    {
-      "id": "probe/quirks-02-trailing-slash/pagination-limit-1000000",
-      "status": "pass",
-      "iterations": 1,
-      "metrics": {
-        "oldStatus": 200,
-        "newStatus": 200,
-        "findings": []
-      }
-    },
-    {
-      "id": "probe/quirks-02-trailing-slash/pagination-offset-1",
-      "status": "pass",
-      "iterations": 1,
-      "metrics": {
-        "oldStatus": 200,
-        "newStatus": 200,
-        "findings": []
-      }
-    },
-    {
-      "id": "probe/quirks-02-trailing-slash/method-unsupported-delete-on-a-get-route",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -7913,13 +9804,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 21,
-          "live": 21,
+          "raw": 24,
+          "live": 24,
           "softDeleted": 0
         },
         "new": {
-          "raw": 21,
-          "live": 21,
+          "raw": 24,
+          "live": 24,
           "softDeleted": 0
         },
         "findings": []
@@ -7931,13 +9822,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 2,
-          "live": 2,
+          "raw": 9,
+          "live": 9,
           "softDeleted": 0
         },
         "new": {
-          "raw": 2,
-          "live": 2,
+          "raw": 9,
+          "live": 9,
           "softDeleted": 0
         },
         "findings": []
@@ -7949,13 +9840,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 1,
-          "live": 1,
+          "raw": 2,
+          "live": 2,
           "softDeleted": 0
         },
         "new": {
-          "raw": 1,
-          "live": 1,
+          "raw": 2,
+          "live": 2,
           "softDeleted": 0
         },
         "findings": []
@@ -7985,13 +9876,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 1,
-          "live": 1,
+          "raw": 2,
+          "live": 2,
           "softDeleted": 0
         },
         "new": {
-          "raw": 1,
-          "live": 1,
+          "raw": 2,
+          "live": 2,
           "softDeleted": 0
         },
         "findings": []
@@ -8003,13 +9894,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 6,
-          "live": 6,
+          "raw": 12,
+          "live": 12,
           "softDeleted": 0
         },
         "new": {
-          "raw": 6,
-          "live": 6,
+          "raw": 12,
+          "live": 12,
           "softDeleted": 0
         },
         "findings": []
@@ -8258,7 +10149,29 @@
       }
     },
     {
-      "id": "permission:GET /API/Tags",
+      "id": "permission:GET /api/articles/-dge-spaced-tags-{{uid}}----",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /API/TAGS",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -8281,6 +10194,72 @@
     },
     {
       "id": "permission:GET /api/tags/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/articles/%E0%A4%A",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 500,
+            "new": 500
+          },
+          "other-user": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /API/Tags",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -8347,8 +10326,8 @@
     }
   ],
   "summary": {
-    "total": 522,
-    "pass": 522,
+    "total": 655,
+    "pass": 655,
     "candidate": 0,
     "close": 0,
     "fail": 0,

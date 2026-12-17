@@ -108,6 +108,7 @@
     "maintainer": "string",
     "match": "string",
     "max-cost": "string",
+    "max-sessions": "string",
     "md": "boolean",
     "min-catch": "string",
     "mode": "string",

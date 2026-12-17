@@ -16,7 +16,8 @@
     "portName": "SwiftUI",
     "credit": "Driftnote by Kelvin Agyare Yeboah, MIT",
     "licence": "MIT, examples/driftnote-swiftui/LICENSE-driftnote",
-    "source": "Committed captures of the hosted iOS proof (iPhone 16 simulator, macos-26 runner, light mode, 16 Dec 2026); the same frames as examples/driftnote-swiftui/proof-hosted/light/img. Ledger: expo-to-swiftui, application driftnote."
+    "source": "Hosted iOS proof run 49900240589 (iPhone 16 simulator, macos-26 runner, light mode, 16 Dec 2026), committed in examples/driftnote-swiftui/trust/recorded and proof-hosted/light. The later ledger run 49932439688 for application driftnote has the same per-screen results.",
+    "captureRun": "49900240589"
   },
   "web": {
     "pack": "react-vite-to-nextjs",
@@ -33,6 +34,7 @@
     "portName": "Next.js",
     "credit": "online-tennis-shop by Damian Bartosiak, MIT; product pictures drawn by our mock API",
     "licence": "MIT, github.com/bartosiak/online-tennis-shop (pinned in packs/react-vite-to-nextjs/examples/tennis-shop/web-proof.json)",
-    "source": "Ledger run 49970122300 (attested), artifact web-proof-react-vite-to-nextjs-tennis-shop, state product at desktop-1280, side a of each; cropped to x 60-1140, y 0-640 (the header and the product, without the empty margins and the page footer). The two files are pixel-identical, as the run reported (0 px different)."
+    "source": "Ledger run 49970122300 (attested), artifact web-proof-react-vite-to-nextjs-tennis-shop, state product at desktop-1280, side a of each; cropped to x 60-1140, y 0-640 (the header and the product, without the empty margins and the page footer). The two files are pixel-identical, as the run reported (0 px different).",
+    "captureRun": "49970122300"
   }
 }

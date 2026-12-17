@@ -14,7 +14,7 @@ import { repo, tmpRoot } from './helpers/pack.js';
 const load = async (f: string): Promise<any> => import(pathToFileURL(path.join(repo, f)).href);
 const { planSchedule } = await load('scripts/proof-schedule-plan.mjs');
 const { decide } = await load('scripts/proof-issues.mjs');
-const { probeStack, stackOf } = await load('scripts/web-proof/meta.mjs');
+const { probeStack, stackOf, trees } = await load('scripts/web-proof/meta.mjs');
 
 const tmp = tmpRoot();
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -171,5 +171,22 @@ describe('a constructed scheduled web run, from entries to issues', () => {
 
   it('a maintainer proof run is not a scheduled check: no issue', () => {
     assert.deepEqual(decide([{ pack: 'vue-to-react', kind: 'prove', result: 'fail' }], new Map()), []);
+  });
+});
+
+describe('web proof port tree', () => {
+  it('a portDir outside the proof folder is looked up by its normalised path (git does not resolve "..")', () => {
+    const calls: string[][] = [];
+    const run = (_cmd: string, args: string[]) => {
+      calls.push(args);
+      return { status: 0, stdout: args.includes('HEAD') ? 'abc\n' : 'tree1\n' };
+    };
+    const out = trees(
+      '/x',
+      JSON.stringify([{ dir: 'packs/p/examples/app', portDir: '../../../../examples/api-p/port' }]),
+      run,
+    );
+    assert.equal(calls[1].at(-1), 'HEAD:examples/api-p/port');
+    assert.equal(out[0].portTree, 'tree1');
   });
 });

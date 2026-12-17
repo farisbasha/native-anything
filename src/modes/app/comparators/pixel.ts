@@ -93,6 +93,31 @@ export function dominantColors(img: PNG, ignore: Uint8Array, minShare: number, m
 }
 
 /**
+ * The flats guard (docs/trust/ink-consistency.md, fix A): true when declared flats match no dominant colour of either
+ * capture. A dominant colour covers at least `minShare` of the compared area; a flat matches it within `tol` per channel.
+ * `auto` and an empty list are never a mismatch (the colours come from the captures, or no colour is excluded).
+ * Stricter only: it can turn a pass into a config error, never the reverse.
+ */
+export function flatsMismatch(
+  a: PNG,
+  b: PNG,
+  ignore: Uint8Array,
+  flats: string[] | 'auto' | undefined,
+  tol: number = DEFAULTS.flatTolerance,
+  minShare: number = DEFAULTS.autoFlatMinShare,
+): { mismatch: boolean; dominant: string[] } {
+  if (flats === 'auto' || flats === undefined || flats.length === 0) return { mismatch: false, dominant: [] };
+  const dominant = [
+    ...new Set([...dominantColors(a, ignore, minShare), ...dominantColors(b, ignore, minShare)]),
+  ];
+  const dom = dominant.map(hexToRgb);
+  const mismatch = !flats
+    .map(hexToRgb)
+    .some((f) => dom.some((d) => d.every((v, k) => Math.abs(v - f[k]) <= tol)));
+  return { mismatch, dominant };
+}
+
+/**
  * Pixel match of two same-size screenshots: pixelmatch diff, masked scores, content and ink
  * scores, and clusters of counted diff pixels. Returns the diff image too.
  */
@@ -149,6 +174,7 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
     if (isInkAt(a.data, i) || isInkAt(b.data, i)) ink++;
   }
 
+  const guard = flatsMismatch(a, b, ignore, o.flats, tol, o.autoFlatMinShare);
   const clusters = findClusters(diff, ignore, o.clusterGapPx);
   const surface = surfaceClusters(a, b, ignore, tol, o.clusterGapPx);
   const result: PixelResult = {
@@ -165,6 +191,7 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
     clusters: clusters.slice(0, 25),
     largestClusterPx: clusters[0]?.pixels ?? 0,
     surfaceClusterPx: surface[0]?.pixels ?? 0,
+    ...(guard.mismatch ? { flatsMismatch: true as const, dominantColors: guard.dominant } : {}),
   };
   return { result, diff };
 }

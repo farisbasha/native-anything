@@ -1,0 +1,11 @@
+{
+  "users": [
+    { "firstName": "Ada", "lastName": "Okafor", "userName": "adaadmin", "password": "secret1", "is_admin": true, "id": 1 },
+    { "firstName": "Tunde", "lastName": "Bello", "userName": "tunde", "password": "secret2", "is_admin": false, "id": 2 }
+  ],
+  "jobs": [
+    { "posted_date": "2026/2/10", "job_type": "Full Time", "amount": "250000", "location": "Abuja", "industry": "IT & Software", "company": "Northwind Studio", "title": "Graphics and Web Development", "description": "We are looking for a web developer with an eye for design and a good knowledge of user experience. You will build and look after the public website and the internal tools, working closely with the design and support teams.", "posted_by": 1, "id": 1 },
+    { "posted_date": "2026/2/14", "job_type": "Part Time", "amount": "120000", "location": "Lagos", "industry": "Marketing", "company": "Contoso Foods", "title": "Content Writer", "description": "Write clear product pages, newsletters and help articles for a growing food delivery service. Two days a week, remote friendly, with a monthly team day in Lagos.", "posted_by": 1, "id": 2 },
+    { "posted_date": "2026/2/20", "job_type": "Contract", "amount": "400000", "location": "Kano", "industry": "Engineering", "company": "Fabrikam Works", "title": "Site Engineer", "description": "Supervise the build of two warehouses over six months: plans, suppliers, safety checks and weekly reports to the project manager.", "posted_by": 1, "id": 3 }
+  ]
+}
