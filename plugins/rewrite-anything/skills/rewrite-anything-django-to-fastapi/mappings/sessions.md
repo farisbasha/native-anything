@@ -16,6 +16,8 @@ A migration keeps users signed in: the port reads and writes Django's session ro
 | sess.03 | `CsrfViewMiddleware`, DRF `enforce_csrf` | double submit: the cookie secret against the form field or `X-CSRFToken` (32 or masked 64 characters); a DRF view says `CSRF Failed: <reason>` (403 JSON), a Django view Django's 403 page | Only session-authenticated API requests are checked; token requests are not. |
 | sess.04 | `SessionMiddleware` and the project's own session middleware | save and set the cookie when the session changed; delete it when a cookie came in and the session is empty | Baby Buddy's `RollingSessionMiddleware` writes `session_refresh` on the first request after sign-in. |
 | sess.05 | sign-in and sign-out signals (django-axes) | the access log row on sign-in, `logout_time` on sign-out | It is a table the operator reads. |
+| sess.07 | DRF `SessionAuthentication.enforce_csrf` on a POST | parse the body before the CSRF check: a body that does not parse is DRF's 400 (or 415) even without a CSRF token; a form body's `csrfmiddlewaretoken` counts, a JSON body has none | `CsrfViewMiddleware` reads `request.POST`, which makes DRF parse. |
+| sess.08 | Django views behind `CsrfViewMiddleware` (sign-in, sign-out) | check CSRF before the method: an unsafe method without a valid token is the 403 CSRF page, never 405 | The middleware runs before the view. |
 | sess.06 | `PBKDF2PasswordHasher` | `pbkdf2_sha256$1000000$<salt>$<b64>`, unusable passwords `!` + 40 characters | Django 5.2's iteration count. |
 
 Calibrated: Django 5.2.17, django-axes 7.1.
