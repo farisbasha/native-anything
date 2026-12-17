@@ -13,7 +13,7 @@ that matches yours:
 A backend pair also needs a proof folder: after step 2 run `rwa new proof <pack-id>` and follow
 [Add another pair](../api-proofs.md#add-another-pair), which is the eight-command version of this page for backends.
 
-**With a coding agent?** The same path is written as cards an agent follows step by step: start at
+**With a coding agent?** The same path is written as cards an agent follows step by step ([tested by a fresh agent](../trust/outsider-test-pack.md)): start at
 [`harness/contrib/pack.md`](../../harness/contrib/pack.md), which lists the step cards in order (choose the original,
 pre-register, port with a log, prove, when a proof fails, submit) and one card per proof kind (api, web, app). AGENTS.md,
 CLAUDE.md and the Cursor and Copilot files all point there.
