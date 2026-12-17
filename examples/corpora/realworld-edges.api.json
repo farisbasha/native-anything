@@ -1,6 +1,6 @@
 {
   "title": "Shared RealWorld (Conduit) edge corpus",
-  "about": "Requests every RealWorld proof replays after its own flow (examples/adapters/config-requests, options.pathPrefix). Each block separates a correct port from a realistic porting mistake that the RealWorld collection and the older flows could not tell apart (issue 468): credentials with upper-case letters, a feed and list of three articles in a known order, a tag that is a prefix of another, and an unfavourite of an article that is favourited. Self-contained: its own users and articles, names with {{uid}}, captures under their own names. Paths have no /api prefix.",
+  "about": "Requests every RealWorld proof replays after its own flow (examples/adapters/config-requests, options.pathPrefix). Each block separates a correct port from a realistic porting mistake that the RealWorld collection and the older flows could not tell apart (issue 468): credentials with upper-case letters, a feed and list of three articles in a known order, a tag that is a prefix of another, an unfavourite of an article that is favourited, and two protocol answers (a method the route does not allow: 405 with Allow; a JSON body sent as text/plain: 415 with Accept), so they are reached even when a run switches the probes off. Self-contained: its own users and articles, names with {{uid}}, captures under their own names. Paths have no /api prefix.",
   "corpus": [
     {
       "kind": "requests",
@@ -292,6 +292,37 @@
           "id": "edges/fav-05-list-favorited-after-unfavorite",
           "method": "GET",
           "path": "/articles?favorited=rory_{{uid}}"
+        },
+        {
+          "id": "edges/proto-01-delete-on-tags",
+          "method": "DELETE",
+          "path": "/tags"
+        },
+        {
+          "id": "edges/proto-02-put-on-register",
+          "method": "PUT",
+          "path": "/users",
+          "json": {
+            "user": {
+              "username": "x_{{uid}}",
+              "email": "x_{{uid}}@edges.test",
+              "password": "password123"
+            }
+          }
+        },
+        {
+          "id": "edges/proto-03-register-as-text-plain",
+          "method": "POST",
+          "path": "/users",
+          "contentType": "text/plain",
+          "body": "{\"user\":{\"username\":\"tp_{{uid}}\",\"email\":\"tp_{{uid}}@edges.test\",\"password\":\"password123\"}}"
+        },
+        {
+          "id": "edges/proto-04-login-as-text-plain",
+          "method": "POST",
+          "path": "/users/login",
+          "contentType": "text/plain",
+          "body": "{\"user\":{\"email\":\"wren_{{uid}}@edges.test\",\"password\":\"password123\"}}"
         }
       ]
     }

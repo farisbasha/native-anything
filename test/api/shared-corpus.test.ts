@@ -134,6 +134,15 @@ describe('shared request corpora (config-requests importer)', () => {
     const fav = rs.findIndex((r) => r.method === 'POST' && r.path.endsWith('/favorite'));
     const unfav = rs.findIndex((r) => r.method === 'DELETE' && r.path.endsWith('/favorite'));
     assert.ok(fav >= 0 && unfav > fav, 'unfavourite after a favourite');
+    const all = rs as { method: string; path: string; contentType?: string }[];
+    assert.ok(
+      all.some((r) => r.method === 'DELETE' && r.path === '/tags'),
+      'a 405 request',
+    );
+    assert.ok(
+      all.some((r) => r.contentType === 'text/plain'),
+      'a 415 request',
+    );
   });
 
   for (const u of importingConfigs()) {
