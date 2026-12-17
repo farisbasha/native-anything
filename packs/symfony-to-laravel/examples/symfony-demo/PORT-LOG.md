@@ -66,6 +66,13 @@ proofs.
     response differ only in the delete token, and the `match:` capture masks it (checked with the judge's masking functions on
     both recordings); what differs in the run itself is not found yet. Not counted by the judge; open.
 
+18. First hosted API preview (run 50013730154, before entries 15 and 16 were fixed): 106 findings. Besides the 3 of the
+    local run, every HTML page differed by one import map line: the original's AssetMapper build lists the Stimulus controllers
+    in directory order, which on a runner's ext4 disk depends on that disk's hash seed. The judge builds the original in one
+    job and the port's copy of the assets in another, so `controllers.js` got two hashes. Locally both came from one build.
+    `build-original.sh` now builds in a tmpfs mounted at `/app`, the sources extracted in archive order. A change to how the
+    original is built, not to the original or to what is compared.
+
 Passes of the local comparison after each group of fixes: 29, 30, 91, 117, 135 of 135 (table above).
 
 ## Turned into rules
@@ -86,6 +93,7 @@ Passes of the local comparison after each group of fixes: 29, 30, 91, 117, 135 o
 - console.02: from entry 14
 - events.02: from entry 15
 - routing.09: from entry 16
+- pre-port.06: from entry 18
 
 The other rows of `mappings/` come from reading the original and checking each against its responses before writing the
 code (the "What I read" list), not from a failure; their evidence is in `mappings/README.md`.
