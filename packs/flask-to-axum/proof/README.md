@@ -1,0 +1,26 @@
+# Proof
+
+Report: [proof-report.v0.json](../../../examples/api-flask-to-axum/results/proof-report.v0.json) (schema v0, check it
+with `rwa report validate <file>`), board: [report.html](../../../examples/api-flask-to-axum/results/report.html),
+agent file `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)` on a GitHub-hosted
+ubuntu runner; the run is named in [examples/api-flask-to-axum/README.md](../../../examples/api-flask-to-axum/README.md).
+
+Status: experimental until a run from `main` is on the proof ledger. See
+[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
+
+## Result
+
+Hosted run 50087243717: 541 of 541, noise floor 0 of 518, the one waiver inherited from the flask-to-fastapi config
+(`corpus-cascade-both-sides`). The local run (a Mac, the original on Python 3.12 from `uv`, the port's release build,
+no noise run) gave 541 of 541 too. Planted defects: see [DEFECTS.md](DEFECTS.md).
+
+## Not covered
+
+- The `Allow` header (not compared, as in the flask-to-fastapi proof) and CORS headers.
+- JSON `NaN`, `Infinity` and lone surrogate escapes in a body: Python's `json.loads` accepts them, serde_json does
+  not (the port answers 400). The corpus sends none.
+- An email with a non-ASCII domain (marshmallow retries it through Python's `idna` codec; the port does not), and
+  `int()` of non-ASCII digits.
+- A PyJWT header that is valid UTF-8 but broken JSON further on: only the first position of Python's message is ported.
+- Werkzeug's merging of repeated slashes (`/api//tags`) and a `%2F` inside a path segment.
+- Load, latency and concurrent requests; the original on another database (only SQLite).
