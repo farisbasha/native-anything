@@ -19,4 +19,6 @@ Keep those rules; do not tighten them with Rust types until the report is green.
 | json.06 | `String.prototype.trim`, `toLowerCase`, `/\W\|_/g` | JavaScript's whitespace set (U+FEFF yes, U+0085 no); one `-` per UTF-16 unit | `Héllo Wörld_x` slugs to `h-llo-w-rld-x`; an emoji becomes two dashes. |
 | json.07 | `res.json` sets `application/json; charset=utf-8` | set the same header on every JSON answer | The comparator reads the media type only, but other clients read the charset. |
 
+No rule here covers decimals or date-only values: the original has no such column.
+
 Calibrated: Node 22.24, serde_json 1.

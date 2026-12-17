@@ -54,9 +54,22 @@ impl From<sqlx::Error> for AppError {
     }
 }
 
-/// `res.json(value)` with Express' content type.
+/// Express' weak ETag of a body (the `etag` package): hex length, then 27 characters of the base64 SHA-1.
+pub fn etag(body: &str) -> String {
+    use base64::Engine;
+    use sha1::{Digest, Sha1};
+    let hash = base64::engine::general_purpose::STANDARD.encode(Sha1::digest(body.as_bytes()));
+    format!("W/\"{:x}-{}\"", body.len(), &hash[..27])
+}
+
+/// `res.json(value)`: Express' content type and ETag.
 pub fn json(status: StatusCode, v: Value) -> Response {
-    let mut r = (status, serde_json::to_string(&v).unwrap_or_default()).into_response();
+    let body = serde_json::to_string(&v).unwrap_or_default();
+    let tag = HeaderValue::from_str(&etag(&body)).ok();
+    let mut r = (status, body).into_response();
+    if let Some(t) = tag {
+        r.headers_mut().insert(header::ETAG, t);
+    }
     r.headers_mut()
         .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json; charset=utf-8"));
     r
@@ -68,4 +81,14 @@ impl IntoResponse for AppError {
         eprintln!("error {}: {msg}", status.as_u16());
         json(status, json!({ "errors": { "body": [msg] } }))
     }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn etag_of_express() {
+        // what the original sent for GET /api/tags on an empty database
+        assert_eq!(super::etag("{\"tags\":[]}"), EXPRESS_EMPTY_TAGS);
+    }
+    const EXPRESS_EMPTY_TAGS: &str = "W/\"b-hsI/cCKfmGSM41S6uHezTmNWBBQ\"";
 }

@@ -732,3 +732,19 @@ pub async fn tags(State(st): State<AppState>) -> R<Response> {
     let names = rows.iter().map(|r| r.try_get::<String, _>("name")).collect::<Result<Vec<_>, _>>()?;
     ok(json!({ "tags": names }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn verifies_a_hash_made_by_node_bcrypt() {
+        // require("bcrypt").hash("password123", 10) on the original's node_modules
+        let h = "$2b$10$Z45lcitwycYambcUU5mrkeut2ibDRAEqj2eXJEzZKWnKiDX4FT1Qm";
+        assert!(bcrypt_compare(Some(&json!("password123")), Some(h)).unwrap());
+        assert!(!bcrypt_compare(Some(&json!("nope")), Some(h)).unwrap());
+    }
+    #[test]
+    fn slugs_of_the_original() {
+        assert_eq!(slugify(&json!(" H\u{e9}llo W\u{f6}rld_x ")).unwrap(), "h-llo-w-rld-x");
+    }
+}

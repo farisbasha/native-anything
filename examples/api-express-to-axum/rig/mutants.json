@@ -66,8 +66,7 @@
       "file": "main.rs",
       "old": "let rewritten = tower::util::MapRequestLayer::new(express::express_path).layer(app);",
       "new": "let rewritten = app;",
-      "expectedCaught": false,
-      "missReason": "no request of the corpus uses a mixed-case path or a trailing slash, so both routers answer every request alike"
+      "expectedCaught": true
     },
     {
       "id": "cors-header-dropped",

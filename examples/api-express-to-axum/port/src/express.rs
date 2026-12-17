@@ -7,7 +7,7 @@ use crate::v8json;
 use axum::body::Body;
 use axum::extract::{FromRequestParts, Request};
 use axum::http::request::Parts;
-use axum::http::{header, HeaderValue, Method, StatusCode, Uri};
+use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode, Uri};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use serde_json::{json as j, Value};
@@ -34,12 +34,37 @@ pub async fn cors(req: Request, next: Next) -> Response {
         h.insert("x-powered-by", HeaderValue::from_static("Express"));
         return r;
     }
+    let conditional = (req.method() == Method::GET || req.method() == Method::HEAD).then(|| req.headers().clone());
     let mut r = next.run(req).await;
+    if conditional.is_some_and(|h| r.status().is_success() && fresh(&h, &r)) {
+        // res.send(): a fresh conditional GET is a 304 without body and without the content headers
+        let tag = r.headers().get(header::ETAG).cloned();
+        r = StatusCode::NOT_MODIFIED.into_response();
+        if let Some(t) = tag {
+            r.headers_mut().insert(header::ETAG, t);
+        }
+    }
     // Axum's method_not_allowed_fallback still sets `Allow`; Express answered those requests with a plain 404
     r.headers_mut().remove(header::ALLOW);
     r.headers_mut().insert("access-control-allow-origin", HeaderValue::from_static("*"));
     r.headers_mut().insert("x-powered-by", HeaderValue::from_static("Express"));
     r
+}
+
+/// The `fresh` package for a response without Last-Modified: If-None-Match decides, Cache-Control: no-cache wins.
+fn fresh(req: &HeaderMap, res: &Response) -> bool {
+    let get = |k| req.get(k).and_then(|v: &HeaderValue| v.to_str().ok());
+    let Some(want) = get(header::IF_NONE_MATCH).filter(|v| !v.is_empty()) else { return false };
+    let no_cache = get(header::CACHE_CONTROL).is_some_and(|v| v.split(',').any(|d| d.trim().eq_ignore_ascii_case("no-cache")));
+    if no_cache {
+        return false;
+    }
+    if want == "*" {
+        return true;
+    }
+    let Some(tag) = res.headers().get(header::ETAG).and_then(|v| v.to_str().ok()) else { return false };
+    let weak = |t: &str| t.strip_prefix("W/").unwrap_or(t).to_string();
+    want.split(',').any(|t| weak(t.trim()) == weak(tag))
 }
 
 /// media type and charset of a Content-Type header (content-type / type-is rules, simplified to what they accept).

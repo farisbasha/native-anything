@@ -61,9 +61,14 @@ original and corpus), its Sequelize query log, Node's own error texts, or a run 
     its HTML 404: Express decodes a route's parameters as soon as the route's path matches, before it checks the
     method. The port's fallback now checks the routes' paths first (521 of 522, then 522 of 522). Rule `routing.06`.
 
+15. **Found by comparing headers with `curl`, not by the judge: `ETag`.** A header diff of both sides (200, 404, HTML 404,
+    500, `OPTIONS`) showed one difference: the port sent no `ETag`, so a conditional GET got 200 where the original
+    answers 304. The port now computes Express' tag (equal to the original's for `{"tags":[]}`). Rule `routing.10`.
+
 ## What the judge does not see (recorded misses)
 
 - CORS headers: the comparison reads status, content type, `www-authenticate`, `allow` and `location`. Seeded defect
   `cors-header-dropped` is a miss by design.
+- `ETag` and 304: not compared, and the judge's HTTP client sends `Cache-Control: no-cache` with `If-None-Match`.
 - Timestamp formats: ISO dates are masked before comparing, so `2026-12-17T01:18:00Z` and `...00.493Z` match. Seeded
   defect `dates-without-millis` is a miss.

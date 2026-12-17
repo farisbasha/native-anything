@@ -41,7 +41,9 @@ unit you port. Otherwise follow the method below.
 4. **Port one endpoint group** in the original's statement order (`per-unit.*`).
 5. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
    loop and the full run for the proof. Fix one cause per run, in the port, never in the original.
-6. **Plant defects.** Run `scripts/api-proof/mutants.mjs` on the proof folder; give every miss a reason.
+6. **Plant defects.** Put one realistic mistake at a time in the port (a dropped owner check, a renamed key, a clamped
+   limit), run the proof, and expect a finding; give every miss a reason. The rewrite-anything repository has a runner
+   for this (`scripts/api-proof/mutants.mjs`).
 7. **Report.** Keep the report, the board, the seeded-defect table and the port log with the port. Say what the
    corpus does not reach.
 
@@ -60,7 +62,7 @@ Ids are short; the full id is `express-to-axum/<id>`. Cite them in your mapping 
 | [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (11) |
 | [mappings/errors.md](mappings/errors.md) | port, fix | errors, handlers | `errors.*` (6) |
 | [mappings/json.md](mappings/json.md) | port, fix | handlers, serialization | `json.*` (7) |
-| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, query | `routing.*` (9) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, query | `routing.*` (10) |
 
 ## Where to run it
 
