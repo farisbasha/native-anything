@@ -153,7 +153,10 @@ function rwa_render_feed( $post ) {
 }
 
 function rwa_excerpt( $post ) {
-	global $more;
+	global $more, $wp_query, $wp_the_query;
+	// a listing, not a single view: get_the_content() recomputes $more from the main query when it is given the post
+	$wp_query     = new WP_Query(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+	$wp_the_query = $wp_query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	setup_postdata( $post );
 	$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	// a listing: the excerpt stops at <!--more--> (setup_postdata() sets $more itself, so after it)
@@ -255,6 +258,7 @@ foreach ( $all as $p ) {
 		'featured'      => $thumb ? (int) $thumb : null,
 		'guid'          => $p->guid,
 		'enclosure'     => get_post_meta( $p->ID, 'enclosure' ),
+		'passwordForm'  => '' !== $p->post_password ? rwa_rel( get_the_password_form( $p ) ) : '',
 		'pages'         => 'publish' === $p->post_status ? rwa_render_content( $p ) : array(),
 		'teaser'        => 'publish' === $p->post_status ? rwa_render_teaser( $p ) : '',
 		'blockCss'      => isset( $GLOBALS['rwa_block_css'][ $p->ID ] ) ? $GLOBALS['rwa_block_css'][ $p->ID ] : '',
