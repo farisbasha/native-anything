@@ -944,6 +944,7 @@ entries:
     difficulty: L
     difficulty_why: "Rails conventions hide a lot: callbacks, validations, serializers and error formats."
     why: "Moves a Ruby API to a compiled, memory-safe service."
+    sample: {url: "https://github.com/ruby-china/ruby-china", licence: MIT}
   - id: rails-to-go
     category: backend
     from: {framework: rails, name: Ruby on Rails}
