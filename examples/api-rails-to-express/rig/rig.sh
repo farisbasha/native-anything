@@ -141,6 +141,12 @@ case "${1:-}" in
     seed_db new
     wait_ready old
     wait_ready new ;;
+  restart)
+    # the seeded-defect runner (scripts/api-proof/mutants.mjs) builds a changed port with build-new, then restarts only that side
+    [ "${2:-}" = new ] || { echo "usage: rig.sh restart new" >&2; exit 2; }
+    start_express
+    seed_db new
+    wait_ready new ;;
   reset)
     s=${2:?usage: rig.sh reset old|new}
     case $s in
@@ -162,5 +168,5 @@ case "${1:-}" in
     docker logs rwa-re-express > "$d/side-new.log" 2>&1 || true ;;
   down)
     docker rm -f -v rwa-re-rails rwa-re-express rwa-re-redis-old rwa-re-redis-new rwa-re-pg >/dev/null 2>&1 || true ;;
-  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|logs <dir>|down" >&2; exit 2 ;;
+  *) echo "usage: rig.sh fetch|build-old|build-new|up|restart new|reset old|new|logs <dir>|down" >&2; exit 2 ;;
 esac
