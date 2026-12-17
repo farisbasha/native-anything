@@ -13,7 +13,7 @@ label with `snippets/ViewText.kt`, which builds a `StaticLayout` the way `TextVi
 
 | id | Android Views | Compose | Why |
 |---|---|---|---|
-| text.01 | `android:textSize="12sp"` | `ViewText(sizeSp = 12f)`: `sp * density * fontScale`, not rounded | React Native rounds text size to whole pixels; a TextView does not. A rounded size moves every glyph |
+| text.01 | `android:textSize="12sp"` in XML or a style | `ViewText(sizeSp = 12f)`: `sp * density * fontScale` rounded to whole pixels | `TextView.java` reads the size with `getDimensionPixelSize` (31.5 px becomes 32). `setTextSize(12f)` in code does not round: `roundSize = false`. One half pixel made a 21-character line 10 px narrower |
 | text.02 | the TextView paint | `TextPaint(ANTI_ALIAS_FLAG)` only | A TextView sets no subpixel or linear flag. Adding them (as the React Native pack must) widens a 12 sp line by 5 px (calibration run 49986332775) |
 | text.03 | `includeFontPadding` (default true) | `includePad = true`; `false` where the XML says `includeFontPadding="false"` | The picker's header TextViews turn it off; the line box is then ascent to descent only |
 | text.04 | `android:gravity="center_vertical"` in a taller view | vertical offset from the FINAL box height; no offset when the text is taller than the box | `TextView.getVerticalOffset`. The first draft computed it from the text's own height and drew every centred label at the top (PORT-LOG 6) |
@@ -24,9 +24,8 @@ label with `snippets/ViewText.kt`, which builds a `StaticLayout` the way `TextVi
 | text.09 | `textAllCaps` (Material buttons) | `allCaps = true` (uppercases the string) | The accessibility text stays as typed in the original only when the transformation method is used; check the frame label |
 | text.10 | TextInputLayout floating label | 14 sp (`hintTextAppearance` -> `TextAppearance.AppCompat`) | Not 12 sp. Read the hint text appearance; the first draft guessed 12 and missed by 13 dp (PORT-LOG 2) |
 
-## Known gap (calibrated, cause not found)
+## How the size rule was found
 
-The original's TextViews drew some strings 1 to 3 % wider than any TextView in the port at the same glyph height: 12 sp +10 px on a
-21-character line, 14 sp +4 px, a 20 sp medium title +6 px, while 16 and 18 sp matched. A real `android.widget.TextView` inside the port
-draws exactly what `ViewText` draws, and the font file and paint flags are ruled out (PORT-LOG, "Open"). The difference belongs to the
-original's process (targetSdk 23). Do not add letter spacing or a scale to hide it; report the screens it keeps under the line.
+The first draft kept fractional sizes. 12, 14 and 20 sp text (31.5, 36.75 and 52.5 px) came out 1 to 3 % narrow; 16, 18 and 24 sp
+(42, 47.25 and 63 px) matched, because only the first three round up. A calibration `TextView` sized with `setTextSize` in code had the same
+error, which pointed away from the real cause for three runs. Calibrate with a view inflated from XML, as the original's are.

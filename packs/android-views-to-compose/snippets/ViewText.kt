@@ -5,7 +5,8 @@ package your.app
 // TextView (frameworks/base TextView.java, makeNewLayout / makeSingleLayout) lays text out with StaticLayout (BoringLayout
 // for one short line: same metrics and glyphs) and draws it at its padding:
 //   - TextPaint(ANTI_ALIAS_FLAG) only: no subpixel and no linear text, so advances are the font's hinted ones;
-//   - textSize = sp * density * fontScale, NOT rounded (unlike React Native);
+//   - textSize from XML is read with getDimensionPixelSize: sp * density * fontScale rounded to WHOLE pixels (TextView.java
+//     readTextAppearance). setTextSize(sp) in code does not round: pass `roundSize = false` for text sized in code;
 //   - includeFontPadding = true, line spacing (0, 1), break strategy HIGH_QUALITY, hyphenation NONE (Android 13+ default);
 //   - fallback line spacing only when the APP's targetSdk >= 28 (mUseFallbackLineSpacing): set `fallbackLineSpacing` from
 //     the ORIGINAL's targetSdk, not the port's;
@@ -73,12 +74,14 @@ fun ViewText(
     letterSpacingEm: Float = 0f,
     allCaps: Boolean = false,
     includePad: Boolean = true,
+    roundSize: Boolean = true,
     /** Paint flags beyond ANTI_ALIAS (calibration): 1 = subpixel, 2 = linear, 4 = hinting off. */
     flags: Int = 0,
     semanticsLabel: String? = text,
 ) {
     val density = LocalDensity.current
-    val px = sizeSp * density.density * density.fontScale
+    val raw = sizeSp * density.density * density.fontScale
+    val px = if (roundSize) (raw + 0.5f).toInt().toFloat() else raw
     val shown = if (allCaps) text.uppercase() else text
     val paint = remember(px, color, typeface, letterSpacingEm, flags) {
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {

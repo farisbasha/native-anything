@@ -39,11 +39,12 @@ fun Drawn(
     centred: Boolean = false,
     state: IntArray? = null,
     alpha: Int = 255,
+    mode: PorterDuff.Mode = PorterDuff.Mode.SRC_IN,
 ) {
     val ctx = LocalContext.current
-    val d = remember(id, tint, state, alpha) {
+    val d = remember(id, tint, state, alpha, mode) {
         ContextCompat.getDrawable(ctx, id)!!.mutate().apply {
-            if (tint != null) colorFilter = PorterDuffColorFilter(tint.toArgb(), PorterDuff.Mode.SRC_IN)
+            if (tint != null) colorFilter = PorterDuffColorFilter(tint.toArgb(), mode)
             if (state != null) setState(state)
             setAlpha(alpha)
         }

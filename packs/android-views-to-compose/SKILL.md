@@ -24,7 +24,7 @@ Requirements: Node 20+, `adb`, an Android emulator or device. Build the original
 - **Same data on both sides**: keep the original's storage format (file names, JSON keys, preference names) and seed both apps from one fixture.
 - **Port the bugs that show.** A theme applied too late, a field that keeps focus, a dark form in light mode: the user sees them, so the port shows them.
 - **Honest results.** If a screen cannot reach the line, leave it failing and write down why. Never add letter spacing, scale or a mask to
-  hide a difference whose cause you have not found (`mappings/text.md`, known gap).
+  hide a difference whose cause you have not found: look for the cause (`mappings/text.md`, how the size rule was found).
 
 ## Method
 

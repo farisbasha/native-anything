@@ -3,6 +3,13 @@
 Every place where the pack was wrong or silent, in order, with the run that showed it. Rules that came out of it are in
 `packs/android-views-to-compose/mappings/`.
 
+## Deviation from the plan (stated plainly)
+
+The pre-registration (PR #343) was opened at 04:58 UTC on 17 Dec, before any port capture, but merged at 06:09, after the first port run
+(05:16) had been captured. Its screens, appearances and defect list were not changed after the first port result; two commits landed
+between opening and merge, both before that result was read: d3's row height corrected from a measurement of the original (64 dp, not
+72) and `defects.json` (the region of each defect). Nothing in it was changed to suit the port.
+
 ## First complete run (kept as it is, before any fix)
 
 Hosted run 49980845983, light, pixel_2 emulator, API 34. The port was written from the original's XML, Java and the captures of the
@@ -52,7 +59,7 @@ Measured with a shift search (the offset that best moves the port's capture onto
 9. **Move the drawing, not the frame.** Offsetting a text's box to line its glyphs up also moves its accessibility frame
    (`CANCEL`, `OK`, the date fields went 9.9 to 14.5 dp off). Use padding inside the box for glyph offsets.
 
-### Open: text advance widths (calibration runs 49983916647, 49985262633, 49986332775)
+### Text advance widths: measured here, explained in iteration 3 (calibration runs 49983916647, 49985262633, 49986332775)
 
 The original's TextViews draw some strings wider than any TextView or `StaticLayout` in the port, at the same glyph height. Ink
 width in px on the pixel_2 emulator (2.625 px/dp):
@@ -65,6 +72,16 @@ width in px on the pixel_2 emulator (2.625 px/dp):
 | `Buy groceries for the week` | 16 sp | 487 | 488 | 490 | 490 |
 
 Ruled out: the drawing path (a real `android.widget.TextView` inside the port draws exactly what `ViewText` draws), the font file
-(`Roboto-Regular.ttf` and `RobotoStatic-Regular.ttf` draw the same), the subpixel, linear and hinting flags (table). The difference
-belongs to the original's process (targetSdk 23, Support Library 23). **Cause not found.** It is not tuned away: no letter spacing or
-scale is added to match the diff. It is what keeps list, menu, settings and about just under the line, and it is reported as such.
+(`Roboto-Regular.ttf` and `RobotoStatic-Regular.ttf` draw the same), the subpixel, linear and hinting flags (table). At this point the
+cause was not found, and nothing was tuned to hide it.
+
+### Iteration 3 (run 49986660795: list 98.37, menu 98.15, add 95.32, edit 94.87, date 95.16, settings 98.30, about 98.05, reminder 93.82; 0 of 8)
+
+10. **XML text sizes are whole pixels.** Cause of the width table above: `TextView` reads `android:textSize` with
+    `getDimensionPixelSize` (AOSP `android-14.0.0_r1`, `TextView.java` line 4259), so 31.5 px becomes 32. The calibration TextView was sized
+    with `setTextSize` in code, which does not round, and so repeated the port's error. The pack's first text.01 said the opposite.
+11. **View gravity rounds down, `Arrangement.Center` rounds to nearest**: two single-line rows were 1 px low.
+12. **FAB icons are scaled to 24 dp** (`design_fab_content_size`), also an 18 dp PNG. The FAB centre is the anchor's bottom edge.
+13. **The switch thumb is tinted with MULTIPLY** (its bitmap holds a shadow); SRC_IN turned the shadow into a glow. The off track is
+    `colorForeground` at 30 %, not white.
+14. **MaterialSpinner** draws its line over the whole weighted width and an arrow; the text node is narrower. The first draft had neither.
