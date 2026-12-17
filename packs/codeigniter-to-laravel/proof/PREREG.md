@@ -175,3 +175,12 @@ are saved (303), and the invoice is then paid; an unknown client, invoice, quote
 ## Amendments
 
 <!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
+### Correction 1, 18 December 2026: the "Reach" paragraph is wrong about deletes (no criterion, request or state changes)
+
+The A/A "Reach" paragraph says "a client is deleted by POST and not by GET (404)". The second half holds; the first does not: in the
+original a valid POST delete deletes nothing. CodeIgniter's CSRF check removes `_ip_csrf` from `$_POST` after it passes, and the
+controller's own `ensure_valid_post_request()` then reads that field again, finds nothing, and answers 303 to `clients/index` with the
+flash key `invalid_request` (the same for `payments/delete`). Found while porting (PORT-LOG.md entry 5, `keep.07`): the A/A run had
+the 303 but the paragraph read it as a success. The port keeps the original's behaviour; the request list, the states and the pass
+criteria are unchanged.
