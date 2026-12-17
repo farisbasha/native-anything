@@ -1,0 +1,363 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-17T08:13:11.120Z",
+  "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
+  "verdict": "fail",
+  "old": {
+    "name": "nextjs",
+    "baseUrl": "http://127.0.0.1:18241"
+  },
+  "new": {
+    "name": "laravel",
+    "baseUrl": "http://127.0.0.1:18242"
+  },
+  "totals": {
+    "requests": 42,
+    "findings": {
+      "high": 0,
+      "medium": 5,
+      "low": 4
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 42,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [
+    {
+      "id": "response:guard/dashboard-anon:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/dashboard-anon:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    },
+    {
+      "id": "response:guard/general-anon:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/general-anon:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    },
+    {
+      "id": "response:guard/action-anon:header:location",
+      "severity": "low",
+      "fix": "Set header location: /sign-in on laravel for this request."
+    },
+    {
+      "id": "response:guard/action-anon:value",
+      "severity": "medium",
+      "fix": "Return the body nextjs returns: \"/sign-in\"."
+    },
+    {
+      "id": "response:billing/checkout:content-type",
+      "severity": "medium",
+      "fix": "Send Content-Type (none) from laravel for this request."
+    }
+  ],
+  "findings": [
+    {
+      "id": "response:billing/checkout:content-type",
+      "area": "response",
+      "step": "billing/checkout",
+      "repro": {
+        "method": "POST",
+        "path": "/pricing",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMThUMDg6MTM6MDguNTYwWiIsImlhdCI6MTc5NzQ5NTE4OCwiZXhwIjoxNzk3NTgxNTg4fQ.Sh0c4LiFGxc3yPT2cl0Oqjef9QFLjrGPHCvSYNXPiOM <redacted>",
+          "X-Action": "checkoutAction",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b"
+        },
+        "body": "------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\nprice_base\r\n------rwa-fa222ed6b3bd47fc2c04463b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/pricing",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMThUMDg6MTM6MDcuMDcwWiIsImlhdCI6MTc5NzQ5NTE4NywiZXhwIjoxNzk3NTgxNTg3fQ.gg7onWQhPqnjNCCecZyeFb2jEsLa3GFjYiduiX4idkk <redacted>",
+            "Next-Action": "7fef7da92710a063510c4ca05b135eac5607bce8fe",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b"
+          },
+          "body": "------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\nprice_base\r\n------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-fa222ed6b3bd47fc2c04463b--\r\n"
+        }
+      },
+      "category": "content-type",
+      "severity": "medium",
+      "summary": "POST /pricing: content type is \"application/json\" on laravel, \"none\" on nextjs",
+      "fixHint": "Send Content-Type (none) from laravel for this request.",
+      "evidence": {
+        "old": "",
+        "new": "application/json"
+      }
+    },
+    {
+      "id": "response:guard/action-anon:value",
+      "area": "response",
+      "step": "guard/action-anon",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "X-Action": "signOut",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+        },
+        "body": "------rwa-65e5e39ffeb9ae5e22aacb84--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Next-Action": "00eb1a76faf3b3ae8bd345bc6f3757c8e133889283",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+          },
+          "body": "------rwa-65e5e39ffeb9ae5e22aacb84\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-65e5e39ffeb9ae5e22aacb84--\r\n"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "POST /dashboard: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-anon:value",
+      "area": "response",
+      "step": "guard/dashboard-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /dashboard: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:value",
+      "area": "response",
+      "step": "guard/dashboard-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /dashboard: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/general-anon:value",
+      "area": "response",
+      "step": "guard/general-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard/general"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /dashboard/general: body text differs (\"http://localhost:3000/sign-in\" vs \"/sign-in\")",
+      "fixHint": "Return the body nextjs returns: \"/sign-in\".",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/action-anon:header:location",
+      "area": "response",
+      "step": "guard/action-anon",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "X-Action": "signOut",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+        },
+        "body": "------rwa-65e5e39ffeb9ae5e22aacb84--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Next-Action": "00eb1a76faf3b3ae8bd345bc6f3757c8e133889283",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+          },
+          "body": "------rwa-65e5e39ffeb9ae5e22aacb84\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-65e5e39ffeb9ae5e22aacb84--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-anon:header:location",
+      "area": "response",
+      "step": "guard/dashboard-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:header:location",
+      "area": "response",
+      "step": "guard/dashboard-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    },
+    {
+      "id": "response:guard/general-anon:header:location",
+      "area": "response",
+      "step": "guard/general-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard/general"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard/general: header location is \"http://localhost:3000/sign-in\" on laravel, \"/sign-in\" on nextjs",
+      "fixHint": "Set header location: /sign-in on laravel for this request.",
+      "evidence": {
+        "old": "/sign-in",
+        "new": "http://localhost:3000/sign-in"
+      }
+    }
+  ],
+  "db": {
+    "tables": [
+      {
+        "table": "users",
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "teams",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "team_members",
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "invitations",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "activity_logs",
+        "old": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        }
+      }
+    ],
+    "checks": []
+  },
+  "unusedWaivers": [],
+  "warnings": []
+}
