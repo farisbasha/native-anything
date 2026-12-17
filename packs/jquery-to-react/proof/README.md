@@ -5,9 +5,13 @@ and EmpAdmin, a one-page admin with a Bootstrap 3 modal and pagination.js ([exam
 pack's status comes from the proof ledger (`rwa ledger show jquery-to-react`), written only by the hosted run on `main`; nothing on
 this page is that run.
 
-## Newest ledger run of the first application: fail, 35 of 36
+## Newest ledger run of the first application: pass, 36 of 36
 
-Showcase run: 50076864470 (the committed report below is that run's).
+[results/ledger-50101104715.proof-report.v0.json](results/ledger-50101104715.proof-report.v0.json) is the report of run 50101104715 on `main`, after the
+hydration fix (#449): 36 of 36, noise floor 0 px, attested. Its runner image (20261129) and Chrome (158.0.8127.88) differ from the
+runs before it (20261214, 159.0.8154.58).
+
+## The run before it: fail, 35 of 36
 
 [results/ledger-50076864470.proof-report.v0.json](results/ledger-50076864470.proof-report.v0.json) is the report of run
 50076864470 on `main`, the first ledger run recorded without `app` (the earlier 36 of 36, run 50051469800, was recorded with
