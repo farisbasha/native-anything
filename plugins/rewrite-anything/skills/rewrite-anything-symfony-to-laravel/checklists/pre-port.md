@@ -2,11 +2,12 @@
 when: phase=plan|scaffold, mode=api
 level: should
 check: review
-evidence: TODO(pack) a repository path or URL: your proof run or the sample the checks come from
+evidence: examples/symfony-demo/PREREG.md
 ---
 # Before the port
 
-- pre-port.01 The original builds and runs on this machine.
-- pre-port.02 Tests of the original pass, or the failing ones are listed.
-- pre-port.03 The same seed data is available to both sides.
-- TODO(pack): add the checks that matter for Symfony and Laravel, each line starting with the next id (`pre-port.04`).
+- pre-port.01 The original builds and runs from its pinned commit, with configuration from environment variables only.
+- pre-port.02 Both sides run in one PHP image, so ICU, dates and sorting come from the same libraries.
+- pre-port.03 The server clock is frozen to the same moment on both sides.
+- pre-port.04 The original answers the same twice in a row: an A/A run of the request list has no counted finding.
+- pre-port.05 The states and requests are written down and merged before the first line of the port.

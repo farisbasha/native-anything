@@ -2,12 +2,12 @@
 when: phase=port|fix, mode=api
 level: should
 check: review
-evidence: TODO(pack) a repository path or URL: your proof run or the sample the checks come from
+evidence: examples/symfony-demo/PREREG.md
 ---
-# Per unit
+# Per route
 
-- per-unit.01 Read the original unit and everything it calls.
-- per-unit.02 Port the logic (formatters, derived values), not only the look.
-- per-unit.03 Run the check for this unit and fix one cause per iteration.
-- per-unit.04 Note every rule you used in `MAPPING.md`.
-- TODO(pack): add the steps that are specific to this pair, each line starting with the next id (`per-unit.05`).
+- per-unit.01 The route answers with the original's status code and `Location`.
+- per-unit.02 The HTML is the original's after normalising, whitespace included.
+- per-unit.03 The rows it writes are the original's in the logical tables.
+- per-unit.04 It sets the cookies the original sets, and no others.
+- per-unit.05 Every deviation found is in the port log with its evidence.

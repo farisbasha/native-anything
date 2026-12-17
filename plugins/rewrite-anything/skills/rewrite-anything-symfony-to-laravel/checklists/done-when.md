@@ -1,12 +1,11 @@
 ---
 when: phase=prove|signoff, mode=api
-level: must
-check: G18
-evidence: TODO(pack) a repository path or URL: your proof report
+level: should
+check: review
+evidence: examples/symfony-demo/PREREG.md
 ---
 # Done when
 
-- done-when.01 Every unit in scope passes its check on a fresh run.
-- done-when.02 You wrote down what the check does not cover and tested that another way.
-- done-when.03 The report is saved next to the port.
-- TODO(pack): add conditions a command can show, each line starting with the next id (`done-when.04`).
+- done-when.01 `rwa prove api` passes at `failOn: any` on the pre-registered requests.
+- done-when.02 The web proof passes every pre-registered state on both viewports.
+- done-when.03 Every seeded defect is listed as caught or missed, with the reason for each miss.

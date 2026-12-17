@@ -1,10 +1,9 @@
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a proof run, a sample port, or an upstream doc.
-A mapping without evidence is a guess and does not belong here. List each mapping file below with its
-evidence. `rwa pack check` warns about a file with no evidence link, and the pack cannot be
-`verified` until every file has one.
+Every mapping in this pack points at evidence: a proof run, a sample port, or an upstream doc. The port of the Symfony Demo application
+has not started (see [the pre-registration](../examples/symfony-demo/PREREG.md)); its rules are added here from the port log, each with
+its evidence.
 
 | Mapping | What it covers | Evidence |
 |---|---|---|
-| [concepts.md](concepts.md) | TODO(pack): what the file covers | TODO(pack): link a proof run, a sample port or an upstream doc |
+| [original-behaviour.md](original-behaviour.md) | What the pinned original does on the wire that a port must keep (CSRF, sessions, status codes, the Live Component checksum) | [PREREG.md](../examples/symfony-demo/PREREG.md) (A/A runs 49973503220, 49976866947) and the pinned source files it names |
