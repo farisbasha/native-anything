@@ -14,6 +14,9 @@ on:
         description: Also build and judge every seeded defect of defects.json next to the sample file (about 1.5 min each)
         type: boolean
         default: false
+      judge_ref:
+        description: Commit whose checker judges the run (drivers, comparator, scripts, pack rules). The port and the sample file come from the run's own ref. Empty = the run's ref.
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/expo-dev-proof.yml'
@@ -47,6 +50,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Pin the judge (judge.json records the commit that judged this run)
+        env:
+          JUDGE_REF: ${{ inputs.judge_ref || github.sha }}
+        run: |
+          bash scripts/expo-judge-pin.sh "$JUDGE_REF" "$OUT"
+          echo "judge commit: $(node -p "require('$OUT/judge.json').judgeCommit"), run commit: ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci --ignore-scripts && npm run build
       - name: Web original (pinned commit), captured twice
         env:
@@ -76,6 +85,7 @@ jobs:
         with:
           name: expo-dev-proof
           path: |
+            ${{ github.workspace }}/expo-dev-proof-out/judge.json
             ${{ github.workspace }}/expo-dev-proof-out/web-a
             ${{ github.workspace }}/expo-dev-proof-out/web-b
             ${{ github.workspace }}/expo-dev-proof-out/native-a

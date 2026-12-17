@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -84,5 +85,53 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
 
   it('at least one sample is registered', () => {
     assert.ok(samples.length >= 1);
+  });
+
+  it('pins the judge to one commit and records it (judge.json)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-judge-'));
+    const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim();
+    const put = (f: string, t: string) => {
+      fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+      fs.writeFileSync(path.join(dir, f), t);
+    };
+    git('init', '-q');
+    git('config', 'user.email', 't@example.com');
+    git('config', 'user.name', 't');
+    put('src/judge.ts', 'old judge');
+    put('.github/workflows/expo-dev-proof.yml', 'wf');
+    put('packs/react-web-to-expo/examples/app/port.tsx', 'port 1');
+    git('add', '-A');
+    git('commit', '-qm', 'judge');
+    const judge = git('rev-parse', 'HEAD');
+    put('src/judge.ts', 'new judge');
+    put('src/added-later.ts', 'later');
+    put('packs/react-web-to-expo/examples/app/port.tsx', 'port 2');
+    git('add', '-A');
+    git('commit', '-qm', 'later');
+    const run = git('rev-parse', 'HEAD');
+    execFileSync('bash', [path.join(repo, 'scripts/expo-judge-pin.sh'), judge, path.join(dir, 'out')], {
+      cwd: dir,
+    });
+    const rec = JSON.parse(fs.readFileSync(path.join(dir, 'out/judge.json'), 'utf8'));
+    assert.equal(rec.judgeCommit, judge);
+    assert.equal(rec.runCommit, run);
+    assert.equal(rec.workflowSameAsJudge, true);
+    assert.equal(fs.readFileSync(path.join(dir, 'src/judge.ts'), 'utf8'), 'old judge');
+    assert.equal(
+      fs.existsSync(path.join(dir, 'src/added-later.ts')),
+      false,
+      'a file added after the judge commit is not judge code',
+    );
+    assert.equal(
+      fs.readFileSync(path.join(dir, 'packs/react-web-to-expo/examples/app/port.tsx'), 'utf8'),
+      'port 2',
+    );
+  });
+
+  it('pins the judge before anything is built, and uploads judge.json', () => {
+    const wf = read(WORKFLOW);
+    assert.match(wf, /judge_ref:/);
+    assert.ok(wf.indexOf('expo-judge-pin.sh') < wf.indexOf('npm ci --ignore-scripts && npm run build'));
+    assert.match(wf, /expo-dev-proof-out\/judge\.json/);
   });
 });

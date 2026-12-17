@@ -153,6 +153,11 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
 }
 ```
 
+`judge_ref` pins the judge: everything that decides the verdict (`src/`, `scripts/`, the build of `rwa`, the pack's SKILL, mappings,
+checklists and snippets) is checked out from that commit before anything is built, while the port and its sample file come from the run's
+own ref (`scripts/expo-judge-pin.sh`). `judge.json` in the artifact records the judge commit, the run commit and whether the workflow file
+is the same at both. A pre-registered run names its judge commit, and the run is valid only if `judge.json` shows that commit.
+
 Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
 the captures of a physical phone in one comparison. Two settings keep the two sides comparable: the emulator profile is `pixel_2` (the
 Pixel 6 profile has a camera cutout, which makes the top inset 45 dp instead of the 24 dp status bar), and the web original is drawn in
