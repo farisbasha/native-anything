@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\NoContentType::class);
         // nor Laravel's CORS answer (Access-Control-Allow-Origin on /api): the original has no CORS handling
         $middleware->remove(\Illuminate\Http\Middleware\HandleCors::class);
+        // nor input rewriting: the original's Zod schemas see the form as sent ("" stays "", spaces stay)
+        $middleware->remove(\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class);
+        $middleware->remove(\Illuminate\Foundation\Http\Middleware\TrimStrings::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // An error the original does not catch is a 500 with an empty body and no content type.

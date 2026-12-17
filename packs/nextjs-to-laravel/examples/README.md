@@ -1,5 +1,5 @@
-# Example
+# Examples
 
-TODO(pack): point at the sample port for this pack (a folder in this repository, or a URL and a
-commit). Keep the pack under 1 MB: link big samples instead of copying them. Licence: see
-[LICENSE.md](LICENSE.md).
+- [saas-starter/](saas-starter): the web proof (pages) of the `saas-starter` port. The port itself and its API proof (route handlers,
+  server actions, middleware) are in [examples/api-nextjs-to-laravel](../../../examples/api-nextjs-to-laravel); both proofs judge the
+  same port folder.

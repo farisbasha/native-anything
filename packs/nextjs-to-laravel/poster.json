@@ -1,6 +1,6 @@
 {
   "title": "Next.js to Laravel",
-  "subtitle": "TODO(pack): one line, what this pack proves",
+  "subtitle": "Pages, server actions and route handlers in one Laravel application, checked on screen and on the wire",
   "from": { "label": "Next.js" },
   "to": { "label": "Laravel" },
   "status": "experimental"
