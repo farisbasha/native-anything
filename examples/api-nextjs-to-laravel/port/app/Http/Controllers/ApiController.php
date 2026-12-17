@@ -33,7 +33,7 @@ class ApiController
      */
     public function checkout(Request $request): Response
     {
-        $origin = rtrim((string) config('app.url'), '/');
+        $origin = $request->getSchemeAndHttpHost(); // as NextMiddleware: the request's own host
         $sessionId = $request->query('session_id');
         if (! $sessionId) {
             return Untyped::handlerRedirect($origin.'/pricing');

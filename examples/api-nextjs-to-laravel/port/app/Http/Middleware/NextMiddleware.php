@@ -18,7 +18,9 @@ class NextMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $origin = rtrim((string) config('app.url'), '/');
+        // `new URL('/sign-in', request.url)`: Next.js builds it from the request's own Host header (bound to all addresses, as in
+        // Docker); bound with `-H 127.0.0.1` it names `localhost` instead. The proof runs it the first way.
+        $origin = $request->getSchemeAndHttpHost();
         $protected = str_starts_with('/'.ltrim($request->path(), '/'), '/dashboard');
         $cookie = $request->cookies->get(Session::COOKIE);
         if ($protected && $cookie === null) {

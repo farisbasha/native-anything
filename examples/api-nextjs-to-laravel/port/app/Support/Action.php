@@ -23,8 +23,13 @@ final class Action
         return self::json($value);
     }
 
-    public static function redirect(string $target): Response
+    public static function redirect(string $target): \Symfony\Component\HttpFoundation\Response
     {
+        // to another site (Stripe Checkout) Next.js renders no page: 303, the header, an empty body and no type
+        if (preg_match('#^https?://#', $target)) {
+            return Untyped::make('', 303, ['x-action-redirect' => $target.';push']);
+        }
+
         return new Response('null', 303, ['Content-Type' => 'application/json', 'x-action-redirect' => $target.';push']);
     }
 
