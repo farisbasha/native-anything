@@ -15,8 +15,8 @@
       "id": "security-inside-router",
       "defect": "Spring's layers are attached with Router::layer, inside the router",
       "file": "main.rs",
-      "old": "    let routes = tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(router(st.clone()));\n    let app = tower::ServiceBuilder::new()\n        .layer(from_fn(spring::boot_error_page))\n        .layer(from_fn_with_state(st, spring::security))\n        .layer(from_fn(spring::options))\n        .service(routes);",
-      "new": "    let routes = router(st.clone())\n        .layer(from_fn(spring::options))\n        .layer(from_fn_with_state(st, spring::security))\n        .layer(from_fn(spring::boot_error_page));\n    let app = tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(routes);",
+      "old": "    let routes = tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(router(st.clone()));\n    let app = tower::ServiceBuilder::new()\n        .layer(from_fn(spring::front))\n        .layer(from_fn(spring::boot_error_page))\n        .layer(from_fn_with_state(st, spring::security))\n        .layer(from_fn(spring::options))\n        .service(routes);",
+      "new": "    let routes = router(st.clone())\n        .layer(from_fn(spring::options))\n        .layer(from_fn_with_state(st, spring::security))\n        .layer(from_fn(spring::boot_error_page));\n    let app = tower::ServiceBuilder::new().layer(from_fn(spring::front)).service(tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(routes));",
       "expectedCaught": true
     },
     {
