@@ -122,9 +122,9 @@
     },
     {
       "id": "streaks-expo-emulator",
-      "what": "Streaks (Flutter) ported to Expo, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 49947326749. All four screens pass.",
+      "what": "Streaks (Flutter) ported to Expo, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 50006938500 (main, after the port dependency updates). All four screens pass.",
       "report": "packs/flutter-to-expo/proof/proof-report.v0.json",
-      "judgeVersion": "0.4.0-alpha.4",
+      "judgeVersion": "0.4.0-alpha.6",
       "captures": {
         "original": "examples/streaks-expo/proof/captures/{screen}/original.png",
         "native": "examples/streaks-expo/proof/captures/{screen}/native.png"
