@@ -178,6 +178,28 @@ async function typeInto(tree, selector, text) {
   await hideKeyboard();
 }
 
+/**
+ * A TextInput without a `value` prop (uncontrolled) keeps what was typed in the native view, where the in-app tree cannot read it. The
+ * screen can: take the text of the field from the UI dump. An empty field shows its placeholder there, which is not a value.
+ */
+function fieldTexts(tree, uia) {
+  const inside = (a, b) => {
+    const x = a.rect.x + a.rect.w / 2;
+    const y = a.rect.y + a.rect.h / 2;
+    return x >= b.rect.x && x <= b.rect.x + b.rect.w && y >= b.rect.y && y <= b.rect.y + b.rect.h;
+  };
+  for (const it of tree.items) {
+    const l = it.look;
+    if (it.role !== 'textbox' || !l || l.value !== '') continue;
+    const on = uia.items.find((u) => u.role === 'textbox' && u.text && (inside(u, it) || inside(it, u)));
+    if (!on || on.text === l.placeholder?.text) continue;
+    l.value = on.text;
+    l.valueFrom = 'screen';
+    if (l.runs?.[0]) l.runs[0].text = on.text;
+    it.text = on.text;
+  }
+}
+
 async function captureState(state) {
   adbs('logcat', '-c');
   // A cold launch right after `pm clear` sometimes stays on the splash screen and drops the deep link: that is the launcher, not the
@@ -218,10 +240,12 @@ async function captureState(state) {
   tree.meta = { device: SERIAL, variant, flowState: state.name, launches };
   if (collector) {
     fs.writeFileSync(`${base}.uia.tree.json`, JSON.stringify(tree, null, 2) + '\n');
+    const uia = tree;
     const d = await collector.request(20000);
     const origin = calibrateOrigin(d, tree) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
     fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
     tree = rnTreeToTree(d, { ...opts, origin });
+    fieldTexts(tree, uia);
     tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples, launches };
   }
   fs.writeFileSync(`${base}.tree.json`, JSON.stringify(tree, null, 2) + '\n');
