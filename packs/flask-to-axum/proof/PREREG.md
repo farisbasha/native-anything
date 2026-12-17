@@ -60,3 +60,9 @@ bcrypt cost), and the access matrix of GET endpoints by one extra role.
 - The original on another database: only SQLite, as proven.
 
 ## Amendments
+
+- 17 Dec 2026: the rig's database reader `rig/sqlq.py` (copied from the flask-to-fastapi proof) printed SQLite BLOBs as
+  Python's `b'...'` repr, so the `bcrypt-cost` treatment of `users.password` could not read the cost and compared
+  only the length; the planted defect `bcrypt-cost-10` was missed because of it (hosted run 50087751500). The reader
+  now writes BLOBs that are UTF-8 text as text, so the cost is compared as this pre-registration says. Criteria,
+  corpus and waiver unchanged; the proof and that defect are rerun.
