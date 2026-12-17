@@ -125,6 +125,8 @@ Committed captures reproduce their recorded numbers offline, and CI checks it: [
 
 Anti-aliasing: a 1 px edge tolerance for the pixel comparator was implemented and measured (it loses planted defects the judge catches today), so it is not adopted: [docs/trust/aa-tolerance.md](trust/aa-tolerance.md).
 
+Light and dark: the same 1-2 px card shift on Streakly Settings counts in dark mode and not in light (the light card edge sits under pixelmatch's threshold), and the hosted dark SwiftUI proof was judged with the light flats (Settings re-judged with its dark flats: 95.51, fail). Measured, with a stricter option that is not adopted yet: [docs/trust/ink-consistency.md](trust/ink-consistency.md).
+
 ## Noise floor
 
 A threshold tighter than the original's own run-to-run variation would fail a perfect port at random. The noise

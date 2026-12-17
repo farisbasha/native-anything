@@ -95,6 +95,8 @@ export function selftestCommand(o: SelftestOptions): number {
     if (process.env.RWA_SELFTEST_EDGE_MATCH)
       fx.ctx.edgeMatchShare = Number(process.env.RWA_SELFTEST_EDGE_MATCH);
   }
+  // Research knob (docs/trust/ink-consistency.md): RWA_SELFTEST_FLAT_SWAPS=1
+  if (process.env.RWA_SELFTEST_FLAT_SWAPS === '1') fx.ctx.countFlatSwaps = true;
   const result = runSelftest(fx, o.toolVersion, loadNoiseFloor(o.fixture));
   const text = `${JSON.stringify(result, null, 2)}\n`;
   if (o.out) {

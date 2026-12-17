@@ -1,0 +1,226 @@
+# One layout defect, four ink scores: Streakly Settings (17 Dec)
+
+Question (ink-consistency lane): on Streakly Settings the SwiftUI port (verified) and the Flutter port on iOS (PR #287)
+both have the **same** layout defect. Below y ≈ 1060 px the port sits 1 px too high, and from y ≈ 1575 px 2 px too high.
+The four ink scores were 95.81 (Flutter dark, fail), 98.94 (SwiftUI light, pass), 99.85 (SwiftUI dark, pass) and 99.87
+(Flutter light, pass). Is the judge measuring a real difference, or scoring the same defect inconsistently?
+
+**Answer: inconsistent, for two reasons. Neither is that "the screens really differ that much".**
+
+1. **Wrong flats.** The SwiftUI dark run was judged with the light theme's flat colours. With its own dark flats it
+   scores **95.51**, close to Flutter dark's 95.81.
+2. **Light mode cannot see the defect.** A card edge 1 px out of place counts in dark (card `#1A1B1E` on `#000000`) and
+   does not count in light (card `#F0F0F3` on `#FFFFFF`). The light pair sits below pixelmatch's colour threshold; the
+   dark pair sits just above it. When those pixels do count, they are surface pixels that the ink denominator
+   leaves out, so each one costs about 30 times more than an ink pixel would.
+
+The judge is unchanged by this note: thresholds, defaults and committed tables are untouched. The proposed fixes stay
+off by default (see the end). Everything below was re-run offline from the raw captures on the fb box (`node:22`, the
+judge at `main` 9c54bfe7). Each set reproduces its recorded ink, content, diff and ink-pixel counts exactly.
+
+## The captures
+
+| Pair | Original | Port | Flats used by the judge |
+|---|---|---|---|
+| SwiftUI light | `examples/streakly-swiftui/trust/recorded/settings` (local, iOS 26.4, 12 Dec) | same folder | `#FFFFFF #F0F0F3 #E0E1E6` (light) |
+| SwiftUI dark | `examples/streakly-swiftui/proof-hosted/dark/captures/settings` (ios-proof run 49833826615) | same folder | **`#FFFFFF #F0F0F3 #E0E1E6` (light)** |
+| Flutter light | ios-proof run 49933919609, artifact `ios-proof-board`, `runs/settings/0001` | same | `#FFFFFF #F0F0F3 #E0E1E6` |
+| Flutter dark | ios-proof run 49936539626, artifact `ios-proof-board`, `runs/settings/0001` | same | `#000000 #1A1B1E #2E3135` (dark) |
+
+**The original side is the same capture in each mode.** The light originals of SwiftUI and Flutter are byte-identical
+(sha1 `f59dae0b…`). The Flutter light run captured its original fresh, on the newest runtime of the hosted runner (its
+"Capture the original" step), and got the same bytes as the 12 Dec local iOS 26.4 recording. The dark originals are
+also byte-identical (sha1 `6de1a41c…`). Every difference between the four scores therefore comes from the port
+captures and from how the judge counts.
+
+## Per pair, step by step
+
+Columns: counted = pixels pixelmatch marks red at threshold 0.1. AA = pixels it marks yellow (anti-aliasing, never
+counted). Flat→flat = counted pixels that are an exact flat colour (±6) in both captures. Ink px = the ink denominator:
+pixels that are not a flat colour in at least one capture.
+
+| Pair | Counted | of which flat→flat | AA (yellow) | Ink px | Ink % | Content % |
+|---|---:|---:|---:|---:|---:|---:|
+| Flutter dark (dark flats) | 3,644 | 3,540 | 3,034 | 86,898 | **95.81** | 99.86 |
+| SwiftUI dark as recorded (light flats) | 3,924 | 0 (no light flat on a dark screen) | 7,186 | 2,649,962 | **99.85** | 99.85 |
+| SwiftUI dark, its own dark flats | 3,924 | 3,480 | 7,186 | 87,391 | **95.51** | 99.85 |
+| SwiftUI light | 835 | 0 | 10,491 | 78,574 | **98.94** | 99.93 |
+| Flutter light | 102 | 0 | 2,884 | 76,624 | **99.87** | 99.99 |
+
+### Where the defect is, and how much of each score it explains
+
+A row-by-row search for the vertical offset finds the same two segments in all four ports:
+
+- Flutter light: 0 px down to y 1069, −1 px for y 1070–1574, −2 px from y 1575.
+- Flutter dark: the same, with the steps at y 1076 and 1578.
+- SwiftUI: the same −1 and −2 segments, starting at y 1061–1070 and y 1560–1575.
+
+Undoing **only those two shared segments** in the port:
+
+| Pair | Counted before | after | Caused by the shared defect | Ink after |
+|---|---:|---:|---:|---:|
+| Flutter dark | 3,644 | 5 | 3,639 | 99.99 |
+| SwiftUI dark (dark flats) | 3,924 | 382 | 3,542 | 99.56 |
+| SwiftUI light | 835 | 602 | 233 | 99.23 |
+| Flutter light | 102 | 3 | 99 | 100 |
+
+So the defect costs 4.18 points in Flutter dark, 4.05 in SwiftUI dark (dark flats), 0.29 in SwiftUI light and 0.13 in
+Flutter light. The rest of SwiftUI light's loss (602 counted pixels, 508 of them above y 1070) is **not** this defect.
+It is other glyph-edge differences in the upper half; that split comes from the measurement, and their cause is not
+diagnosed here. The ports' remaining "about 2,630 differing pixels" that the 1 px shift removes are the 2,666 (light) and
+2,820 (dark) yellow AA pixels below y 1060: pixelmatch excuses them in both modes.
+
+### Mechanism 1: the card edge crosses pixelmatch's line in dark only
+
+The shifted rows are long, full-width surface edges: card bottom at y 1128, card top at y 1176, the second card's bottom
+at y 1626–1627, plus the hairline dividers at y 929 and 1428. At each one the original shows one flat colour and the
+port the next one. pixelmatch counts a pixel when the YIQ distance exceeds 35215 × 0.1² = 352 and the pixel does not
+look like anti-aliasing. For a hard edge moved by 1 row (synthetic check, 40 px wide):
+
+| Surface pair | YIQ distance | Counted per 40 px row |
+|---|---:|---:|
+| `#000000` ↔ `#1A1B1E` (dark page ↔ card) | 370 | 40 |
+| `#1A1B1E` ↔ `#2E3135` (dark card ↔ divider) | 235 | 0 |
+| `#FFFFFF` ↔ `#F0F0F3` (light page ↔ card) | 109 | 0 |
+| `#FFFFFF` ↔ `#E0E1E6` (light page ↔ divider) | 448 | 40 (real 1 px hairlines are marked AA instead) |
+
+The dark card sits 18 units above the line and the light card 243 units below it. The same 1 px card shift is about
+3,500 counted pixels in dark and zero in light. Nothing about the screens differs: the defect is identical and the
+light card edge is faint, but it is a visible edge.
+
+### Mechanism 2: counted surface pixels are outside the ink denominator
+
+`inkMatch = 100 − counted / inkPx`, where `inkPx` leaves out every pixel that is a flat colour in both captures. A
+card-edge pixel that changed from `#1A1B1E` to `#000000` is flat in both, so it is in the numerator but not in the
+denominator. On this screen one such pixel costs 1/86,898 of ink. A changed glyph pixel costs the same, but each surface
+edge flip arrives in a 830 px row. That is why 3,540 flat→flat pixels move Flutter dark by 4.07 points: 104 counted
+ink-related pixels alone would score 99.88. The same mechanism can drive ink below zero: a whole surface in the wrong
+colour, measured with the option below, reaches −477 %. That case is already a failure through the surface check.
+
+### Mechanism 3: SwiftUI dark was judged with the light flats
+
+ios-proof run 49833826615 ran the light config (`examples/streakly-swiftui/rewrite-anything.config.json`) with
+`appearance: dark`. Its report lists the light flats. The `rewrite-anything.dark.config.json` with the dark flats
+already existed at that commit, but the run did not use it. On a dark screen the light flats cover 0.2–1.6 % of the
+compared area, so almost every pixel became "ink". `inkPx` = 2,649,962, and ink equals content equals masked match
+(99.85 / 99.85 / 99.85). The ink score then measures nothing more than raw match.
+
+Re-judged with the dark flats, the five hosted-dark screens give:
+
+| Screen | Recorded | Dark flats: ink, verdict |
+|---|---|---|
+| settings | pass 99.85 | **95.51, fail** |
+| new | pass 100 | 99.96, pass |
+| edit | pass 100 | 99.95, pass |
+| today | pass 99.93 | 98.89, pass (largest cluster 120 px²) |
+| habit | pass 99.98 | 99.78, pass |
+
+**Correction (17 Dec):** the committed hosted-dark proof of `expo-to-swiftui`
+(`examples/streakly-swiftui/proof-hosted/dark`) says Settings passes. With the dark flats its own config declares,
+Settings fails at 95.51; the other four screens pass. That report is left as recorded (it is the run's output) and this
+note is the correction.
+
+## Verdict: inconsistent, not measuring correctly
+
+The same defect (card and divider edges 1–2 px up) is invisible in light, counts in dark, and in dark is weighted
+against a denominator that excludes it. Within a mode, with the right flats, the judge is consistent:
+
+- Dark: Flutter 95.81 and SwiftUI 95.51, both fail.
+- Light: Flutter 99.87 and SwiftUI 98.94, both pass. Neither light score sees the defect; SwiftUI light is lower
+  because of unrelated glyph edges above y 1070.
+
+The dark score is closer to the truth about this screen: both ports really are 1–2 px short after the chevron rows
+(see the layout section below).
+
+## Proposed fixes (both stricter only; measured, not adopted)
+
+### Fix A: a flats guard (proposed)
+
+Fail a comparison, with a config error, when **none** of the declared flats is within the flat tolerance of a dominant
+colour (≥ `autoFlatMinShare`, 10 %) of either capture. No new number is involved. On every committed set
+(`flat-swap-rejudge.json`, column `flatsMismatch`), it fires on exactly the five hosted-dark SwiftUI screens and on no
+other screen. A guard that unions declared and auto flats was rejected: it changes `inkPx` on most screens (Today gains
+`#F6F6F8`), so no committed set would reproduce any more.
+
+### Fix B: count flat swaps (`countFlatSwaps`, judge option, default off)
+
+Also count a pixel that is one flat colour in one capture and a **different** flat in the other, where the two flats
+differ by more than the flat tolerance. pixelmatch's threshold and AA heuristic are not applied to that pixel.
+
+- **Why:** such a pixel is not a blend, so it cannot be anti-aliasing. It is a surface edge in a different place.
+- **Effect:** it only adds counted pixels, never removes one. Light and dark now count the same card shift the same
+  way.
+- **Honest label:** this bypasses pixelmatch's threshold for one class of pixels, so in substance it is a threshold
+  change and is governed as one.
+
+Selftest, the committed fixture (5 clean SwiftUI light pairs, 27 planted defects, 115 trials), before and after:
+
+| | off (current judge) | `countFlatSwaps` |
+|---|---:|---:|
+| Planted caught | 82 / 115 | 90 / 115 |
+| Benign false alarms | 4 / 15 | 6 / 15 |
+| Clean pairs failing | 0 / 5 | **1 / 5** (Settings 98.94 → 90.31) |
+| Real earlier defects caught | 6 / 6 | 6 / 6 |
+
+Most of the gain is not real. The clean Settings pair carries this very defect, so with the option on it fails by
+itself. Every planted trial on Settings becomes "caught", and the two new benign false alarms (`benign-text-box`,
+`benign-status-bar`) are Settings trials too. Outside Settings, the real gains are:
+
+- **Hairline border missing** (`border-removed`), the judge's known 0/3 blind spot: now caught on Edit (pass → ink
+  97.64) and on Today (pass → 96.0).
+- Several trials that were already failing as `close` now fail as `fail`.
+- No trial lost a catch, and no planted defect went from caught to missed.
+
+Re-judge of every committed capture set and the two Flutter iOS pairs: see the table below
+(`flat-swap-rejudge.json`).
+
+<!-- FLAT-SWAP-TABLE -->
+
+### Adoption rule (written before adopting anything)
+
+- **Fix A** can be adopted once the hosted-dark SwiftUI set is re-run with its dark config. Until then it would turn
+  `check-captures` red on a run that was mis-configured, not mis-judged.
+- **Fix B** cannot be the default while a clean selftest pair carries the defect it exists to catch. It becomes
+  adoptable when:
+  - the SwiftUI port's Settings is fixed and re-recorded (the fixture must pass cleanly again);
+  - a fresh selftest shows no new benign false alarm outside the probes;
+  - every pass-to-fail flip in the table above is either fixed or listed in the pull request with the demotion clock
+    started (`docs/policies/judge-changes.md` rules 3–5).
+
+  A Flutter pass caused by it is impossible by construction.
+
+Rejected: dropping flat→flat pixels from the numerator. It would make Flutter dark pass (95.81 → 99.88), which loosens
+the judge and blinds it to moved surfaces.
+
+## The layout cause (for the port lanes)
+
+What the original does there, measured on the original's own 3x capture (light, x = 700 px):
+
+- Reminders card: divider at y 929, card fill ends at y 1128. That is 199 px from below the divider to the card bottom.
+- About card: divider at y 1428, fill ends at y 1627. Also 199 px.
+- Both ports: 198 px in both cards.
+
+The source (TanturliMatteo/streakly @ `06649b9d`, `src/components/settings-screen.tsx`) adds up to 198 px:
+
+- divider `marginVertical: 8`: 24 px;
+- chevron `Row`, `paddingVertical: 8` × 2: 48 px;
+- chevron text `fontSize: 22, lineHeight: 24`: 72 px;
+- card padding `CardPadding` = 18: 54 px.
+
+The "Version" row (same `infoRow` padding, no chevron, no `lineHeight`) is not off. The offset starts at the bottom edge
+of each chevron row (y ≈ 1061–1076 and ≈ 1560–1578), and the row labels above it are at offset 0. **The original's
+chevron row is 121 px tall where its styles say 120 px.**
+
+What is not settled is which mechanism adds the pixel:
+
+- Maestro frames are whole points (row `[34,318][359,358]`), too coarse to show it.
+- TextKit on macOS measures the `›` line (22 pt, min = max line height 24) at exactly 24.000 pt, so a plain pixel ceil
+  does not explain it there.
+- Remaining candidates, both iOS-only, untested:
+  - iOS TextKit returns a height a hair above 24 pt, and React Native's `RCTCeilPixelValue` (no epsilon) rounds it up
+    to 24.33. The SwiftUI port's `rnCeil` subtracts 0.001 first, which would hide exactly this.
+  - Yoga's text-node rounding (top floored, bottom ceiled).
+- Android at 2.625x does not settle it either way.
+
+No pack rule is written until one iPhone measurement of the original's `›` text box (for example a `RCTParagraphComponentView`
+frame dump) shows which.
