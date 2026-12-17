@@ -32,4 +32,6 @@ commands:
   - run: node snippets/align.mjs <run-dir> name=x,y,w,h
     purpose: Measure how far each block of the port is from the original after a failing run (reads two PNG files).
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  # iteration 13 (50120196169), light; dark next to it: proof/proof-report.dark.v0.json (50120366998)
+  report: proof/proof-report.v0.json
