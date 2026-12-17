@@ -130,6 +130,15 @@ export function parseResolvedActivity(text: string): string | null {
 }
 
 /**
+ * Package of the app on screen, from a uiautomator dump: the package of its first (root) node, the window the dump (and so
+ * the element tree the judge reads) shows. Null when the dump has no node with a package.
+ */
+export function parseFocusedPackage(xml: string): string | null {
+  const m = /<node\s[^>]*?\bpackage="([^"]+)"/.exec(xml);
+  return m ? m[1] : null;
+}
+
+/**
  * Status bar and navigation bar heights in px from `dumpsys window` InsetsSource lines. Android 13
  * writes `type=ITYPE_STATUS_BAR frame=[0,0][1080,65]`, Android 14+ `type=statusBars frame=[...]`.
  * One UI keeps the system bars out of the uiautomator dump, so this is the reliable source.
@@ -290,6 +299,11 @@ export class Adb {
   }
 
   /** PNG bytes from `exec-out screencap -p`; throws unless the bytes start with the PNG magic. */
+  /** Package of the app on screen (`parseFocusedPackage` of a uiautomator dump), null when it cannot be read. */
+  async focusedPackage(): Promise<string | null> {
+    return parseFocusedPackage(await this.uiDump().catch(() => ''));
+  }
+
   async screenshot(): Promise<Buffer> {
     const r = await this.exec(['exec-out', 'screencap', '-p'], 30_000);
     if (r.code !== 0 || r.out.length < 8 || !r.out.subarray(0, 4).equals(PNG_MAGIC)) {
