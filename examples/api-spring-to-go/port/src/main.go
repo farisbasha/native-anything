@@ -105,7 +105,8 @@ func (s *server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	sendFail(w, r, bootError(http.StatusInternalServerError))
 }
 
-// ServeHTTP runs what Spring runs before MVC (the token filter, then the security gate), then routes.
+// ServeHTTP runs what Spring runs before MVC (the CORS filter, the token filter, then the security gate), then
+// routes.
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer func() {
 		if v := recover(); v != nil {
@@ -113,6 +114,10 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			sendFail(w, r, bootError(http.StatusInternalServerError))
 		}
 	}()
+	// Spring Security's CorsFilter runs first: Vary on every response, a preflight answered here.
+	if applyCORS(w, r) {
+		return
+	}
 	user, err := s.app.authenticate(r)
 	if err != nil {
 		s.fail(w, r, err)

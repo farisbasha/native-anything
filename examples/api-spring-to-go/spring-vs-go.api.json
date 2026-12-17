@@ -28,6 +28,116 @@
       "kind": "command",
       "command": "node ../adapters/config-requests/adapter.mjs",
       "source": "../api-spring-to-nestjs/spring-vs-nestjs.api.json"
+    },
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "cors/01-preflight-register",
+          "method": "OPTIONS",
+          "path": "/users",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type"
+          }
+        },
+        {
+          "id": "cors/02-preflight-feed-anonymous",
+          "method": "OPTIONS",
+          "path": "/articles/feed",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "Authorization"
+          }
+        },
+        {
+          "id": "cors/03-preflight-some-headers-allowed",
+          "method": "OPTIONS",
+          "path": "/user",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "PUT",
+            "Access-Control-Request-Headers": "Content-Type, X-Requested-With"
+          }
+        },
+        {
+          "id": "cors/04-preflight-header-refused",
+          "method": "OPTIONS",
+          "path": "/tags",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "X-Custom"
+          }
+        },
+        {
+          "id": "cors/05-preflight-method-refused",
+          "method": "OPTIONS",
+          "path": "/tags",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "TRACE"
+          }
+        },
+        {
+          "id": "cors/06-preflight-unknown-route",
+          "method": "OPTIONS",
+          "path": "/no-such-route",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "GET"
+          }
+        },
+        {
+          "id": "cors/07-get-tags-cross-origin",
+          "method": "GET",
+          "path": "/tags",
+          "headers": {
+            "Origin": "https://app.example.test"
+          }
+        },
+        {
+          "id": "cors/08-current-user-anonymous-cross-origin",
+          "method": "GET",
+          "path": "/user",
+          "headers": {
+            "Origin": "https://app.example.test"
+          }
+        },
+        {
+          "id": "cors/09-options-without-request-method",
+          "method": "OPTIONS",
+          "path": "/tags",
+          "headers": {
+            "Origin": "https://app.example.test"
+          }
+        },
+        {
+          "id": "cors/10-login-cross-origin",
+          "method": "POST",
+          "path": "/users/login",
+          "headers": {
+            "Origin": "https://app.example.test"
+          },
+          "json": {
+            "user": {
+              "email": "nobody@cors.test",
+              "password": "x"
+            }
+          }
+        },
+        {
+          "id": "cors/11-preflight-lowercase-method",
+          "method": "OPTIONS",
+          "path": "/tags",
+          "headers": {
+            "Origin": "https://app.example.test",
+            "Access-Control-Request-Method": "get"
+          }
+        }
+      ]
     }
   ],
   "probes": {
@@ -169,6 +279,17 @@
           "by": []
         }
       ]
-    }
+    },
+    "headers": [
+      "content-type",
+      "www-authenticate",
+      "allow",
+      "location",
+      "vary",
+      "access-control-allow-origin",
+      "access-control-allow-methods",
+      "access-control-allow-headers",
+      "access-control-max-age"
+    ]
   }
 }
