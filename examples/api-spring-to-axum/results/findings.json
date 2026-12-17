@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T07:32:11.005Z",
+  "generated": "2026-12-17T08:34:28.505Z",
   "title": "RealWorld (Conduit): Spring Boot to Axum",
   "verdict": "pass",
   "old": {
@@ -12,7 +12,7 @@
     "baseUrl": "http://127.0.0.1:18252"
   },
   "totals": {
-    "requests": 495,
+    "requests": 601,
     "findings": {
       "high": 0,
       "medium": 0,
@@ -24,7 +24,7 @@
   },
   "noiseFloor": {
     "runs": 1,
-    "total": 495,
+    "total": 601,
     "differing": 0,
     "steps": [],
     "ids": []
@@ -497,26 +497,26 @@
       {
         "table": "users",
         "old": {
-          "raw": 22,
-          "live": 22,
+          "raw": 27,
+          "live": 27,
           "softDeleted": 0
         },
         "new": {
-          "raw": 22,
-          "live": 22,
+          "raw": 27,
+          "live": 27,
           "softDeleted": 0
         }
       },
       {
         "table": "articles",
         "old": {
-          "raw": 3,
-          "live": 3,
+          "raw": 4,
+          "live": 4,
           "softDeleted": 0
         },
         "new": {
-          "raw": 3,
-          "live": 3,
+          "raw": 4,
+          "live": 4,
           "softDeleted": 0
         }
       },
@@ -562,13 +562,13 @@
       {
         "table": "tags",
         "old": {
-          "raw": 11,
-          "live": 11,
+          "raw": 13,
+          "live": 13,
           "softDeleted": 0
         },
         "new": {
-          "raw": 11,
-          "live": 11,
+          "raw": 13,
+          "live": 13,
           "softDeleted": 0
         }
       }
@@ -1118,6 +1118,294 @@
             "new": {
               "status": 404,
               "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /articles/edge-null-tag-{{uid}}",
+        "step": "edge/07-get-article-after-null-tag",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /articles//comments",
+        "step": "edge/15-double-slash-authed",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /articles/edge-article-{{uid}};x=1",
+        "step": "edge/26-semicolon",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /articles/edge%2Farticle",
+        "step": "edge/27-encoded-slash",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /articles/edge%25article",
+        "step": "edge/28-encoded-percent",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /articles/edge%5Carticle",
+        "step": "edge/29-encoded-backslash",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /articles/edge%2Earticle",
+        "step": "edge/30-encoded-period",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /tags//",
+        "step": "edge/31-double-slash-public-tags",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "other-user": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
             }
           }
         }

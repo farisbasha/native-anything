@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-17T07:32:11.005Z",
+  "generated": "2026-12-17T08:34:28.505Z",
   "tool": {
     "name": "rewrite-anything",
     "version": "0.4.0-alpha.6"
@@ -18,11 +18,11 @@
   "boundary": {
     "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
     "covers": [
-      "Status code, content type and these headers: content-type, www-authenticate, allow, location",
+      "Status code, content type and these headers: content-type, www-authenticate, allow, location, vary, access-control-allow-origin, access-control-allow-methods, access-control-allow-headers, access-control-max-age",
       "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
-      "224 corpus request(s) and 271 generated edge probe(s), replayed on both sides from a clean reset",
+      "267 corpus request(s) and 334 generated edge probe(s), replayed on both sides from a clean reset",
       "Database state after the run, through the logical mapping: tables users, articles, comments, follows, favorites, tags",
-      "Access matrix: 15 endpoint(s) x roles anon, other-user, as-written"
+      "Access matrix: 23 endpoint(s) x roles anon, other-user, as-written"
     ],
     "excludes": [
       "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
@@ -37,7 +37,7 @@
   },
   "corpus": {
     "kind": "requests",
-    "count": 516,
+    "count": 630,
     "items": [
       {
         "id": "articles/01-setup-register",
@@ -934,6 +934,178 @@
       {
         "id": "flow/57-tags-wrong-case-authed",
         "locator": "GET /Tags"
+      },
+      {
+        "id": "cors/01-preflight-register",
+        "locator": "OPTIONS /users"
+      },
+      {
+        "id": "cors/02-preflight-feed-anonymous",
+        "locator": "OPTIONS /articles/feed"
+      },
+      {
+        "id": "cors/03-preflight-some-headers-allowed",
+        "locator": "OPTIONS /user"
+      },
+      {
+        "id": "cors/04-preflight-header-refused",
+        "locator": "OPTIONS /tags"
+      },
+      {
+        "id": "cors/05-preflight-method-refused",
+        "locator": "OPTIONS /tags"
+      },
+      {
+        "id": "cors/06-preflight-unknown-route",
+        "locator": "OPTIONS /no-such-route"
+      },
+      {
+        "id": "cors/07-get-tags-cross-origin",
+        "locator": "GET /tags"
+      },
+      {
+        "id": "cors/08-current-user-anonymous-cross-origin",
+        "locator": "GET /user"
+      },
+      {
+        "id": "cors/09-options-without-request-method",
+        "locator": "OPTIONS /tags"
+      },
+      {
+        "id": "cors/10-login-cross-origin",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "cors/11-preflight-lowercase-method",
+        "locator": "OPTIONS /tags"
+      },
+      {
+        "id": "edge/01-register-80-byte-password",
+        "locator": "POST /users"
+      },
+      {
+        "id": "edge/02-login-same-80-bytes",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "edge/03-login-other-tail-after-72-bytes",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "edge/04-login-first-72-bytes",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "edge/05-login-71-bytes",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "edge/06-null-tag-after-new-tag",
+        "locator": "POST /articles"
+      },
+      {
+        "id": "edge/07-get-article-after-null-tag",
+        "locator": "GET /articles/edge-null-tag-{{uid}}"
+      },
+      {
+        "id": "edge/08-create-article",
+        "locator": "POST /articles"
+      },
+      {
+        "id": "edge/09-limit-hex",
+        "locator": "GET /articles?limit=0x1"
+      },
+      {
+        "id": "edge/10-limit-hash-hex",
+        "locator": "GET /articles?limit=%231"
+      },
+      {
+        "id": "edge/11-limit-repeated",
+        "locator": "GET /articles?limit=1&limit=2"
+      },
+      {
+        "id": "edge/12-limit-inner-space",
+        "locator": "GET /articles?limit=1%200"
+      },
+      {
+        "id": "edge/13-limit-above-int32",
+        "locator": "GET /articles?limit=2147483648"
+      },
+      {
+        "id": "edge/14-limit-octal-looking",
+        "locator": "GET /articles?limit=010"
+      },
+      {
+        "id": "edge/15-double-slash-authed",
+        "locator": "GET /articles//comments"
+      },
+      {
+        "id": "edge/16-double-slash-anonymous",
+        "locator": "GET /articles//comments"
+      },
+      {
+        "id": "edge/17-decimal-username",
+        "locator": "POST /users"
+      },
+      {
+        "id": "edge/18-exponent-username",
+        "locator": "POST /users"
+      },
+      {
+        "id": "edge/19-username-no-break-space",
+        "locator": "POST /users"
+      },
+      {
+        "id": "edge/20-email-non-ascii",
+        "locator": "POST /users"
+      },
+      {
+        "id": "edge/21-email-two-dots",
+        "locator": "POST /users"
+      },
+      {
+        "id": "edge/22-trailing-json",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "edge/23-duplicate-key",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "edge/24-extra-root",
+        "locator": "POST /users/login"
+      },
+      {
+        "id": "edge/25-tag-repeated",
+        "locator": "GET /articles?tag=edge-a&tag=edge-b"
+      },
+      {
+        "id": "edge/26-semicolon",
+        "locator": "GET /articles/edge-article-{{uid}};x=1"
+      },
+      {
+        "id": "edge/27-encoded-slash",
+        "locator": "GET /articles/edge%2Farticle"
+      },
+      {
+        "id": "edge/28-encoded-percent",
+        "locator": "GET /articles/edge%25article"
+      },
+      {
+        "id": "edge/29-encoded-backslash",
+        "locator": "GET /articles/edge%5Carticle"
+      },
+      {
+        "id": "edge/30-encoded-period",
+        "locator": "GET /articles/edge%2Earticle"
+      },
+      {
+        "id": "edge/31-double-slash-public-tags",
+        "locator": "GET /tags//"
+      },
+      {
+        "id": "edge/32-author-repeated",
+        "locator": "GET /articles?author=edge_{{uid}}&author=nobody"
       },
       {
         "id": "probe/articles-01-setup-register/body-empty-object-body-is",
@@ -2286,6 +2458,321 @@
         "note": "probe (pagination): offset=-1"
       },
       {
+        "id": "probe/cors-03-preflight-some-headers-allowed/method-unsupported-delete-on-a-options-route",
+        "locator": "DELETE /user",
+        "note": "probe (method-unsupported): DELETE on a OPTIONS route"
+      },
+      {
+        "id": "probe/cors-06-preflight-unknown-route/method-unsupported-delete-on-a-options-route",
+        "locator": "DELETE /no-such-route",
+        "note": "probe (method-unsupported): DELETE on a OPTIONS route"
+      },
+      {
+        "id": "probe/edge-07-get-article-after-null-tag/auth-missing-no-authorization-header",
+        "locator": "GET /articles/edge-null-tag-{{uid}}",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-07-get-article-after-null-tag/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /articles/edge-null-tag-{{uid}}",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-07-get-article-after-null-tag/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /articles/edge-null-tag-{{uid}}",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-07-get-article-after-null-tag/unknown-id-resource-id-that-does-not-exist",
+        "locator": "GET /articles/edge-null-tag-rwa-does-not-exist-0",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/edge-07-get-article-after-null-tag/unknown-id-resource-id-is-a-negative-number",
+        "locator": "GET /articles/edge-null-tag--1",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/auth-missing-no-authorization-header",
+        "locator": "GET /articles//comments",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /articles//comments",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /articles//comments",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/pagination-limit-0",
+        "locator": "GET /articles//comments?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/pagination-limit-1",
+        "locator": "GET /articles//comments?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/pagination-limit-abc",
+        "locator": "GET /articles//comments?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/pagination-limit-1000000",
+        "locator": "GET /articles//comments?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-15-double-slash-authed/pagination-offset-1",
+        "locator": "GET /articles//comments?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-26-semicolon/auth-missing-no-authorization-header",
+        "locator": "GET /articles/edge-article-{{uid}};x=1",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-26-semicolon/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /articles/edge-article-{{uid}};x=1",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-26-semicolon/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /articles/edge-article-{{uid}};x=1",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-26-semicolon/unknown-id-resource-id-that-does-not-exist",
+        "locator": "GET /articles/edge-article-rwa-does-not-exist-0;x=1",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/edge-26-semicolon/unknown-id-resource-id-is-a-negative-number",
+        "locator": "GET /articles/edge-article--1;x=1",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/edge-26-semicolon/pagination-limit-0",
+        "locator": "GET /articles/edge-article-{{uid}};x=1?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-26-semicolon/pagination-limit-1",
+        "locator": "GET /articles/edge-article-{{uid}};x=1?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-26-semicolon/pagination-limit-abc",
+        "locator": "GET /articles/edge-article-{{uid}};x=1?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/auth-missing-no-authorization-header",
+        "locator": "GET /articles/edge%2Farticle",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /articles/edge%2Farticle",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /articles/edge%2Farticle",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/pagination-limit-0",
+        "locator": "GET /articles/edge%2Farticle?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/pagination-limit-1",
+        "locator": "GET /articles/edge%2Farticle?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/pagination-limit-abc",
+        "locator": "GET /articles/edge%2Farticle?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/pagination-limit-1000000",
+        "locator": "GET /articles/edge%2Farticle?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-27-encoded-slash/pagination-offset-1",
+        "locator": "GET /articles/edge%2Farticle?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/auth-missing-no-authorization-header",
+        "locator": "GET /articles/edge%25article",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /articles/edge%25article",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /articles/edge%25article",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/pagination-limit-0",
+        "locator": "GET /articles/edge%25article?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/pagination-limit-1",
+        "locator": "GET /articles/edge%25article?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/pagination-limit-abc",
+        "locator": "GET /articles/edge%25article?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/pagination-limit-1000000",
+        "locator": "GET /articles/edge%25article?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-28-encoded-percent/pagination-offset-1",
+        "locator": "GET /articles/edge%25article?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/auth-missing-no-authorization-header",
+        "locator": "GET /articles/edge%5Carticle",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /articles/edge%5Carticle",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /articles/edge%5Carticle",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/pagination-limit-0",
+        "locator": "GET /articles/edge%5Carticle?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/pagination-limit-1",
+        "locator": "GET /articles/edge%5Carticle?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/pagination-limit-abc",
+        "locator": "GET /articles/edge%5Carticle?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/pagination-limit-1000000",
+        "locator": "GET /articles/edge%5Carticle?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-29-encoded-backslash/pagination-offset-1",
+        "locator": "GET /articles/edge%5Carticle?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/auth-missing-no-authorization-header",
+        "locator": "GET /articles/edge%2Earticle",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /articles/edge%2Earticle",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /articles/edge%2Earticle",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/pagination-limit-0",
+        "locator": "GET /articles/edge%2Earticle?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/pagination-limit-1",
+        "locator": "GET /articles/edge%2Earticle?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/pagination-limit-abc",
+        "locator": "GET /articles/edge%2Earticle?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/pagination-limit-1000000",
+        "locator": "GET /articles/edge%2Earticle?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-30-encoded-period/pagination-offset-1",
+        "locator": "GET /articles/edge%2Earticle?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/auth-missing-no-authorization-header",
+        "locator": "GET /tags//",
+        "note": "probe (auth-missing): no Authorization header"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/auth-garbage-authorization-is-a-malformed-token",
+        "locator": "GET /tags//",
+        "note": "probe (auth-garbage): Authorization is a malformed token"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+        "locator": "GET /tags//",
+        "note": "probe (auth-wrong-scheme): Authorization uses the scheme Bearer"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/pagination-limit-0",
+        "locator": "GET /tags//?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/pagination-limit-1",
+        "locator": "GET /tags//?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/pagination-limit-abc",
+        "locator": "GET /tags//?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/pagination-limit-1000000",
+        "locator": "GET /tags//?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/edge-31-double-slash-public-tags/pagination-offset-1",
+        "locator": "GET /tags//?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
         "id": "probe/unknown-route",
         "locator": "GET /rwa-unknown-route",
         "note": "probe (unknown-route): route that does not exist"
@@ -2388,6 +2875,46 @@
         "id": "permission:GET /Tags",
         "locator": "GET /Tags",
         "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /articles/edge-null-tag-{{uid}}",
+        "locator": "GET /articles/edge-null-tag-{{uid}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /articles//comments",
+        "locator": "GET /articles//comments",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /articles/edge-article-{{uid}};x=1",
+        "locator": "GET /articles/edge-article-{{uid}};x=1",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /articles/edge%2Farticle",
+        "locator": "GET /articles/edge%2Farticle",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /articles/edge%25article",
+        "locator": "GET /articles/edge%25article",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /articles/edge%5Carticle",
+        "locator": "GET /articles/edge%5Carticle",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /articles/edge%2Earticle",
+        "locator": "GET /articles/edge%2Earticle",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /tags//",
+        "locator": "GET /tags//",
+        "note": "roles: anon, other-user, as-written"
       }
     ]
   },
@@ -2395,7 +2922,7 @@
     "status": "measured",
     "method": "spring was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
     "runs": 2,
-    "total": 495,
+    "total": 601,
     "differing": 0,
     "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
   },
@@ -4943,6 +5470,437 @@
       "metrics": {
         "oldStatus": 404,
         "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/01-preflight-register",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/02-preflight-feed-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/03-preflight-some-headers-allowed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/04-preflight-header-refused",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/05-preflight-method-refused",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/06-preflight-unknown-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/07-get-tags-cross-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/08-current-user-anonymous-cross-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/09-options-without-request-method",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/10-login-cross-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "cors/11-preflight-lowercase-method",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/01-register-80-byte-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "sourceExpectedStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/02-login-same-80-bytes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/03-login-other-tail-after-72-bytes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/04-login-first-72-bytes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/05-login-71-bytes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/06-null-tag-after-new-tag",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/07-get-article-after-null-tag",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/08-create-article",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/09-limit-hex",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/10-limit-hash-hex",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/11-limit-repeated",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/12-limit-inner-space",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/13-limit-above-int32",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/14-limit-octal-looking",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/15-double-slash-authed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/16-double-slash-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/17-decimal-username",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/18-exponent-username",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/19-username-no-break-space",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/20-email-non-ascii",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/21-email-two-dots",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/22-trailing-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/23-duplicate-key",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/24-extra-root",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/25-tag-repeated",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/26-semicolon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/27-encoded-slash",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/28-encoded-percent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/29-encoded-backslash",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/30-encoded-period",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/31-double-slash-public-tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "edge/32-author-repeated",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
         "findings": []
       }
     },
@@ -7755,6 +8713,636 @@
       }
     },
     {
+      "id": "probe/cors-03-preflight-some-headers-allowed/method-unsupported-delete-on-a-options-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/cors-06-preflight-unknown-route/method-unsupported-delete-on-a-options-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-07-get-article-after-null-tag/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-07-get-article-after-null-tag/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-07-get-article-after-null-tag/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-07-get-article-after-null-tag/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-07-get-article-after-null-tag/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-15-double-slash-authed/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-26-semicolon/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-27-encoded-slash/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-28-encoded-percent/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-29-encoded-backslash/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-30-encoded-period/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/auth-missing-no-authorization-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/auth-garbage-authorization-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/auth-wrong-scheme-authorization-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/edge-31-double-slash-public-tags/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/unknown-route",
       "status": "pass",
       "iterations": 1,
@@ -7770,13 +9358,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 22,
-          "live": 22,
+          "raw": 27,
+          "live": 27,
           "softDeleted": 0
         },
         "new": {
-          "raw": 22,
-          "live": 22,
+          "raw": 27,
+          "live": 27,
           "softDeleted": 0
         },
         "findings": []
@@ -7788,13 +9376,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 3,
-          "live": 3,
+          "raw": 4,
+          "live": 4,
           "softDeleted": 0
         },
         "new": {
-          "raw": 3,
-          "live": 3,
+          "raw": 4,
+          "live": 4,
           "softDeleted": 0
         },
         "findings": []
@@ -7860,13 +9448,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 11,
-          "live": 11,
+          "raw": 13,
+          "live": 13,
           "softDeleted": 0
         },
         "new": {
-          "raw": 11,
-          "live": 11,
+          "raw": 13,
+          "live": 13,
           "softDeleted": 0
         },
         "findings": []
@@ -8201,11 +9789,187 @@
         },
         "findings": []
       }
+    },
+    {
+      "id": "permission:GET /articles/edge-null-tag-{{uid}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /articles//comments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 401,
+            "new": 401
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /articles/edge-article-{{uid}};x=1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 401,
+            "new": 401
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /articles/edge%2Farticle",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 400,
+            "new": 400
+          },
+          "other-user": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /articles/edge%25article",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 401,
+            "new": 401
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /articles/edge%5Carticle",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 400,
+            "new": 400
+          },
+          "other-user": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /articles/edge%2Earticle",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 401,
+            "new": 401
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /tags//",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 401,
+            "new": 401
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
     }
   ],
   "summary": {
-    "total": 516,
-    "pass": 516,
+    "total": 630,
+    "pass": 630,
     "candidate": 0,
     "close": 0,
     "fail": 0,
