@@ -57,8 +57,8 @@ WordPress makes of them, 173 files) differs from the pinned SHA-256 of their lis
 repository: they are fetched at their pins when a proof runs, as the other proofs fetch their originals. The port is our own code (MIT).
 Two things the port needs at build time come from those inputs and are therefore not committed either: the theme's stylesheet (with
 WordPress's block stylesheets), and the content export, which the port's build writes from the running original. In a real move the export
-is run once and committed with the new application; here it is regenerated at each build because the test content's terms do not allow
-committing it. The port reads the export as data; no WordPress code runs in it.
+is run once and committed with the new application; here it is regenerated at each build because the test content has no
+licence that would allow committing it. The port reads the export as data; no WordPress code runs in it.
 
 **Setup, the same on every build** (in `site.sh build`): fresh install with the site title "Theme Unit Test", the tagline "A WordPress
 site moved to Next.js", timezone UTC, date format `F j, Y`, 10 posts per page, permalinks `/%year%/%monthnum%/%day%/%postname%/`; the
@@ -174,7 +174,7 @@ an address ending in `#comments` or `#colophon` opens the page scrolled to that 
 | not-found | `/no-such-page/` | the 404 page |
 | menu-open | `/` | one click on the first visible of: the menu button (phone, opens the primary menu) or the first submenu toggle (desktop, the menu button is hidden there) |
 
-The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): **54 of 54 pass both comparators at 0 px**, and none reports a console error. This was not only a second capture of one build: in the same run the "port" side was the independent second build `b5`, captured in its own job with `portServer` on the same port, and judged against `b4` by the hosted judge. Run 49983564125, judge job report `{"total":54,"pass":54,"verdict":"pass"}`.
+The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): **54 of 54 pass both comparators at 0 px**, and the second build reports no console error the first does not (errors both share are not listed by this check). This was not only a second capture of one build: in the same run the "port" side was the independent second build `b5`, captured in its own job with `portServer` on the same port, and judged against `b4` by the hosted judge. Run 49983564125, judge job report `{"total":54,"pass":54,"verdict":"pass"}`.
 
 ## Planted defects
 
