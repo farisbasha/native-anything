@@ -20,6 +20,7 @@
     "nextjs-api-to-hono",
     "rails-to-express",
     "react-vite-to-nextjs",
+    "spring-to-axum",
     "spring-to-go",
     "spring-to-nestjs",
     "vue-to-react"

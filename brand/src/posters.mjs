@@ -145,6 +145,7 @@ export const KINDS = [
       { from: 'express', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['express-to-axum'] },
       { from: 'express', to: ['gin'], toLabels: ['Gin (Go)'], packs: ['express-to-go'] },
       { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
+      { from: 'spring-boot', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['spring-to-axum'] },
     ],
   },
   {
@@ -249,7 +250,7 @@ ${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'fl
 <div class="ov" style="margin-top:12px">
 ${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'flutter-to-expo'])}
 ${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
-${col('Backend, to Rust and Go', ['express-to-axum', 'express-to-go', 'spring-to-go'])}
+${col('Backend, to Rust and Go', ['express-to-axum', 'express-to-go', 'spring-to-go', 'spring-to-axum'])}
 </div>
 </div>${foot('Numbers are checks, page states or screens that match, from attested runs in the proof ledger.')}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims, text: [] };
