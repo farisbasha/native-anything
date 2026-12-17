@@ -1,0 +1,53 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "express-to-axum",
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-17T05:52:29.651Z",
+  "result": "pass",
+  "run": {
+    "id": "49983951559",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49983951559",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "0d045466d62ddd466ac90c66175ca733b0304caa"
+  },
+  "port": {
+    "sha": "0d045466d62ddd466ac90c66175ca733b0304caa",
+    "tree": "e5f1220f46972a2675292e607447f5a729f48cb3"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "cee011c2b1b1c82f6f92cc4a69da58905059516fd08d3190729522320692b806",
+    "verdict": "pass",
+    "generated": "2026-12-17T05:46:07.871Z"
+  },
+  "stack": [
+    {
+      "id": "rust",
+      "version": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    {
+      "id": "axum",
+      "version": "0.8.9"
+    },
+    {
+      "id": "sqlx",
+      "version": "0.8.6"
+    },
+    {
+      "id": "tokio",
+      "version": "1.54.2"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:cee011c2b1b1c82f6f92cc4a69da58905059516fd08d3190729522320692b806"
+  },
+  "waivers": 1
+}
