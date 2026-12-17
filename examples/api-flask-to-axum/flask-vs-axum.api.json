@@ -1,0 +1,171 @@
+{
+  "title": "RealWorld (Conduit): Flask to Axum",
+  "outDir": "results",
+  "old": {
+    "name": "flask",
+    "baseUrl": "http://127.0.0.1:18261",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "new": {
+    "name": "axum",
+    "baseUrl": "http://127.0.0.1:18262",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${RIG_DIR}/spec/specs/api/bruno"
+    },
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../api-flask-to-fastapi/flask-vs-fastapi.api.json"
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 30000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "www-authenticate",
+      "location"
+    ]
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py ${RIG_DIR}/data/old/flask.db"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select group_concat(tn,',') from (select tg.tagname tn from tag_assoc ta join tags tg on tg.id=ta.tag where ta.article=a.id order by tg.tagname)) as tags, 0 as deleted from article a join userprofile p on p.id=a.author_id join users u on u.id=p.user_id",
+        "comments": "select a.title as article,u.username as author,c.body,0 as deleted from comment c join article a on a.id=c.article_id join userprofile p on p.id=c.author_id join users u on u.id=p.user_id",
+        "follows": "select u1.username as follower,u2.username as followed,0 as deleted from followers_assoc fa join users u1 on u1.id=fa.follower join users u2 on u2.id=fa.followed_by",
+        "favorites": "select u.username,a.title as article,0 as deleted from favoritor_assoc fa join userprofile p on p.id=fa.favoriter join users u on u.id=p.user_id join article a on a.id=fa.favorited_article",
+        "tags": "select tagname as tag from tags"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py ${RIG_DIR}/data/new/axum.db"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select group_concat(tn,',') from (select tg.tagname tn from tag_assoc ta join tags tg on tg.id=ta.tag where ta.article=a.id order by tg.tagname)) as tags, 0 as deleted from article a join userprofile p on p.id=a.author_id join users u on u.id=p.user_id",
+        "comments": "select a.title as article,u.username as author,c.body,0 as deleted from comment c join article a on a.id=c.article_id join userprofile p on p.id=c.author_id join users u on u.id=p.user_id",
+        "follows": "select u1.username as follower,u2.username as followed,0 as deleted from followers_assoc fa join users u1 on u1.id=fa.follower join users u2 on u2.id=fa.followed_by",
+        "favorites": "select u.username,a.title as article,0 as deleted from favoritor_assoc fa join userprofile p on p.id=fa.favoriter join users u on u.id=p.user_id join article a on a.id=fa.favorited_article",
+        "tags": "select tagname as tag from tags"
+      }
+    }
+  },
+  "matrix": {
+    "methods": [
+      "GET"
+    ]
+  },
+  "waivers": [
+    {
+      "id": "corpus-cascade-both-sides",
+      "area": "response",
+      "category": "cascade",
+      "match": "never captured on either side",
+      "reason": "errors-articles/20-delete-slug2 of the RealWorld collection deletes {{slug2}}, which the collection never creates (its create step sends no tagList, and the original answers 500 for that). The same placeholder is sent to both sides and both answer alike; the flow/ requests cover deleting an article that exists."
+    }
+  ],
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@test.com",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ]
+}

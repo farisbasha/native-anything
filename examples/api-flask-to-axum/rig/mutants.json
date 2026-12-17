@@ -1,0 +1,135 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "flask->axum",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. Each is a mistake a Rust port of a Flask service makes: a tidier rewrite of a quirk, a different status, a weaker hash, a missing check.",
+  "defects": [
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any signed-in user can delete any comment (the original finds no comment of theirs and answers 500)",
+      "file": "handlers.rs",
+      "old": "comment WHERE ? = comment.article_id AND comment.id = ? AND ? = comment.author_id LIMIT ? OFFSET ?\", db::COMMENT_COLS);\n    let found = query(&sql).bind(a.id).bind(&cid).bind(v.profile_id)",
+      "new": "comment WHERE ? = comment.article_id AND comment.id = ? AND ? IS NOT NULL LIMIT ? OFFSET ?\", db::COMMENT_COLS);\n    let found = query(&sql).bind(a.id).bind(&cid).bind(v.profile_id)",
+      "expectedCaught": true
+    },
+    {
+      "id": "register-duplicate-409",
+      "defect": "a taken username or email answers 409 instead of the original's 422",
+      "file": "handlers.rs",
+      "old": "return fail_usage(422, \"User already registered\")",
+      "new": "return fail_usage(409, \"User already registered\")",
+      "expectedCaught": true
+    },
+    {
+      "id": "login-wrong-password-401",
+      "defect": "a wrong password or unknown email answers 401 instead of the original's 404 `User not found`",
+      "file": "handlers.rs",
+      "old": "    }\n    fail_usage(404, \"User not found\")\n}",
+      "new": "    }\n    fail_usage(401, \"User not found\")\n}",
+      "expectedCaught": true
+    },
+    {
+      "id": "bcrypt-cost-10",
+      "defect": "passwords are hashed with bcrypt cost 10 instead of the original's BCRYPT_LOG_ROUNDS 13",
+      "file": "handlers.rs",
+      "old": "const BCRYPT_LOG_ROUNDS: u32 = 13;",
+      "new": "const BCRYPT_LOG_ROUNDS: u32 = 10;",
+      "expectedCaught": true
+    },
+    {
+      "id": "feed-implemented",
+      "defect": "the feed answers an empty list instead of the original's 500",
+      "file": "handlers.rs",
+      "old": "    int_or(&mut kw, \"offset\", 0)?;\n    // `Article.query.join(current_user.profile.follows)` joins a query object: the original fails on every call\n    fail(500)",
+      "new": "    int_or(&mut kw, \"offset\", 0)?;\n    Ok(json_response(200, &json!({ \"articles\": [], \"articlesCount\": 0 })))",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorite-per-article",
+      "defect": "favoriting checks the article itself, so a second article can be favorited (the original checks any favorite)",
+      "file": "handlers.rs",
+      "old": "    if !db::has_any_favorite(&mut tx, v.profile_id).await? {\n        query(\"INSERT INTO favoritor_assoc",
+      "new": "    if query(\"SELECT 1 FROM favoritor_assoc WHERE favoriter = ? AND favorited_article = ?\").bind(v.profile_id).bind(a.id).fetch_optional(&mut *tx).await?.is_none() {\n        query(\"INSERT INTO favoritor_assoc",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorited-this-article",
+      "defect": "`favorited` says whether the reader favorited this article (the original: whether they have exactly one favorite)",
+      "file": "db.rs",
+      "old": "Some(v) => favorite_rows_of(c, v.profile_id).await? == 1,",
+      "new": "Some(v) => query(\"SELECT 1 FROM favoritor_assoc WHERE favoriter = ? AND favorited_article = ?\").bind(v.profile_id).bind(a.id).fetch_optional(&mut *c).await?.is_some(),",
+      "expectedCaught": true
+    },
+    {
+      "id": "trailing-slash-404",
+      "defect": "a trailing slash is not ignored, so `/api/tags/` is a 404",
+      "file": "main.rs",
+      "old": "if path.len() > 1 && path.ends_with('/') && !path.ends_with(\"//\") {",
+      "new": "if false && path.len() > 1 && path.ends_with('/') && !path.ends_with(\"//\") {",
+      "expectedCaught": true
+    },
+    {
+      "id": "options-405",
+      "defect": "OPTIONS is answered by the router (405) instead of Flask's automatic 200",
+      "file": "main.rs",
+      "old": "if req.method() == Method::OPTIONS && !methods.is_empty() {",
+      "new": "if false && req.method() == Method::OPTIONS && !methods.is_empty() {",
+      "expectedCaught": true
+    },
+    {
+      "id": "delete-article-with-comments",
+      "defect": "deleting an article that has comments succeeds and deletes them (the original fails with 500 and keeps everything)",
+      "file": "handlers.rs",
+      "old": "    if comments > 0 {\n        return fail(500);",
+      "new": "    if comments > 0 {\n        query(\"DELETE FROM comment WHERE comment.article_id = ?\").bind(a.id).execute(&mut *tx).await?;",
+      "expectedCaught": true
+    },
+    {
+      "id": "delete-missing-404",
+      "defect": "deleting a missing or foreign article answers 404 JSON instead of the original's 500",
+      "file": "handlers.rs",
+      "old": "return fail(500); // article.delete() on None",
+      "new": "return fail_usage(404, \"Article not found\");",
+      "expectedCaught": true
+    },
+    {
+      "id": "bearer-accepted",
+      "defect": "the `Bearer` scheme is accepted as well as `Token`",
+      "file": "jwt.rs",
+      "old": "if *first == \"Token\" && chosen.is_none() {",
+      "new": "if (*first == \"Token\" || *first == \"Bearer\") && chosen.is_none() {",
+      "expectedCaught": true
+    },
+    {
+      "id": "empty-email-validated",
+      "defect": "an empty email is validated (422) instead of dropped by `make_user` (then the original's 500)",
+      "file": "handlers.rs",
+      "old": "for k in [\"email\", \"image\"] {",
+      "new": "for k in [\"image\"] {",
+      "expectedCaught": true
+    },
+    {
+      "id": "slug-ascii-only",
+      "defect": "slugs keep only ASCII letters and digits (the original keeps letters of any script)",
+      "file": "slug.rs",
+      "old": "match major(c) {",
+      "new": "match if c.is_ascii() { major(c) } else { '?' } {",
+      "expectedCaught": true
+    },
+    {
+      "id": "negative-limit-clamped",
+      "defect": "a negative limit is clamped to 0 (the original passes it to SQLite, where -1 means no limit)",
+      "file": "handlers.rs",
+      "old": "let limit = int_or(&mut kw, \"limit\", 20)?;",
+      "new": "let limit = int_or(&mut kw, \"limit\", 20)?.max(0);",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-by-name",
+      "defect": "GET /api/tags lists tags by name instead of the table's order",
+      "file": "handlers.rs",
+      "old": "tags.tagname AS tags_tagname FROM tags\")",
+      "new": "tags.tagname AS tags_tagname FROM tags ORDER BY tags.tagname\")",
+      "expectedCaught": true
+    }
+  ]
+}
