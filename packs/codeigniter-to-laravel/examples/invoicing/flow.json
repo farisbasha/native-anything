@@ -1,0 +1,514 @@
+{
+  "start": "/index.php/sessions/login",
+  "states": [
+    {
+      "name": "login",
+      "start": "/index.php/sessions/login",
+      "note": "the sign-in form, signed out"
+    },
+    {
+      "name": "login-error",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "not-the-password"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "a wrong password: the redirect back and the error message"
+    },
+    {
+      "name": "signed-out-dashboard",
+      "start": "/index.php/dashboard",
+      "note": "a signed-in page while signed out ends on the sign-in form"
+    },
+    {
+      "name": "password-reset",
+      "start": "/index.php/sessions/passwordreset",
+      "note": "the password reset form"
+    },
+    {
+      "name": "dashboard",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "after sign-in: totals, recent quotes and invoices, overdue"
+    },
+    {
+      "name": "clients-active",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/clients/status/active"
+        }
+      ],
+      "note": "client list, active"
+    },
+    {
+      "name": "clients-inactive",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/clients/status/inactive"
+        }
+      ],
+      "note": "client list, inactive (one client)"
+    },
+    {
+      "name": "client-view",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/clients/view/1"
+        }
+      ],
+      "note": "one client: details, its invoices and payments"
+    },
+    {
+      "name": "client-view-nonascii",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/clients/view/6"
+        }
+      ],
+      "note": "a client with non-ASCII text in its name and city"
+    },
+    {
+      "name": "client-form-new",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/clients/form"
+        }
+      ],
+      "note": "the new-client form (country and language lists)"
+    },
+    {
+      "name": "client-form-invalid",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/clients/form"
+        },
+        {
+          "type": {
+            "selector": "#client_name",
+            "text": "Acme Corporation"
+          }
+        },
+        {
+          "click": "#btn-submit"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "a name that is taken: the redirect back to the form and its message"
+    },
+    {
+      "name": "client-form-edit",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/clients/form/6"
+        }
+      ],
+      "note": "the edit form of an existing client"
+    },
+    {
+      "name": "invoices-all",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/invoices/status/all"
+        }
+      ],
+      "note": "invoice list, all statuses"
+    },
+    {
+      "name": "invoices-overdue",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/invoices/status/overdue"
+        }
+      ],
+      "note": "invoice list, overdue on the frozen date"
+    },
+    {
+      "name": "invoice-sent",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/invoices/view/2"
+        }
+      ],
+      "note": "an invoice that is sent and unpaid (the edit page)"
+    },
+    {
+      "name": "invoice-paid",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/invoices/view/1"
+        }
+      ],
+      "note": "a paid invoice: read-only, payment shown"
+    },
+    {
+      "name": "quotes-all",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/quotes/status/all"
+        }
+      ],
+      "note": "quote list, all statuses"
+    },
+    {
+      "name": "quote-approved",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/quotes/view/2"
+        }
+      ],
+      "note": "an approved quote"
+    },
+    {
+      "name": "payments",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/payments/index"
+        }
+      ],
+      "note": "payment list"
+    },
+    {
+      "name": "payment-form-invalid",
+      "start": "/index.php/sessions/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#email",
+            "text": "admin@example.test"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "proof-password-1"
+          }
+        },
+        {
+          "click": "#login form button[type=submit]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "goto": "/index.php/payments/form"
+        },
+        {
+          "type": {
+            "selector": "#payment_amount",
+            "text": "99999"
+          }
+        },
+        {
+          "click": "#btn-submit"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "an amount over the invoice's balance: the validation message"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "CodeIgniter 3 to Laravel",
+  "subtitle": "A server-rendered CodeIgniter 3 application moved to Laravel, page for page and request for request",
+  "from": {
+    "label": "CodeIgniter 3"
+  },
+  "to": {
+    "label": "Laravel"
+  },
+  "status": "experimental"
+}
