@@ -43,62 +43,98 @@
         {
           "id": "welcome",
           "method": "GET",
-          "path": "/index.php/welcome"
+          "path": "/index.php/welcome",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "login-page",
           "method": "GET",
-          "path": "/index.php/sessions/login"
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "reset-page",
           "method": "GET",
-          "path": "/index.php/sessions/passwordreset"
+          "path": "/index.php/sessions/passwordreset",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "unknown-path",
           "method": "GET",
-          "path": "/index.php/no/such/page"
+          "path": "/index.php/no/such/page",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-dashboard",
           "method": "GET",
-          "path": "/index.php/dashboard"
+          "path": "/index.php/dashboard",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-clients-status-active",
           "method": "GET",
-          "path": "/index.php/clients/status/active"
+          "path": "/index.php/clients/status/active",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-clients-view-1",
           "method": "GET",
-          "path": "/index.php/clients/view/1"
+          "path": "/index.php/clients/view/1",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-invoices-status-all",
           "method": "GET",
-          "path": "/index.php/invoices/status/all"
+          "path": "/index.php/invoices/status/all",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-invoices-view-1",
           "method": "GET",
-          "path": "/index.php/invoices/view/1"
+          "path": "/index.php/invoices/view/1",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-quotes-status-all",
           "method": "GET",
-          "path": "/index.php/quotes/status/all"
+          "path": "/index.php/quotes/status/all",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-payments-index",
           "method": "GET",
-          "path": "/index.php/payments/index"
+          "path": "/index.php/payments/index",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "anon-payments-form",
           "method": "GET",
-          "path": "/index.php/payments/form"
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
         },
         {
           "id": "login-no-csrf",
@@ -429,6 +465,24 @@
           }
         },
         {
+          "id": "client-create-duplicate",
+          "method": "POST",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&is_update=0&client_title=&client_name=Acme+Corporation&client_surname=&client_active=1&client_language=system&btn_submit=1"
+        },
+        {
+          "id": "client-form-after-duplicate",
+          "method": "GET",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
           "id": "client-edit",
           "method": "POST",
           "path": "/index.php/clients/form/2",
@@ -436,7 +490,7 @@
             "Content-Type": "application/x-www-form-urlencoded",
             "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
           },
-          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_title=&client_name=Blue+River+Limited&client_surname=&client_active=1&client_email=accounts%40blueriver.example&client_city=York&client_country=GB&client_language=system&btn_submit=1"
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&is_update=1&client_title=&client_name=Blue+River+Limited&client_surname=&client_active=1&client_email=accounts%40blueriver.example&client_city=York&client_country=GB&client_language=system&btn_submit=1"
         },
         {
           "id": "client-2-after-edit",
@@ -454,7 +508,7 @@
             "Content-Type": "application/x-www-form-urlencoded",
             "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
           },
-          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_title=&client_name=Delta+Studio&client_surname=&client_active=0&client_email=hello%40delta.example&client_city=Rotterdam&client_country=NL&client_language=system&btn_submit=1"
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&is_update=1&client_title=&client_name=Delta+Studio&client_surname=&client_active=0&client_email=hello%40delta.example&client_city=Rotterdam&client_country=NL&client_language=system&btn_submit=1"
         },
         {
           "id": "clients-inactive-after",

@@ -22,6 +22,8 @@ case "$cmd" in
       sleep 0.5
     done
     docker exec "$name" mariadb -h127.0.0.1 -P"$port" -uip -pip -e 'select 1' ip >/dev/null
+    # the proof's database comparison calls the client as `mysql`, a name MariaDB 11 images no longer ship
+    docker exec "$name" sh -c 'command -v mysql >/dev/null || ln -s "$(command -v mariadb)" /usr/local/bin/mysql'
     [ -z "$dump" ] || docker exec -i "$name" mariadb -uroot -proot ip < "$dump"
     ;;
   dump) docker exec "$name" mariadb-dump -uroot -proot --skip-dump-date --skip-comments --order-by-primary ip ;;

@@ -232,13 +232,19 @@
           "goto": "/index.php/clients/form"
         },
         {
+          "type": {
+            "selector": "#client_name",
+            "text": "Acme Corporation"
+          }
+        },
+        {
           "click": "#btn-submit"
         },
         {
           "wait": 800
         }
       ],
-      "note": "the form sent with no name: the required-field message"
+      "note": "a name that is taken: the redirect back to the form and its message"
     },
     {
       "name": "client-form-edit",
@@ -490,13 +496,19 @@
           "goto": "/index.php/payments/form"
         },
         {
+          "type": {
+            "selector": "#payment_amount",
+            "text": "99999"
+          }
+        },
+        {
           "click": "#btn-submit"
         },
         {
           "wait": 800
         }
       ],
-      "note": "a payment sent with no amount: the validation message"
+      "note": "an amount over the invoice's balance: the validation message"
     }
   ]
 }

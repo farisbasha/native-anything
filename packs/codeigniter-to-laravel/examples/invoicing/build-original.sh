@@ -21,13 +21,14 @@ mkdir -p "$work/app"
 git -C "$src" archive "$PIN" | tar -x -C "$work/app"
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$work/app:/app" -w /app "$img" \
   composer install --no-dev --classmap-authoritative --no-progress -q
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$work/app:/app" -w /app "$NODE_IMAGE" sh -ec '
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm -v "$work/app:/app" -w /app "$NODE_IMAGE" sh -ec '
   npx -y yarn@1.22.22 install --frozen-lockfile --silent --ignore-engines --non-interactive >/dev/null
   npx -y yarn@1.22.22 build >/dev/null
   rm -rf node_modules'
 "$here/orig/overlay.sh" "$work/app"
 "$here/orig/ipconfig.sh" "$work/app"
-# Seed: the setup wizard, then clients, invoices, payments and quotes entered through the pages, under the frozen clocks.
+# Seed: the setup wizard, then clients, invoices, payments and quotes entered through the pages, under the frozen clocks; then the
+# random values the pages drew are set to fixed ones (orig/fixed-keys.sql), so every build of the pin gives the same database.
 dbname="rwa-ci3-build-db-$$"; web="rwa-ci3-build-web-$$"
 trap 'docker rm -f "$web" >/dev/null 2>&1 || true; "$here/db.sh" stop "$dbname"' EXIT
 "$here/db.sh" start "$dbname" 18198
@@ -37,6 +38,7 @@ docker run -d --name "$web" --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -
 for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:18199/ && break; sleep 0.5; done
 "$here/orig/setup.sh" http://127.0.0.1:18199
 "$here/orig/seed.sh" http://127.0.0.1:18199
+docker exec -i "$dbname" mariadb -uroot -proot ip < "$here/orig/fixed-keys.sql"
 "$here/db.sh" dump "$dbname" > "$work/seed.sql"
 "$here/db.sh" dump-data "$dbname" > "$work/seed-data.sql"
 docker rm -f "$web" >/dev/null
