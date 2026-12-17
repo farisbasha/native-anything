@@ -1,0 +1,49 @@
+{
+  "schema": 0,
+  "id": "jquery-to-react-job-listing",
+  "title": "Job listing: jQuery 3 to React 19",
+  "pack": "jquery-to-react",
+  "from": {
+    "framework": "jquery",
+    "version": "3.4"
+  },
+  "to": {
+    "framework": "react",
+    "version": "19"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "mockApi": {
+    "script": "mock-api/server.mjs",
+    "port": 3000
+  },
+  "reset": "reset.sh",
+  "pageChecks": {
+    "console": true
+  },
+  "failOn": "any",
+  "app": "job-listing",
+  "stack": [
+    {
+      "id": "react",
+      "version": "19",
+      "package": "react"
+    },
+    {
+      "id": "vite",
+      "version": "6",
+      "package": "vite"
+    },
+    {
+      "id": "typescript",
+      "version": "5.8",
+      "package": "typescript"
+    }
+  ]
+}
