@@ -46,6 +46,15 @@ Rules, pinned by `test/workflows-ci.test.ts`:
 - **A proof matrix runs at most 3 jobs at once** (`max-parallel: 3`), so one run with many pairs leaves runners for CI. Nothing is
   dropped, the rest waits its turn.
 
+Looked at and left as they are (17 Dec, measured):
+
+- **One recorder for Label and PR evidence.** Label is 3 jobs on every pull request push (recorder, `pr`, `label`), evidence 3 on
+  about two pushes in three. One recorder saves one job per push, but the evidence path filter lives on its recorder's trigger:
+  with one recorder, the privileged evidence half would start on every pull request and decide from the API. Fewer privileged runs
+  is the better trade than one short job.
+- **Skipping CI jobs by path.** After the changes above the longest path is `test`; skipping saves little there, and a skipped job
+  would have to count as success in `ci-ok`, one more way to skip something by mistake.
+
 To stop a whole CI run by hand, a normal cancel is not enough while runners are busy: `ci-ok` waits for a runner to say that the run
 failed. Use `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/force-cancel`.
 
