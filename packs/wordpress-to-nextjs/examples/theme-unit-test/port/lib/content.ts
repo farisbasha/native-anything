@@ -54,6 +54,9 @@ export interface Post {
   excerpt: string;
   feed: { content: string; description: string; categories: string } | null;
   blocks?: Record<string, string>;
+  blockCss?: string;
+  /** What WordPress's search reads: the stored title, excerpt and content. */
+  search?: { title: string; excerpt: string; content: string; password: boolean };
 }
 export interface Attachment {
   id: number;

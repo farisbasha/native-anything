@@ -13,5 +13,6 @@ for i in $(seq 1 180); do curl -s -o /dev/null "$ORIGIN/" && break; sleep 1; don
 node "$here/mirror.mjs" "$ORIGIN" "$here/urls.json" "$out/mirror"
 kill "$sp"; wait "$sp" 2>/dev/null || true
 # only the export and the mirror travel: the media files and the built site are not needed again (the capture of this branch is not used)
-rm -rf "$out/export/uploads" "$out/wp-content" "$out/db.sql"
+# the web server wrote some of these files as its own user: delete them as root in the CLI image
+docker run --rm --user 0 -v "$out:/o" --entrypoint sh "$CLI_IMAGE" -c "rm -rf /o/export/uploads /o/wp-content /o/db.sql"
 du -sh "$out/export" "$out/mirror"
