@@ -1,0 +1,23 @@
+{
+  "pack": "nextjs-to-laravel",
+  "app": "saas-starter",
+  "kind": "prove",
+  "mode": "web",
+  "judgeSha": "4f75f2afab7836e2b9d81e65510d34a7ab35d33b",
+  "portSha": "4f75f2afab7836e2b9d81e65510d34a7ab35d33b",
+  "portTree": "d03bd571fec8aa347f97ba070fcbe51fab75a6f9",
+  "stack": [
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ]
+}

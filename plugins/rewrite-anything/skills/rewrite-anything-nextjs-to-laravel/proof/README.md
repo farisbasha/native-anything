@@ -7,7 +7,20 @@ proof ledger and needs both surfaces (web and api) to pass.
 
 ## Hosted runs
 
-HOSTED_RESULTS
+Every hosted run, in order, numbers as they came. The first complete run of each proof is kept in this folder as it is.
+
+| Run | Proof | Commit | Result | What it found |
+|---|---|---|---|---|
+| 49997693966 | web | `d18cba73` | no report | the original's image did not build (corepack took pnpm 12; port log 17) |
+| 50005983843 | web | `085119c1` | **36 of 38**, noise floor 0 px ([first-hosted-web](first-hosted-web)) | `guard-signed-out` at both viewports: the port's redirect went to `localhost:3000` (port log 21) |
+| 50005989381 | API | `085119c1` | **42 of 47 items** (37 of 42 requests, 5 of 5 tables), noise 0 of 42 ([first-hosted-api](first-hosted-api)) | middleware redirect URLs and the external action redirect (port log 18, 19) |
+| 50010523972 | API | `0f36d3d9` | 41 of 47 items ([second-hosted-api](second-hosted-api)) | the redirect fix was half wrong (port log 20) |
+| 50013442912 | API | `86f16022` | **47 of 47 items: 42 of 42 requests, 5 of 5 tables, noise 0 of 42**, Set-Cookie comparison on ([results](../../../examples/api-nextjs-to-laravel/results)) | |
+| 50014421280 | web | `4f75f2af` | **38 of 38** (19 states x 2 viewports; pixel, structure and console checks), noise floor 0 px ([results](results)) | |
+| 50015734284 | API defects | `2c145a49` | no defect ran | the shared runner looks under `port/src/` (issue 380) |
+| 50017060241 | API defects | `a1c669db` | **9 of 10 caught**, baseline clean, A7 missed as predicted ([mutants.json](../../../examples/api-nextjs-to-laravel/results/mutants.json)) | same table as the local run |
+
+The ledger takes a run from `main` only, after the merge, and only when both proofs pass.
 
 ## Local runs (this Mac, not the ledger)
 
@@ -17,7 +30,7 @@ HOSTED_RESULTS
 | Web, 19 states x 2 viewports, original captured twice, reset before every run | 38 of 38 pass structure and pixels; noise floor 0 px at both viewports | [local-web-baseline.txt](local-web-baseline.txt) |
 | API, 42 requests, noise run 1, Set-Cookie comparison on | 46 of 47 items, noise 0 of 42 (with pull request 358); the one left is the checkout action, which reached the real Stripe on this Mac | [local-api-defects.txt](local-api-defects.txt) (baseline line) |
 
-## Planted defects (local)
+## Planted defects
 
 Pages, each defect alone in the port, judged on the states where it is visible, both viewports, budget = the original's noise floor:
 
@@ -48,7 +61,7 @@ Pages, each defect alone in the port, judged on the states where it is visible, 
 | A9 remove member "fixed" | yes | |
 | A10 guard to `/login` | yes | |
 
-9 of 10 caught. Hosted re-runs of the API defects: `api-mutants.yml` with `pair: api-nextjs-to-laravel`.
+9 of 10 caught locally, and the same 9 of 10 on the hosted runner (run 50017060241: every defect behaved as predicted).
 
 ## Not covered
 
