@@ -143,3 +143,12 @@ ORM with migrations (SQLAlchemy 2.0 and Alembic) on the port side.
   tag colours: Python's random generator is seeded once per process and the second run continued the sequence. The
   rig now restarts a side's process whenever a new pass of that side begins, so each pass draws from the seed again.
   No criterion changed.
+- 18 Dec 2026, after the port's first hosted run (50126061060), which the hosted job's 45 minute limit stopped during
+  the noise pass: each pass spent 13 to 15 minutes in the access matrix's 156 isolated write trials, because each
+  trial replays the corpus up to its endpoint's first request (22,416 replayed requests a pass). The corpus is
+  reordered, nothing removed and no request changed in what it sends: the caregiver, app-data, webhook-endpoint,
+  error and sign-out sections come right after the children; the first request of each write endpoint is moved up to
+  just after the request that captures what it needs (`hoist_first_writes` in `corpus/make_config.py`); three
+  literal slugs became captured slugs. 8,220 replayed requests a pass. One webhook endpoint now stays active from
+  there to the end, so every later write also queues its event (more of R11, not less). The run had compared the
+  first two passes; no result of it is used.
