@@ -237,7 +237,7 @@ long runs of swapped pixels would need a new, calibrated number: that is an RFC,
 
 Fix A is clean: it fires on the five mis-configured hosted-dark screens and on nothing else.
 
-### Adoption rule (written before adopting anything)
+### Adoption rule
 
 - **Fix A** can be adopted once the hosted-dark SwiftUI set is re-run with its dark config. Until then it would turn
   `check-captures` red on a run that was mis-configured, not mis-judged.
