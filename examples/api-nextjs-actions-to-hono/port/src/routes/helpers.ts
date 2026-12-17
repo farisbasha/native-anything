@@ -17,8 +17,10 @@ export function noCookieRedirect(c: Context): Response | null {
  * An empty response. The Node adapter adds Content-Type text/plain to a response whose body is null or empty;
  * a body stream that closes at once gets no content type, as with the original.
  */
-export function emptyResponse(status: number, headers: Record<string, string>): Response {
-  return new Response(new ReadableStream({ start: (c) => c.close() }), { status, headers })
+export function emptyResponse(status: number, headers: Record<string, string>, cookies: string[] = []): Response {
+  const h = new Headers(headers)
+  for (const c of dedupeSetCookies(cookies)) h.append("set-cookie", c)
+  return new Response(new ReadableStream({ start: (c) => c.close() }), { status, headers: h })
 }
 
 /** Adds the Set-Cookie lines better-auth produced while the session was read, one per cookie name. */
@@ -69,7 +71,7 @@ export function getRoute(run: (c: Context) => Promise<Response>) {
         return withCookies(res, takeSetCookies())
       })
     } catch (e) {
-      if (e instanceof RedirectSignal) return withCookies(emptyResponse(307, { location: e.url }), e.cookies)
+      if (e instanceof RedirectSignal) return emptyResponse(307, { location: e.url }, e.cookies)
       console.error(e)
       return new Response("Internal Server Error", { status: 500 })
     }
