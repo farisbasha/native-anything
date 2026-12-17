@@ -296,8 +296,10 @@ fun EditScreen(app: AppState, s: EditState) {
             // fragment_add_to_do.xml: panel (weight .5), description (wrap), reminder container (weight 1.5)
             FloorCenter(Modifier.fillMaxWidth().background(m.primary).onGloballyPositioned { s.panelBottomPx = it.boundsInParent().bottom.toInt() }) {
                 // the caret's tint (colorControlActivated) resolves when it is drawn, after the fragment's setTheme: the app's accent
+                // hideKeyboard keeps the title focused (activated underline) under the picker; the dialog is its own window and holds
+                // window focus, so Editor draws no caret then
                 LabelledField(if (Defect.on("d6-hint")) "Name" else "Title", s.text, { s.text = it }, 50.dp, 18f,
-                    focused = !s.picker, p = p, caret = true, maxLines = 3, labelColor = Color.White,
+                    focused = true, p = p, caret = !s.picker, maxLines = 3, labelColor = Color.White,
                     showKeyboard = !s.keyboardHidden, caretColor = p.accent, onForceShow = { app.ime.forceShow() })
             }
             LabelledField("Description", s.description, { s.description = it }, 60.dp, 18f,
@@ -367,7 +369,12 @@ private fun SwitchView(on: Boolean, modifier: Modifier) {
             val right = size.width - pad
             val left = right - g.switchWidth
             val top = ((size.height - g.switchHeight) / 2f).toInt().toFloat()
-            g.track.setBounds(left.toInt(), top.toInt(), right.toInt(), (top + g.switchHeight).toInt())
+            // the track moves in by the thumb's optical insets where they exceed the track's padding (SwitchCompat.draw)
+            val ins = g.insets
+            g.track.setBounds(
+                left.toInt() + maxOf(0, ins.left - g.trackPad.left), top.toInt() + maxOf(0, ins.top - g.trackPad.top),
+                right.toInt() - maxOf(0, ins.right - g.trackPad.right), (top + g.switchHeight).toInt() - maxOf(0, ins.bottom - g.trackPad.bottom),
+            )
             g.track.colorFilter = android.graphics.PorterDuffColorFilter((if (on) m.accent else m.foreground).copy(alpha = 0.3f).toArgb(), android.graphics.PorterDuff.Mode.SRC_IN)
             g.track.draw(drawContext.canvas.nativeCanvas)
             val thumbInitialLeft = left.toInt() + g.offset + g.trackPad.left
@@ -378,17 +385,20 @@ private fun SwitchView(on: Boolean, modifier: Modifier) {
     )
 }
 
-/** SwitchCompat (appcompat 23.1, as platform Switch): thumb width without its padding, switch width = 2 thumbs + the track's padding,
- *  thumb offset = position * (switch width - thumb width - track padding). Drawables are the Support Library's own. */
+/** SwitchCompat (appcompat 23.1 sources, SwitchCompat.onMeasure / draw / getThumbScrollRange): thumb width without its padding, switch
+ *  width = 2 thumbs + max(track padding, thumb optical insets), thumb travel = switch width - thumb width - track padding - optical insets.
+ *  Drawables are the Support Library's own. */
 private class SwitchGeometry(ctx: android.content.Context, on: Boolean) {
     val thumb = ContextCompat.getDrawable(ctx, if (on) R.drawable.abc_btn_switch_to_on_mtrl_00012 else R.drawable.abc_btn_switch_to_on_mtrl_00001)!!.mutate()
     val track = ContextCompat.getDrawable(ctx, R.drawable.abc_switch_track_mtrl_alpha)!!.mutate()
     val thumbPad = Rect().also { thumb.getPadding(it) }
     val trackPad = Rect().also { track.getPadding(it) }
     val thumbWidth = thumb.intrinsicWidth - thumbPad.left - thumbPad.right
-    val switchWidth = 2 * thumbWidth + trackPad.left + trackPad.right
+    /** The thumb 9-patch's optical (layout) bounds: SwitchCompat widens the switch and narrows the thumb's travel by them. */
+    val insets: android.graphics.Insets = thumb.opticalInsets
+    val switchWidth = 2 * thumbWidth + maxOf(trackPad.left, insets.left) + maxOf(trackPad.right, insets.right)
     val switchHeight = maxOf(track.intrinsicHeight, thumb.intrinsicHeight)
-    val offset = ((if (on) 1f else 0f) * (switchWidth - thumbWidth - trackPad.left - trackPad.right) + 0.5f).toInt()
+    val offset = ((if (on) 1f else 0f) * (switchWidth - thumbWidth - trackPad.left - trackPad.right - insets.left - insets.right) + 0.5f).toInt()
 }
 
 /** toDoEnterDateLinearLayout: weight 1; a row (weight 1, gravity top) with the date field (weight 1.5), "@" (weight .2, padding 4 dp,
