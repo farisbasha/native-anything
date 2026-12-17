@@ -1,0 +1,50 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "nextjs-to-laravel",
+  "app": "saas-starter",
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-17T11:06:08.779Z",
+  "result": "fail",
+  "run": {
+    "id": "50033988775",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50033988775",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "9402ed90ef36ea6f18aa49d26238616c233ca279"
+  },
+  "port": {
+    "sha": "9402ed90ef36ea6f18aa49d26238616c233ca279",
+    "tree": "d03bd571fec8aa347f97ba070fcbe51fab75a6f9"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "448bb779ac117fe45bbd9fbbf3a043c9d05e048de0723cd8492f0beeef6d4edb",
+    "verdict": "fail",
+    "generated": "2026-12-17T11:05:11.376Z"
+  },
+  "stack": [
+    {
+      "id": "chrome",
+      "version": "Google Chrome 158.0.8127.88"
+    },
+    {
+      "id": "node",
+      "version": "v22.23.5"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261129.15.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:448bb779ac117fe45bbd9fbbf3a043c9d05e048de0723cd8492f0beeef6d4edb"
+  },
+  "waivers": 0
+}
