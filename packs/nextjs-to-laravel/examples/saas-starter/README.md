@@ -1,29 +1,29 @@
-# Example: Next.js to Laravel (saas-starter)
+# Web proof: saas-starter, Next.js to Laravel (pages)
 
-A Laravel port of a Next.js app, checked with `rwa web compare` in the same browser. Pack: [packs/nextjs-to-laravel](../..).
-The contract of this folder is [docs/web-proofs.md](../../../../docs/web-proofs.md).
+The pages of [nextjs/saas-starter](https://github.com/nextjs/saas-starter) (MIT, pinned in
+`examples/api-nextjs-to-laravel/pins.env`) against its Laravel 12 + Inertia port, in the same headless Chrome, at a phone (384 x 762)
+and a desktop (1280 x 900) size. The endpoints of the same port are proven by [examples/api-nextjs-to-laravel](../../../../examples/api-nextjs-to-laravel).
 
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran (your
-machine, or the hosted workflow). Never write a number that is not in the proof report.
+Numbers: [../../proof/README.md](../../proof/README.md). The states and why: [docs/nextjs-to-laravel.md](../../../../docs/nextjs-to-laravel.md).
 
-| Viewport | States | Structure | Replica (budget from the noise floor) |
-|---|---|---|---|
-| TODO(proof) | TODO(proof) | TODO(proof) | TODO(proof) |
+## How it runs
 
-## What is compared
+- Both sides are servers (`originalServer`, `portServer`), started with the API proof's rig: PostgreSQL loaded from one seed dump, a
+  Stripe test double reached as `api.stripe.com`, the original built with `next build` at start (its pricing page reads Stripe).
+- `reset.sh` reloads the seed before every capture run, so the second run of the noise pair starts from the same data.
+- Every state waits 1000 ms after each page load: the original's streamed pages reveal their content about 300 ms after load.
+- `pageChecks.console`: a console error or uncaught exception that only the port has fails the state.
 
-TODO(proof): the states of `flow.json` and why these. The original: licence, pinned commit, what it needs (an API? a mock?).
-
-## How the port was made
-
-TODO(proof): what you kept, what you rewrote, what the first run found and how you fixed it.
-
-## Reproduce it
+## Reproduce
 
 ```bash
 npm ci && npm run build
-RWA=$PWD/dist/src/cli.js packs/nextjs-to-laravel/examples/saas-starter/gate.sh /tmp/saas-starter-work
+RWA=$PWD/dist/src/cli.js packs/nextjs-to-laravel/examples/saas-starter/gate.sh /tmp/saas-web
 ```
 
-`node scripts/web-proof/check.mjs packs/nextjs-to-laravel/examples/saas-starter` validates the folder; `failOn` in `web-proof.json` is `none`
-until every state passes, then set it to `any`.
+Linux with Docker and Chrome. On a shared machine remove the `rwa-nlw-*` images afterwards.
+
+## Limits
+
+The settled first screen only: the HTML the server sends, the part below the first screen, hover, focus, scrolling and animation are
+not compared. Viewports between 384 and 1280 px are not captured (planted defect W9).

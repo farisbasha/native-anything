@@ -1,44 +1,34 @@
-# Example: RealWorld (Conduit): Next.js to Laravel
+# Example: saas-starter, full-stack Next.js to Laravel (endpoints and form submissions)
 
-A Laravel port of a Next.js backend, checked with `rwa prove api`. Pack: [packs/nextjs-to-laravel](../../packs/nextjs-to-laravel).
+The route handlers, the server actions and the middleware of [nextjs/saas-starter](https://github.com/nextjs/saas-starter) (MIT,
+`pins.env`) against its Laravel 12 port in [port/](port). The pages of the same port are proven by the web proof in
+[packs/nextjs-to-laravel/examples/saas-starter](../../packs/nextjs-to-laravel/examples/saas-starter). Numbers:
+[packs/nextjs-to-laravel/proof/README.md](../../packs/nextjs-to-laravel/proof/README.md).
 
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
-
-| old | new | items passing | findings (high / medium / low) | noise floor |
+| Original | Port | Requests | Database comparison | Set-Cookie |
 |---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
+| Next.js 15.6 canary, Drizzle, PostgreSQL 17, JWT cookie, Stripe | Laravel 12, PHP 8.4, Inertia 2, the same PostgreSQL schema | 42 (route handlers, guards, every server action with its errors), noise run 1 | users, teams, team_members, invitations, activity_logs by natural key after every request | on |
 
-## What is compared
+## What is in the folder
 
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-express-to-fastify): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+- `rig/`: the original and the port as Docker images, one PostgreSQL with a database per side loaded from `rig/seed.sql`, a Stripe
+  test double (`rig/stripe-mock.mjs`) answering as `api.stripe.com` through a network alias. `rig.sh up` writes the server-action ids of
+  the original's build into `work/vars.json`.
+- `nextjs-vs-laravel.api.json`: each server action is sent to the original as the browser sends it (`Next-Action`, multipart, root
+  part last) and to the port as its form post (`X-Action`), through per-side requests (`sides`).
+- `rig/mutants.json`: the ten planted defects A1 to A10 of the pre-registration.
 
-## How the port was made
-
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
-
-## Reproduce it
-
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+## Reproduce
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-nextjs-to-laravel out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-nextjs-to-laravel out
+node scripts/api-proof/mutants.mjs examples/api-nextjs-to-laravel     # the planted defects
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-nl-*`
-and the host ports are 18241 (original) and 18242 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+Linux with Docker. A first run builds both images (a few minutes); on a shared machine remove `rwa-nl-old` and `rwa-nl-new` afterwards.
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/nextjs-to-laravel/pack.yaml`, and run `rwa report validate` on the report.
+## Limits
 
-## Limits and licences
-
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-express-to-fastify: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+Stripe-hosted checkout and billing pages, the webhook with a valid signature (its signature needs a fresh timestamp), load and
+concurrency. The expiry date of a cookie is not compared, only whether it has one (planted defect A7).
