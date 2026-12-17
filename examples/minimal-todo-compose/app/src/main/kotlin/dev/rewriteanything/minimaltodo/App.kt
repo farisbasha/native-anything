@@ -17,12 +17,15 @@ sealed interface Screen {
 }
 
 /** The form's state, as AddToDoFragment keeps it (mUserEnteredText, mUserHasReminder, mUserReminderDate ...). */
-class EditState(val original: ToDo, val isNew: Boolean, picker: Boolean = false) {
+class EditState(val original: ToDo, val isNew: Boolean, openPicker: Boolean = false) {
     var text by mutableStateOf(original.text)
     var description by mutableStateOf(original.description)
     var hasReminder by mutableStateOf(original.hasReminder && original.date != null)
     var date by mutableStateOf(if (original.hasReminder) original.date else null)
-    var picker by mutableStateOf(picker)
+    var picker by mutableStateOf(false)
+
+    /** The route hook opens the picker with a posted performClick, after onViewCreated has forced the keyboard. */
+    var pendingPicker = openPicker
     var panelBottomPx by mutableIntStateOf(0)
     var keyboardHidden by mutableStateOf(false)
 
@@ -64,7 +67,7 @@ class AppState(private val store: Store, start: List<Screen>, menu: Boolean, pic
 
     private fun editFor(s: Screen, picker: Boolean = false): EditState? = when (s) {
         is Screen.Add -> EditState(ToDo(text = "", color = randomMaterialColor()), isNew = true)
-        is Screen.Edit -> items.firstOrNull { it.id == s.id }?.let { EditState(it, isNew = false, picker = picker) }
+        is Screen.Edit -> items.firstOrNull { it.id == s.id }?.let { EditState(it, isNew = false, openPicker = picker) }
         else -> null
     }
 

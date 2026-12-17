@@ -215,6 +215,7 @@ fun EditField(
     fixedHeight: Boolean = true,
     showKeyboard: Boolean = true,
     onForceShow: () -> Unit = {},
+    onFocused: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val d = LocalDensity.current.density
@@ -243,6 +244,7 @@ fun EditField(
         // AddToDoFragment shows the keyboard once, in onViewCreated, with toggleSoftInput(SHOW_FORCED); after the picker
         // (hideKeyboard) the field keeps focus without it
         if (showKeyboard) onForceShow()
+        onFocused()
     }
 }
 
@@ -264,6 +266,7 @@ fun LabelledField(
     showKeyboard: Boolean = true,
     caretColor: Color? = null,
     onForceShow: () -> Unit = {},
+    onFocused: () -> Unit = {},
 ) {
     val d = LocalDensity.current
     val labelH = remember(d) {
@@ -280,7 +283,7 @@ fun LabelledField(
             value, onValue, hint, Modifier.fillMaxWidth().height(fieldHeight), sizeSp, Color.White, labelColor,
             if (focused) Palette.manifest.accent else Palette.manifest.textSecondary, focused, VGravity.Bottom, maxLines = maxLines,
             caret = if (caret && focused) caretColor else null, showHint = !collapsed, showKeyboard = showKeyboard,
-            onForceShow = onForceShow,
+            onForceShow = onForceShow, onFocused = onFocused,
         )
     }
 }
@@ -301,7 +304,8 @@ fun EditScreen(app: AppState, s: EditState) {
                 // window focus, so Editor draws no caret then
                 LabelledField(if (Defect.on("d6-hint")) "Name" else "Title", s.text, { s.text = it }, 50.dp, 18f,
                     focused = true, p = p, caret = !s.picker, maxLines = 3, labelColor = Color.White,
-                    showKeyboard = !s.keyboardHidden, caretColor = p.accent, onForceShow = { app.ime.forceShow() })
+                    showKeyboard = !s.keyboardHidden, caretColor = p.accent, onForceShow = { app.ime.forceShow() },
+                    onFocused = { if (s.pendingPicker) { s.pendingPicker = false; s.picker = true } })
             }
             LabelledField("Description", s.description, { s.description = it }, 60.dp, 18f,
                 focused = false, p = p, caret = false, maxLines = 3, labelColor = Color(0xFFC1C1C1), topPadding = 20.dp)
