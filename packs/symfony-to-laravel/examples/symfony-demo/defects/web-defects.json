@@ -1,0 +1,76 @@
+[
+ {
+  "id": "date-format",
+  "defect": "forms/i18n: post dates in the medium format instead of long",
+  "file": "resources/views/blog/_post.blade.php",
+  "old": "format_datetime($post->published_at, 'long', 'medium', '', 'UTC')",
+  "new": "format_datetime($post->published_at, 'medium', 'medium', '', 'UTC')"
+ },
+ {
+  "id": "menu-active-lost",
+  "defect": "the active menu item is not marked",
+  "file": "resources/views/base.blade.php",
+  "old": "{{ $_route === 'blog_index' ? 'active' : '' }}",
+  "new": "{{ '' }}"
+ },
+ {
+  "id": "rtl-class-lost",
+  "defect": "is_rtl(): the Arabic body loses class rtl",
+  "file": "resources/views/base.blade.php",
+  "old": "class=\"{{ is_rtl(app()->getLocale()) ? 'rtl' : '' }}\"",
+  "new": "class=\"\""
+ },
+ {
+  "id": "edit-button-for-all",
+  "defect": "security.09: the post page shows Edit to every signed-in user",
+  "file": "resources/views/blog/post_show.blade.php",
+  "old": "@if (is_granted('edit', $post))",
+  "new": "@if (app_user())"
+ },
+ {
+  "id": "length-message",
+  "defect": "forms.08: the comment length message from Laravel's own texts",
+  "file": "app/Http/Controllers/BlogController.php",
+  "old": "$f->errors[] = t('comment.too_short', ['{{ limit }}' => 5, '%count%' => 5], 'validators');",
+  "new": "$f->errors[] = 'The content must be at least 5 characters.';"
+ },
+ {
+  "id": "french-menu-english",
+  "defect": "i18n.01: the menu is not translated",
+  "file": "resources/views/base.blade.php",
+  "old": "{!! icon('tabler:home') !!} {{ t('menu.homepage') }}",
+  "new": "{!! icon('tabler:home') !!} {{ t('menu.homepage', [], 'messages', 'en') }}"
+ },
+ {
+  "id": "live-checksum-key",
+  "defect": "twig.10: the Live Component signs with another key",
+  "file": "app/Http/Controllers/LiveComponentController.php",
+  "old": "config('demo.secret'), true)",
+  "new": "'another-key', true)"
+ },
+ {
+  "id": "unique-title-silent",
+  "defect": "forms.08: a taken title is accepted",
+  "file": "app/Forms/PostForm.php",
+  "old": "$f->f('title')->errors[] = t('post.slug_unique', [], 'validators');",
+  "new": "// unique check dropped"
+ },
+ {
+  "id": "partial-indent",
+  "defect": "twig.01: views left-trimmed again (indentation only)",
+  "file": "app/View/KeepWhitespaceEngine.php",
+  "old": "return preg_match('/^\\s+<!DOCTYPE/', $out) ? ltrim($out) : $out;",
+  "new": "return ltrim($out);",
+  "expectedCaught": false,
+  "missReason": "HTML whitespace between tags collapses in the browser: the page looks and is structured the same. The API proof compares the text and catches it."
+ },
+ {
+  "id": "icon-attr-order",
+  "defect": "twig.08: icon attributes in another order",
+  "file": "app/Support/Icons.php",
+  "old": "$attrs = array_merge($own, self::DEFAULTS, $attributes);",
+  "new": "$attrs = array_merge(self::DEFAULTS, $own, $attributes);",
+  "expectedCaught": false,
+  "missReason": "Attribute order does not change what the browser renders. The API proof compares the text and catches it."
+ }
+]

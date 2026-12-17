@@ -1,0 +1,203 @@
+{
+ "schema": "rewrite-anything/web-seeded-defects-local@0",
+ "machine": "macOS, PHP 8.3.29 (Herd), Chrome headless, desktop 1280 x 900, both applications local with the clock frozen (libfaketime)",
+ "date": "2026-12-17",
+ "results": [
+  {
+   "id": "date-format",
+   "defect": "forms/i18n: post dates in the medium format instead of long",
+   "expectedCaught": true,
+   "caught": true,
+   "pixel": [
+    "blog",
+    "blog-ar",
+    "blog-fr",
+    "blog-page-2",
+    "blog-signed-in",
+    "blog-tag",
+    "search-typed"
+   ],
+   "structure": [
+    "blog",
+    "blog-ar",
+    "blog-fr",
+    "blog-page-2",
+    "blog-signed-in",
+    "blog-tag",
+    "search-typed"
+   ],
+   "console": []
+  },
+  {
+   "id": "menu-active-lost",
+   "defect": "the active menu item is not marked",
+   "expectedCaught": true,
+   "caught": true,
+   "pixel": [
+    "blog",
+    "blog-ar",
+    "blog-fr",
+    "blog-signed-in",
+    "blog-tag"
+   ],
+   "structure": [
+    "blog",
+    "blog-ar",
+    "blog-fr",
+    "blog-signed-in",
+    "blog-tag"
+   ],
+   "console": []
+  },
+  {
+   "id": "rtl-class-lost",
+   "defect": "is_rtl(): the Arabic body loses class rtl",
+   "expectedCaught": true,
+   "caught": true,
+   "pixel": [
+    "blog-ar"
+   ],
+   "structure": [
+    "blog-ar"
+   ],
+   "console": []
+  },
+  {
+   "id": "edit-button-for-all",
+   "defect": "security.09: the post page shows Edit to every signed-in user",
+   "expectedCaught": true,
+   "caught": true,
+   "pixel": [
+    "post-signed-in"
+   ],
+   "structure": [
+    "post-signed-in"
+   ],
+   "console": []
+  },
+  {
+   "id": "length-message",
+   "defect": "forms.08: the comment length message from Laravel's own texts",
+   "expectedCaught": true,
+   "caught": true,
+   "pixel": [
+    "comment-invalid"
+   ],
+   "structure": [
+    "comment-invalid"
+   ],
+   "console": []
+  },
+  {
+   "id": "french-menu-english",
+   "defect": "i18n.01: the menu is not translated",
+   "expectedCaught": true,
+   "caught": true,
+   "pixel": [
+    "blog-ar",
+    "blog-fr"
+   ],
+   "structure": [
+    "blog-ar",
+    "blog-fr"
+   ],
+   "console": []
+  },
+  {
+   "id": "live-checksum-key",
+   "defect": "twig.10: the Live Component signs with another key",
+   "expectedCaught": true,
+   "caught": false,
+   "pixel": [],
+   "structure": [],
+   "console": []
+  },
+  {
+   "id": "unique-title-silent",
+   "defect": "forms.08: a taken title is accepted",
+   "expectedCaught": true,
+   "caught": true,
+   "pixel": [
+    "admin-new-invalid"
+   ],
+   "structure": [
+    "admin-new-invalid"
+   ],
+   "console": []
+  },
+  {
+   "id": "partial-indent",
+   "defect": "twig.01: views left-trimmed again (indentation only)",
+   "expectedCaught": false,
+   "caught": false,
+   "pixel": [],
+   "structure": [],
+   "console": []
+  },
+  {
+   "id": "icon-attr-order",
+   "defect": "twig.08: icon attributes in another order",
+   "expectedCaught": false,
+   "caught": true,
+   "pixel": [
+    "admin-as-user",
+    "admin-edit",
+    "admin-edit-forbidden",
+    "admin-index",
+    "admin-new",
+    "admin-new-invalid",
+    "admin-show",
+    "admin-signed-out",
+    "blog",
+    "blog-ar",
+    "blog-fr",
+    "blog-page-2",
+    "blog-signed-in",
+    "blog-tag",
+    "change-password",
+    "change-password-invalid",
+    "comment-invalid",
+    "home",
+    "login",
+    "login-error",
+    "not-found",
+    "post",
+    "post-signed-in",
+    "profile",
+    "profile-invalid",
+    "search",
+    "search-typed"
+   ],
+   "structure": [
+    "admin-as-user",
+    "admin-edit",
+    "admin-edit-forbidden",
+    "admin-index",
+    "admin-new",
+    "admin-new-invalid",
+    "admin-show",
+    "admin-signed-out",
+    "blog",
+    "blog-ar",
+    "blog-fr",
+    "blog-page-2",
+    "blog-signed-in",
+    "blog-tag",
+    "change-password",
+    "change-password-invalid",
+    "comment-invalid",
+    "home",
+    "login",
+    "login-error",
+    "not-found",
+    "post",
+    "post-signed-in",
+    "profile",
+    "profile-invalid",
+    "search",
+    "search-typed"
+   ],
+   "console": []
+  }
+ ]
+}
