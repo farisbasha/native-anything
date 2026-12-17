@@ -41,6 +41,16 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - 7. First local run of the port (17 Dec, Mac, Postgres 17 on a socket, both sides native): fast loop 204 of 204, then
   the full run with probes and the noise floor 436 of 436, noise 0 of 419. Nothing to fix in the shared corpus; next,
   requests for what it does not reach (amendment 1).
+- 8. Amendment 1's requests, run locally against the original: 263 of 268 (fast loop). Four causes. (a) Go's
+  `net/http` answers a malformed `%` escape in the path with its own 400 before any handler; Express routes it and
+  answers 500 "Failed to decode param '%E0%A4%A'" (edge/45). Hypothesis: only the request line is the problem. Change:
+  a listener that rewrites the bad `%` to `%25` and passes the target as sent in a header the port sets
+  (`port/src/rawtarget.go`). Result: matched. (b) `Article.create` and `Comment.create` answer with the values Postgres
+  returns (`description: 4` comes back as `"4"`), while updates answer with the values as sent (edge/22, edge/38 vs
+  edge/14, edge/37). Change: read RETURNING on create only. Result: matched. (c) bcrypt 6's compare says
+  "data and hash must be strings" for a number (edge/11), not the hash message. Result: matched. (d) the CORS header
+  on (a)'s answer followed from (a).
+- 9. Full local run after entry 8: 570 of 570, noise 0 of 548 (probes on).
 
 ## Turned into rules
 

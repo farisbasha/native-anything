@@ -8,10 +8,12 @@ import (
 	"fmt"
 	"html"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"strings"
+	"unicode/utf8"
 
 	"realworld-express-go-port/src/store"
 )
@@ -81,19 +83,15 @@ func match(pattern, rawPath string) (map[string]string, bool, error) {
 	}
 	for i, p := range ps {
 		if strings.HasPrefix(p, ":") {
+			// decodeURIComponent: a malformed escape or bytes that are not UTF-8 fail
 			v, err := url.PathUnescape(xs[i])
-			if err != nil || strings.Contains(xs[i], "%") && !validEscapes(xs[i]) {
+			if err != nil || !utf8.ValidString(v) {
 				return nil, true, fmt.Errorf("Failed to decode param '%s'", xs[i])
 			}
 			params[p[1:]] = v
 		}
 	}
 	return params, true, nil
-}
-
-func validEscapes(s string) bool {
-	_, err := url.PathUnescape(s)
-	return err == nil
 }
 
 type server struct {
@@ -150,6 +148,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		method = http.MethodGet
 	}
 	raw := r.URL.EscapedPath()
+	if t := r.Header.Get(rawTargetHeader); t != "" {
+		raw, _, _ = strings.Cut(t, "?")
+	}
 	for _, rt := range routes {
 		if rt.method != method {
 			continue
@@ -230,7 +231,12 @@ func main() {
 	s := &server{app: &App{db: pool, q: store.New(pool)}, log: log}
 	port := envOr("PORT", "3001")
 	log.Info("listening", "port", port)
-	if err := http.ListenAndServe(":"+port, s); err != nil {
+	ln, err := net.Listen("tcp", ":"+port)
+	if err != nil {
+		log.Error("listen", "err", err)
+		os.Exit(1)
+	}
+	if err := (&http.Server{Handler: s}).Serve(rawTargetListener{ln}); err != nil {
 		log.Error("server", "err", err)
 		os.Exit(1)
 	}

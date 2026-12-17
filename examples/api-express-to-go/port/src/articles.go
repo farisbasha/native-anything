@@ -194,9 +194,11 @@ func (a *App) createArticle(ctx context.Context, q *req) (int, any, error) {
 		return 0, nil, err
 	}
 	created := nowMillis()
+	// Article.create: the instance takes the values Postgres returns (a number sent as a title comes back as text)
 	var id int32
-	if err := a.db.QueryRow(ctx, `INSERT INTO "Articles" ("id","slug","title","description","body","createdAt","updatedAt") VALUES (DEFAULT,$1,$2,$3,$4,$5,$6) RETURNING "id";`,
-		slug, pgText(title), pgText(description), pgText(body), created, created).Scan(&id); err != nil {
+	var rSlug, rTitle, rDescription, rBody *string
+	if err := a.db.QueryRow(ctx, `INSERT INTO "Articles" ("id","slug","title","description","body","createdAt","updatedAt") VALUES (DEFAULT,$1,$2,$3,$4,$5,$6) RETURNING "id","slug","title","description","body";`,
+		slug, pgText(title), pgText(description), pgText(body), created, created).Scan(&id, &rSlug, &rTitle, &rDescription, &rBody); err != nil {
 		return 0, nil, err
 	}
 	// The article row exists from here on, even when the tag loop below throws (port log entry 4).
@@ -239,7 +241,7 @@ func (a *App) createArticle(ctx context.Context, q *req) (int, any, error) {
 	if err != nil {
 		return 0, nil, err
 	}
-	return http.StatusCreated, J{{"article", J{{"slug", slug}, {"title", title}, {"description", description}, {"body", body},
+	return http.StatusCreated, J{{"article", J{{"slug", strOrNil(rSlug)}, {"title", strOrNil(rTitle)}, {"description", strOrNil(rDescription)}, {"body", strOrNil(rBody)},
 		{"updatedAt", updated}, {"createdAt", created}, {"tagList", tagList}, {"author", author}, {"favorited", fav}, {"favoritesCount", count}}}}, nil
 }
 
@@ -463,15 +465,16 @@ func (a *App) createComment(ctx context.Context, q *req) (int, any, error) {
 	}
 	now := nowMillis()
 	var id int32
-	if err := a.db.QueryRow(ctx, `INSERT INTO "Comments" ("id","body","createdAt","updatedAt","articleId","userId") VALUES (DEFAULT,$1,$2,$3,$4,$5) RETURNING "id";`,
-		pgText(body), now, now, articleID, q.user.id).Scan(&id); err != nil {
+	var rBody *string
+	if err := a.db.QueryRow(ctx, `INSERT INTO "Comments" ("id","body","createdAt","updatedAt","articleId","userId") VALUES (DEFAULT,$1,$2,$3,$4,$5) RETURNING "id","body";`,
+		pgText(body), now, now, articleID, q.user.id).Scan(&id, &rBody); err != nil {
 		return 0, nil, err
 	}
 	author, err := a.profileJSON(ctx, asProfile(q.user), q.user)
 	if err != nil {
 		return 0, nil, err
 	}
-	return http.StatusCreated, J{{"comment", J{{"id", float64(id)}, {"body", body}, {"updatedAt", now}, {"createdAt", now}, {"author", author}}}}, nil
+	return http.StatusCreated, J{{"comment", J{{"id", float64(id)}, {"body", strOrNil(rBody)}, {"updatedAt", now}, {"createdAt", now}, {"author", author}}}}, nil
 }
 
 // deleteComment ignores the slug: Comment.findByPk(commentId), whose text Postgres casts to integer.

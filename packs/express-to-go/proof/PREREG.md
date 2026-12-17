@@ -74,3 +74,10 @@ states count: they are where ports differ. -->
 ## Amendments
 
 <!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
+- 17 Dec, amendment 1: added this pair's own requests to `examples/api-express-to-go/express-vs-go.api.json`: 54
+  `edge/` requests (wrong JSON types on register, login and update, string and mixed `tagList`, filter combinations,
+  `limit` and `offset` forms, comment ids that are not integers, case and trailing slash in paths, a malformed `%`
+  escape, charsets, token shapes, HEAD, an email change) and 5 `cors/` requests; the compared headers now include
+  `vary` and the `access-control-*` headers. Why: the shared corpus does not reach these branches of the original's
+  code. Nothing was removed and no criterion changed; the shared corpus is unchanged.

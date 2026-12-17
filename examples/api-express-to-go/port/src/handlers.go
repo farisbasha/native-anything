@@ -171,7 +171,7 @@ func bcryptCompare(password any, hash *string) (bool, error) {
 		}
 		return bcrypt.CompareHashAndPassword([]byte(*hash), b) == nil, nil
 	}
-	return false, errors.New("data must be a string or Buffer and hash must be a string")
+	return false, errors.New("data and hash must be strings")
 }
 
 func (a *App) signUp(ctx context.Context, q *req) (int, any, error) {
