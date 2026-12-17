@@ -58,7 +58,7 @@ Ids are short; the full id is `spring-to-go/<id>`. Cite them in your mapping row
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
-| [mappings/routing.md](mappings/routing.md) | port, fix | global, routing, auth | `routing.*` (10), `cors.*` (6) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | global, routing, auth | `routing.*` (12), `cors.*` (6) |
 | [mappings/json.md](mappings/json.md) | port, fix | global, requests, errors | `json.*` (10) |
 | [mappings/requests.md](mappings/requests.md) | port, fix | requests, validation, errors, auth | `requests.*` (10), `auth.*` (4) |
 | [mappings/data.md](mappings/data.md) | scaffold, port, fix | data | `data.*` (12) |

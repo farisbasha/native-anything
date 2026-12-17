@@ -114,6 +114,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			sendFail(w, r, bootError(http.StatusInternalServerError))
 		}
 	}()
+	if containerRejects(w, r) {
+		return
+	}
 	if firewallRejects(r) {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
