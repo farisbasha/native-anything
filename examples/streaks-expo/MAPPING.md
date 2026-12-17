@@ -30,16 +30,31 @@ seeded from the clock. Port: Expo SDK 58, expo-router, react-native-svg.
 
 General rules found here are in [`measured-on-emulator.md`](../../packs/flutter-to-expo/mappings/measured-on-emulator.md).
 
-## Measured nudges (rule 9 there)
+## The Yoga rounding rule and the nudges left
 
-Sub-dp `translate` corrections on the Today screen (all in `app/(tabs)/index.tsx` and `LargeAppBar`; px at 2.625 px/dp): ring percentage (-1, -2 px), streak line text (-1, +1) and fire icon (0, +2), day numbers (0, +1), tile content (-1 px, -1 px), summary title (-2, -2 px), summary
-message (-2, +1 px), large title (-1, +2 px), strike line (+2 px). The cause of the 1 to 2 px offsets was not found.
+The 1 px offsets on Today had a cause for most of the screen: Yoga rounds every nested offset to whole pixels, Flutter does not
+(`packs/flutter-to-expo/mappings/measured-on-emulator.md`, rule 9). `src/fx.ts` computes the dp translation per node from its chain of
+offsets: Card `shift([20])`, tile icon `within([20], [14])`, tile text column `within([20], [76])`, streak line `within([20, 76], [20], true)`,
+summary ring `within([20], [20])` and text column `within([20], [132])`. A run with the rule alone for x (no hand nudges) put the tile icon,
+tile titles, ring and ring text at 0 px.
 
-## Screens and what is not covered
+What the rule does not explain stays as hand-measured nudges, **cause not found**, all in px at 2.625 px/dp: the large title (-1, +2), summary
+title (-1, -2) and message (-1, +1), the streak line (a further -2 in x and +1 in y), the ring percentage (0, -2), the fire icon (0, +2),
+the day numbers (0, +1), the tile content vertically (0, -1) and the name field hint on the sheet (-2, -2). The vertical ones probably have the
+same rounding cause, but their chains (heights of fractional text lines) were not computed.
 
-`today`, `stats`, `habit` are proved. The `new` sheet (modal bottom sheet with a text field and chips) is in the config
-but is **not tuned and fails**: its original capture has a blinking caret and the port's sheet layout (chips, field,
-buttons) is a first draft. It is left out of the proof run and of any claim.
+## The New habit sheet
+
+Measured on the capture and matched: 48 dp tap targets around the chips (37.7 dp high, not 32), the chip widths (avatar disc 20.2 dp, gap 8,
+right padding 16.7 selected and 15.7 unselected), the selected chip's disc (#A7937F) with Flutter's checkmark, three equal 48 dp segments whose
+dividers sit at the capture's positions, the Material 3 barrier (black at 54 %), a primary caret and a 48 dp "Dismiss" target for the drag handle.
+**Focused text field:** the Flutter original starts no keyboard on the emulator (hardware keyboard on); React Native does and Android adds a
+24 dp IME bar, which moves the sheet. The proof build (`build.sh` sets `EXPO_PUBLIC_RWA_PROOF=1`) does not show the keyboard on focus. The product
+build is unchanged. The blinking caret is in the noise floor measurement.
+
+## Screens
+
+`today`, `stats`, `habit` and `new`: see `packs/flutter-to-expo/proof/README.md` for the numbers.
 
 ## Run it
 
