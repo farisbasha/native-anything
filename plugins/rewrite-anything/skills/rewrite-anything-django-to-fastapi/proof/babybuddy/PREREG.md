@@ -138,3 +138,8 @@ ORM with migrations (SQLAlchemy 2.0 and Alembic) on the port side.
   sign-in (`axes_accesslog`), the permissions and group permissions, the nap settings (`dbsettings_setting`), the
   percentile tables (counts and sums), the sequences of the schema, and a count of signed-in sessions. R10's unknown
   routes and a duplicate child's name are answered by Baby Buddy's own HTML error pages; they are compared as text.
+- 18 Dec 2026, before the port was proven: the full A/A run (local, 242 requests and 656 probes, the matrix with
+  isolated writes, one noise run) passed 1021 of 1021 items, but its noise floor was 14 of 898 requests, all on
+  tag colours: Python's random generator is seeded once per process and the second run continued the sequence. The
+  rig now restarts a side's process whenever a new pass of that side begins, so each pass draws from the seed again.
+  No criterion changed.
