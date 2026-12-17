@@ -1,0 +1,24 @@
+---
+when: phase=port|fix, mode=app, area=widgets|lists|forms|dialogs
+level: should
+check: rwa prove
+evidence: examples/minimal-todo-compose/PORT-LOG.md
+---
+# Android Views to Compose: widgets, lists, forms, dialogs
+
+Material Compose components are drawn by Compose and do not look like the Support Library or MDC widgets of an old app. For a screen
+that must look the same, draw the original's own drawables (copy them from the app and from the library's AAR, Apache-2.0 for the
+Support Library) and keep real Compose behaviour (focus, input, semantics) underneath.
+
+| id | Android Views | Compose | Why |
+|---|---|---|---|
+| widgets.01 | `RecyclerView` + `LinearLayoutManager` with a fixed row layout | `Column` of rows for the first viewport, `LazyColumn` when it scrolls; the row = the item XML ported | The row XML decides every offset; the RecyclerView adds nothing to a static list |
+| widgets.02 | `ImageView` with a PNG or vector resource | copy the resource, draw it with `ContextCompat.getDrawable` (`Drawn` in the sample) | the same pixels, the same density bucket |
+| widgets.03 | `EditText` | `BasicTextField` for input, its text drawn with `ViewText`; the underline as a plain rectangle (`abc_edit_text_material`: 4 dp inset left and right, 7 dp from the bottom, 2 dp colorAccent when focused, 1 dp otherwise) | The 9-patch drawn over the whole field put the line 3 px low and 8 dp too wide |
+| widgets.04 | `SwitchCompat` (appcompat 23) | the Support Library's track and thumb 9-patches, tinted as the theme tints them | Compose `Switch` is a different shape and size |
+| widgets.05 | `FloatingActionButton` (design 23) | 56 dp circle, 6 dp elevation shadow, the icon centred | |
+| widgets.06 | Toolbar overflow menu (`showOverflowMenu`) | a popup box at the toolbar's top right with 48 dp rows | the light popup is #FAFAFA, the dark one #303030 (measured) |
+| widgets.07 | `PreferenceFragment` with a `CheckBoxPreference` | a row with title, summary and the Support Library's check box drawable on the right | the unchecked box is #AAAAAA in the light theme (measured) |
+| widgets.08 | a third-party `DialogFragment` that draws itself on a canvas (MaterialDateTimePicker `MonthView`) | port its `onDraw` with its integer arithmetic (pixel sizes from `getDimensionPixelSize`, `int` division) | The month grid matched with zero error on the first run; the accessibility tree has one node per day ("01 March 2030"), add them at the same cells |
+| widgets.09 | `TextDrawable.buildRound` letter circles | `drawOval` + `drawText` centred with `(descent + ascent) / 2`, text size = min(width, height) / 2 | the same anti-aliased edge and baseline |
+| widgets.10 | a dialog's scrim | black at 60 % over the window | measured on the date picker |
