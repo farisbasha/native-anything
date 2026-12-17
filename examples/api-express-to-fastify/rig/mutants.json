@@ -26,7 +26,8 @@
       "file": "controllers/articles.js",
       "old": "    order: [[\"createdAt\", \"DESC\"]],\n    where: { userId",
       "new": "    order: [[\"createdAt\", \"ASC\"]],\n    where: { userId",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: the feed never holds two articles. The RealWorld collection's article creation sends no tagList, the original answers 500 and the run waives it (cascade on both sides), so feed/05 and feed/06 create nothing; the flow's feed request sees only the one article ann wrote. One item has no order to compare."
     },
     {
       "id": "list-offset-off-by-one",
@@ -74,7 +75,8 @@
       "file": "index.js",
       "old": "  reply.header(\"Access-Control-Allow-Origin\", \"*\");\n",
       "new": "",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "comparator-gap: only content-type, www-authenticate, allow and location are compared by default (docs/api-mode.md normalise.headers); Access-Control-Allow-Origin is not on that list and this proof's config does not add it, so the missing header is not looked at."
     },
     {
       "id": "unfavorite-does-nothing",
@@ -106,7 +108,8 @@
       "file": "controllers/users.js",
       "old": "bcryptCompare(user.password, existentUser.password)",
       "new": "bcryptCompare(String(user.password).toLowerCase(), existentUser.password)",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every password the corpus sends is already lower case (password123, nope), so lower-casing it before the compare changes no answer."
     },
     {
       "id": "login-email-lowercased",
@@ -114,7 +117,8 @@
       "file": "controllers/users.js",
       "old": "existentUser = await User.findOne({ where: { email: user.email } });",
       "new": "existentUser = await User.findOne({ where: { email: String(user.email).toLowerCase() } });",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every email the corpus sends is already lower case (ann_r1@flow.test, auth_r1@test.com; the run id is \"r1\"), so lower-casing it before the lookup changes no answer."
     }
   ]
 }
