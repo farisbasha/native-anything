@@ -16,7 +16,7 @@ export const laravel: Detector = {
   language: 'PHP',
   frameworkId: 'laravel',
   kind: 'backend',
-  supersedes: ['vue', 'react-web', 'svelte', 'php'],
+  supersedes: ['vue', 'vue2', 'react-web', 'svelte', 'php'],
   manifests: ['composer.json'],
   detect(v) {
     const req = v.composer();

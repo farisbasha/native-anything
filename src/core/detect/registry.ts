@@ -39,6 +39,7 @@ import { swiftui } from './detectors/swiftui.js';
 import { symfony } from './detectors/symfony.js';
 import { uikit } from './detectors/uikit.js';
 import { vue } from './detectors/vue.js';
+import { vue2 } from './detectors/vue2.js';
 import { wordpress } from './detectors/wordpress.js';
 import type { Detector } from './types.js';
 
@@ -64,6 +65,7 @@ for (const d of [
   angular,
   angularjs,
   vue,
+  vue2,
   svelte,
   reactWeb,
   // backends
