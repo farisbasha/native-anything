@@ -1,0 +1,2545 @@
+{
+  "title": "Rails to Express with four planted defects",
+  "outDir": "results/planted-bugs",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "old": {
+    "name": "rails",
+    "baseUrl": "http://127.0.0.1:18231",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/v3/nodes",
+      "timeoutMs": 120000
+    }
+  },
+  "new": {
+    "name": "express",
+    "baseUrl": "http://127.0.0.1:18232",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/v3/nodes",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "oauth-token-alice",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "alice",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_alice",
+              "from": "body.access_token"
+            },
+            {
+              "var": "rt_alice",
+              "from": "body.refresh_token"
+            },
+            {
+              "var": "tok_alice_first",
+              "from": "body.access_token"
+            }
+          ]
+        },
+        {
+          "id": "oauth-token-bob",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "bob",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_bob",
+              "from": "body.access_token"
+            },
+            {
+              "var": "rt_bob",
+              "from": "body.refresh_token"
+            }
+          ]
+        },
+        {
+          "id": "oauth-token-carol",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "carol",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_carol",
+              "from": "body.access_token"
+            },
+            {
+              "var": "rt_carol",
+              "from": "body.refresh_token"
+            }
+          ]
+        },
+        {
+          "id": "oauth-token-dave",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "dave",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_dave",
+              "from": "body.access_token"
+            },
+            {
+              "var": "rt_dave",
+              "from": "body.refresh_token"
+            }
+          ]
+        },
+        {
+          "id": "oauth-token-erin",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "erin",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_erin",
+              "from": "body.access_token"
+            },
+            {
+              "var": "rt_erin",
+              "from": "body.refresh_token"
+            }
+          ]
+        },
+        {
+          "id": "oauth-token-admin",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "admin",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_admin",
+              "from": "body.access_token"
+            },
+            {
+              "var": "rt_admin",
+              "from": "body.refresh_token"
+            }
+          ]
+        },
+        {
+          "id": "oauth-token-form",
+          "method": "POST",
+          "path": "/oauth/token",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "grant_type=password&username=bob&password=password123&client_id=rwa-client-id&client_secret=rwa-client-secret"
+        },
+        {
+          "id": "oauth-token-email-login",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "Alice@Example.test",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-upper-login",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "ALICE",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-wrong-password",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "alice",
+            "password": "nope",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-unknown-user",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "nobody",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-deleted-user",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "frank",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-bad-client",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "alice",
+            "password": "password123",
+            "client_id": "nope",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-bad-secret",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "alice",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "nope"
+          }
+        },
+        {
+          "id": "oauth-token-no-client",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "alice",
+            "password": "password123"
+          }
+        },
+        {
+          "id": "oauth-token-no-grant",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-bad-grant",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "implicit",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-refresh",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "refresh_token",
+            "refresh_token": "{{rt_alice}}",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_alice",
+              "from": "body.access_token"
+            }
+          ]
+        },
+        {
+          "id": "oauth-token-refresh-again",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "refresh_token",
+            "refresh_token": "{{rt_alice}}",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-token-refresh-unknown",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "refresh_token",
+            "refresh_token": "nope",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "hello-old-token-after-refresh",
+          "method": "GET",
+          "path": "/api/v3/hello",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice_first}}"
+          }
+        },
+        {
+          "id": "hello-new-token",
+          "method": "GET",
+          "path": "/api/v3/hello",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "hello-seeded-token",
+          "method": "GET",
+          "path": "/api/v3/hello",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "hello-anonymous",
+          "method": "GET",
+          "path": "/api/v3/hello"
+        },
+        {
+          "id": "hello-expired-token",
+          "method": "GET",
+          "path": "/api/v3/hello",
+          "headers": {
+            "Authorization": "Bearer seed-token-expired"
+          }
+        },
+        {
+          "id": "hello-revoked-token",
+          "method": "GET",
+          "path": "/api/v3/hello",
+          "headers": {
+            "Authorization": "Bearer seed-token-revoked"
+          }
+        },
+        {
+          "id": "hello-token-in-query",
+          "method": "GET",
+          "path": "/api/v3/hello?access_token={{tok_bob}}"
+        },
+        {
+          "id": "hello-bearer-token-in-query",
+          "method": "GET",
+          "path": "/api/v3/hello?bearer_token={{tok_bob}}"
+        },
+        {
+          "id": "hello-limit-ok",
+          "method": "GET",
+          "path": "/api/v3/hello?limit=5",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "hello-limit-too-big",
+          "method": "GET",
+          "path": "/api/v3/hello?limit=500",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "hello-limit-text",
+          "method": "GET",
+          "path": "/api/v3/hello?limit=abc",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "hello-wrong-scheme",
+          "method": "GET",
+          "path": "/api/v3/hello",
+          "headers": {
+            "Authorization": "Token {{tok_bob}}"
+          }
+        },
+        {
+          "id": "nodes-index",
+          "method": "GET",
+          "path": "/api/v3/nodes"
+        },
+        {
+          "id": "nodes-show",
+          "method": "GET",
+          "path": "/api/v3/nodes/1"
+        },
+        {
+          "id": "nodes-show-unknown",
+          "method": "GET",
+          "path": "/api/v3/nodes/999"
+        },
+        {
+          "id": "nodes-show-text",
+          "method": "GET",
+          "path": "/api/v3/nodes/abc"
+        },
+        {
+          "id": "topics-index",
+          "method": "GET",
+          "path": "/api/v3/topics"
+        },
+        {
+          "id": "topics-index-type-recent",
+          "method": "GET",
+          "path": "/api/v3/topics?type=recent"
+        },
+        {
+          "id": "topics-index-type-no_reply",
+          "method": "GET",
+          "path": "/api/v3/topics?type=no_reply"
+        },
+        {
+          "id": "topics-index-type-popular",
+          "method": "GET",
+          "path": "/api/v3/topics?type=popular"
+        },
+        {
+          "id": "topics-index-type-excellent",
+          "method": "GET",
+          "path": "/api/v3/topics?type=excellent"
+        },
+        {
+          "id": "topics-index-type-last_actived",
+          "method": "GET",
+          "path": "/api/v3/topics?type=last_actived"
+        },
+        {
+          "id": "topics-index-type-RECENT",
+          "method": "GET",
+          "path": "/api/v3/topics?type=RECENT"
+        },
+        {
+          "id": "topics-index-type-bogus",
+          "method": "GET",
+          "path": "/api/v3/topics?type=bogus"
+        },
+        {
+          "id": "topics-index-node",
+          "method": "GET",
+          "path": "/api/v3/topics?node_id=1"
+        },
+        {
+          "id": "topics-index-node-unknown",
+          "method": "GET",
+          "path": "/api/v3/topics?node_id=999"
+        },
+        {
+          "id": "topics-index-page",
+          "method": "GET",
+          "path": "/api/v3/topics?limit=2&offset=1"
+        },
+        {
+          "id": "topics-index-limit-zero",
+          "method": "GET",
+          "path": "/api/v3/topics?limit=0"
+        },
+        {
+          "id": "topics-index-limit-over",
+          "method": "GET",
+          "path": "/api/v3/topics?limit=151"
+        },
+        {
+          "id": "topics-index-limit-text",
+          "method": "GET",
+          "path": "/api/v3/topics?limit=abc"
+        },
+        {
+          "id": "topics-index-offset-text",
+          "method": "GET",
+          "path": "/api/v3/topics?offset=abc"
+        },
+        {
+          "id": "topics-index-offset-negative",
+          "method": "GET",
+          "path": "/api/v3/topics?offset=-1"
+        },
+        {
+          "id": "topics-index-as-alice",
+          "method": "GET",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-index-as-bob-node",
+          "method": "GET",
+          "path": "/api/v3/topics?node_id=2",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-show-1",
+          "method": "GET",
+          "path": "/api/v3/topics/1"
+        },
+        {
+          "id": "topics-show-2",
+          "method": "GET",
+          "path": "/api/v3/topics/2"
+        },
+        {
+          "id": "topics-show-3",
+          "method": "GET",
+          "path": "/api/v3/topics/3"
+        },
+        {
+          "id": "topics-show-4",
+          "method": "GET",
+          "path": "/api/v3/topics/4"
+        },
+        {
+          "id": "topics-show-5",
+          "method": "GET",
+          "path": "/api/v3/topics/5"
+        },
+        {
+          "id": "topics-show-6",
+          "method": "GET",
+          "path": "/api/v3/topics/6"
+        },
+        {
+          "id": "topics-show-7",
+          "method": "GET",
+          "path": "/api/v3/topics/7"
+        },
+        {
+          "id": "topics-show-8",
+          "method": "GET",
+          "path": "/api/v3/topics/8"
+        },
+        {
+          "id": "topics-show-as-bob",
+          "method": "GET",
+          "path": "/api/v3/topics/1",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-show-as-alice-owner",
+          "method": "GET",
+          "path": "/api/v3/topics/1",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-show-as-admin",
+          "method": "GET",
+          "path": "/api/v3/topics/1",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "topics-show-liked-by-bob",
+          "method": "GET",
+          "path": "/api/v3/topics/6",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-show-unknown",
+          "method": "GET",
+          "path": "/api/v3/topics/999"
+        },
+        {
+          "id": "topics-show-text",
+          "method": "GET",
+          "path": "/api/v3/topics/abc"
+        },
+        {
+          "id": "topics-replies",
+          "method": "GET",
+          "path": "/api/v3/topics/1/replies"
+        },
+        {
+          "id": "topics-replies-as-alice",
+          "method": "GET",
+          "path": "/api/v3/topics/1/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-replies-page",
+          "method": "GET",
+          "path": "/api/v3/topics/1/replies?limit=1&offset=1"
+        },
+        {
+          "id": "topics-replies-with-deleted",
+          "method": "GET",
+          "path": "/api/v3/topics/6/replies"
+        },
+        {
+          "id": "topics-replies-system-event",
+          "method": "GET",
+          "path": "/api/v3/topics/3/replies"
+        },
+        {
+          "id": "topics-replies-unknown-topic",
+          "method": "GET",
+          "path": "/api/v3/topics/999/replies"
+        },
+        {
+          "id": "topics-replies-limit-text",
+          "method": "GET",
+          "path": "/api/v3/topics/1/replies?limit=abc"
+        },
+        {
+          "id": "replies-show",
+          "method": "GET",
+          "path": "/api/v3/replies/1"
+        },
+        {
+          "id": "replies-show-deleted",
+          "method": "GET",
+          "path": "/api/v3/replies/4"
+        },
+        {
+          "id": "replies-show-unknown",
+          "method": "GET",
+          "path": "/api/v3/replies/999"
+        },
+        {
+          "id": "replies-show-system",
+          "method": "GET",
+          "path": "/api/v3/replies/3"
+        },
+        {
+          "id": "topics-create-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "json": {
+            "title": "No token",
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-create-blocked-user",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_dave}}"
+          },
+          "json": {
+            "title": "Blocked user topic",
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-create-no-title",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-create-no-body",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-create-no-node",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "x",
+            "body": "x"
+          }
+        },
+        {
+          "id": "topics-create-blank-title",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "   ",
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-create-blank-body",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "Blank body",
+            "body": "",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-create-alice",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "Created through the API",
+            "body": "Hello **world**, this is `code` and a [link](https://example.com/page).\n\nSecond paragraph with @bob mention and #3F floor.",
+            "node_id": 1
+          },
+          "captures": [
+            {
+              "var": "t_alice",
+              "from": "body.topic.id"
+            }
+          ]
+        },
+        {
+          "id": "topics-create-bob",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "title": "Bob asks a question",
+            "body": "Plain text only.\nWith a line break.",
+            "node_id": 2
+          },
+          "captures": [
+            {
+              "var": "t_bob",
+              "from": "body.topic.id"
+            }
+          ]
+        },
+        {
+          "id": "topics-create-carol-vip",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          },
+          "json": {
+            "title": "Carol the VIP",
+            "body": "Plain intro line one\nline two of the same paragraph\n\n```\nputs 1\n```\n\nVisit https://example.com/path and ~~strike~~ *em*.",
+            "node_id": 3
+          },
+          "captures": [
+            {
+              "var": "t_carol",
+              "from": "body.topic.id"
+            }
+          ]
+        },
+        {
+          "id": "topics-create-erin",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_erin}}"
+          },
+          "json": {
+            "title": "Erin the maintainer",
+            "body": "Maintainers write too.",
+            "node_id": 1
+          },
+          "captures": [
+            {
+              "var": "t_erin",
+              "from": "body.topic.id"
+            }
+          ]
+        },
+        {
+          "id": "topics-create-unknown-node",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "Node that does not exist",
+            "body": "x",
+            "node_id": 999
+          },
+          "captures": [
+            {
+              "var": "t_ghost",
+              "from": "body.topic.id"
+            }
+          ]
+        },
+        {
+          "id": "topics-create-numbers",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": 12345,
+            "body": 6789,
+            "node_id": "1"
+          }
+        },
+        {
+          "id": "topics-create-html-body",
+          "method": "POST",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "Html <b>in</b> title",
+            "body": "<script>alert(1)</script> <b>bold</b> & more",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-show-created",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_alice}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-show-created-anon",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_alice}}"
+        },
+        {
+          "id": "topics-index-after-create",
+          "method": "GET",
+          "path": "/api/v3/topics"
+        },
+        {
+          "id": "topics-index-after-create-node",
+          "method": "GET",
+          "path": "/api/v3/topics?node_id=1&type=recent"
+        },
+        {
+          "id": "topics-update-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}",
+          "json": {
+            "title": "x",
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-update-other-user",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "title": "Hijack",
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-update-no-title",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-update-owner",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "Edited through the API",
+            "body": "Edited body.",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-update-move-node",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "title": "Bob asks a question",
+            "body": "Moved.",
+            "node_id": 3
+          }
+        },
+        {
+          "id": "topics-update-move-node-locked",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "title": "Bob asks a question",
+            "body": "Moved again.",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-update-admin-moves",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          },
+          "json": {
+            "title": "Bob asks a question",
+            "body": "Admin moved it.",
+            "node_id": 2
+          }
+        },
+        {
+          "id": "topics-update-maintainer",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_carol}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_erin}}"
+          },
+          "json": {
+            "title": "Carol the VIP",
+            "body": "Edited by a maintainer.",
+            "node_id": 3
+          }
+        },
+        {
+          "id": "topics-update-closed",
+          "method": "POST",
+          "path": "/api/v3/topics/3",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "Closed discussion",
+            "body": "Edit a closed topic.",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-update-unknown",
+          "method": "POST",
+          "path": "/api/v3/topics/999",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "title": "x",
+            "body": "x",
+            "node_id": 1
+          }
+        },
+        {
+          "id": "topics-delete-anonymous",
+          "method": "DELETE",
+          "path": "/api/v3/topics/{{t_erin}}"
+        },
+        {
+          "id": "topics-delete-other-user",
+          "method": "DELETE",
+          "path": "/api/v3/topics/{{t_erin}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-delete-with-replies",
+          "method": "DELETE",
+          "path": "/api/v3/topics/1",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-delete-unknown",
+          "method": "DELETE",
+          "path": "/api/v3/topics/999",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "replies-create-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "json": {
+            "body": "No token"
+          }
+        },
+        {
+          "id": "replies-create-blocked-user",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_dave}}"
+          },
+          "json": {
+            "body": "Blocked reply"
+          }
+        },
+        {
+          "id": "replies-create-no-body",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "replies-create-blank-body",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "  "
+          }
+        },
+        {
+          "id": "replies-create-bob",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "First reply from Bob, with a mention of @alice and **bold**."
+          },
+          "captures": [
+            {
+              "var": "r_bob",
+              "from": "body.reply.id"
+            }
+          ]
+        },
+        {
+          "id": "replies-create-duplicate",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "First reply from Bob, with a mention of @alice and **bold**."
+          }
+        },
+        {
+          "id": "replies-create-carol",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          },
+          "json": {
+            "body": "Carol replies."
+          },
+          "captures": [
+            {
+              "var": "r_carol",
+              "from": "body.reply.id"
+            }
+          ]
+        },
+        {
+          "id": "replies-create-own-topic",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "body": "The author answers."
+          },
+          "captures": [
+            {
+              "var": "r_alice",
+              "from": "body.reply.id"
+            }
+          ]
+        },
+        {
+          "id": "replies-create-closed-topic",
+          "method": "POST",
+          "path": "/api/v3/topics/3/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "Reply to a closed topic."
+          }
+        },
+        {
+          "id": "replies-create-unknown-topic",
+          "method": "POST",
+          "path": "/api/v3/topics/999/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "x"
+          }
+        },
+        {
+          "id": "replies-create-number-body",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": 42
+          }
+        },
+        {
+          "id": "replies-create-mention-unknown",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "Nobody home @nosuchperson and @erin here"
+          }
+        },
+        {
+          "id": "topics-replies-after",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "replies-show-created",
+          "method": "GET",
+          "path": "/api/v3/replies/{{r_bob}}"
+        },
+        {
+          "id": "replies-update-anonymous",
+          "method": "POST",
+          "path": "/api/v3/replies/{{r_bob}}",
+          "json": {
+            "body": "x"
+          }
+        },
+        {
+          "id": "replies-update-other-user",
+          "method": "POST",
+          "path": "/api/v3/replies/{{r_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          },
+          "json": {
+            "body": "Hijack"
+          }
+        },
+        {
+          "id": "replies-update-no-body",
+          "method": "POST",
+          "path": "/api/v3/replies/{{r_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "replies-update-blank-body",
+          "method": "POST",
+          "path": "/api/v3/replies/{{r_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": ""
+          }
+        },
+        {
+          "id": "replies-update-owner",
+          "method": "POST",
+          "path": "/api/v3/replies/{{r_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "Edited reply from Bob."
+          }
+        },
+        {
+          "id": "replies-update-admin",
+          "method": "POST",
+          "path": "/api/v3/replies/{{r_carol}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          },
+          "json": {
+            "body": "Edited by an admin."
+          }
+        },
+        {
+          "id": "replies-update-unknown",
+          "method": "POST",
+          "path": "/api/v3/replies/999",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "body": "x"
+          }
+        },
+        {
+          "id": "replies-delete-anonymous",
+          "method": "DELETE",
+          "path": "/api/v3/replies/{{r_carol}}"
+        },
+        {
+          "id": "replies-delete-other-user",
+          "method": "DELETE",
+          "path": "/api/v3/replies/{{r_carol}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "replies-delete-owner",
+          "method": "DELETE",
+          "path": "/api/v3/replies/{{r_carol}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          }
+        },
+        {
+          "id": "replies-delete-again",
+          "method": "DELETE",
+          "path": "/api/v3/replies/{{r_carol}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          }
+        },
+        {
+          "id": "replies-delete-unknown",
+          "method": "DELETE",
+          "path": "/api/v3/replies/999",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-show-after-replies",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_alice}}"
+        },
+        {
+          "id": "topics-replies-after-delete",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_alice}}/replies"
+        },
+        {
+          "id": "topics-delete-owner-no-replies",
+          "method": "DELETE",
+          "path": "/api/v3/topics/{{t_erin}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_erin}}"
+          }
+        },
+        {
+          "id": "topics-show-deleted-by-owner",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_erin}}"
+        },
+        {
+          "id": "topics-delete-admin",
+          "method": "DELETE",
+          "path": "/api/v3/topics/{{t_ghost}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "likes-anonymous",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "json": {
+            "obj_type": "topic",
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-no-type",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-no-id",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "topic"
+          }
+        },
+        {
+          "id": "likes-bad-type",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "user",
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-topic",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "topic",
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-topic-twice",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "topic",
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-own-topic",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "topic",
+            "obj_id": "{{t_alice}}"
+          }
+        },
+        {
+          "id": "likes-reply",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          },
+          "json": {
+            "obj_type": "reply",
+            "obj_id": "{{r_bob}}"
+          }
+        },
+        {
+          "id": "likes-reply-by-admin",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          },
+          "json": {
+            "obj_type": "reply",
+            "obj_id": "{{r_bob}}"
+          }
+        },
+        {
+          "id": "likes-unknown-topic",
+          "method": "POST",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "topic",
+            "obj_id": 999
+          }
+        },
+        {
+          "id": "topics-show-liked",
+          "method": "GET",
+          "path": "/api/v3/topics/2",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-show-liked-again",
+          "method": "GET",
+          "path": "/api/v3/topics/2"
+        },
+        {
+          "id": "topics-replies-liked",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_alice}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          }
+        },
+        {
+          "id": "likes-destroy",
+          "method": "DELETE",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "topic",
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-destroy-again",
+          "method": "DELETE",
+          "path": "/api/v3/likes",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "obj_type": "topic",
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-destroy-anonymous",
+          "method": "DELETE",
+          "path": "/api/v3/likes",
+          "json": {
+            "obj_type": "topic",
+            "obj_id": 2
+          }
+        },
+        {
+          "id": "likes-destroy-query",
+          "method": "DELETE",
+          "path": "/api/v3/likes?obj_type=reply&obj_id={{r_bob}}",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          }
+        },
+        {
+          "id": "topics-show-unliked",
+          "method": "GET",
+          "path": "/api/v3/topics/2"
+        },
+        {
+          "id": "topics-follow-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics/2/follow"
+        },
+        {
+          "id": "topics-follow",
+          "method": "POST",
+          "path": "/api/v3/topics/2/follow",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-unfollow-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics/2/unfollow"
+        },
+        {
+          "id": "topics-unfollow",
+          "method": "POST",
+          "path": "/api/v3/topics/2/unfollow",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-favorite-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics/2/favorite"
+        },
+        {
+          "id": "topics-favorite",
+          "method": "POST",
+          "path": "/api/v3/topics/2/favorite",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-unfavorite-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics/2/unfavorite"
+        },
+        {
+          "id": "topics-unfavorite",
+          "method": "POST",
+          "path": "/api/v3/topics/2/unfavorite",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-follow-twice",
+          "method": "POST",
+          "path": "/api/v3/topics/2/follow",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-favorite-again",
+          "method": "POST",
+          "path": "/api/v3/topics/2/favorite",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-follow-unknown",
+          "method": "POST",
+          "path": "/api/v3/topics/999/follow",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-show-flags",
+          "method": "GET",
+          "path": "/api/v3/topics/2",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "topics-ban-user",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/ban",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-ban-anonymous",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/ban"
+        },
+        {
+          "id": "topics-action-no-type",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "topics-action-bogus-user",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action?type=bogus",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-action-bogus-admin",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action?type=bogus",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "topics-action-excellent-user",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action?type=excellent",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-action-excellent-admin",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action?type=excellent",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "topics-show-excellent",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_bob}}"
+        },
+        {
+          "id": "topics-index-excellent",
+          "method": "GET",
+          "path": "/api/v3/topics?type=excellent"
+        },
+        {
+          "id": "topics-action-unexcellent",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action?type=unexcellent",
+          "headers": {
+            "Authorization": "Bearer {{tok_erin}}"
+          }
+        },
+        {
+          "id": "topics-action-close-owner",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action?type=close",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-action-close-other",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_alice}}/action?type=close",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          }
+        },
+        {
+          "id": "topics-replies-after-close",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_bob}}/replies"
+        },
+        {
+          "id": "replies-create-after-close",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/replies",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          },
+          "json": {
+            "body": "Late reply"
+          }
+        },
+        {
+          "id": "topics-action-open-owner",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_bob}}/action?type=open",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-ban-admin",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_carol}}/ban",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "topics-show-banned",
+          "method": "GET",
+          "path": "/api/v3/topics/{{t_carol}}"
+        },
+        {
+          "id": "topics-action-normal",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_carol}}/action?type=normal",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "topics-action-ban-maintainer",
+          "method": "POST",
+          "path": "/api/v3/topics/{{t_carol}}/action?type=ban",
+          "headers": {
+            "Authorization": "Bearer {{tok_erin}}"
+          }
+        },
+        {
+          "id": "topics-index-after-ban",
+          "method": "GET",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-index",
+          "method": "GET",
+          "path": "/api/v3/users"
+        },
+        {
+          "id": "users-index-limit",
+          "method": "GET",
+          "path": "/api/v3/users?limit=2"
+        },
+        {
+          "id": "users-index-limit-zero",
+          "method": "GET",
+          "path": "/api/v3/users?limit=0"
+        },
+        {
+          "id": "users-index-limit-over",
+          "method": "GET",
+          "path": "/api/v3/users?limit=101"
+        },
+        {
+          "id": "users-me-anonymous",
+          "method": "GET",
+          "path": "/api/v3/users/me"
+        },
+        {
+          "id": "users-me",
+          "method": "GET",
+          "path": "/api/v3/users/me",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-me-admin",
+          "method": "GET",
+          "path": "/api/v3/users/me",
+          "headers": {
+            "Authorization": "Bearer {{tok_admin}}"
+          }
+        },
+        {
+          "id": "users-show",
+          "method": "GET",
+          "path": "/api/v3/users/alice"
+        },
+        {
+          "id": "users-show-as-self",
+          "method": "GET",
+          "path": "/api/v3/users/alice",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "users-show-as-bob",
+          "method": "GET",
+          "path": "/api/v3/users/alice",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-show-public-email",
+          "method": "GET",
+          "path": "/api/v3/users/bob"
+        },
+        {
+          "id": "users-show-uppercase",
+          "method": "GET",
+          "path": "/api/v3/users/ALICE"
+        },
+        {
+          "id": "users-show-blocked-state",
+          "method": "GET",
+          "path": "/api/v3/users/dave"
+        },
+        {
+          "id": "users-show-deleted-state",
+          "method": "GET",
+          "path": "/api/v3/users/frank"
+        },
+        {
+          "id": "users-show-maintainer",
+          "method": "GET",
+          "path": "/api/v3/users/erin"
+        },
+        {
+          "id": "users-show-unknown",
+          "method": "GET",
+          "path": "/api/v3/users/nobody"
+        },
+        {
+          "id": "users-show-bad-login",
+          "method": "GET",
+          "path": "/api/v3/users/a%20b"
+        },
+        {
+          "id": "users-topics-recent",
+          "method": "GET",
+          "path": "/api/v3/users/alice/topics?order=recent"
+        },
+        {
+          "id": "users-topics-likes",
+          "method": "GET",
+          "path": "/api/v3/users/alice/topics?order=likes"
+        },
+        {
+          "id": "users-topics-replies",
+          "method": "GET",
+          "path": "/api/v3/users/alice/topics?order=replies"
+        },
+        {
+          "id": "users-topics-bogus",
+          "method": "GET",
+          "path": "/api/v3/users/alice/topics?order=bogus"
+        },
+        {
+          "id": "users-topics-page",
+          "method": "GET",
+          "path": "/api/v3/users/alice/topics?limit=1&offset=1"
+        },
+        {
+          "id": "users-topics-limit-over",
+          "method": "GET",
+          "path": "/api/v3/users/alice/topics?limit=200"
+        },
+        {
+          "id": "users-topics-limit-text",
+          "method": "GET",
+          "path": "/api/v3/users/alice/topics?limit=abc"
+        },
+        {
+          "id": "users-topics-unknown",
+          "method": "GET",
+          "path": "/api/v3/users/nobody/topics"
+        },
+        {
+          "id": "users-replies",
+          "method": "GET",
+          "path": "/api/v3/users/bob/replies"
+        },
+        {
+          "id": "users-replies-page",
+          "method": "GET",
+          "path": "/api/v3/users/bob/replies?limit=1"
+        },
+        {
+          "id": "users-replies-order",
+          "method": "GET",
+          "path": "/api/v3/users/bob/replies?order=likes"
+        },
+        {
+          "id": "users-favorites",
+          "method": "GET",
+          "path": "/api/v3/users/bob/favorites"
+        },
+        {
+          "id": "users-followers",
+          "method": "GET",
+          "path": "/api/v3/users/alice/followers"
+        },
+        {
+          "id": "users-following",
+          "method": "GET",
+          "path": "/api/v3/users/bob/following"
+        },
+        {
+          "id": "users-blocked-self",
+          "method": "GET",
+          "path": "/api/v3/users/alice/blocked",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "users-blocked-other",
+          "method": "GET",
+          "path": "/api/v3/users/alice/blocked",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-blocked-anonymous",
+          "method": "GET",
+          "path": "/api/v3/users/alice/blocked"
+        },
+        {
+          "id": "users-follow-anonymous",
+          "method": "POST",
+          "path": "/api/v3/users/erin/follow"
+        },
+        {
+          "id": "users-follow",
+          "method": "POST",
+          "path": "/api/v3/users/erin/follow",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-unfollow-anonymous",
+          "method": "POST",
+          "path": "/api/v3/users/erin/unfollow"
+        },
+        {
+          "id": "users-unfollow",
+          "method": "POST",
+          "path": "/api/v3/users/erin/unfollow",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-block-anonymous",
+          "method": "POST",
+          "path": "/api/v3/users/erin/block"
+        },
+        {
+          "id": "users-block",
+          "method": "POST",
+          "path": "/api/v3/users/erin/block",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-unblock-anonymous",
+          "method": "POST",
+          "path": "/api/v3/users/erin/unblock"
+        },
+        {
+          "id": "users-unblock",
+          "method": "POST",
+          "path": "/api/v3/users/erin/unblock",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-follow-twice",
+          "method": "POST",
+          "path": "/api/v3/users/erin/follow",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-follow-self",
+          "method": "POST",
+          "path": "/api/v3/users/bob/follow",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-block-twice",
+          "method": "POST",
+          "path": "/api/v3/users/erin/block",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-follow-unknown",
+          "method": "POST",
+          "path": "/api/v3/users/nobody/follow",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-following-after",
+          "method": "GET",
+          "path": "/api/v3/users/bob/following"
+        },
+        {
+          "id": "users-followers-after",
+          "method": "GET",
+          "path": "/api/v3/users/erin/followers"
+        },
+        {
+          "id": "users-blocked-after",
+          "method": "GET",
+          "path": "/api/v3/users/bob/blocked",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "users-show-after-follow",
+          "method": "GET",
+          "path": "/api/v3/users/erin",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "topics-index-blocked-filter",
+          "method": "GET",
+          "path": "/api/v3/topics",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "notifications-anonymous",
+          "method": "GET",
+          "path": "/api/v3/notifications"
+        },
+        {
+          "id": "notifications-index",
+          "method": "GET",
+          "path": "/api/v3/notifications",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-index-page",
+          "method": "GET",
+          "path": "/api/v3/notifications?limit=2&offset=1",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-index-limit-over",
+          "method": "GET",
+          "path": "/api/v3/notifications?limit=151",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-index-bob",
+          "method": "GET",
+          "path": "/api/v3/notifications",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          }
+        },
+        {
+          "id": "notifications-index-erin",
+          "method": "GET",
+          "path": "/api/v3/notifications",
+          "headers": {
+            "Authorization": "Bearer {{tok_erin}}"
+          }
+        },
+        {
+          "id": "notifications-unread-count",
+          "method": "GET",
+          "path": "/api/v3/notifications/unread_count",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-unread-count-anonymous",
+          "method": "GET",
+          "path": "/api/v3/notifications/unread_count"
+        },
+        {
+          "id": "notifications-read-no-ids",
+          "method": "POST",
+          "path": "/api/v3/notifications/read",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "notifications-read",
+          "method": "POST",
+          "path": "/api/v3/notifications/read",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "id": "notifications-read-others",
+          "method": "POST",
+          "path": "/api/v3/notifications/read",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          },
+          "json": {
+            "ids": [
+              5
+            ]
+          }
+        },
+        {
+          "id": "notifications-unread-count-after",
+          "method": "GET",
+          "path": "/api/v3/notifications/unread_count",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-delete-one",
+          "method": "DELETE",
+          "path": "/api/v3/notifications/3",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-delete-other-users",
+          "method": "DELETE",
+          "path": "/api/v3/notifications/5",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-delete-unknown",
+          "method": "DELETE",
+          "path": "/api/v3/notifications/999",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-delete-anonymous",
+          "method": "DELETE",
+          "path": "/api/v3/notifications/1"
+        },
+        {
+          "id": "notifications-delete-all",
+          "method": "DELETE",
+          "path": "/api/v3/notifications/all",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "notifications-index-after-delete",
+          "method": "GET",
+          "path": "/api/v3/notifications",
+          "headers": {
+            "Authorization": "Bearer {{tok_alice}}"
+          }
+        },
+        {
+          "id": "devices-anonymous",
+          "method": "POST",
+          "path": "/api/v3/devices",
+          "json": {
+            "platform": "ios",
+            "token": "abc"
+          }
+        },
+        {
+          "id": "devices-no-platform",
+          "method": "POST",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "token": "abc"
+          }
+        },
+        {
+          "id": "devices-bad-platform",
+          "method": "POST",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "platform": "windows",
+            "token": "abc"
+          }
+        },
+        {
+          "id": "devices-no-token",
+          "method": "POST",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "platform": "ios"
+          }
+        },
+        {
+          "id": "devices-create",
+          "method": "POST",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "platform": "ios",
+            "token": "bob-phone-token"
+          }
+        },
+        {
+          "id": "devices-create-again",
+          "method": "POST",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "platform": "ios",
+            "token": "bob-phone-token"
+          }
+        },
+        {
+          "id": "devices-create-android",
+          "method": "POST",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "platform": "Android",
+            "token": "bob-android-token"
+          }
+        },
+        {
+          "id": "devices-destroy",
+          "method": "DELETE",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "platform": "ios",
+            "token": "bob-phone-token"
+          }
+        },
+        {
+          "id": "devices-destroy-again",
+          "method": "DELETE",
+          "path": "/api/v3/devices",
+          "headers": {
+            "Authorization": "Bearer {{tok_bob}}"
+          },
+          "json": {
+            "platform": "ios",
+            "token": "bob-phone-token"
+          }
+        },
+        {
+          "id": "oauth-lock-attempt-1",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "carol",
+            "password": "wrong1",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-lock-attempt-2",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "carol",
+            "password": "wrong2",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-lock-attempt-3",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "carol",
+            "password": "wrong3",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-lock-attempt-4",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "carol",
+            "password": "wrong4",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "oauth-lock-right-password",
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "carol",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          }
+        },
+        {
+          "id": "hello-after-lock",
+          "method": "GET",
+          "path": "/api/v3/hello",
+          "headers": {
+            "Authorization": "Bearer {{tok_carol}}"
+          }
+        },
+        {
+          "id": "hello-wrong-route-after",
+          "method": "GET",
+          "path": "/api/v3/does-not-exist"
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "chain": {
+    "autoCaptureKeys": []
+  },
+  "noiseRuns": 0,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "normalise": {
+    "body": {
+      "ignore": [
+        "meta.time"
+      ]
+    }
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "login"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          }
+        }
+      },
+      "topics": {
+        "key": [
+          "author",
+          "title",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "replies": {
+        "key": [
+          "topic",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "notifications": {
+        "key": [
+          "recipient",
+          "actor",
+          "notify_type",
+          "target_type",
+          "second_target_type",
+          "is_read"
+        ]
+      },
+      "actions": {
+        "key": [
+          "action_type",
+          "target_type",
+          "actor",
+          "target"
+        ]
+      },
+      "devices": {
+        "key": [
+          "login",
+          "platform",
+          "token"
+        ]
+      },
+      "tokens": {
+        "key": [
+          "login",
+          "revoked",
+          "scopes"
+        ]
+      },
+      "nodes": {
+        "key": [
+          "name"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh rails"
+      },
+      "tables": {
+        "users": "select login, name, email, state, topics_count, replies_count, followers_count, following_count, failed_attempts, sign_in_count, (locked_at is not null) as locked, (confirmed_at is not null) as confirmed from users",
+        "topics": "select t.title, t.body, u.login as author, n.name as node, t.grade, (t.closed_at is not null) as closed, (t.deleted_at is not null) as deleted, t.lock_node, t.replies_count, t.likes_count, coalesce(t.last_reply_user_login,'') as last_reply_user_login, coalesce(t.who_deleted,'') as who_deleted from topics t left join users u on u.id=t.user_id left join nodes n on n.id=t.node_id",
+        "replies": "select t.title as topic, u.login as author, r.body, coalesce(r.action,'') as action, r.likes_count, (r.deleted_at is not null) as deleted from replies r join topics t on t.id=r.topic_id left join users u on u.id=r.user_id",
+        "notifications": "select u.login as recipient, coalesce(a.login,'') as actor, n.notify_type, coalesce(n.target_type,'') as target_type, coalesce(n.second_target_type,'') as second_target_type, (n.read_at is not null) as is_read from notifications n join users u on u.id=n.user_id left join users a on a.id=n.actor_id",
+        "actions": "select a.action_type, a.target_type, u.login as actor, coalesce(case a.target_type when 'Topic' then (select title from topics where id=a.target_id) when 'User' then (select login from users where id=a.target_id) when 'Reply' then (select body from replies where id=a.target_id) end,'') as target from actions a join users u on u.id=a.user_id",
+        "devices": "select u.login, d.platform, d.token from devices d join users u on u.id=d.user_id",
+        "tokens": "select coalesce(u.login,'') as login, (t.revoked_at is not null) as revoked, coalesce(t.scopes,'') as scopes from oauth_access_tokens t left join users u on u.id=t.resource_owner_id",
+        "nodes": "select name, summary, sort, topics_count from nodes"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh express"
+      },
+      "tables": {
+        "users": "select login, name, email, state, topics_count, replies_count, followers_count, following_count, failed_attempts, sign_in_count, (locked_at is not null) as locked, (confirmed_at is not null) as confirmed from users",
+        "topics": "select t.title, t.body, u.login as author, n.name as node, t.grade, (t.closed_at is not null) as closed, (t.deleted_at is not null) as deleted, t.lock_node, t.replies_count, t.likes_count, coalesce(t.last_reply_user_login,'') as last_reply_user_login, coalesce(t.who_deleted,'') as who_deleted from topics t left join users u on u.id=t.user_id left join nodes n on n.id=t.node_id",
+        "replies": "select t.title as topic, u.login as author, r.body, coalesce(r.action,'') as action, r.likes_count, (r.deleted_at is not null) as deleted from replies r join topics t on t.id=r.topic_id left join users u on u.id=r.user_id",
+        "notifications": "select u.login as recipient, coalesce(a.login,'') as actor, n.notify_type, coalesce(n.target_type,'') as target_type, coalesce(n.second_target_type,'') as second_target_type, (n.read_at is not null) as is_read from notifications n join users u on u.id=n.user_id left join users a on a.id=n.actor_id",
+        "actions": "select a.action_type, a.target_type, u.login as actor, coalesce(case a.target_type when 'Topic' then (select title from topics where id=a.target_id) when 'User' then (select login from users where id=a.target_id) when 'Reply' then (select body from replies where id=a.target_id) end,'') as target from actions a join users u on u.id=a.user_id",
+        "devices": "select u.login, d.platform, d.token from devices d join users u on u.id=d.user_id",
+        "tokens": "select coalesce(u.login,'') as login, (t.revoked_at is not null) as revoked, coalesce(t.scopes,'') as scopes from oauth_access_tokens t left join users u on u.id=t.resource_owner_id",
+        "nodes": "select name, summary, sort, topics_count from nodes"
+      }
+    }
+  },
+  "matrix": {
+    "isolatedWrites": true
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "bob",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_role",
+              "from": "body.access_token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Bearer {{tok_role}}"
+      }
+    }
+  ],
+  "waivers": []
+}

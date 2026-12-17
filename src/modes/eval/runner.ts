@@ -59,6 +59,10 @@ export interface RunOptions {
   log?: (line: string) => void;
   /** Stop after this many agent errors in a row (a usage limit makes every next run fail fast). */
   maxErrorsInRow?: number;
+  /** Rows already made (--resume): a cell with a valid row is skipped, and their cost counts for maxCostUsd. */
+  done?: EvalRow[];
+  /** Start no further run once the rows (earlier ones included) have cost this much. */
+  maxCostUsd?: number;
 }
 
 /**
@@ -98,10 +102,21 @@ export async function runEval(o: RunOptions): Promise<EvalRow[]> {
   const ctx: RunContext = { root, ref, model: o.model, logDir: o.logDir };
   const rows: EvalRow[] = [];
   let errorsInRow = 0;
+  let spent = (o.done ?? []).reduce((n, r) => n + (r.cost_usd ?? 0), 0);
+  const have = new Set(
+    (o.done ?? [])
+      .filter((r) => r.valid !== false)
+      .map((r) => [r.agent.replace(/ .*/, ''), r.arm, r.task, r.run ?? 1].join('/')),
+  );
   for (let run = 1; run <= o.runs; run++)
     for (const arm of o.arms)
       for (const agent of o.agents)
         for (const task of tasks) {
+          if (have.has([adapterFor(agent)?.id ?? agent, arm, task.id, run].join('/'))) continue;
+          if (o.maxCostUsd !== undefined && spent >= o.maxCostUsd) {
+            log(`stopped before #${run} ${arm} ${task.id}: ${spent.toFixed(2)} of ${o.maxCostUsd} USD spent`);
+            return rows;
+          }
           const p = await o.suite.prepare(task, arm, ctx);
           try {
             const scripted = o.suite.scripted.includes(agent);
@@ -113,7 +128,9 @@ export async function runEval(o: RunOptions): Promise<EvalRow[]> {
               ? await o.suite.runScripted(agent, task, p, ctx)
               : await (ad as NonNullable<typeof ad>).run(p, { model: o.model, logFile });
             const s = await o.suite.score(task, p, ctx);
-            const valid = !meta.error && !meta.timedOut;
+            const valid = !meta.error && (!meta.timedOut || !!o.suite.timeoutIsOutcome);
+            spent += meta.cost_usd ?? 0;
+            if (logFile) await o.suite.evidence?.(p, logFile.replace(/\.json$/, ''), ctx);
             const row: EvalRow = {
               suite: o.suite.id,
               task: task.id,

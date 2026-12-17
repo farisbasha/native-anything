@@ -1,18 +1,16 @@
 ---
-title: Pack gallery
-description: Every migration pack in the repository, with its computed status, maintainers and proof. Generated from packs/*/pack.yaml.
+title: Packs
+description: "A pack is the unit of contribution: a method for the agent, mappings with evidence, checklists and a proof report. How statuses are computed, and where to find every pack."
 sidebar:
   order: 1
 ---
 
-import PackGallery from '../../../components/PackGallery.astro';
+A **pack** is the unit of contribution: a folder with a method for the agent (`SKILL.md`), mappings with evidence, checklists, a licensed sample and a proof report. Every pack has its own page, generated from `packs/*/pack.yaml` and its proof: see [Pick your migration](/rewrite-anything/migrations/).
 
-A **pack** is the unit of contribution: a folder with a method for the agent (`SKILL.md`), mappings with evidence, checklists, a licensed sample and a proof report. This gallery is generated from `packs/*/pack.yaml` and each pack's proof when the site is built. Status is computed by `rwa pack check`, not taken on trust:
+Status is computed from the [proof ledger](/rewrite-anything/evidence/) by `rwa pack check`, not taken on trust:
 
 - <span class="pill warn">experimental</span> structurally valid. Not shipped in the npm package.
 - <span class="pill ok">verified</span> a valid proof report, reproduced in this project's CI.
 - <span class="pill ok">stable</span> verified, two or more maintainers and a report from the last 180 days.
 
-<PackGallery />
-
-Want one that is not here? [Request a migration](https://github.com/farisbasha/rewrite-anything/issues/new?template=request_migration.yml) or [write the pack](/rewrite-anything/packs/writing-a-pack/).
+Want one that is not there? [Request a migration](https://github.com/farisbasha/rewrite-anything/issues/new?template=request_migration.yml) or [contribute the pack](/rewrite-anything/start/contribute/).

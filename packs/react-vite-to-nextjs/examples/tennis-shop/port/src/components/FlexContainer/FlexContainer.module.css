@@ -1,0 +1,9 @@
+.flexContainer {
+    display: flex;
+    gap: 1rem;
+    width: 80%;
+    max-width: 100rem;
+    margin: 0 auto;
+    justify-content: center;
+    align-items: center;
+}

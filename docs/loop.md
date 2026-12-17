@@ -154,7 +154,8 @@ rwa rules lint [paths]             check rule files (docs/rules/STYLE.md)
 rwa new stack <framework-id>       scaffold stacks/<id>/ from templates/stack
 ```
 
-With no pack for the pair, the step says so and the stack playbooks are the rules; each `rwa rules add` grows the
+With no pack for the pair, the step says so and the stack playbooks are the rules. When a unit passes after a failed
+run, `rwa prove` prints the `rwa rules add` command with that run filled in; each one you keep grows the
 draft of the pack. Approving the plan pins the rule set (`rules-pinned`: the phase table version, the pack and a
 digest of the files); every run record carries that digest. When the files change later (a new package version),
 `rwa next` says so and a person runs `rwa rules upgrade`.

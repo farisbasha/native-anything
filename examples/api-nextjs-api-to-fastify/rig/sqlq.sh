@@ -3,4 +3,4 @@
 # usage: sqlq.sh old_db|new_db
 set -euo pipefail
 q=$(cat)
-docker exec -i rwanf-pg psql -U postgres -d "${1:?db}" -At -c "select coalesce(json_agg(t),'[]'::json) from ($q) t"
+docker exec -i "${RWA_RIG_PREFIX:-rwanf}-pg" psql -U postgres -d "${1:?db}" -At -c "select coalesce(json_agg(t),'[]'::json) from ($q) t"

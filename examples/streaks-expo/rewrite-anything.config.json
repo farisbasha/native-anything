@@ -1,0 +1,25 @@
+{
+  "title": "Streaks: Flutter to React Native (Expo)",
+  "platform": "android",
+  "device": "${ANDROID_SERIAL}",
+  "appearance": "light",
+  "original": {
+    "bundleId": "dev.rewriteanything.streaks_habits",
+    "scheme": "streaksorig",
+    "app": "${ORIGINAL_APK}"
+  },
+  "native": {
+    "bundleId": "dev.rewriteanything.streaks_expo",
+    "app": "android/app/build/outputs/apk/release/app-release.apk",
+    "build": "./build.sh",
+    "routeMode": "deeplink",
+    "scheme": "streaksexpo"
+  },
+  "flats": ["#FFF8F4", "#FFF1E5", "#FFDDB8", "#F9ECE0"],
+  "screens": [
+    { "name": "today", "route": "/", "note": "Today: summary ring, week strip, five seeded habits (live date)" },
+    { "name": "stats", "route": "/stats", "note": "Stats tab: 7-day bars, 12-week heatmap, top streaks" },
+    { "name": "habit", "route": "/habit/h1", "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap" },
+    { "name": "new", "route": "/new", "note": "New habit bottom sheet over Today (the name field is autofocused)" }
+  ]
+}

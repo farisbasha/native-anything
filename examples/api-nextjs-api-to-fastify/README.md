@@ -6,9 +6,9 @@ database mapping and the rig layout with the Express and Hono examples; only `po
 
 | | |
 |---|---|
-| Result | **171 of 171 items pass, 0 findings (one waiver, the same as the other targets), noise floor 0 of 154 requests differ** ([board](results/report.html), [report](results/proof-report.v0.json), [findings](results/findings.json)) |
-| Run | 16 Dec 2026, Linux box, Docker (both sides built as images by `rig/rig.sh`, PostgreSQL 17), `rwa` 0.4.0-alpha.2, `scripts/api-proof/run.sh`. The first run of the first version of the port passed. |
-| Seeded defects | not run for Fastify (the Express run has the table); the corpus is the same, so the same defects are the ones to expect |
+| Result | **186 of 186 items pass, 0 findings (two findings under the one waiver for the Next.js page route and its locale cookie), noise floor 0 of 168 requests differ** ([board](results/report.html), [report](results/proof-report.v0.json), [findings](results/findings.json)). The corpus and the checks are the Express ones: 50 hand-written requests, 118 generated probes, 7 tables, 11 matrix endpoints, `Set-Cookie` attribute sets compared |
+| Run | 17 Dec 2026, Linux box, Docker (both sides built as images by `rig/rig.sh`, PostgreSQL 17), `scripts/api-proof/run.sh` with default flags (probes on, 1 noise run), alternate ports through `RWA_RIG_PORT_OLD`/`RWA_RIG_PORT_NEW` |
+| Seeded defects | **12 of 12 caught** (baseline with no defect: 0 findings), probes on, `--noise-runs 0`: [table](results/mutants.json), defects [`rig/mutants.json`](rig/mutants.json) (the Express table translated to this port), runner [`scripts/api-proof/mutants.mjs`](../../scripts/api-proof/mutants.mjs) |
 
 ## What is different from Express and Hono
 
@@ -20,6 +20,8 @@ database mapping and the rig layout with the Express and Hono examples; only `po
 - Handlers are `async (req, reply) => ...` inside one plugin per route folder; the session code reads and sets cookies
   through `req.headers.cookie` and `reply.header('set-cookie', ...)`.
 
+With the cookie comparison switched on (`normalise.cookies`) this port, like the others, had to learn to set the callback-url cookie on every auth request, renew the session cookie on a session read and clear it on sign out only when one was sent; see [the Express README](../api-nextjs-api-to-express/README.md#what-the-stricter-checks-found-and-fixed).
+
 ## Run it
 
 ```bash
@@ -27,7 +29,7 @@ npm ci && npm run build                   # in the repository root
 scripts/api-proof/run.sh examples/api-nextjs-api-to-fastify out
 ```
 
-Containers are `rwanf-*` on ports 18097 and 18098. The hosted proof does the same
+Containers are `rwanf-*` on ports 18097 and 18098 (`RWA_RIG_PREFIX`, `RWA_RIG_PORT_OLD`, `RWA_RIG_PORT_NEW` change them). The seeded-defect check is `node scripts/api-proof/mutants.mjs examples/api-nextjs-api-to-fastify`. The hosted proof does the same
 (`gh workflow run api-proof.yml -f pair=nextjs-api-to-fastify`). CI also builds `port/` and runs its session tests
 (`npm test` inside `port/`). The method for an agent is the pack
 [`nextjs-api-to-fastify`](../../packs/nextjs-api-to-fastify).

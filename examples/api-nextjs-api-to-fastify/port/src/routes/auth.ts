@@ -5,6 +5,7 @@ import {
   CALLBACK_COOKIE,
   checkCsrf,
   clearSessionCookie,
+  SESSION_COOKIE,
   encodeSession,
   newCsrf,
   readCookie,
@@ -26,14 +27,19 @@ type Req = FastifyRequest;
 type Res = FastifyReply;
 const noStore = (reply: Res) => reply.header('cache-control', 'no-store, max-age=0');
 
-/** NextAuth sets the csrf cookie (and a callback-url cookie) on any auth request that arrives without a valid one. */
+/** NextAuth sets the csrf cookie on any auth request that arrives without a valid one. */
 function ensureCsrf(req: Req, reply: Res): string {
   const existing = checkCsrf(req, undefined).token;
   if (existing) return existing;
   const fresh = newCsrf();
   setCsrfCookie(reply, fresh.cookie);
-  setCallbackCookie(reply, BASE);
   return fresh.token;
+}
+
+/** NextAuth's init() also sets the callback-url cookie whenever the request does not carry it (or carries another value). */
+function ensureCallback(req: Req, reply: Res, requested?: string): void {
+  const wanted = requested || readCookie(req, CALLBACK_COOKIE) || BASE;
+  if (readCookie(req, CALLBACK_COOKIE) !== wanted) setCallbackCookie(reply, wanted);
 }
 
 /** A redirect with no body and no content type, like the original (Express's reply.redirect adds a text body). */
@@ -44,12 +50,18 @@ const jsonUrl = (reply: Res, status: number, url: string) =>
 export async function auth(app: FastifyInstance): Promise<void> {
 app.get('/api/auth/csrf', (req, reply) => {
     const token = ensureCsrf(req, reply);
+    ensureCallback(req, reply);
     noStore(reply);
     reply.type('application/json').send(JSON.stringify({ csrfToken: token }));
 });
 
 app.get('/api/auth/session', async (req, reply) => {
     const session = await sessionFromRequest(req);
+    ensureCsrf(req, reply);
+    ensureCallback(req, reply);
+    // NextAuth renews the session cookie on every read and clears one it cannot decode
+    if (session) setSessionCookie(reply, await encodeSession(session));
+    else if (readCookie(req, SESSION_COOKIE)) clearSessionCookie(reply);
     noStore(reply);
     const body = session
       ? {
@@ -88,6 +100,7 @@ app.post('/api/auth/callback/credentials', async (req, reply) => {
     const callbackUrl = body.callbackUrl || readCookie(req, CALLBACK_COOKIE) || BASE;
     const csrf = checkCsrf(req, body.csrfToken);
     if (!csrf.token) ensureCsrf(req, reply);
+    ensureCallback(req, reply, body.callbackUrl);
     if (!csrf.valid) {
       const url = `${BASE}/api/auth/signin?csrf=true`;
       return wantsJson ? jsonUrl(reply, 200, url) : redirectTo(reply, url);
@@ -117,11 +130,12 @@ app.post('/api/auth/signout', (req, reply) => {
     const wantsJson = body.json === 'true';
     const csrf = checkCsrf(req, body.csrfToken);
     if (!csrf.token) ensureCsrf(req, reply);
+    ensureCallback(req, reply, body.callbackUrl);
     if (!csrf.valid) {
       const url = `${BASE}/api/auth/signout?csrf=true`;
       return wantsJson ? jsonUrl(reply, 200, url) : redirectTo(reply, url);
     }
-    clearSessionCookie(reply);
+    if (readCookie(req, SESSION_COOKIE)) clearSessionCookie(reply);
     const target = body.callbackUrl || BASE;
     wantsJson ? jsonUrl(reply, 200, target) : redirectTo(reply, target);
 });

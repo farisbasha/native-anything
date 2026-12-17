@@ -37,7 +37,7 @@ Without a ledger, `rwa pack check` says so and counts every pack as `experimenta
    - it was started by `workflow_dispatch` or `schedule` (a pull-request run never writes the ledger), and
    - the judge commit is an ancestor of `main` (a contributor cannot change how they are judged), and
    - the report is read as data: only `proof-report.v0.json` from the judge's own artifact, schema-checked; the verdict
-     is recomputed from it (`pass`, `fail`, or `error` when there is no valid report). Files a port drops elsewhere are never read.
+     is recomputed from it (`pass`, `fail`, or `error` when there is no valid report; `cancelled`, see [Cancelled runs](#cancelled-runs)). Files a port drops elsewhere are never read.
 3. The report is hashed, **attested** (`actions/attest-build-provenance`: report, to this workflow run, to this
    commit), and the entry is pushed to `proofs`. Anyone can check it:
    `gh attestation verify report.json --repo farisbasha/rewrite-anything`.
@@ -84,6 +84,23 @@ reference application (Streakly for the two Expo packs). The rules:
   `examples/driftnote-compose|swiftui/rewrite-anything.config.json` to `app: driftnote` of `expo-to-compose` and
   `expo-to-swiftui`. To add an application: a config under `examples/`, its pinned `LEDGER_<APP>_*` values and one case in
   the "Which application this run is a ledger proof for" step.
+
+### Cancelled runs
+
+A maintainer can cancel a proof run before it finishes. Skipping such a run would let anyone with that right hide a failing proof;
+recording it as a failure would demote a pack for nothing. So:
+
+- A run is **cancelled** only when GitHub names the person: the annotation `The run was canceled by @<login>.` on its cancelled job,
+  read by the publish workflow (`scripts/run-cancelled-by.mjs`), never from the run's artifact. A job that hit its time limit is
+  also stopped by GitHub, but names nobody: it stays an `error`, so a port that hangs still fails. A step can print an
+  annotation with any text, so the text alone is not trusted: when any job of the run ran out of time (GitHub's own
+  annotation, which a step cannot suppress), the run is an `error` whatever else it says.
+- If the report the run left already shows a failing screen or request, the entry is a **`fail`**: what failed before the cancel counts.
+- Otherwise the entry is **`cancelled`**, with `cancelledBy`. A report that passed is not enough, because the run was cut short.
+- A `cancelled` entry is shown in `rwa ledger show`, in the catalog (flag `cancelled`) and in the README table, but it does
+  **not decide**: the proof before it still does.
+- **Two cancelled runs in a row** after the deciding proof of an application take `verified` away ("the last 2 proofs were
+  cancelled before they finished"), so cancelling every new proof cannot keep an old pass alive.
 
 ### Migrated entries
 

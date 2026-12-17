@@ -2,6 +2,45 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.5 (2026-12-17)
+
+### Added
+
+- **Driftnote ports:** SwiftUI Notes now passes (the diff was the floating button's shadow falling on its fill; the
+  shadow belongs on the circle only). The Compose port reaches 6 of 7 screens on the hosted emulator (trash is close)
+  after the text rules were matched to the original app's React Native version: no linear text and named-family
+  font weights as in React Native 0.81 (`RNTextRules`, `fontFamily`; defaults keep Streakly unchanged), float dp
+  layout, unsnapped list cards and an exact-width border stroke. `android-proof.yml` caches the original APK per
+  Android package. Pack rules text.10 to text.14 (expo-to-compose) and box.12 (expo-to-swiftui) record the evidence.
+- API mode: a multipart `form` may carry `trailingFields`, sent after the files (a Next.js server action needs its root part last).
+- react-vite-to-nextjs is verified: the ledger has an attested entry from a hosted web proof run on main (22 of 22 states at 0 differing pixels, a React Vite app ported to a Next.js 16 static export), and the pack ships the proof report, the raw results and screenshots.
+- New pack `react-vite-to-nextjs`: a React (Vite, react-router) app to the Next.js App Router. Rules for routes, layouts, hash routers, server and client components, `localStorage`, env vars, global CSS and static exports, and a proof folder (`packs/react-vite-to-nextjs/examples/conduit`): the React RealWorld (Conduit) app ported to a Next.js 16 static export, 22 of 22 states at 0 differing pixels on a hosted runner at a phone and a desktop size.
+- **Proof ledger: more than one application per pack.** Entries carry an optional `app` slug. `verified` now needs the newest proof of every application to pass (a failing second application is named and demotes the pack; a pass on another application never restores it), `stable` counts one application's runs and the oldest application's age, and the catalog and the site say `proven on N applications`. Packs with one application behave as before. Driftnote is wired as the second application of `expo-to-swiftui` and `expo-to-compose` (pinned source). The Compose pack's layout snippet gains `RNLayoutRules` (float dp layout for React Native 0.81, exact border stroke); the default keeps Streakly unchanged.
+- `rwa prove api` can prove a Next.js app whose mutations are server actions against a port with explicit routes: a request may carry per-side overrides (`sides`), a multipart body (`form`), `chain.varsFile` loads rig-written ids (server-action ids), and `normalise.body.flight` reads `text/x-component` answers as JSON so they compare with the port's JSON.
+- Sixth Web to Expo sample: the guarita-log port (three routes, written by following only the pack, with its decision log) and its hosted-emulator sample file. Not run yet; the first run is the verdict.
+- react-web-to-expo pack: rules for reading Tailwind, checkboxes, placeholder colours, text-transform, letter-spacing, scrolling pages, forward and back navigation and storage between states. The gymlog example keeps an exercise name and its tag in one wrapping text.
+
+### Fixed
+
+- Hosted Web to Expo proof: the Gradle build is retried up to three times, because a plugin download from the public portals sometimes fails on a hosted runner.
+- Proof ledger: proofs that finish close together are all recorded. Before, GitHub could cancel a waiting publish run, and a push that failed three times was reported as a success.
+- `rwa web compare`: a state that the original, the port or a noise folder did not capture now FAILS. Before, only the states both folders held were compared, so a capture that stopped half way could end in "all states pass". `--flow <flow.json>` names the states that must be there.
+- `rwa web capture` serves a multi-page static export the way a static host does: `/login` finds `login.html` or `login/index.html`, and a path that is not there gets the export's own `404.html` with status 404 (a single-page build without a `404.html` keeps the index.html fallback). Needed to prove Next.js `output: 'export'` ports.
+
+### Changed
+
+- `rwa web compare` is stricter by default for a web pair captured by one browser. The structural check drops the native platform floor (1 px, 2 %, dE 3) and also compares the visible text and text colour of controls, and, from the new capture driver, declared state (checked, selected, aria-current, expanded, pressed, disabled), borders, underline and opacity. The pixel check with the default thresholds also holds each region of differing pixels to the 98.5 % ink match locally, so a changed word or a lost underline is no longer averaged away over the page. Native comparisons are unchanged. A pair that passed the strict budget still passes. Seeded-defect results before and after: docs/trust/web-default-defects.md.
+
+### Docs
+
+- Sixth Web to Expo sample (guarita-log, three routes) pre-registered before the port exists: pinned commit, states, criteria, frozen checker commit.
+- Sixth Web to Expo sample (guarita-log): pre-registered, ported by following only the pack, run once on the hosted emulator: GO, 3 of 3 states, 0 findings. Evidence and limits in the pack proof folder and docs/web-to-expo.md.
+
+### Internal
+
+- The web pixel check is listed in CODEOWNERS and gets the `judge-change` label, like the rest of the judge.
+- The proof ledger publish workflow skips proof runs started on a work branch, and iOS/Android runs that are not ledger proofs, instead of failing on them. A red run now always means a proof that should have been recorded was not.
+
 ## 0.4.0-alpha.4 (2026-12-17)
 
 ### Added

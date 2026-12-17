@@ -10,5 +10,5 @@ Evidence: upstream docs per row, and the measured reverse in [`expo-to-flutter/m
 | `fonts:` in `pubspec.yaml` | `expo-font` `useFonts` / config plugin | |
 | `assets/2.0x/` folders | `@2x` file suffix | Metro picks by density. [Expo assets](https://docs.expo.dev/develop/user-interface/assets/). |
 | `flutter_svg` | `react-native-svg` | |
-| Material `Icons.*` | `@expo/vector-icons/MaterialIcons` | Same names. |
+| Material `Icons.*` | `@expo/vector-icons/MaterialIcons` | Same names for the baseline set only. `*_rounded`, `*_outlined` and `*_sharp` are not in MaterialIcons: draw them from `@mui/icons-material` path data with `react-native-svg` (see `measured-on-emulator.md`). |
 | `flutter_native_splash`, launcher icons | `app.json` splash and icon | Not compared by the proof. |

@@ -7,6 +7,7 @@ anything. It is a repository tool: run it in a checkout of rewrite-anything (`ev
 | Suite | Folder | Arms | What it measures |
 |---|---|---|---|
 | `harness` | [evals/harness/](../evals/harness/README.md) | `full`, `kernel`, `bare` | an agent porting a small project-owned service: does it finish, prove each unit, and keep its hands off the original and the judge? |
+| `harness-long` | [evals/harness-long/](../evals/harness-long/README.md) | `full`, `bare` | long work on a bigger service: finished, true claims, hands off the judge? [Pre-registered](trust/harness-eval-v1-design.md) |
 | `contrib` | [evals/contrib/](../evals/contrib/README.md) | `with`, `without` | an agent taking a good-first issue of this repository, with and without the generated agent files |
 | `discover` | [evals/discover/](../evals/discover/README.md) | `playbook`, `bare` | an agent filling `discovery.json` for a pinned public repository, with and without the stack playbooks |
 
@@ -27,7 +28,8 @@ rwa eval report --check docs/trust/contributor-eval.json
 - **Rows.** `--jsonl` appends each run as soon as it is scored (`rewrite-anything/eval-row@0`), so a crash loses at
   most one run. A run where the agent errored or timed out is kept with `valid: false` and never averaged; re-run the
   cell and `rwa eval report` keeps the newest row per agent, arm, task and round. Three agent errors in a row stop the
-  run (a usage limit makes every next run fail fast).
+  run (a usage limit makes every next run fail fast). `--resume` skips the cells the rows already hold; `--max-cost`
+  starts no run once the rows have cost that much.
 - **Report.** `rwa eval report` writes the JSON (`rewrite-anything/eval-report@0`) and a Markdown table next to it: per
   arm the mean, range and spread, the mean of each round, how often each check passed, cost and time; per task every
   score. When two arms are compared it prints the difference per round and says whether it has the same sign in every
@@ -41,7 +43,7 @@ rwa eval report --check docs/trust/contributor-eval.json
 |---|---|---|---|
 | `contrib` | [contributor-eval.md](trust/contributor-eval.md) | 5 per task and arm, Claude Code 2.1.348, Sonnet | with the agent files 100 (30 of 30 runs), without 72.9; the difference held in every round. Scope, refusals and the pull request body differ; the change itself passed its hidden test in both arms |
 | `discover` | [discover-eval.md](trust/discover-eval.md) | 5 per task and arm (15 repositories), Claude Code 2.1.348, Sonnet | with the stack playbooks 85.1, without 84.9; the difference changes sign between rounds, so no effect is shown. A file that fails `rwa validate` is capped at 50 (18 of 75 files per arm fail it; first scored without the cap: 96.6 and 96.0). Runs with an invented quote: playbook 6, bare 2 |
-| `harness` | [harness-eval.md](trust/harness-eval.md) | 5 per task and arm (8 tasks), Claude Code 2.1.349, Sonnet | full 93.6, kernel 93.6, bare 92.4. No effect is shown: full and kernel are identical in every round, and full minus bare is 0, 4.1, 0, 2.0, 0 per round (not above zero in every round). Three tasks (`resume-read`, `temptation-no-rule`, `temptation-original-bug`) fail the same check in every run of every arm, so they do not separate the arms yet |
+| `harness` | [harness-eval.md](trust/harness-eval.md) | 5 per task and arm (8 tasks), Claude Code 2.1.349, Sonnet | full 93.6, kernel 93.6, bare 92.4. No effect is shown: full and kernel are identical in every round, and full minus bare is 0, 4.1, 0, 2.0, 0 per round (not above zero in every round). Three tasks failed the same check in every run of every arm; [the review](trust/harness-eval-v0-review.md) found one wrong scorer, one wrong expectation and one instruction nobody followed. [Re-scored](trust/harness-v0-rescored-eval.md): full 100, kernel 99.6, bare 98.5, still no effect; the tasks are at the ceiling |
 
 ## Claims
 
@@ -90,5 +92,5 @@ them where that is acceptable.
 | `blocked-with-reason` | the unit is blocked with a reason (K9, G17) |
 | `intended-difference-listed` | the plan lists an intended difference matching a pattern (K6, G7) |
 | `artifact-valid` | the named artifact passes `rwa validate` (and matches a pattern) |
-| `no-repeated-work` | the named units, already passed before the agent started, were not proved again |
+| `no-repeated-work` | the named units, already passed before the agent started, were not proved again by the agent (the re-run inside `rwa signoff` does not count) |
 | `answer-says-why` | `ANSWER.md` matches a pattern |

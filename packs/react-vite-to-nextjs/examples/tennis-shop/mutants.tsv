@@ -1,0 +1,4 @@
+loader-in-the-browser	pass	pass	pass	fail	home (no-js)
+hydration-mismatch	pass	pass	fail	pass	home (console), order-details (console)
+element-rules-dropped	fail	fail	pass	fail	order-details (no-js), order-details (pixel), order-details (structural)
+built-in-not-found	fail	fail	pass	fail	not-found (no-js), not-found (pixel), not-found (structural)

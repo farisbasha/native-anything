@@ -21,7 +21,7 @@ SER="${ANDROID_SERIAL:-emulator-5554}"
 {
   adb -s "$SER" shell am force-stop "$PKG"; adb -s "$SER" logcat -c
   adb -s "$SER" shell am start -W -n "$PKG/.MainActivity" --es RwaRoute /habit/h1; sleep 10
-  adb -s "$SER" logcat -d -v time | grep -iE "flutter|exception|FATAL|dart|$PKG|AndroidRuntime" | tail -300
+  adb -s "$SER" logcat -d -v time | grep -iE "flutter|exception|FATAL|dart|ReactNative|$PKG|AndroidRuntime" | tail -300
 } > "$RWA_OUT/report/logcat.txt" 2>&1 || true
 if [ -n "${STRUCTURAL:-}" ]; then
   S="$RWA_OUT/structural"; mkdir -p "$S"

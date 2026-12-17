@@ -44,6 +44,11 @@ export interface AddOptions {
   now?: Date;
   /** Asked once with the judge commit; must say whether it is reachable from main (the judge must be trusted code). */
   judgeOnMain: (sha: string) => boolean;
+  /**
+   * Set when a person cancelled the run (the login, read by the publish workflow from the run's own annotation). With a valid
+   * report that does not pass, the entry is a `fail`: what had failed before the cancel counts. Otherwise it is `cancelled`.
+   */
+  cancelledBy?: string;
   /** The workflow event that started the judged run: only these may write the ledger. */
   event: string;
 }
@@ -118,6 +123,11 @@ export function addEntry(o: AddOptions): AddResult {
     verdict = 'error';
   }
 
+  if (o.cancelledBy !== undefined) {
+    if (!/^[A-Za-z0-9-]{1,39}(\[bot\])?$/.test(o.cancelledBy))
+      throw new Error('cancelledBy must be a GitHub login');
+    if (result !== 'fail') result = 'cancelled';
+  }
   const recorded = (o.now ?? new Date()).toISOString();
   const folder = entryFolder(recorded, o.run.id);
   const meta: EntryMeta = {
@@ -140,6 +150,7 @@ export function addEntry(o: AddOptions): AddResult {
     provenance: 'attested',
     attestation: { repo: LEDGER_REPO, subjectDigest: `sha256:${sha256(raw)}` },
     waivers,
+    ...(result === 'cancelled' ? { cancelledBy: o.cancelledBy } : {}),
     ...(pm.isolation === 'shared-user' ? { isolation: 'shared-user' as const } : {}),
   };
   const problems = validateMeta(meta, pm.pack);

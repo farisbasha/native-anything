@@ -150,3 +150,6 @@
   color: "c2e0c6"
   description: "Contribution type: Add or change a comparator (a judge change)"
 # rwa:contrib:labels:end
+- name: "ledger-drift"
+  color: "B60205"
+  description: "The README, a poster or a committed report claims a status the proof ledger does not back"

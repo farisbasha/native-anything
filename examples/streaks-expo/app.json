@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "streaks-expo",
+    "slug": "streaks-expo",
+    "version": "1.0.0",
+    "scheme": "streaksexpo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "android": { "package": "dev.rewriteanything.streaks_expo", "predictiveBackGestureEnabled": false }
+  }
+}

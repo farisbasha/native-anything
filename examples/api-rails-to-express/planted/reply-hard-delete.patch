@@ -1,0 +1,12 @@
+diff --git a/src/topics.ts b/src/topics.ts
+--- a/src/topics.ts
++++ b/src/topics.ts
+@@ -215,7 +215,7 @@
+ export async function destroyReply(reply: Reply, tx?: Db): Promise<void> {
+   const run = async (q: Db) => {
+     const t = nowSql();
+-    await q.query('update replies set deleted_at = $1, updated_at = $1 where id = $2', [t, reply.id]);
++    await q.query('delete from replies where id = $1', [reply.id]);
+     await q.query('update topics set updated_at = $1 where id = $2', [t, reply.topic_id]); // belongs_to :topic, touch: true
+     const topic = (await q.query('select * from topics where id = $1 and deleted_at is null', [reply.topic_id]))[0];
+     if (topic && topic.last_reply_user_id === reply.user_id) {

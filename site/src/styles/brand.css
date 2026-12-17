@@ -1,79 +1,4 @@
-/* rewrite-anything brand v4 "Swiss grid" (brand/tokens.json) mapped onto Starlight: black and white, Archivo,
-   radius 0, rules instead of panels. Red only for a failed check and the changed part of a diff. */
-:root {
-  --sl-font: 'Archivo', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --rwa-font-display: 'Archivo', -apple-system, 'Segoe UI', sans-serif;
-  --sl-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --rwa-radius: 0;
-  --sl-content-width: 46rem;
-  --sl-text-h1: clamp(2.4rem, 1.4rem + 3.4vw, 4rem);
-}
-
-:root,
-:root[data-theme='dark'] {
-  --sl-color-white: #ffffff;
-  --sl-color-black: #000000;
-  --sl-color-gray-1: #ededed;
-  --sl-color-gray-2: #c7c7c7;
-  --sl-color-gray-3: #a3a3a3;
-  --sl-color-gray-4: #6b6b6b;
-  --sl-color-gray-5: #333333;
-  --sl-color-gray-6: #1a1a1a;
-  --sl-color-gray-7: #0d0d0d;
-  --sl-color-accent-low: #1a1a1a;
-  --sl-color-accent: #ffffff;
-  --sl-color-accent-high: #ffffff;
-  --sl-color-text-accent: #ffffff;
-  --sl-color-text-invert: #000000;
-  --sl-color-bg: #000000;
-  --sl-color-bg-nav: #000000;
-  --sl-color-bg-sidebar: #000000;
-  --sl-color-bg-inline-code: #1a1a1a;
-  --sl-color-hairline: #333333;
-  --sl-color-hairline-light: #333333;
-  --rwa-ink: #ffffff;
-  --rwa-paper: #000000;
-  --rwa-mute: #a3a3a3;
-  --rwa-panel: #000000;
-  --rwa-border: #333333;
-  --rwa-green: #ffffff;
-  --rwa-ok: #ffffff;
-  --rwa-bad: #ff4a36;
-  --rwa-warn: #a3a3a3;
-}
-
-:root[data-theme='light'] {
-  --sl-color-white: #000000;
-  --sl-color-black: #ffffff;
-  --sl-color-gray-1: #0d0d0d;
-  --sl-color-gray-2: #333333;
-  --sl-color-gray-3: #6b6b6b;
-  --sl-color-gray-4: #8a8a8a;
-  --sl-color-gray-5: #d9d9d9;
-  --sl-color-gray-6: #f2f2f2;
-  --sl-color-gray-7: #fafafa;
-  --sl-color-accent-low: #f2f2f2;
-  --sl-color-accent: #000000;
-  --sl-color-accent-high: #000000;
-  --sl-color-text-accent: #000000;
-  --sl-color-text-invert: #ffffff;
-  --sl-color-bg: #ffffff;
-  --sl-color-bg-nav: #ffffff;
-  --sl-color-bg-sidebar: #ffffff;
-  --sl-color-bg-inline-code: #f2f2f2;
-  --sl-color-hairline: #d9d9d9;
-  --sl-color-hairline-light: #d9d9d9;
-  --rwa-ink: #000000;
-  --rwa-paper: #ffffff;
-  --rwa-mute: #6b6b6b;
-  --rwa-panel: #ffffff;
-  --rwa-border: #d9d9d9;
-  --rwa-green: #000000;
-  --rwa-ok: #000000;
-  --rwa-bad: #d4281a;
-  --rwa-warn: #6b6b6b;
-}
-
+/* Component rules for the site. Colours, fonts and the radius come from tokens.css; nothing here is a literal value of the brand. */
 body {
   background-color: var(--sl-color-bg);
 }
@@ -143,7 +68,7 @@ nav.sidebar a[aria-current='page']:hover {
   font-family: var(--sl-font-mono);
 }
 .sl-markdown-content :not(pre) > code {
-  border-radius: 0;
+  border-radius: var(--rwa-radius);
   font-size: 0.86em;
 }
 .sl-markdown-content img,
@@ -153,7 +78,7 @@ nav.sidebar a[aria-current='page']:hover {
 input,
 button,
 select {
-  border-radius: 0 !important;
+  border-radius: var(--rwa-radius) !important;
 }
 .expressive-code {
   --ec-brdRad: 0;
@@ -187,13 +112,13 @@ select {
 
 /* blockquotes and asides: 4 px ink bar, no fill */
 .sl-markdown-content blockquote {
-  border-radius: 0;
+  border-radius: var(--rwa-radius);
   background: transparent;
   padding: 0.4rem 1.1rem;
   border-inline-start: 4px solid var(--rwa-ink);
 }
 .starlight-aside {
-  border-radius: 0;
+  border-radius: var(--rwa-radius);
   background: transparent;
   border-inline-start: 4px solid var(--rwa-ink);
   --sl-color-asides-text-accent: var(--rwa-ink);
@@ -207,7 +132,7 @@ select {
 :focus-visible {
   outline: 2px solid var(--rwa-ink);
   outline-offset: 2px;
-  border-radius: 0;
+  border-radius: var(--rwa-radius);
 }
 
 /* buttons: primary = ink fill, secondary = 2 px ink outline; hover inverts. Never red. */
@@ -240,7 +165,7 @@ a.sl-link-button.minimal:hover {
   font-size: 0.78rem;
   font-weight: 700;
   padding: 0.18rem 0.65rem;
-  border-radius: 0;
+  border-radius: var(--rwa-radius);
   border: 2px solid currentColor;
   line-height: 1.4;
 }

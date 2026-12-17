@@ -62,6 +62,9 @@ on:
       install_cmd:
         description: Dependency install command in the original app
         default: npm ci
+      original_build:
+        description: 'Command that builds the original instead of the Expo prebuild above (a Flutter or native original). Run from the repo root with ORIG_OUT set; it must leave $ORIG_OUT/original.apk (x86_64, Release). SOURCE_REPO and SOURCE_SHA are in its environment.'
+        default: ''
       probe:
         description: Noise probe instead of a proof (scripts/android-noise-probe.sh, screens = the screens to probe, empty = today habit)
         default: false
@@ -87,6 +90,7 @@ env:
   ANDROID_PACKAGE: ${{ inputs.android_package }}
   PFX: ${{ inputs.env_prefix || 'STREAKLY' }}
   INSTALL_CMD: ${{ inputs.install_cmd || 'npm ci' }}
+  ORIGINAL_BUILD: ${{ inputs.original_build }}
   FLUTTER_VERSION: '3.50.3'
   LEDGER_COMPOSE_CONFIG: examples/streakly-compose/rewrite-anything.config.json
   LEDGER_FLUTTER_CONFIG: examples/streakly-flutter/rewrite-anything.config.json
@@ -94,6 +98,10 @@ env:
   LEDGER_DRIFTNOTE_CONFIG: examples/driftnote-compose/rewrite-anything.config.json
   LEDGER_DRIFTNOTE_REPO: https://github.com/kelvinagyareyeboah/Driftnote
   LEDGER_DRIFTNOTE_SHA: daccc98c084e329bdb5a4d86e68f7bf20590e1f3
+  # flutter-to-expo: Streaks (Flutter) ported to Expo, recorded only for its pinned source.
+  LEDGER_STREAKS_CONFIG: examples/streaks-expo/rewrite-anything.config.json
+  LEDGER_STREAKS_REPO: https://github.com/lenivalestevao/flutter-habit-tracker
+  LEDGER_STREAKS_SHA: 1a7bcfa0fa31cff26c418ca500bbabf6fb692652
   API_LEVEL: '34'
   EMU_TARGET: google_apis
   EMU_PROFILE: pixel_6
@@ -127,7 +135,7 @@ jobs:
             ~/.pub-cache
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('examples/**/pubspec.yaml', 'examples/**/build.gradle.kts') }}
+          key: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('examples/**/pubspec.yaml', 'examples/**/build.gradle.kts', 'examples/**/package-lock.json') }}
           restore-keys: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
       - name: Enable KVM
         run: |
@@ -154,6 +162,10 @@ jobs:
               if [ "$SOURCE_REPO" = "$LEDGER_DRIFTNOTE_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_DRIFTNOTE_SHA" ]; then
                 echo "LEDGER_PACK=expo-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_APP=driftnote" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/driftnote-compose/app" >> "$GITHUB_ENV"
               else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
+            "$LEDGER_STREAKS_CONFIG|react-native-expo")
+              if [ "$SOURCE_REPO" = "$LEDGER_STREAKS_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_STREAKS_SHA" ]; then
+                echo "LEDGER_PACK=flutter-to-expo" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streaks-expo" >> "$GITHUB_ENV"
+              else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_FLUTTER_CONFIG|flutter") echo "LEDGER_PACK=expo-to-flutter" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-flutter" >> "$GITHUB_ENV" ;;
             *) echo "LEDGER_PACK=" >> "$GITHUB_ENV" ;;
           esac
@@ -163,7 +175,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ runner.temp }}/orig
-          key: android-original-${{ env.SOURCE_SHA }}-${{ env.ANDROID_PACKAGE }}-x86_64-${{ hashFiles('packs/expo-to-compose/snippets/debuggable-release.gradle') }}
+          key: android-original-${{ env.SOURCE_SHA }}-${{ env.ANDROID_PACKAGE }}-x86_64-${{ hashFiles('packs/expo-to-compose/snippets/debuggable-release.gradle') }}${{ inputs.original_build && format('-{0}', hashFiles('examples/*/original/*')) || '' }}
 
       - name: Original APK (x86_64, debuggable Release, bundle embedded)
         id: orig
@@ -172,6 +184,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/orig"
           case "${{ inputs.original || 'build' }}" in
             build)
+              if [ -n "$ORIGINAL_BUILD" ]; then
+                # a Flutter (or other non-Expo) original: its own build command, the pinned source is cloned by that command
+                export ORIG_OUT="$RUNNER_TEMP/orig" SOURCE_REPO SOURCE_SHA
+                bash -c "$ORIGINAL_BUILD"
+                [ -f "$ORIG_OUT/original.apk" ] || { echo "original_build did not leave $ORIG_OUT/original.apk"; exit 1; }
+                exit 0
+              fi
               git clone --quiet "$SOURCE_REPO" "$RUNNER_TEMP/streakly"
               git -C "$RUNNER_TEMP/streakly" checkout --quiet "$SOURCE_SHA"
               mkdir -p ~/.gradle/init.d
@@ -246,6 +265,8 @@ jobs:
             ${{ runner.temp }}/rwa-out/report
             ${{ runner.temp }}/rwa-out/structural
             ${{ runner.temp }}/rwa-out/runs
+            ${{ runner.temp }}/rwa-out/ref
+            ${{ runner.temp }}/rwa-out/noise
             ${{ runner.temp }}/rwa-out/probe
           if-no-files-found: warn
           retention-days: 30
@@ -266,6 +287,8 @@ jobs:
           export PORT_TREE="$(git rev-parse HEAD:$LEDGER_PORT_DIR)"
           export UP="$(echo "$SOURCE_REPO" | sed 's#https://github.com/#https://raw.githubusercontent.com/#')/$SOURCE_SHA/package.json"
           curl -fsSL "$UP" -o "$RUNNER_TEMP/streakly-package.json" || echo '{}' > "$RUNNER_TEMP/streakly-package.json"
+          # a Flutter original has no package.json: the Expo stack is the port's
+          [ "$LEDGER_PACK" = "flutter-to-expo" ] && cp "$LEDGER_PORT_DIR/package.json" "$RUNNER_TEMP/streakly-package.json"
           export PKG_JSON="$RUNNER_TEMP/streakly-package.json"
           node -e '
             const fs = require("node:fs");
@@ -277,7 +300,7 @@ jobs:
               pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
               stack: [
                 { id: "expo", version: dep.expo ?? "unknown" }, { id: "react-native", version: dep["react-native"] ?? "unknown" },
-                ...(e.LEDGER_PACK === "expo-to-flutter" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
+                ...(e.LEDGER_PACK === "expo-to-flutter" || e.LEDGER_PACK === "flutter-to-expo" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
                 { id: "android", version: "API " + e.API_LEVEL + " " + e.EMU_TARGET + " " + e.EMU_ARCH + " (emulator, " + e.EMU_PROFILE + ")" },
                 { id: "runner", version: (e.ImageOS || "ubuntu") + " " + (e.ImageVersion || "") }
               ]

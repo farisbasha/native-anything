@@ -73,6 +73,13 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
 
 - **Status**, **content type**, and the headers in `normalise.headers` (default `content-type`,
   `www-authenticate`, `allow`, `location`). Everything else is ignored.
+- **Cookies** (opt in with `normalise.cookies: true`, default off): the `Set-Cookie` headers of each response,
+  compared by cookie name and attribute set: `HttpOnly`, `Secure`, `Partitioned`, `SameSite=<v>`, `Path=<v>`,
+  `Domain=<v>`, and whether `Max-Age` (and whether it is 0) and `Expires` (and whether it is the epoch, a deletion) are
+  present. Values and dates are masked, the order of attributes does not matter, repeated cookies of one response
+  are compared in the order sent. Category `cookie`: a missing cookie or a dropped `HttpOnly`/`Secure`/`SameSite`
+  is high, any other attribute difference medium. Switch it on for an app whose session or consent cookies matter;
+  it stays off by default so existing proofs do not change.
 - **Body** (JSON): normalised, then diffed structurally. Categories: `field-added` (a leaked `email` is
   high), `field-removed`, `field-type`, `value`, `error-shape` (different envelope) vs `error-text` (different
   wording, low). When the status already differs, the status finding carries the bodies.
@@ -139,6 +146,7 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
   },
   "normalise": {
     "headers": ["content-type", "www-authenticate", "allow", "location"],   // add "x-action-redirect" or "x-nextjs-*"-style names to compare them
+    "cookies": false,                               // true: compare Set-Cookie names and attribute sets (values masked)
     "body": {
       "ids": true, "timestamps": true, "tokens": true, "uuids": true, "captured": true,
       "flight": false,                                // read text/x-component (React Flight) bodies as the JSON they carry, see below

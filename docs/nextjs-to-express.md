@@ -25,12 +25,12 @@ One sample: [next-fullstack-realworld-app](https://github.com/likui628/next-full
 
 | Target | Items passing | Findings | Noise floor | Seeded defects caught |
 |---|---|---|---|---|
-| Express 4 | 171 of 171 | 0 | 0 of 154 differ | 10 of 12 |
-| Hono 4 | 171 of 171 | 0 | 0 of 154 differ | not run |
-| Fastify 5 | FASTIFY_ITEMS | 0 | FASTIFY_NOISE | not run |
+| Express 4 | 186 of 186 | 0 | 0 of 168 differ | 12 of 12 |
+| Hono 4 | 186 of 186 | 0 | 0 of 168 differ | 12 of 12 |
+| Fastify 5 | 186 of 186 | 0 | 0 of 168 differ | 12 of 12 |
 
-The corpus is 48 hand-written requests plus 106 generated probes, seven logical database tables and an access
-matrix. The Express and Hono services reuse the original's zod schemas and Prisma schema verbatim, and read and
+The corpus is 50 hand-written requests plus 118 generated probes, seven logical database tables and an access
+matrix of 11 endpoints; `Set-Cookie` names and attribute sets are compared too. The Express and Hono services reuse the original's zod schemas and Prisma schema verbatim, and read and
 write the NextAuth session cookie itself (same name, same key derivation), so a user logged in on the old app is
 logged in on the new service.
 
@@ -43,7 +43,7 @@ Details: [examples/api-nextjs-api-to-express](../examples/api-nextjs-api-to-expr
 - Reads that only server components did: the new `/api/data/*` endpoints have no old counterpart to compare.
 - Server actions that mutate, file uploads, edge runtime handlers, streaming, ISR/revalidation, middleware that
   changes API behaviour (the sample's middleware only affects pages).
-- Cookie attributes, response time, load, headers outside the compared list.
+- Cookie values and exact expiry dates (names and attribute sets are compared), response time, load, headers outside the compared list.
 - Pages Router `pages/api` (the mappings cover it; the sample uses the App Router).
 - Whether a pack is `verified` is decided by the proof ledger (`rwa ledger show <pack>`), not by this page. Each target has a proof folder under `examples/api-nextjs-api-to-*` that the hosted workflow `api-proof.yml` runs (Docker, PostgreSQL).
 

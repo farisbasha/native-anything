@@ -3,7 +3,7 @@
   "outDir": "results",
   "old": {
     "name": "nextjs",
-    "baseUrl": "http://127.0.0.1:18091",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_OLD:-18091}",
     "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
     "ready": {
       "path": "/api/auth/csrf",
@@ -12,7 +12,7 @@
   },
   "new": {
     "name": "express",
-    "baseUrl": "http://127.0.0.1:18092",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_NEW:-18092}",
     "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
     "ready": {
       "path": "/api/auth/csrf",
@@ -270,6 +270,22 @@
               "body": "body three"
             }
           }
+        },
+        {
+          "id": "articles/third-slug-comment",
+          "method": "POST",
+          "path": "/api/articles/first-post-{{uid}}-1-2/comments",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_alice}}"
+          },
+          "json": {
+            "comment": "read back by the literal slug"
+          }
+        },
+        {
+          "id": "articles/third-slug-comments-read",
+          "method": "GET",
+          "path": "/api/articles/first-post-{{uid}}-1-2/comments"
         },
         {
           "id": "articles/create-anonymous",
@@ -569,7 +585,8 @@
           "by": []
         }
       ]
-    }
+    },
+    "cookies": true
   },
   "db": {
     "logical": {

@@ -1,0 +1,160 @@
+// lib/core/widgets.dart plus the Material 3 pieces the screens use (Card, large app bar, navigation bar, FAB), sized as Flutter sizes them.
+import type { ReactNode } from 'react';
+import { Pressable, View, type ViewStyle } from 'react-native';
+import { Icon } from './icons';
+import type { IconName } from './icon-paths';
+import type { Colors } from './theme';
+import { Txt, lineBox, roles } from './type';
+
+/** Card: elevation 0, radius 20, margin 0 (the original's CardTheme). */
+export function Card({ c, color, style, label, children }: { c: Colors; color?: string; style?: ViewStyle; label?: string; children?: ReactNode }) {
+  return (
+    <View
+      accessible={label !== undefined}
+      accessibilityLabel={label}
+      style={[{ backgroundColor: color ?? c.surfaceContainerLow, borderRadius: 20 }, style]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** A titled card used on the Stats and detail pages. */
+export function SectionCard({ c, title, label, children }: { c: Colors; title: string; label?: string; children: ReactNode }) {
+  return (
+    <Card c={c} label={label ?? title} style={{ padding: 18, alignItems: 'stretch' }}>
+      <Txt v="titleMedium" color={c.onSurface}>
+        {title}
+      </Txt>
+      <View style={{ height: 14 }} />
+      {children}
+    </Card>
+  );
+}
+
+/** A big number with a caption, e.g. "12" / "Day streak". */
+export function StatTile({ c, value, label, icon, color }: { c: Colors; value: string; label: string; icon: IconName; color: string }) {
+  return (
+    <Card c={c} label={`${value}\n${label}`} style={{ flex: 1, padding: 14, alignItems: 'flex-start' }}>
+      <Icon name={icon} color={color} />
+      <View style={{ height: 10 }} />
+      <Txt v="headlineSmall" color={c.onSurface} weight="800">
+        {value}
+      </Txt>
+      <Txt v="bodySmall" color={c.onSurfaceVariant}>
+        {label}
+      </Txt>
+    </Card>
+  );
+}
+
+/** Round check button: 34 dp circle, 2 dp border, 6 dp of padding around it. */
+export function CheckCircle({ c, checked, color, enabled, onPress }: { c: Colors; checked: boolean; color: string; enabled: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={enabled ? onPress : undefined} style={{ padding: 6 }}>
+      <View
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 17,
+          borderWidth: 2,
+          borderColor: checked ? color : c.outlineVariant,
+          backgroundColor: checked ? color : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {checked && <Icon name="check_rounded" size={20} color="#FFFFFF" />}
+      </View>
+    </Pressable>
+  );
+}
+
+/** SliverAppBar.large at rest: 152 dp below the status bar, headlineMedium title 16 dp from the left and 28 dp above the bottom. */
+export function LargeAppBar({ c, top, title }: { c: Colors; top: number; title: string }) {
+  return (
+    <View style={{ height: top + 152, backgroundColor: c.surface, justifyContent: 'flex-end', alignItems: 'flex-start', paddingLeft: 16, paddingRight: 16, paddingBottom: 28 }}>
+      {/* measured: the title sits 1 px right and 2 px above Flutter's */}
+      <Txt v="headlineMedium" color={c.onSurface} style={{ transform: [{ translateX: -1 / 2.625 }, { translateY: 2 / 2.625 }] }}>
+        {title}
+      </Txt>
+    </View>
+  );
+}
+
+
+/** FloatingActionButton.extended: 56 dp high, radius 16, 16 dp before the icon, 20 dp after the label, elevation 6. */
+export function ExtendedFab({ c, icon, label, onPress }: { c: Colors; icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityLabel={label}
+      style={{
+        height: 56,
+        paddingLeft: 16,
+        paddingRight: 20,
+        borderRadius: 16,
+        backgroundColor: c.primaryContainer,
+        flexDirection: 'row',
+        alignItems: 'center',
+        // Fitted to the original's shadow column on the emulator (one layer: alpha 0.28, 14.5 px down, sigma 11 px, spread -2 px).
+        // Neither the native `elevation` nor the three kElevationToShadow[6] layers matched: both were too dark.
+        boxShadow: [{ offsetX: 0, offsetY: 5.5, blurRadius: 8.3, spreadDistance: -0.8, color: 'rgba(0,0,0,0.28)' }],
+      }}
+    >
+      <Icon name={icon} color={c.onPrimaryContainer} />
+      <View style={{ width: 8 }} />
+      <Txt v="labelLarge" color={c.onPrimaryContainer}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+export interface Destination {
+  label: string;
+  icon: IconName;
+  selected: IconName;
+}
+
+/** NavigationBar (Material 3): 68 dp plus the bottom inset, 64x32 indicator pill, label 4 dp below the icon. */
+export function NavigationBar({
+  c,
+  items,
+  index,
+  onSelect,
+}: {
+  c: Colors;
+  items: Destination[];
+  index: number;
+  onSelect: (i: number) => void;
+}) {
+  const labelBox = lineBox(roles.labelMedium.size * roles.labelMedium.height);
+  const content = 32 + 4 + labelBox;
+  const top = (68 - content) / 2;
+  return (
+    <View style={{ backgroundColor: c.surfaceContainer }}>
+      <View style={{ height: 68, flexDirection: 'row' }}>
+        {items.map((item, i) => {
+          const sel = i === index;
+          return (
+            <Pressable
+              key={item.label}
+              onPress={() => onSelect(i)}
+              accessibilityLabel={`${item.label}\nTab ${i + 1} of ${items.length}`}
+              style={{ flex: 1, alignItems: 'center', paddingTop: top }}
+            >
+              <View style={{ width: 64, height: 32, borderRadius: 16, backgroundColor: sel ? c.primaryContainer : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={sel ? item.selected : item.icon} color={sel ? c.onSecondaryContainer : c.onSurfaceVariant} />
+              </View>
+              <View style={{ height: 4 }} />
+              <Txt v="labelMedium" color={sel ? c.onSurface : c.onSurfaceVariant}>
+                {item.label}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}

@@ -4,23 +4,24 @@
 #   build-old             docker build the original (dependencies and Prisma client; `next build` runs at `up`)
 #   build-new [port-dir]  docker build the port (default: ../port next to this rig)
 #   up                    start postgres (a database per side), the original (builds itself) and the port
+#   restart new           restart ONLY the port from its current image (the old side and the databases keep running; `reset` empties)
 #   reset old|new         empty the side's database; the service keeps running and answers
 #   seed old|new          demo rows of rig/seed.sql after a reset (screen comparisons)
 #   logs <dir>            write side-old.log and side-new.log into <dir>
 #   down                  stop and remove everything this rig started
-# Uses its own container names and ports (rwanh-*, 18093/18094), so it can run next to the Express proof.
+# Own container names and ports by default (rwanh-*, 18093/18094); env overrides: RWA_RIG_PREFIX, RWA_RIG_PORT_OLD/NEW, RWA_RIG_OLD_IMAGE/NEW_IMAGE.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PAIR_DIR=$(cd "$HERE/.." && pwd)
 RIG_DIR=${RIG_DIR:-$PAIR_DIR/work}
 . "$PAIR_DIR/pins.env"
-P=rwanh
+P=${RWA_RIG_PREFIX:-rwanh}
 NET=$P
-OLD_IMAGE=rwa-nx-hono-old
-NEW_IMAGE=rwa-nx-hono-new
+OLD_IMAGE=${RWA_RIG_OLD_IMAGE:-rwa-nx-hono-old}
+NEW_IMAGE=${RWA_RIG_NEW_IMAGE:-rwa-nx-hono-new}
 PG=$P-pg
 # a function, not `declare -A`: stock macOS bash 3.2 has no associative arrays
-port_of() { case $1 in old) echo 18093 ;; *) echo 18094 ;; esac; }
+port_of() { case $1 in old) echo "${RWA_RIG_PORT_OLD:-18093}" ;; *) echo "${RWA_RIG_PORT_NEW:-18094}" ;; esac; }
 # The same public URL on both sides, so redirects and callback URLs are comparable.
 AUTH_URL=http://app.rwa.test
 SECRET=rwa-test-secret-not-a-secret
@@ -74,6 +75,12 @@ case "${1:-}" in
     start_pg
     start_app old; start_app new
     wait_ready new; wait_ready old ;;
+  restart)
+    # the seeded-defect runner (scripts/api-proof/mutants.mjs) builds a changed port with build-new, then calls this
+    [ "${2:-}" = new ] || { echo "usage: rig.sh restart new" >&2; exit 2; }
+    start_pg
+    start_app new
+    wait_ready new ;;
   reset)
     side=${2:?usage: rig.sh reset old|new}
     docker exec $PG psql -U postgres -d "${side}_db" -c "truncate $TABLES cascade" >/dev/null
@@ -86,5 +93,5 @@ case "${1:-}" in
   down)
     docker rm -f -v "$P-old" "$P-new" $PG >/dev/null 2>&1 || true
     docker network rm $NET >/dev/null 2>&1 || true ;;
-  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|seed old|new|logs <dir>|down" >&2; exit 2 ;;
+  *) echo "usage: rig.sh fetch|build-old|build-new|up|restart new|reset old|new|seed old|new|logs <dir>|down" >&2; exit 2 ;;
 esac

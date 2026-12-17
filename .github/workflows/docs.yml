@@ -19,7 +19,18 @@ on:
     paths:
       - 'site/**'
       - 'docs/**'
+      - 'packs/**'
+      - 'examples/**/proof/**'
+      - 'brand/posters/**'
+      - 'src/core/schema/**'
+      - 'README.md'
+      - 'CONTRIBUTING.md'
       - '.github/workflows/docs.yml'
+  # A new ledger entry changes a status on the site without any commit to main: rebuild when the ledger was written.
+  workflow_run:
+    workflows: ['Proof ledger (publish)']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -43,15 +54,25 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Pull the proof ledger (the catalog shows statuses computed from it)
-        run: node dist/src/cli.js ledger pull || true
+        # A deploy build must have the ledger: without it every pack would show as experimental. Only pull requests may go on.
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: node dist/src/cli.js ledger pull
       - name: Install the site
         run: npm ci
         working-directory: site
+      - name: Generated pages rebuild from the packs, reports and ledger
+        run: node site/scripts/check-generated.mjs
       - name: Build the site
         run: npm run build
         working-directory: site
+        env:
+          RWA_SITE_REQUIRE_LEDGER: ${{ github.event_name != 'pull_request' && '1' || '' }}
       - name: Internal links resolve
         run: node scripts/check-links.mjs
+        working-directory: site
+      - name: Lighthouse scores (performance, accessibility, SEO, best practices; reported, not yet a gate)
+        continue-on-error: true
+        run: node scripts/lighthouse.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         working-directory: site
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

@@ -56,7 +56,7 @@ export function freshness(ledger: Ledger | undefined, pack: string, now: Date): 
   // The matrix, pass rate and flaky items describe ONE application: the pack's first (entries without `app`). Another
   // application's entries (docs/proof-ledger.md, "More than one application") would mix versions and items of different
   // apps; they are reported by the status and the catalog's "proven on N applications" instead.
-  const counted = ledger.forPack(pack).filter((e) => e.counts);
+  const counted = ledger.forPack(pack).filter((e) => e.counts && e.meta.result !== 'cancelled');
   const first = counted.filter((e) => entryApp(e) === PRIMARY_APP);
   const all = first.length ? first : counted;
   const deciding = all.filter((e) => e.meta.kind !== 'fresh');

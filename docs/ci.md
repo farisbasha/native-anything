@@ -31,15 +31,51 @@ ten minutes. So `ci.yml` uses few jobs:
 Rules, pinned by `test/workflows-ci.test.ts`:
 
 - **`ci-ok` needs every job that is not advisory, and each must have succeeded.** Failed, cancelled and skipped all fail it. It
-  keeps `if: always()`, because GitHub counts a skipped required check as passed. So no CI job is skipped by path; a check
+  keeps `if: always()`, because GitHub [counts a skipped job as success, even for a required
+  check](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions):
+  with `!cancelled()`, cancelling a run would make its commit mergeable. So no CI job is skipped by path; a check
   that should not always run decides that inside its own step, and an unknown path runs it.
 - **A check shorter than a minute is a step, not a job**, with a name that says what failed.
-- **A new push cancels the older run of the same pull request** (`ci.yml`, `brand.yml`, the docs build). Runs on main are
-  never cancelled: each has its own concurrency group, because a shared group drops the older waiting run.
-- **Proof and ledger workflows have no such rule**: a cancelled run there loses a proof.
+- **A new push cancels the older commit's work** on the same pull request. `brand.yml` and the docs build cancel the run.
+  `ci.yml` cancels job by job, so the new push does not wait for the `ci-ok` of the old one, which still runs and fails there.
+- **Pull requests and main never share a concurrency group** in any workflow: one would drop the other's waiting run.
+- **A dropped CI run on main is expected.** Merges close together share one queue: the running one finishes, GitHub keeps only
+  the newest waiting one and marks those between as cancelled. The newest commit is always tested, and it contains theirs. When
+  it is red, look at every merge since the last green run.
+- **Proof, ledger, label and evidence workflows never share such a queue**: a dropped run there loses a proof or a comment.
+- **A proof matrix runs at most 3 jobs at once** (`max-parallel: 3`), so one run with many pairs leaves runners for CI. Nothing is
+  dropped, the rest waits its turn.
+
+Looked at and left as they are (17 Dec, measured):
+
+- **One recorder for Label and PR evidence.** Label is 3 jobs on every pull request push (recorder, `pr`, `label`), evidence 3 on
+  about two pushes in three. One recorder saves one job per push, but the evidence path filter lives on its recorder's trigger:
+  with one recorder, the privileged evidence half would start on every pull request and decide from the API. Fewer privileged runs
+  is the better trade than one short job.
+- **Skipping CI jobs by path.** After the changes above the longest path is `test`; skipping saves little there, and a skipped job
+  would have to count as success in `ci-ok`, one more way to skip something by mistake.
+
+To stop a whole CI run by hand, a normal cancel is not enough while runners are busy: `ci-ok` waits for a runner to say that the run
+failed. Use `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/force-cancel`.
 
 To add a check: a step in `test` when it needs the build, a step in `small-checks` when it does not. To add a slow one, give it a
 `start` line and a `wait` step.
+
+## When the ledger moves
+
+The [proof ledger](proof-ledger.md) changes without a pull request. When a proof fails today, the README table, a poster or a committed
+report can still call that pack verified. `scripts/check-proofs.mjs` finds every such disagreement; who it stops depends on where it runs:
+
+| Where | A disagreement |
+|---|---|
+| a pull request that brought it (it is not on the base commit with the same ledger) | fails `ci-ok` |
+| a pull request that changes the claim (README table, pack files, the report, the poster list), or code the checks run (`scripts/`, `src/core/`, `src/commands/`, `src/cli*`, package files) | fails `ci-ok` |
+| any other pull request | a warning that names the pack and the run |
+| CI on main, and `ledger-drift.yml` after every ledger publish and every merge that touches a claim | fails, and one issue (label `ledger-drift`) names the pack and the run; it closes by itself |
+
+When the base cannot be read, the pull request fails. A broken report or a missing board is not a ledger question: that fails everywhere,
+and so does `pack check --strict` of a pack the ledger counts as verified (its own CI step).
+The way out is a proof that passes again, or a pull request that takes the claim back. Nobody edits the ledger.
 
 ## PR evidence
 
@@ -178,6 +214,7 @@ gh run download <run-id> -n android-proof -D out/        # board, proof-report.v
 | `from_framework`, `to_framework` | Recorded in the report |
 | `original` | `build` (the pinned Streakly commit, built for x86_64, debuggable) or `run:<run-id>:<artifact>` (an APK from another run) |
 | `flutter` | Install the Flutter SDK (default on) |
+| `original_build` | Command that builds any original instead of the Streakly one. It runs with `ORIG_OUT`, `SOURCE_REPO`, `SOURCE_SHA` set and must leave `$ORIG_OUT/original.apk` (example: `examples/streaks-expo/original/build-original.sh`). Use with `source_repo`, `source_sha`, `env_prefix` |
 | `native_build` | Command that builds the port for x86_64; empty uses the config's `native.build` (Flutter builds read `FLUTTER_TARGET_PLATFORM=android-x64`) |
 | `structural` | A script that writes `original/`, `original-b/`, `flutter/`, `flutter-b/` element trees; the job then runs `rwa web compare` with the noise runs |
 | `extra_args` | Appended to `rwa prove` (default `--frames`) |
@@ -188,7 +225,7 @@ capture**: fonts, the rasteriser and the system bars differ, so numbers from thi
 The original is built for x86_64 only (its Release APK would not run on the emulator otherwise) and cached by commit.
 The job uploads the board, the proof report (schema v0), the run folders and the structural report as the `android-proof` artifact.
 
-A run is recorded in the [proof ledger](proof-ledger.md) only when it is dispatched on `main`, light, all screens, with the original built in the job, and the config and target name a pack: `examples/streakly-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose` (`expo-to-compose`) or `examples/streakly-flutter/rewrite-anything.config.json` with `to_framework=flutter` (`expo-to-flutter`). The `Which pack this run is a ledger proof for` step decides; anything else is not recorded.
+A run is recorded in the [proof ledger](proof-ledger.md) only when it is dispatched on `main`, light, all screens, with the original built in the job, and the config and target name a pack: `examples/streakly-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose` (`expo-to-compose`) or `examples/streakly-flutter/rewrite-anything.config.json` with `to_framework=flutter` (`expo-to-flutter`), or `examples/streaks-expo/rewrite-anything.config.json` with `to_framework=react-native-expo`, `original_build`, and the pinned Streaks `source_repo` and `source_sha` (`flutter-to-expo`). The `Which pack this run is a ledger proof for` step decides; anything else is not recorded.
 
 ## Reproducing the iOS proof on a hosted runner
 

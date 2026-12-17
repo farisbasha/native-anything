@@ -184,6 +184,11 @@ export interface NormaliseConfig {
   commands?: ({ id: string } & CommandSpec)[];
   /** Group status codes in classes for the error-shape comparison. */
   statusClasses: boolean;
+  /**
+   * Compare the `Set-Cookie` headers by cookie name and attribute set (HttpOnly, Secure, SameSite, Path, Domain,
+   * Max-Age and Expires present or not). Values and dates are masked. Default false.
+   */
+  cookies: boolean;
 }
 
 /** `sqlite`, `postgres`, `mysql`, `command` (raw SQL on stdin) or `adapter` (command-adapter protocol) built in; see db/registry.ts. */
@@ -342,6 +347,8 @@ export interface Exchange {
   status: number;
   /** All response headers, lowercase names. */
   headers: Record<string, string>;
+  /** Every `Set-Cookie` header, one entry each (compared when `normalise.cookies` is on). */
+  setCookies?: string[];
   bodyText: string;
   /** Parsed body when it is JSON. */
   json?: unknown;

@@ -9,10 +9,7 @@ You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done
 `rwa prove <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
 masks or flats to make a screen pass.
 
-**Status: experimental, not measured.** The Flutter profile (inventory, assess, build) is tested on fixtures. The
-checking loop was run on the other direction (Streakly, Expo to Flutter: `packs/expo-to-flutter/proof`). Nothing here
-has been run end to end with a Flutter original; the first port that does so should record its numbers in `proof/`.
-Read `proof/README.md` for what to expect.
+**Status: experimental, one app measured.** The Streaks Flutter app (Material 3) was ported to Expo and all 4 of its screens pass on the hosted emulator (`proof/README.md`). Rules found by that port: `mappings/measured-on-emulator.md`. Not in the ledger yet.
 
 Android first. Requirements: Node 20+, `adb`, one Android device with USB debugging. The Flutter SDK is needed only to build the
 original: do not build on a small machine (use `snippets/flutter-build.yml` as a GitHub workflow, or a build host).
@@ -58,6 +55,6 @@ the layout is right, report it as `close` instead of tuning against the diff.
 ## References
 
 - `mappings/layout-rules.md`, `mappings/widgets.md`, `mappings/text-and-fonts.md`, `mappings/navigation-and-state.md`,
-  `mappings/native-modules.md`, `mappings/theming-and-assets.md`.
+  `mappings/native-modules.md`, `mappings/theming-and-assets.md`, `mappings/measured-on-emulator.md`.
 - `checklists/`: pre-port, per-screen, fixtures, thresholds, done-when.
 - `snippets/`: original-side changes and the build workflow.

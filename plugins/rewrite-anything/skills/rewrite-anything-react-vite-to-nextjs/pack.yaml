@@ -5,11 +5,11 @@ title: React (Vite) to Next.js
 mode: app
 from:
   framework: react-vite
-  tested_versions: ["React 19.2", "Vite 7", "react-router-dom 7 (HashRouter)", "axios 1.13", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
+  tested_versions: ["React 19.2", "React 18.3", "Vite 7", "Vite 5", "react-router-dom 7 (HashRouter)", "react-router-dom 6 (createBrowserRouter, loaders)", "CSS Modules", "axios 1.13", "react-hook-form 7", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
 to:
   framework: nextjs
   platform: web
-  tested_versions: ["Next.js 16.5 (App Router, output: export)", "React 19", "headless Chrome (same build as the original)"]
+  tested_versions: ["Next.js 16.5 (App Router, output: export)", "Next.js 16.5 (App Router, next start, server components that fetch)", "React 19", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural

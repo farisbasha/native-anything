@@ -40,7 +40,8 @@ export interface RunData {
   unit: string;
   verdict: 'pass' | 'fail' | 'error';
   fresh: boolean;
-  fingerprints: { original: string; judge: string; unit: string; shared: string };
+  /** `port`: every unit's files and the shared ones together (missing in runs recorded before it existed). */
+  fingerprints: { original: string; judge: string; unit: string; shared: string; port?: string };
   findings?: number;
   first_finding?: string;
   waivers_used?: string[];
@@ -80,6 +81,11 @@ export interface Context {
   judgeView?: Record<string, unknown>;
   digests: { discovery?: string; plan?: string };
   clock: Date;
+}
+
+/** One fingerprint over every file the plan owns in the port: a unit's items can change because another unit did. */
+export function portFingerprint(now: Context['now']): string {
+  return sha256(JSON.stringify([now.shared ?? '', ...Object.entries(now.units).sort()]));
 }
 
 const fileDigest = (f: string) => (fs.existsSync(f) ? sha256(fs.readFileSync(f)) : undefined);
@@ -326,6 +332,8 @@ export function unitStatus(ctx: Context, id: string): UnitStatus {
       r.verdict !== 'pass' &&
       r.fingerprints.unit === fp.unit &&
       r.fingerprints.shared === fp.shared &&
+      // a fix in another unit (its writes are this unit's reads) is a change too, not noise
+      r.fingerprints.port === fp.port &&
       r.fingerprints.judge === fp.judge &&
       r.fingerprints.original === fp.original &&
       // a waiver used by the pass and not by the failure is a change too (the waiver flow, not noise)

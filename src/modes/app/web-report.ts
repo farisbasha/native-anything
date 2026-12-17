@@ -4,6 +4,7 @@ import path from 'node:path';
 import { PARITY_REPORT_SCHEMA_ID } from '../../core/schema/validate.js';
 import type { Flow } from './drivers/web/flow.js';
 import type { PixelBudget } from './web-budget.js';
+import type { ConsoleReport } from './web-console.js';
 import type { WebPixelState } from './web-pixel.js';
 
 /** The two files `rwa web compare` writes per device (see gate scripts), as far as the report reads them. */
@@ -40,6 +41,11 @@ export interface WebReportInput {
   /** Tool versions of the run: chrome, node, os... */
   tools?: Record<string, string>;
   now?: Date;
+  /**
+   * Checks this pair promises beyond structure and pixels: `console` (console.json) and `no-js` (no-js.json, the structural compare
+   * of the original against the port loaded with JavaScript off). A promised file that is missing is an error, never a pass.
+   */
+  require?: ('console' | 'no-js')[];
 }
 
 const readJson = <T>(f: string): T | undefined =>
@@ -77,6 +83,8 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
   let worstDiffPx = 0;
   const tol: Record<string, number> = {};
   const counts = { pass: 0, fail: 0 };
+  let consoleChecked = false;
+  const noJsStates = new Set<string>();
 
   for (const device of devices) {
     const dir = path.join(i.outDir, device);
@@ -84,6 +92,12 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
     const p = readJson<PixelFile>(path.join(dir, 'pixel.json'));
     if (!s) throw new Error(`${device}: structural.json is missing`);
     if (!p) throw new Error(`${device}: pixel.json is missing`);
+    const con = readJson<ConsoleReport>(path.join(dir, 'console.json'));
+    const noJs = readJson<StructuralFile>(path.join(dir, 'no-js.json'));
+    if (i.require?.includes('console') && !con) throw new Error(`${device}: console.json is missing`);
+    if (i.require?.includes('no-js') && !noJs) throw new Error(`${device}: no-js.json is missing`);
+    if (con) consoleChecked = true;
+    for (const n of Object.keys(noJs?.states ?? {})) noJsStates.add(n);
     if (p.budget) budgets.push(p.budget);
     Object.assign(tol, s.tolerances);
     if (s.noise === 'not-measured') structNoiseMissing = true;
@@ -116,7 +130,24 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
         );
       if (!ps) reasons.push('replica: this state was not compared');
       else if (ps.verdict !== 'pass') reasons.push(...ps.reasons.map((r) => `replica: ${r}`));
-      const ok = !!fs_ && !!ps && fs_.verdict === 'pass' && ps.verdict === 'pass';
+      const cs = con?.states[name];
+      if (con && !cs) reasons.push('console: this state was not checked');
+      else if (cs && cs.verdict !== 'pass')
+        reasons.push(...cs.reasons.slice(0, 5).map((r) => `console, ${r}`));
+      const ns = noJs?.states[name];
+      if (ns && ns.verdict !== 'pass')
+        reasons.push(
+          ...(ns.findings.length
+            ? ns.findings.slice(0, 5).map((f) => `without JavaScript, ${f.kind}: ${f.message}`)
+            : ['without JavaScript: failed']),
+        );
+      const ok =
+        !!fs_ &&
+        !!ps &&
+        fs_.verdict === 'pass' &&
+        ps.verdict === 'pass' &&
+        (!con || cs?.verdict === 'pass') &&
+        (!ns || ns.verdict === 'pass');
       counts[ok ? 'pass' : 'fail']++;
       const flowState = i.flow.states.find((x) => x.name === name);
       items.push({
@@ -146,6 +177,18 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
                   missing: fs_.counts.missing,
                   extra: fs_.counts.extra,
                   worst: fs_.worst,
+                },
+              }
+            : {}),
+          ...(cs ? { console: cs.verdict } : {}),
+          ...(ns
+            ? {
+                withoutJavaScript: {
+                  verdict: ns.verdict,
+                  coverage: round(ns.coverage),
+                  matched: ns.counts.matched,
+                  missing: ns.counts.missing,
+                  extra: ns.counts.extra,
                 },
               }
             : {}),
@@ -197,6 +240,16 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
       covers: [
         `Replica: pixel match of each state's screenshot, ink match, solid diff clusters and flat-surface colour, and at most ${budget?.maxDiffPx ?? 'a few'} differing pixel(s) per state (${budget?.source === 'noise-floor' ? 'the measured noise floor of the original against itself' : budget?.source === 'override' ? 'an explicit, justified budget' : 'the default thresholds'})`,
         'Structure: the element tree of both pages (texts, controls with name and role, reading order, frames, colours), matched by content',
+        ...(consoleChecked
+          ? [
+              'Console: the port reports no uncaught exception and no console error (hydration errors included) that the original does not report in the same state',
+            ]
+          : []),
+        ...(noJsStates.size
+          ? [
+              `Server HTML: with JavaScript off the port shows the element tree of the original's loaded page in ${noJsStates.size} of ${wanted.size} states (${[...noJsStates].sort().join(', ')})`,
+            ]
+          : []),
         `${devices.length} viewport(s): ${devices.join(', ')}`,
         'Both sides captured by the same browser at the same viewport against the same data; the clock is frozen, Math.random is seeded and animations are off',
       ],
@@ -204,7 +257,9 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
         'Behaviour after the first paint (clicks, forms, favourite, follow, editing)',
         'Scrolling below the first viewport, hover and focus states, animations',
         'Dark mode, other locales and other browsers (pixel results depend on the browser build and the fonts of the machine)',
-        'Server rendering (the client build is captured)',
+        noJsStates.size
+          ? `Server HTML of the other states${wanted.size > noJsStates.size ? ` (${[...wanted].filter((n) => !noJsStates.has(n)).join(', ')})` : ''}, streaming order and caching`
+          : 'Server rendering (the client build is captured)',
       ],
     },
     corpus: { kind: 'states', count: items.length, items },
@@ -233,7 +288,7 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
     comparator: {
       id: 'web-same-browser',
       description:
-        'Structure (element tree) and replica (pixel) comparison of a web original and its web port captured by the same browser; a state passes only when both pass. The script decides, no model is involved.',
+        'Structure (element tree) and replica (pixel) comparison of a web original and its web port captured by the same browser; a state passes only when every check in `comparators` passes. The script decides, no model is involved.',
       thresholds,
     },
     comparators: [
@@ -252,6 +307,26 @@ export function buildWebParityReport(i: WebReportInput): Record<string, unknown>
           'Element trees matched by content and reading order; texts, controls (name, role), positions, sizes and colours within tolerances derived from the noise pairs.',
         thresholds: Object.fromEntries(Object.entries(tol).map(([k, v]) => [k, v])),
       },
+      ...(consoleChecked
+        ? [
+            {
+              id: 'console',
+              description:
+                'Uncaught exceptions and console errors of the port that the original does not report in the same state.',
+              thresholds: { newMessages: 0 },
+            },
+          ]
+        : []),
+      ...(noJsStates.size
+        ? [
+            {
+              id: 'without-javascript',
+              description:
+                "The structure check again: the original's loaded page against the port's address loaded with JavaScript off, for the states the proof lists as server-rendered.",
+              thresholds: Object.fromEntries(Object.entries(tol).map(([k, v]) => [k, v])),
+            },
+          ]
+        : []),
     ],
     results,
     summary: {

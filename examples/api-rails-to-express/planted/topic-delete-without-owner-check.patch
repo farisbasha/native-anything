@@ -1,0 +1,11 @@
+diff --git a/src/routes.ts b/src/routes.ts
+--- a/src/routes.ts
++++ b/src/routes.ts
+@@ -167,7 +167,6 @@
+ const topicsDestroy: Handler = async (c) => {
+   const me = await c.authorize();
+   const topic = await topicOrNotFound(c);
+-  if (!can(me, 'destroy', { kind: 'Topic', topic })) throw new AccessDenied();
+   await destroyTopicBy(topic, me);
+   return ok();
+ };

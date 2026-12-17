@@ -1,0 +1,181 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "nextjs->hono",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "no-author-check-article-delete",
+      "defect": "any user can delete any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug1}} as member: nextjs denied (403), hono allowed (200) - NEW OPENED A DOOR",
+      "findings": 3,
+      "top": [
+        "DELETE /api/articles/{{slug1}} as member: nextjs denied (403), hono allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug1}} returns 404 on hono; nextjs returns 200",
+        "DELETE /api/articles/{{slug1}} returns 404 on hono; nextjs returns 403"
+      ]
+    },
+    {
+      "id": "comment-hard-delete",
+      "defect": "comment deleted for real instead of soft delete",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug1}}/comments/{{comment1}} returns 200 on hono; nextjs returns 400",
+      "findings": 6,
+      "top": [
+        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} returns 200 on hono; nextjs returns 400",
+        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} (Cookie uses the scheme Bearer) returns 200 on hono; nextjs returns 400",
+        "DELETE /api/articles/-1/comments/-1 (resource id is a negative number) returns 200 on hono; nextjs returns 400",
+        "DELETE /api/articles/rwa-does-not-exist-0/comments/rwa-does-not-exist-0 (resource id that does not exist) returns 200 on hono; nextjs returns 400"
+      ]
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug1}}/comments/{{comment1}} returns 200 on hono; nextjs returns 400",
+      "findings": 3,
+      "top": [
+        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} returns 200 on hono; nextjs returns 400",
+        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} with the credentials the corpus uses: nextjs rejected (400), hono allowed (200)",
+        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} as member: nextjs rejected (400), hono allowed (200)"
+      ]
+    },
+    {
+      "id": "tags-not-stored",
+      "defect": "tags of a new article are dropped",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "article_tags: 1 row(s) stored by nextjs are not stored by hono after the same requests",
+      "findings": 4,
+      "top": [
+        "article_tags: 1 row(s) stored by nextjs are not stored by hono after the same requests",
+        "tags: 1 row(s) stored by nextjs are not stored by hono after the same requests",
+        "POST /api/articles/{{slug2}}/favorite: hono omits field(s) `tagList[0]` that nextjs returns",
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer): hono omits field(s) `tagList[0]` that nextjs returns"
+      ]
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "article_tags: 3 row(s) stored by nextjs are not stored by hono after the same requests",
+      "findings": 19,
+      "top": [
+        "article_tags: 3 row(s) stored by nextjs are not stored by hono after the same requests",
+        "articles: 2 row(s) stored by nextjs are not stored by hono after the same requests",
+        "comments: 2 row(s) stored by nextjs are not stored by hono after the same requests",
+        "favorites: 1 row(s) stored by nextjs are not stored by hono after the same requests"
+      ]
+    },
+    {
+      "id": "error-envelope",
+      "defect": "error body key renamed",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug1}}: error body shape differs (status 400)",
+      "findings": 18,
+      "top": [
+        "PUT /api/articles/{{slug1}}: error body shape differs (status 400)",
+        "POST /api/articles/{{slug1}}/comments: error body shape differs (status 400)",
+        "DELETE /api/articles/{{slug1}}/comments/{{comment1}}: error body shape differs (status 400)",
+        "POST /api/articles (body is {}): error body shape differs (status 400)"
+      ]
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "401 answered as 403",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 403 on hono; nextjs returns 401",
+      "findings": 27,
+      "top": [
+        "POST /api/articles returns 403 on hono; nextjs returns 401",
+        "DELETE /api/articles/{{slug1}} returns 403 on hono; nextjs returns 401",
+        "POST /api/articles/{{slug1}}/favorite returns 403 on hono; nextjs returns 401",
+        "POST /api/articles/{{slug1}}/comments returns 403 on hono; nextjs returns 401"
+      ]
+    },
+    {
+      "id": "update-no-slug-required",
+      "defect": "article update stops requiring slug (a quirk of the original)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug1}} returns 200 on hono; nextjs returns 400",
+      "findings": 7,
+      "top": [
+        "PUT /api/articles/{{slug1}} returns 200 on hono; nextjs returns 400",
+        "POST /api/articles/{{slug1}}/favorite: hono omits field(s) `tagList[0]`, `tagList[1]` that nextjs returns",
+        "POST /api/articles/{{slug1}}/favorite: value of `description`, `title` differs",
+        "POST /api/articles/{{slug1}}/favorite: hono omits field(s) `tagList[0]`, `tagList[1]` that nextjs returns"
+      ]
+    },
+    {
+      "id": "unfollow-noop",
+      "defect": "unfollow answers but does nothing",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "follows: 1 row(s) stored by hono that nextjs does not store",
+      "findings": 7,
+      "top": [
+        "follows: 1 row(s) stored by hono that nextjs does not store",
+        "DELETE /api/profiles/alice{{uid}}/follow returns 200 on hono; nextjs returns 500",
+        "DELETE /api/profiles/alice{{uid}}/follow as member: nextjs error (500), hono allowed (200)",
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer): value of `author.following` differs"
+      ]
+    },
+    {
+      "id": "slug-suffix",
+      "defect": "duplicate-title slug scheme differs (a-1-2 vs a-2)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "comments: 1 row(s) stored by nextjs are not stored by hono after the same requests",
+      "findings": 11,
+      "top": [
+        "comments: 1 row(s) stored by nextjs are not stored by hono after the same requests",
+        "POST /api/articles/first-post-{{uid}}-1-2/comments returns 404 on hono; nextjs returns 200",
+        "POST /api/articles/first-post-{{uid}}-1-2/comments (Cookie uses the scheme Bearer) returns 404 on hono; nextjs returns 200",
+        "GET /api/articles/first-post-{{uid}}-1-2/comments: hono omits field(s) `comments[0]` that nextjs returns"
+      ]
+    },
+    {
+      "id": "favorite-twice-500",
+      "defect": "favoriting twice now fails with 500",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles/{{slug1}}/favorite returns 500 on hono; nextjs returns 200",
+      "findings": 4,
+      "top": [
+        "POST /api/articles/{{slug1}}/favorite returns 500 on hono; nextjs returns 200",
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer) returns 500 on hono; nextjs returns 200",
+        "POST /api/articles/{{slug1}}/favorite: content type is \"none\" on hono, \"application/json\" on nextjs",
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer): content type is \"none\" on hono, \"application/json\" on nextjs"
+      ]
+    },
+    {
+      "id": "session-cookie-not-httponly",
+      "defect": "session cookie loses HttpOnly",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/auth/callback/credentials: cookie next-auth.session-token attributes differ: hono [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+      "findings": 4,
+      "top": [
+        "POST /api/auth/callback/credentials: cookie next-auth.session-token attributes differ: hono [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+        "POST /api/auth/callback/credentials: cookie next-auth.session-token attributes differ: hono [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+        "GET /api/auth/session: cookie next-auth.session-token attributes differ: hono [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+        "POST /api/auth/callback/credentials (Cookie uses the scheme Bearer): cookie next-auth.session-token attributes differ: hono [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]"
+      ]
+    }
+  ]
+}
