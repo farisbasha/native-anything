@@ -1,44 +1,57 @@
-# Example: RealWorld (Conduit): Express to Go
+# Example: RealWorld (Conduit), Express 5 to Go
 
-A Go port of an Express backend, checked with `rwa prove api`. Pack: [packs/express-to-go](../../packs/express-to-go).
-
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
+A Go port of an Express backend, compared with the original by `rwa prove api` in this repository's CI on a
+GitHub-hosted ubuntu runner.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
+| Express 5.2 + Sequelize 6 + Postgres 17 | Go 1.26: net/http, pgx 5, sqlc, log/slog + Postgres 17 | 576 of 576 (verdict `pass`) | 0 / 0 / 0 (22 waived cascades, below) | 0 of 554 requests differ between two runs of the original |
+
+Hosted run [49989836921](https://github.com/farisbasha/rewrite-anything/actions/runs/49989836921). Report:
+[results/proof-report.v0.json](results/proof-report.v0.json), board: [results/report.html](results/report.html), agent
+file: `results/findings.json`.
+
+The original is the `backend/` of [TonyMckes/conduit-realworld-example-app](https://github.com/TonyMckes/conduit-realworld-example-app)
+(MIT) at the commit in `pins.env`, the original of the other express-to-* proofs. The plan was committed before the port:
+[PREREG.md](../../packs/express-to-go/proof/PREREG.md). What happened on the way:
+[PORT-LOG.md](../../packs/express-to-go/proof/PORT-LOG.md).
 
 ## What is compared
 
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-express-to-fastify): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+- 554 requests per side: 157 of the RealWorld conformance collection, the 30 `flow/` requests of
+  `api-express-to-fastify` imported unchanged through [config-requests](../adapters/config-requests), 60 `edge/` and 5
+  `cors/` requests of this pair, and 302 generated probes.
+- Status, media type, the `www-authenticate`, `allow`, `location`, `vary` and `access-control-*` headers, the JSON body.
+- Six logical tables through one SQL per table on both sides, and an access matrix by three roles.
 
-## How the port was made
+The one waiver, `corpus-cascade-both-sides`, is the one every express-to-* proof carries: the original fails earlier in
+the collection, so 22 requests use a variable neither side could capture. It never excuses a difference between the sides.
 
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
+## The target, and why
 
-## Reproduce it
+`net/http` with one handler that owns the route table, because Express matches paths without case and with an optional
+trailing slash, which `ServeMux` does not; Gin or chi would add their own 404 and slash rules. pgx on the same Postgres,
+because the original's 500 bodies carry Postgres's own messages. sqlc for the statements with a fixed text; those whose
+text depends on request values (Sequelize inlines them) are built by hand in `port/src/sqlx.go`.
 
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+## Seeded defects
+
+SEEDED_TABLE
+
+## Reproduce
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-express-to-go out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-express-to-go out
+node scripts/api-proof/mutants.mjs examples/api-express-to-go --rwa-args "--no-probes --noise-runs 0"
+cd examples/api-express-to-go/port && go test ./...
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-eg-*`
-and the host ports are 18251 (original) and 18252 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+The image downloads Go modules in their own layer and builds with BuildKit cache mounts, so rebuilds on one machine
+(one per seeded defect) are short. A hosted proof job starts on a fresh machine and keeps no cache by design
+(docs/threat-model.md).
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/express-to-go/pack.yaml`, and run `rwa report validate` on the report.
+## Limits
 
-## Limits and licences
-
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-express-to-fastify: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+See "Not covered" in [the pack's proof notes](../../packs/express-to-go/proof/README.md). Nothing here says Go is better or
+worse than Express. The port is MIT; the original's notice is `port/LICENSE-original`.

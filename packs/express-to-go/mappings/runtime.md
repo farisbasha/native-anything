@@ -24,7 +24,7 @@ that shows each row; entries are in `proof/PORT-LOG.md`.
 | js.10 | `JSON.stringify` | write JSON yourself: only `"`, `\` and control characters escaped | `encoding/json` escapes `<`, `>`, `&` and U+2028. | `TestSendJSONContentType`; `edge/22` |
 | js.11 | `res.json` writes `application/json; charset=utf-8` | set it on every JSON answer | The comparator ignores the parameter; defect `content-type-charset` is an expected miss, the unit test covers it. | `TestSendJSONContentType` |
 | js.12 | bcrypt 6 errors: "data and salt arguments required", "data and hash must be strings", the hash-type message | `bcryptHash` and `bcryptCompare` return those texts before hashing | `PUT /api/user` without a password is a 500 in the original. | collection `auth/04`; `edge/04`, `edge/11` |
-| js.13 | native bcrypt reads at most 72 bytes | cut the input to 72 bytes before `golang.org/x/crypto/bcrypt` | x/crypto returns an error for longer input. | defect `password-stored-plain` (the hash path) |
+| js.13 | native bcrypt reads at most 72 bytes | cut the input to 72 bytes before `golang.org/x/crypto/bcrypt` | x/crypto returns an error for longer input. | not reached by a request here; `spring-to-go/auth.04` measured the same cut on another original |
 
 Evidence: [the port](../../../examples/api-express-to-go/port), [the port log](../proof/PORT-LOG.md), entries 3, 6
 and 8. Versions: Node 22, body-parser 2.2.2, bcrypt 6.0.0 (**calibrated**).
