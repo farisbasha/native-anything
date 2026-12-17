@@ -1,0 +1,73 @@
+.productContainer {
+    position: relative;
+    border: 2px solid var(--color-grey);
+    flex-direction: column;
+    letter-spacing: 0.3px;
+}
+
+.product {
+    display: flex;
+    height: 50%;
+}
+
+.productInfo {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    line-height: 1.2;
+    height: 40%;
+}
+
+.productImage {
+    object-fit: contain;
+}
+
+.productPriceInfo {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+}
+
+.category {
+    color: rgb(175, 175, 175);
+}
+
+.productImage {
+    margin: 0 auto;
+}
+
+.price {
+    color: rgb(175, 175, 175);
+    text-decoration: line-through;
+}
+
+.promotionPrice {
+    font-size: 1.3rem;
+}
+
+.saving {
+    color: var(--color-price);
+}
+
+.heart {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.7rem;
+    width: 1.8rem;
+    height: 2rem;
+    background-image: url("../../assets/heart.svg");
+    background-repeat: no-repeat;
+    object-fit: contain;
+}
+
+.heartFull {
+    background-image: url("../../assets/heart-full.svg");
+}
+
+.heart:hover {
+    background-image: url("../../assets/heart-full.svg");
+}
+
+.favouriteButton {
+    border: none;
+}
