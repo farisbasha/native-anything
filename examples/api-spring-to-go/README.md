@@ -3,7 +3,12 @@
 A Go port of a Spring Boot backend, proven by `rwa prove api` **in this repository's CI on a GitHub-hosted ubuntu
 runner**, with nothing run on a maintainer's machine.
 
-RESULTS_TABLE
+| old | new | items passing | findings (high / medium / low) | noise floor |
+|---|---|---|---|---|
+| Spring Boot 2.6.3 + MyBatis + SQLite (Java 11) | Go 1.26: net/http, sqlc + `database/sql` + modernc.org/sqlite, log/slog | 630 of 630 (verdict `pass`) | 0 / 0 / 0 (one waiver, below) | 0 of 601 requests differ between two runs of the original |
+
+Hosted run [49977813256](https://github.com/farisbasha/rewrite-anything/actions/runs/49977813256): 267 requests and 334
+generated probes per side (601), 6 database tables and 23 access-matrix rows.
 
 The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
 [results/report.html](results/report.html), the agent file `results/findings.json`, the seeded defects
