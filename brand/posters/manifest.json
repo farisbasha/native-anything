@@ -2,7 +2,7 @@
   "schema": "rewrite-anything/poster-manifest@2",
   "note": "Posters are generated from these committed inputs. Run `node build.mjs` in brand/ after any of them changes.",
   "inputs": {
-    "brand/posters/facts.json": "2c4e5ad82a718bb3",
+    "brand/posters/facts.json": "897b3cdf2271dd10",
     "brand/posters/og-pages.json": "10bd7974d113a3fc",
     "brand/posters/pack-status.json": "e4faab04d4ceda96",
     "brand/tech/allowlist.json": "6f9382569311f81f",
@@ -11,7 +11,7 @@
     "brand/logo/src/lockup.svg": "4e1818794ddfc28b",
     "brand/fonts/InstrumentSans-Variable.woff2": "8b74e9bc6e415d56",
     "brand/fonts/DMMono-Regular.woff2": "e1896b13b2b1bb11",
-    "brand/src/posters.mjs": "962ede3d0fd7c43d",
+    "brand/src/posters.mjs": "50eb7579759ddf9f",
     "brand/src/tech.mjs": "d83e73dd54342339",
     "brand/captures.json": "3382d34c7c40e84e",
     "examples/driftnote-swiftui/trust/recorded/notes/original.png": "e52d4863fe19d7cd",
