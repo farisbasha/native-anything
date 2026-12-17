@@ -47,8 +47,8 @@ theme (templates made of blocks, styles from `theme.json`) is the second proof o
 | Theme Unit Test data | `WordPress/theme-test-data` at `b47acf980696897936265182cb684dca648476c7`, `themeunittestdata.wordpress.xml`, SHA-256 checked | no licence file | no |
 | its 37 media files | fetched by the importer from their WordPress.com addresses | as above | no |
 
-Every pin is in [pins.env](pins.env). The images are pulled from `mirror.gcr.io` (Google's mirror of Docker Hub's official images; this
-box could not reach Docker Hub's token service on 17 December, so the digests were read from the mirror). [site.sh](site.sh) builds and
+Every pin is in [pins.env](pins.env). The images are pulled from `mirror.gcr.io` (Google's mirror of Docker Hub's official images; the first
+build box could not reach Docker Hub's token service on 17 December, so the digests were read from the mirror). [site.sh](site.sh) builds and
 serves the site; [build-original.sh](build-original.sh) and [start-original.sh](start-original.sh) are the two entry points of the web
 proof. The build fails when the importer cannot fetch a media file, and when `wp-content/uploads` (the 37 media files and the sizes
 WordPress makes of them, 173 files) differs from the pinned SHA-256 of their list.
@@ -76,11 +76,11 @@ The footer widget area is empty (`wp widget list sidebar-1` lists nothing after 
 not published, so this proof is valid until that date. WordPress is not allowed to make outside requests when it serves pages
 (`WP_HTTP_BLOCK_EXTERNAL`), so embeds of YouTube, Twitter and others render as links on both sides.
 
-**Two builds with the final scripts** (`b4`, `b5`, the same box, one after the other): DETERMINISM_LINE
+**Two builds with the final scripts** (`b4`, `b5`, on GitHub-hosted runners, in separate jobs of one run of the web-proof workflow): DETERMINISM_LINE
 
 ## The addresses (API proof)
 
-[urls.json](urls.json): **URL_TOTAL addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`).
+[urls.json](urls.json): **URL_TOTAL addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`, hosted runner).
 Made by [crawl.mjs](crawl.mjs) from the running original: every same-site link in `<a>` and `<link>`, every `src`, `srcset` and `poster`
 of `<img>`, `<source>`, `<video>` and `<audio>`, from the home page onwards; every address in the sitemaps; every redirect target; then the
 old-address variants of [variants.php](variants.php), which nothing links to but bookmarks and other sites do use.
@@ -158,9 +158,7 @@ tolerance:
   original, 0 px if clean), and the port reports no console error the original does not.
 - **The ten planted defects** are each caught by the check named above.
 
-The proof ledger keeps the newest entry per application whatever its mode, so a web entry and an API entry of this pack would each hide
-the other. The ledger run is therefore made only when both pass, one after the other on the same commit, and this limit is reported as an
-issue (a ledger that keys entries by application and mode).
+Verified needs both the web and the API proof: the pack declares both surfaces (#334), and the ledger requires a passing entry of each.
 
 Rules for the port: it is written from this pack's files and the site only (the running original, its export, the theme's files as
 documentation). The numbers of the **first complete run** are kept as they are, before any fix. Every place where the pack was wrong or
