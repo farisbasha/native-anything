@@ -300,6 +300,14 @@ describe('declared look, web original against native port', () => {
     );
   });
 
+  it('colours sampled from the screenshot under a blurring backdrop are not compared; elsewhere they are', () => {
+    const sampled = (under: boolean, bg: string) => ({
+      buttonItem: { underBackdrop: under, style: { fg: '#ffffff', bg, source: 'pixels' as const } },
+    });
+    assert.deepEqual(judge(sampled(true, '#202020'), sampled(true, '#0000ff')), []);
+    only(judge(sampled(false, '#202020'), sampled(false, '#0000ff')), /background #202020 vs #0000ff/);
+  });
+
   it('a box cut by the fold is judged by its visible edges', () => {
     const long = (h: number) => ({ titleLook: { surface: { ...card, rect: fr(16, 40, 352, h) } } });
     assert.deepEqual(judge(long(1400), long(900)), []);

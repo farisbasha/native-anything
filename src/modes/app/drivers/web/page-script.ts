@@ -431,6 +431,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
           entry.textRect = textBoxOf(el) || entry.rect;
         }
         items.push(entry);
+        elOf.set(entry, el);
       }
     }
     // One inline formatting context: a block with no text node of its own whose text comes from two or more inline
@@ -454,6 +455,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
             textRect: textBoxOf(el) || rectOf(box), look: lookOf(el, cs, tag, null, inControl || interactive) };
           if (vh || hk) host.visuallyHidden = true;
           items.push(host);
+          elOf.set(host, el);
         }
       }
     }
@@ -461,6 +463,23 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const within = inControl || (interactive && role !== 'textbox' && !!role);
     for (const c of el.children) walk(c, depth + 1, hidden, vh, within);
   };
+  const elOf = new Map();
   walk(document.body, 0, false, false, false);
+  // Under a layer that blurs what is behind it (backdrop-filter, a dialog's backdrop): the screenshot shows such an item blurred, which a
+  // port draws without the blur. Marked, so that colours sampled from the screenshot are not compared for it; its declared look still is.
+  for (const it of items) {
+    const el = elOf.get(it);
+    const r = it.rect;
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    if (!el || cx < 0 || cy < 0 || cx >= vw || cy >= vh) continue;
+    for (const top of document.elementsFromPoint(cx, cy)) {
+      if (top === el || el.contains(top) || top.contains(el)) break;
+      const f = getComputedStyle(top);
+      if ((f.backdropFilter && f.backdropFilter !== 'none') || (f.webkitBackdropFilter && f.webkitBackdropFilter !== 'none')) {
+        it.underBackdrop = true;
+        break;
+      }
+    }
+  }
   return { viewport: { w: vw, h: vh, scale: window.devicePixelRatio }, scroll: { x: window.scrollX, y: window.scrollY }, doc: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }, items };
 })()`;

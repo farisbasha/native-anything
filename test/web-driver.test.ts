@@ -273,6 +273,30 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     }
   });
 
+  it('marks what is under a blurring backdrop, and only that', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-blur-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0">
+<button style="position:absolute;top:20px;left:20px">Under</button><button style="position:absolute;top:20px;left:250px">Beside</button>
+<div style="position:fixed;top:0;left:0;width:200px;height:200px;background:rgba(0,0,0,.4);backdrop-filter:blur(4px)"></div>
+<div role="dialog" style="position:fixed;top:300px;left:20px;backdrop-filter:blur(4px)"><button>Inside</button></div></body>`,
+    );
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
+    try {
+      await s.goto(srv.url);
+      const tree = await s.tree();
+      const under = (n: string) => tree.items.find((i) => i.name === n)?.underBackdrop === true;
+      assert.equal(under('Under'), true);
+      assert.equal(under('Beside'), false);
+      assert.equal(under('Inside'), false, 'the content of the blurring layer itself is not under it');
+    } finally {
+      await s.close();
+      await srv.close();
+    }
+  });
+
   it('scrolls, blurs, and keeps going after a state that cannot be reached', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-flow-'));
     const out = path.join(dir, 'out');

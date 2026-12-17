@@ -1075,7 +1075,10 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     }
     if (same) findings.push(...sameBrowserFindings(r, c, p.how, tol, detail, !!opts.skipColors));
 
-    if (!opts.skipColors) {
+    // Colours sampled from the screenshot under a blurring backdrop are the blur's, not the item's (measured on the seventh sample's
+    // dialogs: up to dE 21 between the same page with and without backdrop-filter). Declared colours are still compared above.
+    const sampledUnderBlur = r.item.underBackdrop && r.item.style?.source === 'pixels';
+    if (!opts.skipColors && !sampledUnderBlur) {
       const rs = r.item.style;
       const cs = c.item.style;
       if (r.kind === 'text' && rs?.fg && cs?.fg) {
