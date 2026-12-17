@@ -14,7 +14,7 @@ use axum::http::{Method, StatusCode};
 use axum::response::Response;
 use axum::Extension;
 use serde_json::{json, Map, Value};
-use sqlx::Row;
+use sqlx_core::row::Row;
 
 fn ok(v: Value) -> R<Response> {
     Ok(json(StatusCode::OK, v))
@@ -158,7 +158,7 @@ pub async fn sign_up(State(st): State<AppState>, Extension(JsBody(b)): Extension
         cols.join(","),
         (1..=n + 2).map(|i| format!("${i}")).collect::<Vec<_>>().join(",")
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx_core::query::query(&sql);
     for v in vals {
         q = q.bind(v);
     }
@@ -266,7 +266,7 @@ pub async fn update_user(
     cols.push("\"updatedAt\"".into());
     let assigns: Vec<String> = cols.iter().enumerate().map(|(i, c)| format!("{c}=${}", i + 1)).collect();
     let sql = format!(r#"UPDATE "Users" SET {} WHERE "id" = ${}"#, assigns.join(","), cols.len() + 1);
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx_core::query::query(&sql);
     for (_, v) in &changed {
         q = q.bind(as_param(v));
     }
@@ -361,7 +361,7 @@ pub async fn create_article(
     }
     string_violations(&[("description", description), ("body", text)])?;
     let t = now();
-    let row = sqlx::query(
+    let row = sqlx_core::query::query(
         r#"INSERT INTO "Articles" ("id","slug","title","description","body","createdAt","updatedAt") VALUES (DEFAULT,$1,$2,$3,$4,$5,$6) RETURNING "id","slug","title","description","body","createdAt","updatedAt","userId";"#,
     )
     .bind(&slug)
@@ -386,19 +386,19 @@ pub async fn create_article(
             _ => return Err(AppError::js("tag.trim is not a function")),
         };
         let name = js::trim(raw);
-        let found = sqlx::query(&format!(r#"SELECT "name" FROM "Tags" AS "Tag" WHERE "Tag"."name" = {};"#, lit(name)))
+        let found = sqlx_core::query::query(&format!(r#"SELECT "name" FROM "Tags" AS "Tag" WHERE "Tag"."name" = {};"#, lit(name)))
             .fetch_optional(&st.db)
             .await?;
         if found.is_some() {
             add_tag(&st, id, name).await?;
         } else if js::len16(raw) > 2 {
-            sqlx::query(r#"INSERT INTO "Tags" ("name") VALUES ($1) RETURNING "name";"#).bind(name).fetch_one(&st.db).await?;
+            sqlx_core::query::query(r#"INSERT INTO "Tags" ("name") VALUES ($1) RETURNING "name";"#).bind(name).fetch_one(&st.db).await?;
             add_tag(&st, id, name).await?;
         }
     }
     // article.setAuthor(loggedUser): not awaited in the original; it also moves updatedAt
     let t2 = now();
-    sqlx::query(r#"UPDATE "Articles" SET "userId"=$1,"updatedAt"=$2 WHERE "id" = $3"#)
+    sqlx_core::query::query(r#"UPDATE "Articles" SET "userId"=$1,"updatedAt"=$2 WHERE "id" = $3"#)
         .bind(me.user.id)
         .bind(t2)
         .bind(id)
@@ -425,14 +425,14 @@ pub async fn create_article(
 
 /// `article.addTagList(tag)`: look for the pair first, insert when missing.
 async fn add_tag(st: &AppState, article: i32, name: &str) -> R<()> {
-    let exists = sqlx::query(&format!(
+    let exists = sqlx_core::query::query(&format!(
         r#"SELECT "articleId", "tagName" FROM "TagList" AS "TagList" WHERE "TagList"."articleId" = {article} AND "TagList"."tagName" IN ({});"#,
         lit(name)
     ))
     .fetch_optional(&st.db)
     .await?;
     if exists.is_none() {
-        sqlx::query(&format!(
+        sqlx_core::query::query(&format!(
             r#"INSERT INTO "TagList" ("articleId","tagName") VALUES ({article},{}) RETURNING "articleId","tagName";"#,
             lit(name)
         ))
@@ -446,7 +446,7 @@ pub async fn articles_feed(State(st): State<AppState>, MaybeUser(u): MaybeUser, 
     let me = me(&u)?;
     let q = js::parse_query(raw.as_deref());
     let p = paging(&q);
-    let following = sqlx::query(&format!(
+    let following = sqlx_core::query::query(&format!(
         r#"SELECT "User"."id", "User"."email", "User"."username", "User"."bio", "User"."image", "User"."password", "User"."createdAt", "User"."updatedAt", "Followers"."userId" AS "Followers.userId", "Followers"."followerId" AS "Followers.followerId" FROM "Users" AS "User" INNER JOIN "Followers" AS "Followers" ON "User"."id" = "Followers"."userId" AND "Followers"."followerId" = {};"#,
         me.user.id
     ))
@@ -527,7 +527,7 @@ pub async fn update_article(
             changed.len() + 1,
             changed.len() + 2
         );
-        let mut q = sqlx::query(&sql);
+        let mut q = sqlx_core::query::query(&sql);
         for (_, v) in &changed {
             q = q.bind(as_param(v));
         }
@@ -547,7 +547,7 @@ pub async fn delete_article(State(st): State<AppState>, Seg(slug): Seg<3>, Maybe
         return Err(AppError::NotFound("Article", ""));
     };
     check_owner(me, &a)?;
-    sqlx::query(&format!(r#"DELETE FROM "Articles" WHERE "id" = {}"#, a.id)).execute(&st.db).await?;
+    sqlx_core::query::query(&format!(r#"DELETE FROM "Articles" WHERE "id" = {}"#, a.id)).execute(&st.db).await?;
     ok(json!({ "message": { "body": ["Article deleted successfully"] } }))
 }
 
@@ -565,14 +565,14 @@ pub async fn favorite_toggler(
     };
     let uid = me.user.id;
     if method == Method::POST {
-        let exists = sqlx::query(&format!(
+        let exists = sqlx_core::query::query(&format!(
             r#"SELECT "articleId", "userId" FROM "Favorites" AS "Favorites" WHERE "Favorites"."articleId" = {} AND "Favorites"."userId" IN ({uid});"#,
             a.id
         ))
         .fetch_optional(&st.db)
         .await?;
         if exists.is_none() {
-            sqlx::query(&format!(
+            sqlx_core::query::query(&format!(
                 r#"INSERT INTO "Favorites" ("articleId","userId") VALUES ({},{uid}) RETURNING "articleId","userId";"#,
                 a.id
             ))
@@ -580,7 +580,7 @@ pub async fn favorite_toggler(
             .await?;
         }
     } else if method == Method::DELETE {
-        sqlx::query(&format!(r#"DELETE FROM "Favorites" WHERE "articleId" = {} AND "userId" IN ({uid})"#, a.id))
+        sqlx_core::query::query(&format!(r#"DELETE FROM "Favorites" WHERE "articleId" = {} AND "userId" IN ({uid})"#, a.id))
             .execute(&st.db)
             .await?;
     }
@@ -590,7 +590,7 @@ pub async fn favorite_toggler(
 
 // ---- comments.js -----------------------------------------------------------------------------------------------
 
-fn comment_base(r: &sqlx::postgres::PgRow) -> R<Map<String, Value>> {
+fn comment_base(r: &sqlx_postgres::PgRow) -> R<Map<String, Value>> {
     let mut m = Map::new();
     m.insert("id".into(), Value::from(r.try_get::<i32, _>("id")?));
     m.insert("body".into(), json!(r.try_get::<Option<String>, _>("body")?));
@@ -604,7 +604,7 @@ pub async fn all_comments(State(st): State<AppState>, Seg(slug): Seg<3>, MaybeUs
         return Err(AppError::NotFound("Article", ""));
     };
     let viewer = u.as_ref().map(|l| l.user.id);
-    let rows = sqlx::query(&format!(
+    let rows = sqlx_core::query::query(&format!(
         r#"SELECT "Comment"."id", "Comment"."body", "Comment"."createdAt", "Comment"."updatedAt", "Comment"."articleId", "Comment"."userId", "author"."id" AS "author.id", "author"."username" AS "author.username", "author"."bio" AS "author.bio", "author"."image" AS "author.image", "author"."password" AS "author.password", "author"."createdAt" AS "author.createdAt", "author"."updatedAt" AS "author.updatedAt" FROM "Comments" AS "Comment" LEFT OUTER JOIN "Users" AS "author" ON "Comment"."userId" = "author"."id" WHERE "Comment"."articleId" = {};"#,
         a.id
     ))
@@ -646,7 +646,7 @@ pub async fn create_comment(
     };
     string_violations(&[("body", text)])?;
     let t = now();
-    let row = sqlx::query(
+    let row = sqlx_core::query::query(
         r#"INSERT INTO "Comments" ("id","body","createdAt","updatedAt","articleId","userId") VALUES (DEFAULT,$1,$2,$3,$4,$5) RETURNING "id","body","createdAt","updatedAt","articleId","userId";"#,
     )
     .bind(as_param(text))
@@ -664,7 +664,7 @@ pub async fn create_comment(
 pub async fn delete_comment(State(st): State<AppState>, Seg(id): Seg<5>, MaybeUser(u): MaybeUser) -> R<Response> {
     let me = me(&u)?;
     // findByPk(commentId) writes the id as a string literal: Postgres casts it, and refuses what is not an integer
-    let row = sqlx::query(&format!(
+    let row = sqlx_core::query::query(&format!(
         r#"SELECT "id", "body", "createdAt", "updatedAt", "articleId", "userId" FROM "Comments" AS "Comment" WHERE "Comment"."id" = {};"#,
         lit(&id)
     ))
@@ -676,7 +676,7 @@ pub async fn delete_comment(State(st): State<AppState>, Seg(id): Seg<5>, MaybeUs
         return Err(AppError::Forbidden("comment"));
     }
     let cid: i32 = row.try_get("id")?;
-    sqlx::query(&format!(r#"DELETE FROM "Comments" WHERE "id" = {cid}"#)).execute(&st.db).await?;
+    sqlx_core::query::query(&format!(r#"DELETE FROM "Comments" WHERE "id" = {cid}"#)).execute(&st.db).await?;
     ok(json!({ "message": { "body": ["Comment deleted successfully"] } }))
 }
 
@@ -703,14 +703,14 @@ pub async fn follow_toggler(
     let p = profile_by_name(&st, &name).await?;
     let uid = me.user.id;
     if method == Method::POST {
-        let exists = sqlx::query(&format!(
+        let exists = sqlx_core::query::query(&format!(
             r#"SELECT "userId", "followerId" FROM "Followers" AS "Followers" WHERE "Followers"."userId" = {} AND "Followers"."followerId" IN ({uid});"#,
             p.id
         ))
         .fetch_optional(&st.db)
         .await?;
         if exists.is_none() {
-            sqlx::query(&format!(
+            sqlx_core::query::query(&format!(
                 r#"INSERT INTO "Followers" ("userId","followerId") VALUES ({},{uid}) RETURNING "userId","followerId";"#,
                 p.id
             ))
@@ -718,7 +718,7 @@ pub async fn follow_toggler(
             .await?;
         }
     } else if method == Method::DELETE {
-        sqlx::query(&format!(r#"DELETE FROM "Followers" WHERE "userId" = {} AND "followerId" IN ({uid})"#, p.id))
+        sqlx_core::query::query(&format!(r#"DELETE FROM "Followers" WHERE "userId" = {} AND "followerId" IN ({uid})"#, p.id))
             .execute(&st.db)
             .await?;
     }
@@ -728,7 +728,7 @@ pub async fn follow_toggler(
 // ---- tags.js ---------------------------------------------------------------------------------------------------
 
 pub async fn tags(State(st): State<AppState>) -> R<Response> {
-    let rows = sqlx::query(r#"SELECT "name" FROM "Tags" AS "Tag";"#).fetch_all(&st.db).await?;
+    let rows = sqlx_core::query::query(r#"SELECT "name" FROM "Tags" AS "Tag";"#).fetch_all(&st.db).await?;
     let names = rows.iter().map(|r| r.try_get::<String, _>("name")).collect::<Result<Vec<_>, _>>()?;
     ok(json!({ "tags": names }))
 }

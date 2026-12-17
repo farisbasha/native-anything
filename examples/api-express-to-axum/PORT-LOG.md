@@ -65,6 +65,12 @@ original and corpus), its Sequelize query log, Node's own error texts, or a run 
     500, `OPTIONS`) showed one difference: the port sent no `ETag`, so a conditional GET got 200 where the original
     answers 304. The port now computes Express' tag (equal to the original's for `{"tags":[]}`). Rule `routing.10`.
 
+16. **Found by Dependabot after the merge: `rsa` in the lock file.** Alert #78 (medium) named `rsa` in
+    `port/Cargo.lock`. Nothing builds it (`cargo tree -i rsa --target all` printed nothing); it is there because the
+    `sqlx` facade's weak optional features record `sqlx-mysql` in the lock. Depending on `sqlx-core` and
+    `sqlx-postgres` directly removed 28 packages from the lock and changed no other version; the local proof stayed
+    522 of 522. Rule `build.07`.
+
 ## What the judge does not see (recorded misses)
 
 - CORS headers: the comparison reads status, content type, `www-authenticate`, `allow` and `location`. Seeded defect
