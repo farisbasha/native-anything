@@ -61,13 +61,16 @@ start_original() { # side: the original on that side's address (RWA_RIG_AA=1 run
 }
 start_new() {
   local seed="$RIG_DIR/new-seed-data.sql"
-  # the port builds its own schema (its migrations) on an empty database, then loads the rows of the original's seed
+  # the port creates its own schema on an empty database (php artisan ip:schema), then the rows of the original's seed are loaded
   [ -s "$seed" ] || docker run --rm --entrypoint cat "$OLD_IMAGE" /seed/seed-data.sql > "$seed"
   : > "$RIG_DIR/empty.sql"
   db_fresh new "$RIG_DIR/empty.sql"
   "$WEB_DIR/orig/env.sh" "$RIG_DIR/new.env" "$(port_of new)" "$(db_port_of new)" "$URL"
+  docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$RIG_DIR/new.env" -e LD_PRELOAD= -w /app \
+    "$NEW_IMAGE" php artisan ip:schema -q
+  docker exec -i "$PREFIX-new-db" mariadb -uroot -proot ip < "$seed"
   docker run -d --name "$PREFIX-new" --network host -u "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$RIG_DIR/new.env" \
-    -e PORT="$(port_of new)" -e PHP_CLI_SERVER_WORKERS=4 -v "$seed:/seed/seed-data.sql:ro" "$NEW_IMAGE" >/dev/null
+    -e PORT="$(port_of new)" -e PHP_CLI_SERVER_WORKERS=4 "$NEW_IMAGE" >/dev/null
 }
 
 cmd=${1:-}

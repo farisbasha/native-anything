@@ -1,0 +1,47 @@
+{
+  "schema": 0,
+  "id": "codeigniter-to-laravel-invoicing",
+  "title": "An invoicing application: CodeIgniter 3 to Laravel 13",
+  "pack": "codeigniter-to-laravel",
+  "from": {
+    "framework": "codeigniter",
+    "version": "3"
+  },
+  "to": {
+    "framework": "laravel",
+    "version": "13"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "../../../../examples/api-codeigniter-to-laravel/port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "originalServer": {
+    "script": "start-original.sh",
+    "port": 18140,
+    "startSeconds": 300
+  },
+  "portServer": {
+    "script": "start-port.sh",
+    "port": 18140,
+    "startSeconds": 600
+  },
+  "reset": "reset.sh",
+  "pageChecks": {
+    "console": true
+  },
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "13"
+    },
+    {
+      "id": "php",
+      "version": "8.3"
+    }
+  ],
+  "failOn": "any"
+}
