@@ -25,6 +25,12 @@ comment and class), not only from the templates. Those rows are in
 [mappings/what-the-check-sees.md](../mappings/what-the-check-sees.md). A port written from the templates alone would meet them as
 failures.
 
+## Hosted preview (pull request, not the ledger)
+
+GitHub-hosted ubuntu, run 49987463604, judge and port at commit 9507834f (pull request #348): **36 of 36 pass**, the original's noise
+floor measured 0 px in all 36 results, no waiver. Same stack as the local run (React 19.3.1, React Router 7.18.8, Vite 6.4.6,
+TypeScript 5.8.3). A preview never writes the ledger; the entry comes from the run on `main`.
+
 ## Seeded defects
 
 [examples/conduit/mutants.sh](../examples/conduit/mutants.sh): each defect goes into a fresh copy of the port, which is built and
