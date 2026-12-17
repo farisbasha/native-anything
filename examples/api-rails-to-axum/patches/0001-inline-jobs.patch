@@ -1,0 +1,14 @@
+diff --git a/config/application.rb b/config/application.rb
+index 5140d46..ea5d2f2 100644
+--- a/config/application.rb
++++ b/config/application.rb
+@@ -49,7 +49,8 @@ module Homeland
+     redis_config = Application.config_for(:redis)
+     config.cache_store = [:redis_cache_store, { namespace: "cache", url: redis_config["url"], expires_in: 4.weeks }]
+ 
+-    config.active_job.queue_adapter = :sidekiq
++    # rewrite-anything rig: no Sidekiq worker runs here, so jobs run inside the request that queued them
++    config.active_job.queue_adapter = :inline
+     config.middleware.use Rack::Attack
+ 
+     config.active_record.async_query_executor = :multi_thread_pool
