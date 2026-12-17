@@ -121,6 +121,7 @@ case "${1:-}" in
     wait_ready old; wait_ready new ;;
   restart)
     [ "${2:-}" = new ] || { echo "usage: rig.sh restart new" >&2; exit 2; }
+    rm -f "$RIG_DIR/.last-reset"
     running "$P-pg" || { start_pg; template_old; }
     template_new
     start_side new
@@ -128,14 +129,21 @@ case "${1:-}" in
   reset)
     s=${2:?usage: rig.sh reset old|new}
     case $s in old | new) ;; *) echo "unknown side $s" >&2; exit 2 ;; esac
-    # Neither side keeps state outside its database: a fresh copy of the template is a fresh application.
-    if running "$P-$s" && [ -z "${RIG_FULL_RESET:-}" ]; then fresh_db "$s"; else start_side "$s"; fi
+    # A side keeps one thing outside its database: the state of Python's random generator, which draws a new tag's
+    # colour. It is seeded when the process starts (rig/clock/sitecustomize.py), so the process restarts whenever a new
+    # pass begins (the previous reset was of the other side, or none); inside a pass a fresh copy of the template is
+    # enough, and both sides then make the same draws in the same order.
+    mkdir -p "$RIG_DIR"
+    last=$(cat "$RIG_DIR/.last-reset" 2>/dev/null || true)
+    echo "$s" > "$RIG_DIR/.last-reset"
+    if running "$P-$s" && [ "$last" = "$s" ] && [ -z "${RIG_FULL_RESET:-}" ]; then fresh_db "$s"; else start_side "$s"; fi
     wait_ready "$s" ;;
   logs)
     d=${2:?usage: rig.sh logs <dir>}
     docker logs "$P-old" > "$d/side-old.log" 2>&1 || true
     docker logs "$P-new" > "$d/side-new.log" 2>&1 || true ;;
   down)
+    rm -f "$RIG_DIR/.last-reset"
     docker rm -f -v "$P-old" "$P-new" "$P-proxy-old" "$P-proxy-new" "$P-pg" >/dev/null 2>&1 || true ;;
   *) echo "usage: rig.sh fetch|build-old|build-new|up|restart new|reset old|new|logs <dir>|down" >&2; exit 2 ;;
 esac
