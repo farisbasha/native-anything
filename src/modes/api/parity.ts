@@ -3,6 +3,7 @@ import path from 'node:path';
 import { closePooledSessions } from '../../core/adapters/command.js';
 import { validateParityReport } from '../../core/schema/validate.js';
 import { info } from '../../core/util/log.js';
+import { cookieShape } from './compare/cookies.js';
 import { compareEffects, type EffectsComparison } from './compare/effects.js';
 import { compareResponses } from './compare/responses.js';
 import { type LoadedCorpus, loadCorpus } from './corpus/load.js';
@@ -84,7 +85,19 @@ function exchangeLines(r: RunResult): string {
           ]),
         ),
         reqBody: e.reqBody ? redact(clip(e.reqBody, 1000)) : undefined,
-        headers: e.headers['content-type'] ? { 'content-type': e.headers['content-type'] } : {},
+        // every response header, as evidence for header findings; cookie values never leave the run
+        headers: Object.fromEntries(
+          Object.entries(e.headers).map(([k, v]) => [
+            k,
+            k === 'set-cookie'
+              ? (e.setCookies ?? [])
+                  .map((c) => cookieShape(c))
+                  .filter((c) => !!c)
+                  .map((c) => `${c.name}=<redacted>${c.attrs ? `; ${c.attrs}` : ''}`)
+                  .join(', ')
+              : v,
+          ]),
+        ),
         body: redact(clip(e.bodyText)),
         ms: e.ms,
         ...(e.error ? { error: e.error } : {}),

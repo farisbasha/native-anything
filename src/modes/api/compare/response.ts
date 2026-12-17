@@ -2,6 +2,7 @@ import type { Finding, Severity } from '../findings.js';
 import { decodeBody } from '../normalisers/registry.js';
 import type { ApiConfig, CorpusRequest, Exchange } from '../types.js';
 import { diffCookies, weakens } from './cookies.js';
+import { BEHAVIOUR_BY_NAME, contentTypeParams, severityOf } from './headers.js';
 import { diffJson, type JsonDiff, shapeOf, stable } from './json.js';
 import { type CapturedValues, normaliseJson, normaliseText } from './normalise.js';
 
@@ -160,11 +161,17 @@ export function compareExchanges(o: Exchange, n: Exchange, ctx: CompareCtx): Fin
       }),
     );
 
-  // 5. allow-listed headers
+  // 5. headers: the behaviour headers (compare/headers.ts) plus the config's own, each in its canonical form
+  const hctx = (e: Exchange) => ({ date: e.headers.date });
   for (const h of ctx.cfg.normalise.headers) {
-    if (h === 'content-type') continue;
-    const hv = (e: Exchange, c: CapturedValues) =>
-      normaliseText(e.headers[h] ?? '', { opts: ctx.cfg.normalise.body, captured: c });
+    if (h === 'content-type' || h === 'set-cookie') continue;
+    const spec = BEHAVIOUR_BY_NAME.get(h);
+    const hv = (e: Exchange, c: CapturedValues) => {
+      const raw = e.headers[h];
+      if (raw === undefined) return '';
+      const text = normaliseText(raw, { opts: ctx.cfg.normalise.body, captured: c });
+      return spec ? spec.canon(text, hctx(e)) : text;
+    };
     const ov = hv(o, ctx.oldCaptured);
     const nv = hv(n, ctx.newCaptured);
     if (ov !== nv)
@@ -172,17 +179,38 @@ export function compareExchanges(o: Exchange, n: Exchange, ctx: CompareCtx): Fin
         mk({
           key: h,
           category: 'header',
-          severity: 'low',
+          severity: severityOf(spec?.family),
           summary: `${who}: header ${h} is "${nv || '(absent)'}" on ${ctx.newName}, "${ov || '(absent)'}" on ${ctx.oldName}`,
-          fixHint: `Set header ${h}: ${ov || '(absent)'} on ${ctx.newName} for this request.`,
+          fixHint: `Set header ${h}: ${ov || '(absent)'} on ${ctx.newName} for this request${spec ? ` (${spec.why})` : ''}.`,
           evidence: { old: ov, new: nv },
         }),
       );
   }
 
-  // 5b. Set-Cookie: names and attribute sets (opt-in)
+  // 5a. content-type parameters (charset, version, profile...), when the media types agree and neither body is decoded
+  if (
+    mediaType(o, ctx) === mediaType(n, ctx) &&
+    !(o.json === undefined && decoded(o, ctx, { list: [] })) &&
+    !(n.json === undefined && decoded(n, ctx, { list: [] }))
+  ) {
+    const ov = contentTypeParams(o.headers['content-type'] ?? '');
+    const nv = contentTypeParams(n.headers['content-type'] ?? '');
+    if (ov !== nv)
+      out.push(
+        mk({
+          key: 'content-type-params',
+          category: 'header',
+          severity: 'low',
+          summary: `${who}: content type parameters are "${nv || '(none)'}" on ${ctx.newName}, "${ov || '(none)'}" on ${ctx.oldName}`,
+          fixHint: `Send Content-Type ${o.headers['content-type'] ?? '(none)'} from ${ctx.newName} for this request (the parameters tell the client how to decode the body).`,
+          evidence: { old: ov, new: nv },
+        }),
+      );
+  }
+
+  // 5b. Set-Cookie: names, attribute sets and lifetimes (on by default; values masked)
   if (ctx.cfg.normalise.cookies)
-    for (const d of diffCookies(o.setCookies, n.setCookies)) {
+    for (const d of diffCookies(o.setCookies, n.setCookies, o.headers.date, n.headers.date)) {
       const fmt = (l: string[]) =>
         l.length ? l.map((a) => `[${a || 'no attributes'}]`).join(' then ') : 'not set';
       const what =

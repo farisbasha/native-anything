@@ -77,15 +77,30 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
 
 ## Comparators
 
-- **Status**, **content type**, and the headers in `normalise.headers` (default `content-type`,
-  `www-authenticate`, `allow`, `location`). Everything else is ignored.
-- **Cookies** (opt in with `normalise.cookies: true`, default off): the `Set-Cookie` headers of each response,
-  compared by cookie name and attribute set: `HttpOnly`, `Secure`, `Partitioned`, `SameSite=<v>`, `Path=<v>`,
-  `Domain=<v>`, and whether `Max-Age` (and whether it is 0) and `Expires` (and whether it is the epoch, a deletion) are
-  present. Values and dates are masked, the order of attributes does not matter, repeated cookies of one response
-  are compared in the order sent. Category `cookie`: a missing cookie or a dropped `HttpOnly`/`Secure`/`SameSite`
-  is high, any other attribute difference medium. Switch it on for an app whose session or consent cookies matter;
-  it stays off by default so existing proofs do not change.
+- **Status**, **content type** (the media type is its own finding; its parameters, such as `charset`, are compared too:
+  `boundary` is dropped and `charset=utf-8` on a JSON type counts as no charset, RFC 8259 section 11).
+- **Behaviour headers**, on every response: the headers a browser, a cache or an HTTP client acts on. Navigation and
+  auth (`location`, `refresh`, `www-authenticate`), how the body is handled (`content-disposition`, `content-language`),
+  what the server accepts (`allow`, `accept`, `accept-patch`, `accept-post`, `accept-ranges`, `retry-after`), CORS
+  (`access-control-allow-origin`, `-allow-credentials`, `-allow-methods`, `-allow-headers`, `-expose-headers`,
+  `-max-age`, `-allow-private-network`), caching (`cache-control`, `expires`, `pragma`, `vary`) and browser protections
+  (`strict-transport-security`, `content-security-policy` and its report-only twin, `x-content-type-options`,
+  `x-frame-options`, `referrer-policy`, `permissions-policy`, `cross-origin-opener-policy`,
+  `cross-origin-embedder-policy`, `cross-origin-resource-policy`). Canonical forms remove only what carries no
+  behaviour: the order and case of list tokens (`vary`, CORS lists, `cache-control` directives), a CSP nonce, and an
+  absolute date (`expires`, `retry-after`), which is compared as its distance from the response's own `Date` in whole
+  minutes. Not compared: `date`, `server`, `x-powered-by`, `content-length`, `content-encoding`, `etag`,
+  `last-modified`, request ids and timings (the full list with reasons: [comparator-api-headers](trust/comparator-api-headers.md)).
+  Category `header`; a lost CORS or browser-protection header is medium, the others low. `normalise.headers` **adds**
+  names (compared as text after the usual masking); it cannot remove a behaviour header. A difference a pair must keep
+  is waived with a reason, never dropped from the list.
+- **Cookies** (on by default; `normalise.cookies: false` switches it off): the `Set-Cookie` headers of each response,
+  compared by cookie name, attribute set and lifetime: `HttpOnly`, `Secure`, `Partitioned`, `SameSite=<v>`, `Path=<v>`,
+  `Domain=<v>`, `Max-Age=<seconds>` (0 or less is a deletion), and `Expires` as its distance from the response's `Date`
+  in whole minutes (the epoch or a past date is a deletion; without a `Date` header only its presence). Values are
+  masked, the order of attributes does not matter, repeated cookies of one response are compared in the order sent.
+  Category `cookie`: a missing cookie or a dropped `HttpOnly`/`Secure`/`SameSite` is high, any other attribute
+  difference medium.
 - **Body** (JSON): normalised, then diffed structurally. Categories: `field-added` (a leaked `email` is
   high), `field-removed`, `field-type`, `value`, `error-shape` (different envelope) vs `error-text` (different
   wording, low). When the status already differs, the status finding carries the bodies.
@@ -153,8 +168,8 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     "env": { "TZ": "UTC", "SEED": "1" }             // extra env for start/reset (seed, frozen time, ...)
   },
   "normalise": {
-    "headers": ["content-type", "www-authenticate", "allow", "location"],   // add "x-action-redirect" or "x-nextjs-*"-style names to compare them
-    "cookies": false,                               // true: compare Set-Cookie names and attribute sets (values masked)
+    "headers": ["x-action-redirect"],               // ADDED to the behaviour headers compared on every response (see Comparators)
+    "cookies": true,                                // default; false: do not compare Set-Cookie names, attributes and lifetimes
     "body": {
       "ids": true, "timestamps": true, "tokens": true, "uuids": true, "captured": true,
       "flight": false,                                // read text/x-component (React Flight) bodies as the JSON they carry, see below
@@ -252,7 +267,7 @@ string otherwise, `$$` a literal `$`, `$@<id>` / `$<id>` the referenced row, `$L
 anything else kept as written. A decoded body counts as `application/json` in the content-type check, so Flight on one side and
 JSON on the other is comparable. A body that is not Flight is left alone. Not decoded: `Map`/`Set`/`FormData` tags and streamed
 (still open) rows; captures (`body.x`) still read real JSON bodies only. Headers of a server action (`x-action-redirect`,
-`x-action-revalidated`, `x-nextjs-*`) are compared only if you list them in `normalise.headers`.
+`x-action-revalidated`, `x-nextjs-*`) are compared only if you add them to `normalise.headers`.
 
 **`chain.varsFile`:** a JSON file (path relative to the config) of variables, read once when the runs start (after the `start`
 commands, so the rig may write it while starting the sides). It is merged below `chain.vars`. A missing or malformed file stops

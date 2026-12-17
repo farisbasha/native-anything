@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { BEHAVIOUR_HEADERS } from './compare/headers.js';
 import { commandSpec, isObj, type Obj, P, requestInput } from './config-reader.js';
 import { IMPORTERS } from './corpus/registry.js';
 import { DB_ADAPTERS } from './db/registry.js';
@@ -25,7 +26,11 @@ export const API_CONFIG_FILE = 'rewrite-anything.api.json';
 /** The main config file may carry the same object under an `api` key. */
 export const MAIN_CONFIG_FILE = 'rewrite-anything.config.json';
 
-export const DEFAULT_HEADERS = ['content-type', 'www-authenticate', 'allow', 'location'];
+/**
+ * Response headers compared on every response: `content-type` and the behaviour headers (compare/headers.ts). A
+ * config's `normalise.headers` adds names to this list; it cannot take one away (judge-changes policy: stricter only).
+ */
+export const DEFAULT_HEADERS = ['content-type', ...BEHAVIOUR_HEADERS.map((h) => h.name)];
 export const DEFAULT_AUTO_CAPTURE = ['id', 'slug', 'uuid', 'token', 'accessToken', 'access_token'];
 
 export const DEFAULT_BODY_NORMALISE: BodyNormalise = {
@@ -154,9 +159,14 @@ function normalise(p: P, o: Obj): NormaliseConfig {
   const sorts = Array.isArray(b.sortArrays) ? b.sortArrays : [];
   const d = DEFAULT_BODY_NORMALISE;
   return {
-    headers: (p.strs(n, 'headers', '$.normalise') ?? DEFAULT_HEADERS).map((h) => h.toLowerCase()),
+    headers: [
+      ...new Set([
+        ...DEFAULT_HEADERS,
+        ...(p.strs(n, 'headers', '$.normalise') ?? []).map((h) => h.toLowerCase()),
+      ]),
+    ],
     statusClasses: p.bool(n, 'statusClasses', '$.normalise') ?? true,
-    cookies: p.bool(n, 'cookies', '$.normalise') ?? false,
+    cookies: p.bool(n, 'cookies', '$.normalise') ?? true,
     commands: normaliseCommands(p, n),
     body: {
       ids: p.bool(b, 'ids', at) ?? d.ids,

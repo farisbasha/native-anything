@@ -24,7 +24,8 @@ describe('api config', () => {
     assert.equal(c.old.baseUrl, 'http://127.0.0.1:1');
     assert.equal(c.probes.enabled, true);
     assert.equal(c.noiseRuns, 1);
-    assert.deepEqual(c.normalise.headers, ['content-type', 'www-authenticate', 'allow', 'location']);
+    for (const h of ['content-type', 'www-authenticate', 'allow', 'location', 'access-control-allow-origin'])
+      assert.ok(c.normalise.headers.includes(h), h);
     assert.equal(c.normalise.body.ids, true);
     assert.equal(c.matrix.enabled, true);
     assert.ok(c.outDir.startsWith('/r'));

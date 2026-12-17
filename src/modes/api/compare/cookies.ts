@@ -1,7 +1,11 @@
+import { canonRelativeDate } from './headers.js';
+
 /**
  * Set-Cookie comparison (opt-in: `normalise.cookies`). A cookie is reduced to its name and the SET of its
- * attributes; the value is never compared (it is a session token, a signature or a date) and neither is the
- * exact `Expires` date or `Max-Age` number: only whether they are there (and whether they delete the cookie).
+ * attributes; the value is never compared (it is a session token, a signature or a date). The lifetime is: `Max-Age`
+ * by its number of seconds, `Expires` by its distance from the response's own `Date` header in whole minutes (the
+ * absolute date changes per run, the lifetime it gives does not). Without a `Date` header only the presence of
+ * `Expires` is kept. A deletion (`Max-Age` <= 0, `Expires` at the epoch or in the past) is its own token.
  * Deterministic and generic: nothing here knows an application or a framework.
  */
 
@@ -14,7 +18,7 @@ export interface CookieShape {
 const DAY = 24 * 3600 * 1000;
 
 /** `name=value; Attr; Attr=v` to a name and a canonical, order-independent attribute set. */
-export function cookieShape(line: string): CookieShape | undefined {
+export function cookieShape(line: string, date?: string): CookieShape | undefined {
   const parts = line.split(';').map((p) => p.trim());
   const first = parts.shift() ?? '';
   const eq = first.indexOf('=');
@@ -46,11 +50,23 @@ export function cookieShape(line: string): CookieShape | undefined {
         set.add(`Domain=${val.replace(/^\./, '').toLowerCase()}`);
         break;
       case 'max-age':
-        set.add(Number(val) <= 0 ? 'Max-Age=0' : 'Max-Age');
+        set.add(
+          Number(val) <= 0
+            ? 'Max-Age=0'
+            : Number.isFinite(Number(val))
+              ? `Max-Age=${Number(val)}`
+              : 'Max-Age',
+        );
         break;
       case 'expires': {
         const t = Date.parse(val);
-        set.add(Number.isFinite(t) && t <= DAY ? 'Expires=epoch' : 'Expires');
+        if (Number.isFinite(t) && t <= DAY) set.add('Expires=epoch');
+        else {
+          const rel = date ? canonRelativeDate(val, { date }) : 'date';
+          set.add(
+            rel === 'date' ? 'Expires' : rel === 'expired' ? 'Expires=past' : `Expires=${rel.slice(5)}`,
+          );
+        }
         break;
       }
       default:
@@ -66,10 +82,10 @@ export function cookieShape(line: string): CookieShape | undefined {
 }
 
 /** Every cookie name of a response with its attribute sets, in the order they were sent. */
-export function cookieShapes(setCookies: string[] | undefined): Map<string, string[]> {
+export function cookieShapes(setCookies: string[] | undefined, date?: string): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const line of setCookies ?? []) {
-    const s = cookieShape(line);
+    const s = cookieShape(line, date);
     if (!s) continue;
     const l = out.get(s.name) ?? [];
     l.push(s.attrs);
@@ -93,9 +109,15 @@ const SECURITY = /^(HttpOnly|Secure|SameSite=(strict|lax))/;
 /** True when NEW dropped a protection OLD had (HttpOnly, Secure, a SameSite that is not `none`). */
 export const weakens = (d: CookieDiff): boolean => d.kind === 'attrs' && d.lost.some((a) => SECURITY.test(a));
 
-export function diffCookies(o: string[] | undefined, n: string[] | undefined): CookieDiff[] {
-  const om = cookieShapes(o);
-  const nm = cookieShapes(n);
+/** `oDate`/`nDate`: each response's `Date` header, so an `Expires` reads as a lifetime. */
+export function diffCookies(
+  o: string[] | undefined,
+  n: string[] | undefined,
+  oDate?: string,
+  nDate?: string,
+): CookieDiff[] {
+  const om = cookieShapes(o, oDate);
+  const nm = cookieShapes(n, nDate);
   const out: CookieDiff[] = [];
   for (const name of [...new Set([...om.keys(), ...nm.keys()])].sort()) {
     const a = om.get(name);

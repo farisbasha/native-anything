@@ -1,0 +1,385 @@
+{
+  "schema": "rewrite-anything/comparator-conformance@0",
+  "comparator": "api-headers",
+  "planted": {
+    "total": 21,
+    "caught": 21,
+    "cases": [
+      {
+        "id": "cors-origin-dropped",
+        "what": "Access-Control-Allow-Origin no longer sent (express-to-fastify cors-header-missing)",
+        "caught": true,
+        "finding": "GET /api/x: header access-control-allow-origin is \"(absent)\" on new, \"*\" on old"
+      },
+      {
+        "id": "cors-origin-wildcard",
+        "what": "a reflected origin became *",
+        "caught": true,
+        "finding": "GET /api/x: header access-control-allow-origin is \"*\" on new, \"https://app.example\" on old"
+      },
+      {
+        "id": "cors-credentials-dropped",
+        "what": "Access-Control-Allow-Credentials no longer sent",
+        "caught": true,
+        "finding": "GET /api/x: header access-control-allow-credentials is \"(absent)\" on new, \"true\" on old"
+      },
+      {
+        "id": "cors-method-missing",
+        "what": "a preflight no longer allows DELETE",
+        "caught": true,
+        "finding": "GET /api/x: header access-control-allow-methods is \"GET, HEAD, PATCH, POST, PUT\" on new, \"DELETE, GET, HEAD, PATCH, POST, PUT\" on old"
+      },
+      {
+        "id": "accept-on-415-dropped",
+        "what": "the 415 answer lost its Accept header (spring-to-nestjs unsupported-media-type-no-accept-header)",
+        "caught": true,
+        "finding": "GET /api/x: header accept is \"(absent)\" on new, \"application/json\" on old"
+      },
+      {
+        "id": "allow-on-405-dropped",
+        "what": "the 405 answer lost its Allow header",
+        "caught": true,
+        "finding": "GET /api/x: header allow is \"(absent)\" on new, \"GET, HEAD, OPTIONS\" on old"
+      },
+      {
+        "id": "cache-control-public",
+        "what": "a private answer became cacheable",
+        "caught": true,
+        "finding": "GET /api/x: header cache-control is \"max-age=60, public\" on new, \"no-cache, private\" on old"
+      },
+      {
+        "id": "cache-control-dropped",
+        "what": "Cache-Control no-store no longer sent",
+        "caught": true,
+        "finding": "GET /api/x: header cache-control is \"(absent)\" on new, \"no-store\" on old"
+      },
+      {
+        "id": "vary-origin-dropped",
+        "what": "Vary: Origin no longer sent with a reflected origin",
+        "caught": true,
+        "finding": "GET /api/x: header vary is \"(absent)\" on new, \"origin\" on old"
+      },
+      {
+        "id": "expires-lifetime",
+        "what": "Expires one hour after Date became one day",
+        "caught": true,
+        "finding": "GET /api/x: header expires is \"date:+1440min\" on new, \"date:+60min\" on old"
+      },
+      {
+        "id": "charset-text",
+        "what": "an HTML answer changed its charset",
+        "caught": true,
+        "finding": "GET /api/x: content type parameters are \"charset=iso-8859-1\" on new, \"charset=utf-8\" on old"
+      },
+      {
+        "id": "charset-text-dropped",
+        "what": "a text answer lost its charset",
+        "caught": true,
+        "finding": "GET /api/x: content type parameters are \"(none)\" on new, \"charset=utf-8\" on old"
+      },
+      {
+        "id": "location-changed",
+        "what": "a redirect goes elsewhere",
+        "caught": true,
+        "finding": "GET /api/x: header location is \"/login\" on new, \"/sign-in\" on old"
+      },
+      {
+        "id": "nosniff-dropped",
+        "what": "X-Content-Type-Options: nosniff no longer sent",
+        "caught": true,
+        "finding": "GET /api/x: header x-content-type-options is \"(absent)\" on new, \"nosniff\" on old"
+      },
+      {
+        "id": "frame-options-dropped",
+        "what": "X-Frame-Options: DENY no longer sent",
+        "caught": true,
+        "finding": "GET /api/x: header x-frame-options is \"(absent)\" on new, \"deny\" on old"
+      },
+      {
+        "id": "hsts-shorter",
+        "what": "HSTS max-age shortened",
+        "caught": true,
+        "finding": "GET /api/x: header strict-transport-security is \"includesubdomains, max-age=3600\" on new, \"includesubdomains, max-age=31536000\" on old"
+      },
+      {
+        "id": "cookie-lifetime-week",
+        "what": "the session cookie expires after seven days instead of one (nextjs-to-laravel A7)",
+        "caught": true,
+        "finding": "GET /api/x: cookie session attributes differ: new [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+10080min], old [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+1440min]"
+      },
+      {
+        "id": "cookie-max-age",
+        "what": "Max-Age of a cookie changed",
+        "caught": true,
+        "finding": "GET /api/x: cookie remember attributes differ: new [Path=/; Max-Age=604800], old [Path=/; Max-Age=86400]"
+      },
+      {
+        "id": "cookie-httponly-dropped",
+        "what": "the session cookie lost HttpOnly",
+        "caught": true,
+        "finding": "GET /api/x: cookie sid attributes differ: new [Path=/], old [HttpOnly; Path=/]"
+      },
+      {
+        "id": "www-authenticate-dropped",
+        "what": "the 401 answer lost its challenge",
+        "caught": true,
+        "finding": "GET /api/x: header www-authenticate is \"(absent)\" on new, \"Token\" on old"
+      },
+      {
+        "id": "content-disposition-inline",
+        "what": "a download became inline",
+        "caught": true,
+        "finding": "GET /api/x: header content-disposition is \"inline\" on new, \"attachment; filename=\"export.csv\"\" on old"
+      }
+    ]
+  },
+  "benign": {
+    "total": 10,
+    "falseAlarms": 0,
+    "cases": [
+      {
+        "id": "server-identity",
+        "what": "Date, Server, X-Powered-By, ETag, Content-Length and a request id differ",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "json-charset",
+        "what": "application/json with and without charset=utf-8 (RFC 8259: no effect)",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "charset-case",
+        "what": "charset=UTF-8 against charset=utf-8",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "multipart-boundary",
+        "what": "a multipart boundary differs",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "token-order",
+        "what": "the same CORS methods, Vary and Cache-Control in another order and case",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "csp-nonce",
+        "what": "a CSP nonce differs",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "expires-same-lifetime",
+        "what": "Expires on another day, the same hour after the response Date",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "expires-invalid",
+        "what": "Expires 0 and Expires -1 (both \"already expired\")",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "cookie-same-lifetime",
+        "what": "the session cookie value and absolute Expires differ, the lifetime is the same",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "retry-after-date",
+        "what": "Retry-After as a date, the same delay after Date",
+        "falseAlarm": false,
+        "finding": ""
+      }
+    ]
+  },
+  "compared": [
+    {
+      "name": "location",
+      "family": "navigation",
+      "why": "the client follows it (redirects, created resources)"
+    },
+    {
+      "name": "refresh",
+      "family": "navigation",
+      "why": "a browser navigates after the delay"
+    },
+    {
+      "name": "www-authenticate",
+      "family": "auth",
+      "why": "the challenge a client answers to log in"
+    },
+    {
+      "name": "content-disposition",
+      "family": "media",
+      "why": "a browser shows the body or saves it under this file name"
+    },
+    {
+      "name": "content-language",
+      "family": "media",
+      "why": "the language a client presents"
+    },
+    {
+      "name": "allow",
+      "family": "negotiation",
+      "why": "the methods a client may use (405 answers)"
+    },
+    {
+      "name": "accept",
+      "family": "negotiation",
+      "why": "the media types a 415 answer accepts"
+    },
+    {
+      "name": "accept-patch",
+      "family": "negotiation",
+      "why": "the media types PATCH accepts"
+    },
+    {
+      "name": "accept-post",
+      "family": "negotiation",
+      "why": "the media types POST accepts"
+    },
+    {
+      "name": "accept-ranges",
+      "family": "negotiation",
+      "why": "whether a client may ask for ranges"
+    },
+    {
+      "name": "retry-after",
+      "family": "negotiation",
+      "why": "when a client may try again"
+    },
+    {
+      "name": "access-control-allow-origin",
+      "family": "cors",
+      "why": "a browser lets a cross-origin page read the answer, or not"
+    },
+    {
+      "name": "access-control-allow-credentials",
+      "family": "cors",
+      "why": "a browser lets a cross-origin page read the answer, or not"
+    },
+    {
+      "name": "access-control-allow-methods",
+      "family": "cors",
+      "why": "a browser lets a cross-origin page read the answer, or not"
+    },
+    {
+      "name": "access-control-allow-headers",
+      "family": "cors",
+      "why": "a browser lets a cross-origin page read the answer, or not"
+    },
+    {
+      "name": "access-control-expose-headers",
+      "family": "cors",
+      "why": "a browser lets a cross-origin page read the answer, or not"
+    },
+    {
+      "name": "access-control-max-age",
+      "family": "cors",
+      "why": "a browser lets a cross-origin page read the answer, or not"
+    },
+    {
+      "name": "access-control-allow-private-network",
+      "family": "cors",
+      "why": "a browser lets a cross-origin page read the answer, or not"
+    },
+    {
+      "name": "cache-control",
+      "family": "cache",
+      "why": "whether and how long caches keep it"
+    },
+    {
+      "name": "expires",
+      "family": "cache",
+      "why": "how long caches keep it (without max-age)"
+    },
+    {
+      "name": "pragma",
+      "family": "cache",
+      "why": "HTTP/1.0 caches: no-cache"
+    },
+    {
+      "name": "vary",
+      "family": "cache",
+      "why": "which request headers select a cached answer"
+    },
+    {
+      "name": "strict-transport-security",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "content-security-policy",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "content-security-policy-report-only",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "x-content-type-options",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "x-frame-options",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "referrer-policy",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "permissions-policy",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "cross-origin-opener-policy",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "cross-origin-embedder-policy",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    },
+    {
+      "name": "cross-origin-resource-policy",
+      "family": "security",
+      "why": "a browser applies this protection to the page or the resource"
+    }
+  ],
+  "notCompared": {
+    "date": "the time of the response: changes on every run",
+    "server": "names the server software, no client acts on it",
+    "x-powered-by": "names the framework, no client acts on it",
+    "content-length": "the body is compared itself",
+    "transfer-encoding": "how the bytes travel, not what they mean",
+    "connection": "hop-by-hop, set by the server and proxies",
+    "keep-alive": "hop-by-hop, set by the server and proxies",
+    "content-encoding": "the client decodes it before the body is compared",
+    "etag": "a validator whose value each framework computes its own way; send a conditional request to test the behaviour",
+    "last-modified": "a validator; its value is a time that changes per run",
+    "age": "set by caches on the way",
+    "via": "set by proxies on the way",
+    "x-request-id": "a request id: different on every request",
+    "x-correlation-id": "a request id: different on every request",
+    "traceparent": "a trace id: different on every request",
+    "server-timing": "timings: different on every request",
+    "x-response-time": "timings: different on every request",
+    "x-runtime": "timings: different on every request",
+    "x-xss-protection": "current browsers ignore it"
+  }
+}

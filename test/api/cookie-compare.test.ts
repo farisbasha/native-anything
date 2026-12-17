@@ -47,7 +47,7 @@ describe('Set-Cookie comparison (normalise.cookies)', () => {
   it('reduces a cookie to its name and an order-independent attribute set', () => {
     assert.deepEqual(cookieShape('a=1; samesite=Lax; HttpOnly; path=/; Max-Age=3600; Domain=.Example.com'), {
       name: 'a',
-      attrs: 'HttpOnly; SameSite=lax; Path=/; Domain=example.com; Max-Age',
+      attrs: 'HttpOnly; SameSite=lax; Path=/; Domain=example.com; Max-Age=3600',
     });
     assert.equal(
       cookieShape('b=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT')?.attrs,
@@ -63,9 +63,10 @@ describe('Set-Cookie comparison (normalise.cookies)', () => {
     );
   });
 
-  it('is off by default: differing cookies are not a finding', () => {
-    assert.equal(cfg().normalise.cookies, false);
-    assert.deepEqual(cmp([SESSION], ['sess=B; Path=/'], undefined), []);
+  it('is on by default; `normalise.cookies: false` switches it off', () => {
+    assert.equal(cfg().normalise.cookies, true);
+    assert.equal(cmp([SESSION], ['sess=B; Path=/'], undefined).length, 1);
+    assert.deepEqual(cmp([SESSION], ['sess=B; Path=/'], false), []);
   });
 
   it('ignores values and dates: the same cookie with another value and expiry is equal', () => {
