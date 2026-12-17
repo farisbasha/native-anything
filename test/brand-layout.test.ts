@@ -31,7 +31,7 @@ test('the poster build fails on any layout problem', {
   );
 });
 
-test('the overview, kind and illustrated posters have no overlap or overflow at every size', {
+test('the overview, kind and illustrated posters have no overlap or overflow at every size, in both themes', {
   skip,
 }, async () => {
   needBrand();
@@ -50,29 +50,33 @@ test('the overview, kind and illustrated posters have no overlap or overflow at 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-layout-'));
   const problems: string[] = [];
   try {
-    for (const [w, h] of [
-      [1280, 640],
-      [1600, 900],
-      [1200, 627],
-    ]) {
-      const made: [string, { html: string }][] = [
-        ['overview-all', posters.overviewPoster(f, { w, h })],
-        ...posters.KINDS.map(
-          (k: { id: string }) => [k.id, posters.kindPoster(k, f, { w, h })] as [string, { html: string }],
-        ),
-        ...posters.ILLUSTRATED.map(
-          (c: { id: string }) =>
-            [`illustrated-${c.id}`, posters.illustratedPoster(c.id, f, { w, h })] as [
-              string,
-              { html: string },
-            ],
-        ),
-      ];
-      for (const [name, c] of made) {
-        const r = await lib.htmlToPng(c.html, path.join(tmp, `${name}-${w}.png`), w, h, { scale: 1 });
-        for (const p of r.problems) problems.push(`${name} ${w}x${h}: ${p}`);
+    for (const theme of posters.THEME_NAMES)
+      for (const [w, h] of [
+        [1280, 640],
+        [1600, 900],
+        [1200, 627],
+      ]) {
+        posters.useTheme(theme);
+        const made: [string, { html: string }][] = [
+          ['overview-all', posters.overviewPoster(f, { w, h })],
+          ...posters.KINDS.map(
+            (k: { id: string }) => [k.id, posters.kindPoster(k, f, { w, h })] as [string, { html: string }],
+          ),
+          ...posters.ILLUSTRATED.map(
+            (c: { id: string }) =>
+              [`illustrated-${c.id}`, posters.illustratedPoster(c.id, f, { w, h })] as [
+                string,
+                { html: string },
+              ],
+          ),
+        ];
+        for (const [name, c] of made) {
+          const r = await lib.htmlToPng(c.html, path.join(tmp, `${name}-${theme}-${w}.png`), w, h, {
+            scale: 1,
+          });
+          for (const p of r.problems) problems.push(`${name} ${theme} ${w}x${h}: ${p}`);
+        }
       }
-    }
   } finally {
     await lib.closeBrowser();
     fs.rmSync(tmp, { recursive: true, force: true });

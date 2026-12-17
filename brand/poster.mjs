@@ -1,17 +1,17 @@
-// One poster for one pack: `node brand/poster.mjs <pack-id|pack-dir> [--out file.png] [--size 1280x640]`
+// One poster for one pack: `node brand/poster.mjs <pack-id|pack-dir> [--out file.png] [--size 1280x640] [--theme light|dark]`
 // This is what `rwa poster` runs. A pack in posters/facts.json gets its poster from the ledger numbers there (a verdict
 // only when the ledger counts it as verified); any other pack gets the experimental card with its two technologies.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, closeBrowser, htmlToPng } from './src/lib.mjs';
 import { TECH, loadFacts } from './src/facts.mjs';
-import { packPoster } from './src/posters.mjs';
+import { THEME_NAMES, packPoster, useTheme } from './src/posters.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const target = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
 if (!target) {
-  console.error('usage: rwa poster <pack-id|pack-dir> [--out file.png] [--size 1280x640]');
+  console.error('usage: rwa poster <pack-id|pack-dir> [--out file.png] [--size 1280x640] [--theme light|dark]');
   process.exit(1);
 }
 const cwd = process.env.RWA_CWD ?? process.cwd();
@@ -25,6 +25,12 @@ if (!w) {
   console.error('--size must look like 1280x640');
   process.exit(1);
 }
+const theme = opt('--theme', 'light');
+if (!THEME_NAMES.includes(theme)) {
+  console.error(`--theme must be one of: ${THEME_NAMES.join(', ')}`);
+  process.exit(1);
+}
+useTheme(theme);
 const id = path.basename(dir);
 const out = path.resolve(cwd, opt('--out', `${id}-poster.png`));
 if (!out.endsWith('.png')) {

@@ -37,7 +37,7 @@ together with the mark. Always one word with its hyphen; never set it in another
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `blue` | `#1D44D8` | `#9DB3FF` | The mark, links, buttons. Filled areas (verdict pane, posters) stay `#1D44D8` in both themes. |
+| `blue` | `#1D44D8` | `#9DB3FF` | The mark, links, buttons. Filled areas (the verdict pane, poster rules and the seam) stay `#1D44D8` in both themes. |
 | `ink` | `#0B1B4D` | `#E8EDFF` | Type and rules. |
 | `mute` | `#4B5A8A` | `#A9B7E6` | Second-rank text, the trademark line. |
 | `wash` | `#EFF3FE` | `#111D47` | Quiet panels, the selected row. |
@@ -71,9 +71,17 @@ writes from the proof ledger. `scripts/check-proofs.mjs` fails when that file an
 | `posters/packs/pack-<id>.png` | One per verified pack: its two technologies, the result and what was compared. |
 | `posters/hero/mobile.png` | The result on a real capture from our proofs, original next to port (source and licence in `brand/captures.json`). |
 | `posters/hero/web.png`, `hero/backend.png`, `hero/fullstack.png`, `hero/mobile-illustrated.png` | Illustrations, one per kind of migration: an invented application (`src/illustrations.mjs`) split down the middle, the left half labelled with an old stack and the right half with a new one (a verified pair). Labelled "Illustration", with ledger totals only, never one run's result. |
-| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the web illustration; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
+| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the web illustration in the dark theme, which stands out in feeds; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
 | `posters/og/*.png`, `posters/og/packs/*.png` | Docs-site social cards (1200 x 630), per section and per pack. |
-| `../launch/*.png` | Launch sizes of the general, overview, hero, illustrated and kind posters (1600 x 900, 1200 x 627). |
+| `../launch/*.png` | Launch sizes of the general, overview, hero, illustrated and kind posters (1600 x 900, 1200 x 627), in both themes. |
+
+Every poster is built in two themes from one source: light (white, navy type, brand blue) at `<name>.png` and dark
+(near-black `#0A0B0F`, off-white type, the blue tint `#9DB3FF` for text and the mark, brand blue for fills) at
+`<name>-dark.png`. The roles are in `tokens.json` under `poster`; `src/posters.mjs` reads only those. Third-party logos stay
+on their white plate in both themes (TRADEMARKS.md rule 3). The README shows the one that fits the reader's colour scheme
+(`<picture>`), the docs site the one that fits its theme. Files shown where the scheme is unknown have one theme: the social
+preview and the lockup card are dark, the docs-site social cards (`posters/og/`) light. `node poster.mjs <pack> --theme dark`
+renders one pack poster dark.
 
 Rules, checked by `npm run check` on every poster:
 
