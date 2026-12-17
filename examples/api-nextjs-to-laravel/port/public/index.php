@@ -1,5 +1,8 @@
 <?php
 
+// PHP adds `Content-Type: text/html` to any response that sets none; the original sends some responses without one.
+ini_set('default_mimetype', '');
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 

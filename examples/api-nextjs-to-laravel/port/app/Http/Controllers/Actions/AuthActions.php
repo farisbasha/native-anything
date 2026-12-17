@@ -51,7 +51,7 @@ class AuthActions
         } else {
             $response = Action::redirect('/dashboard');
         }
-        $response->headers->set('Set-Cookie', $cookie, false);
+        $response->headers->setCookie(\App\Support\RawCookie::line($cookie));
 
         return $response;
     }
@@ -107,7 +107,7 @@ class AuthActions
         } else {
             $response = Action::redirect('/dashboard');
         }
-        $response->headers->set('Set-Cookie', Session::cookie($token, $exp), false);
+        $response->headers->setCookie(\App\Support\RawCookie::line(Session::cookie($token, $exp)));
 
         return $response;
     }

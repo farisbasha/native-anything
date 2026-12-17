@@ -50,14 +50,14 @@ final class Session
     public static function setFor(Response $response, int $userId): Response
     {
         [$token, $exp] = self::token($userId);
-        $response->headers->set('Set-Cookie', self::cookie($token, $exp), false);
+        $response->headers->setCookie(RawCookie::line(self::cookie($token, $exp)));
 
         return $response;
     }
 
     public static function clear(Response $response): Response
     {
-        $response->headers->set('Set-Cookie', self::deleted(), false);
+        $response->headers->setCookie(RawCookie::line(self::deleted()));
 
         return $response;
     }
