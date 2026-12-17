@@ -9,6 +9,7 @@ import { judge, type Status } from '../../core/scoring.js';
 import { sh } from '../../core/util/exec.js';
 import { c, info, step, warn } from '../../core/util/log.js';
 import { readPng, writePng } from '../../core/util/png.js';
+import { colourChanges } from './comparators/colour.js';
 import {
   compareFrames,
   type Element,
@@ -17,7 +18,6 @@ import {
   formatFrames,
 } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
-import { colourChanges } from './comparators/colour.js';
 import { diffWhere } from './comparators/where.js';
 import {
   captureScreen,
