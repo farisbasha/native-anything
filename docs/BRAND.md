@@ -76,7 +76,8 @@ Rules, checked by `npm run check` on every poster:
 
 - A row may say "N of N ... match" only for a pack the ledger counts as verified (`posters/pack-status.json`). Any other
   pack says "Experimental" or "No proof yet", with no number.
-- No poster mentions AI, says "app" (it is "application"), "parity" or "coming soon".
+- No poster mentions AI, says "app" (it is "application") or "coming soon", or uses the jargon word that
+  `scripts/old-name-scan.mjs` bans (say prove, proof report, match).
 - Every poster carries the line "Logos are trademarks of their owners; no endorsement implied."
 - The build fails a poster whose text overflows its box, leaves the canvas, or overlaps another block.
 
@@ -101,4 +102,4 @@ Don't:
 - Set the logotype in another typeface or change its letter spacing.
 - Place the mark on a busy photo or a low-contrast colour.
 - Put a technology logo inside our mark or lockup, or make it larger than our mark.
-- Write "AI", "app" or "parity" on a poster.
+- Write "AI" or "app" on a poster, or the jargon `scripts/old-name-scan.mjs` bans.

@@ -8,6 +8,7 @@
 import { fontUrl, tokens } from './lib.mjs';
 import { LOCKUP_VIEWBOX, MARK_D, lockupInner } from './kit.mjs';
 import { techSlot } from './tech.mjs';
+import { JARGON } from '../../scripts/old-name-scan.mjs';
 
 const T = tokens();
 const L = T.color.light;
@@ -325,7 +326,7 @@ const VERDICT_WORDS = /\b(match(es)?|looks? the same|works? the same|identical)\
 const BANNED = [
   [/\bA\.?I\b|artificial intelligence|\bLLMs?\b|\bGPT\b|\bmodel-written\b/i, 'mentions AI'],
   [/\bapps?\b/i, 'says "app" (posters say "application")'],
-  [/parity/i, 'says "parity"'],
+  [JARGON, 'uses the jargon word scripts/old-name-scan.mjs bans'],
   [/coming soon/i, 'says "coming soon"'],
 ];
 /** Visible text of a poster's HTML (tags, styles and SVG removed). */
