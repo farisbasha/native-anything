@@ -76,16 +76,32 @@ The footer widget area is empty (`wp widget list sidebar-1` lists nothing after 
 not published, so this proof is valid until that date. WordPress is not allowed to make outside requests when it serves pages
 (`WP_HTTP_BLOCK_EXTERNAL`), so embeds of YouTube, Twitter and others render as links on both sides.
 
-**Two builds with the final scripts** (`b4`, `b5`, on GitHub-hosted runners, in separate jobs of one run of the web-proof workflow): DETERMINISM_LINE
+**Two builds with the final scripts** (`b4`, `b5`, on GitHub-hosted runners, in separate jobs of one run of the web-proof workflow) gave the same 173 files in `uploads/` (the pinned SHA-256 `d25f3814...`), the same database content (SHA-256 `c824f2fd...` of the dump without WordPress's own option timestamps and password hashes), and the same address list, byte for byte (`urls.json`, SHA-256 `6a622bd5...`). Run [49983564125](https://github.com/farisbasha/rewrite-anything/actions/runs/49983564125), on the branch `wordpress/selfcheck`, which is never merged.
 
 ## The addresses (API proof)
 
-[urls.json](urls.json): **URL_TOTAL addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`, hosted runner).
+[urls.json](urls.json): **1,272 addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`, hosted runner).
 Made by [crawl.mjs](crawl.mjs) from the running original: every same-site link in `<a>` and `<link>`, every `src`, `srcset` and `poster`
 of `<img>`, `<source>`, `<video>` and `<audio>`, from the home page onwards; every address in the sitemaps; every redirect target; then the
 old-address variants of [variants.php](variants.php), which nothing links to but bookmarks and other sites do use.
 
-URL_TABLE
+| Kind | Count | Statuses |
+|---|---|---|
+| posts (permalink, without the slash, by slug alone, under a wrong date) | 169 | 56 × 200, 56 × 301, 57 × 404 |
+| addresses under a post (attachment addresses: 301 to the file, attachment pages are off; the second page of a split post) | 28 | 5 × 200, 23 × 301 |
+| pages and other root addresses (`/About/`, `/level-3/`, `/index.php`, `/robots.txt`, ...) | 104 | 24 × 200, 79 × 301, 1 × 404 |
+| blog index and its pages (`/page/1/` answers 200, `/page/7/` 404) | 9 | 7 × 200, 2 × 404 |
+| category, tag, post format and author archives with their pages | 210 | 208 × 200, 2 × 404 |
+| date archives | 38 | 35 × 200, 2 × 301, 1 × 404 |
+| feeds: RSS 2 of the site, comments, every category, tag, author and post; Atom and RDF variants | 216 | 216 × 200 |
+| sitemaps (`/wp-sitemap.xml` and its six parts; `/sitemap.xml` 301) | 12 | 7 × 200, 1 × 301, 4 × 404 |
+| search (`/search/lorem/` and a page past its end) | 2 | 1 × 200, 1 × 404 |
+| query-string variants (`?p=`, `?page_id=`, `?cat=`, `?tag=`, `?author=`, `?m=`, `?attachment_id=`, `?feed=`, `?paged=`, `?s=`) | 323 | 18 × 200, 303 × 301, 2 × 404 |
+| media files in `uploads/` that a page loads (`src`, `srcset`, `poster`) | 161 | 161 × 200 |
+| **total** | **1,272** | 738 × 200, 464 × 301, 70 × 404 |
+
+Content types: 884 `text/html`, 211 `application/rss+xml`, 7 `application/atom+xml`, 1 `application/rdf+xml`, 7 `application/xml`, 1
+`text/plain`, 158 `image/jpeg`, 1 `image/gif`, 1 `audio/mpeg`, 1 `video/quicktime`.
 
 **Left out, with the reason:**
 
@@ -94,8 +110,8 @@ URL_TABLE
   script and style files (`/wp-content/themes/`, `/wp-includes/`).
 - `/favicon.ico`: WordPress answers 302 to its own logo in `/wp-includes/` because the site has no icon. The new application serves its own.
 - Same-site links with a query string found in pages are not followed. [urls.dropped.json](urls.dropped.json) counts them by parameter
-  names: DROPPED_LINE
-- Media files no page shows (sizes WordPress made but no page uses): 173 files are in `uploads/`, MEDIA_LINE of them are in the list.
+  names: `ver` 707 (theme and core files with a version string: not content), `rsd` 350 (XML-RPC discovery, gone), `p` 84 (shortlinks, already in the list through the `?p=` variants), `url` and `format&url` 84 each (oEmbed, gone with the REST API), the Query Loop page numbers `query-0-page` to `query-5-page` 16, `w` 3, `s` 2, and one each of `_`, `feed` and `redirect_to`.
+- Media files no page shows (sizes WordPress made but no page uses): 173 files are in `uploads/`, 161 of them are in the list.
 
 **How each address is compared.** [addresses.api.json](addresses.api.json), written from `urls.json` by [api-config.mjs](api-config.mjs):
 one plain `GET` per address, redirects not followed, the original as the reference and a second run of the original as the noise floor.
@@ -127,9 +143,37 @@ added with the port; it uses this `addresses.api.json` and `page-facts.mjs` unch
 [flow.json](flow.json): **27 states at two viewports** (phone 384 × 762, desktop 1280 × 900), 54 results. A state is a fresh page load;
 an address ending in `#comments` or `#colophon` opens the page scrolled to that part.
 
-STATES_TABLE
+| State | Address | What it shows |
+|---|---|---|
+| home | `/` | blog index, page 1: the sticky post first; Twenty Twenty-One shows each post in full on the index |
+| home-page-2 | `/page/2/` | blog index, page 2 (pagination with both directions) |
+| home-last-page | `/page/6/` | last page of the index |
+| post-markup | `/2013/01/11/markup-html-tags-and-formatting/` | a post: headings, lists, tables, code, quotes |
+| post-featured-image | `/2012/03/15/template-featured-image-horizontal/` | a post with a featured image |
+| post-image-alignment | `/2013/01/10/markup-image-alignment/` | images with alignment, captions and alt text |
+| post-gallery | `/2010/09/10/post-format-gallery/` | [gallery] shortcode |
+| post-blocks-cover | `/2018/11/03/block-cover/` | block content (cover, columns), block-supports styles |
+| post-spacing-presets | `/2023/01/16/wp-6-1-spacing-presets/` | block layout containers with generated class names |
+| post-comments | `/2012/01/03/template-comments/#comments` | threaded comments, read-only (comments are closed) |
+| post-meta-footer | `/2009/07/02/edge-case-many-categories/#colophon` | post footer: date, author, many categories, tags; site footer |
+| post-paginated-2 | `/2012/01/08/template-paginated/2/` | second page of a post split with <!--nextpage--> |
+| post-password | `/2012/01/04/template-password-protected/` | password form instead of the content |
+| post-no-title | `/2009/09/05/edge-case-no-title/` | a post without a title |
+| page-about | `/about/` | a page |
+| page-child | `/level-1/level-2/level-3/` | a child page three levels down |
+| category | `/category/markup/` | category archive |
+| category-page-2 | `/category/classic/page/2/` | category archive, page 2 |
+| category-child | `/category/parent-category/child-category-03/` | child category archive |
+| tag | `/tag/content-2/` | tag archive |
+| date-month | `/2012/01/` | month archive |
+| author | `/author/themedemos/` | author archive |
+| post-format | `/type/aside/` | post format archive |
+| search | `/?s=lorem` | search results |
+| search-none | `/?s=zzzzzz` | search without results |
+| not-found | `/no-such-page/` | the 404 page |
+| menu-open | `/` | one click on the first visible of: the menu button (phone, opens the primary menu) or the first submenu toggle (desktop, the menu button is hidden there) |
 
-The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): NOISE_LINE
+The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): **54 of 54 pass both comparators at 0 px**, and none reports a console error. This was not only a second capture of one build: in the same run the "port" side was the independent second build `b5`, captured in its own job with `portServer` on the same port, and judged against `b4` by the hosted judge. Run 49983564125, judge job report `{"total":54,"pass":54,"verdict":"pass"}`.
 
 ## Planted defects
 
