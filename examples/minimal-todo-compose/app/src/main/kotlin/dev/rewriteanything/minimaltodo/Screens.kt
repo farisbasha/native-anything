@@ -186,7 +186,7 @@ fun DateField(text: String, modifier: Modifier) {
     Box(modifier) {
         // 1 dp #606060 underline, 4 dp inset each side, at screen px row 1240 (content dp 448.2, 36 dp below the field top)
         Box(Modifier.at(4.dp, 36.03.dp).fillMaxWidth().padding(end = 8.dp).height(1.dp).background(Color(0xFF606060)))
-        ViewText(text, 18f, C.grey600, Modifier.at(0.dp, 9.9.dp).fillMaxSize(), hGravity = HGravity.Center, vGravity = VGravity.Center)
+        ViewText(text, 18f, C.grey600, Modifier.at(0.dp, 9.9.dp).fillMaxSize(), hGravity = HGravity.Center)
     }
 }
 
@@ -215,7 +215,7 @@ fun SettingsScreen(dark: Boolean) {
         ViewText(if (dark != Defect.on("d9-summary")) "Night mode is on" else "Night mode is off", 14f, if (dark) Color(0xFF5A5A5A) else Color(0xFFAAAAAA), Modifier.at(16.dp, 93.7.dp))
         Drawn(
             if (dark) R.drawable.abc_btn_check_to_on_mtrl_015 else R.drawable.abc_btn_check_to_on_mtrl_000,
-            Modifier.at(363.4.dp, 61.dp).size(32.dp, 32.dp), tint = if (dark) C.amber else C.grey600, centred = true,
+            Modifier.at(363.4.dp, 76.6.dp).size(32.dp, 32.dp), tint = if (dark) C.amber else Color(0xFFAAAAAA), centred = true,
         )
         Box(Modifier.at(0.dp, 110.dp).fillMaxWidth().height(1.dp).background(if (dark) Color(0x1FFFFFFF) else Color(0x1F000000)))
     }

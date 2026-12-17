@@ -45,11 +45,12 @@ fun DatePicker(millis: Long, dark: Boolean) {
         }
         Box(Modifier.at(0.dp, 30.1.dp).size(270.1.dp, 190.dp).background(accent)) {
             Box(Modifier.at(0.dp, 11.1.dp).size(270.1.dp, 132.6.dp).semantics { contentDescription = SimpleDateFormat("MMMM d", Locale.getDefault()).format(d) })
-            ViewText(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 25f, Color.White, Modifier.at(0.dp, 11.1.dp).size(270.1.dp, 35.dp),
+            // phone sizes come from the library's values-w270dp-h560dp: month 30 dp, day 100 dp, year 30 dp
+            ViewText(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 30f, Color.White, Modifier.at(0.dp, 11.1.dp).size(270.1.dp, 35.dp),
                 hGravity = HGravity.Center, vGravity = VGravity.Bottom, includePad = false)
-            ViewText(SimpleDateFormat("d", Locale.getDefault()).format(d), 70f, Color.White, Modifier.at(0.dp, 36.2.dp).size(270.1.dp, 107.4.dp),
+            ViewText(SimpleDateFormat("d", Locale.getDefault()).format(d), 100f, Color.White, Modifier.at(0.dp, 36.2.dp).size(270.1.dp, 107.4.dp),
                 hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false)
-            ViewText(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 25f, Color(0x76FFFFFF), Modifier.at(0.dp, 143.6.dp).size(270.1.dp, 35.dp),
+            ViewText(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 30f, Color(0x76FFFFFF), Modifier.at(0.dp, 143.6.dp).size(270.1.dp, 35.dp),
                 hGravity = HGravity.Center, vGravity = VGravity.Top, includePad = false)
         }
         MonthGrid(d, dark, accent, medium, Modifier.at(8.dp, 220.1.dp).size(254.dp, 252.dp))
@@ -67,9 +68,9 @@ fun DatePicker(millis: Long, dark: Boolean) {
                 Box(Modifier.at((8f + (cell % 7) * 36.2f).dp, (276.2f + (cell / 7) * 32.4f).dp).size(36.2.dp, 32.4.dp).semantics { contentDescription = text })
             }
         }
-        ViewText("CANCEL", 14f, accent, Modifier.at(112.7.dp, 472.4.dp).size(69.3.dp, 48.dp), typeface = medium,
+        ViewText("CANCEL", 14f, accent, Modifier.at(112.7.dp, 486.9.dp).size(69.3.dp, 48.dp), typeface = medium,
             hGravity = HGravity.Center, vGravity = VGravity.Center)
-        ViewText("OK", 14f, accent, Modifier.at(190.1.dp, 472.4.dp).size(64.dp, 48.dp), typeface = medium,
+        ViewText("OK", 14f, accent, Modifier.at(190.1.dp, 486.9.dp).size(64.dp, 48.dp), typeface = medium,
             hGravity = HGravity.Center, vGravity = VGravity.Center)
     }
 }

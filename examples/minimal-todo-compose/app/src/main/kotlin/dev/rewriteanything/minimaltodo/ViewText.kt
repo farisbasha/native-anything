@@ -125,16 +125,18 @@ fun ViewText(
             l.height + (lines - l.lineCount) * (fm.descent - fm.ascent)
         } else l.height
         val w = if (exact) c.maxWidth else (lw + pl + pr).toInt().coerceIn(c.minWidth, c.maxWidth)
-        val h = height?.let { (it.value * density.density).toInt() } ?: (textH + pt + pb).toInt()
+        // the box first (a fixed height, or the parent's exact constraint), then the text inside it: gravity needs the final box
+        val h = (height?.let { (it.value * density.density).toInt() } ?: (textH + pt + pb).toInt()).coerceIn(c.minHeight, c.maxHeight)
         val inner = h - pt - pb
         box.layout = l
         box.dx = pl
         box.dy = pt + when (vGravity) {
             VGravity.Top -> 0f
-            VGravity.Center -> ((inner - textH) / 2f).toInt().toFloat()
-            VGravity.Bottom -> (inner - textH).toFloat()
+            // TextView.getVerticalOffset: no offset when the text is taller than the box
+            VGravity.Center -> if (textH < inner) ((inner - textH) / 2f).toInt().toFloat() else 0f
+            VGravity.Bottom -> if (textH < inner) (inner - textH).toFloat() else 0f
         }
         box.version++
-        layout(w, h.coerceIn(c.minHeight, c.maxHeight)) {}
+        layout(w, h) {}
     }
 }
