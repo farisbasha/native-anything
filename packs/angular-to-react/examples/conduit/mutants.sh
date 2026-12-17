@@ -64,7 +64,7 @@ s = open(p).read()
 assert a in s, f"pattern not found in {p}: {a}"
 open(p, "w").write(s.replace(a, b, 1))
 PY
-  (cd "$work/mutants/$name/src-copy" && ln -s "$base/node_modules" node_modules && npx vite build >/dev/null)
+  (cd "$work/mutants/$name/src-copy" && ln -s "$base/node_modules" node_modules && node scripts/fetch-assets.mjs >/dev/null && npx vite build >/dev/null)
   # a late third-party font can make Chrome miss its load event once in a while: try again, up to three times
   for attempt in 1 2 3; do
     node "$RWA" web capture "$work/mutants/$name/src-copy/dist" --flow "$work/mutants/flow.json" --device $device --out "$work/mutants/$name/out" >/dev/null && break
