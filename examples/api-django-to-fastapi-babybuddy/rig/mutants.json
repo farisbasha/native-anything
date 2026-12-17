@@ -98,7 +98,7 @@
       "id": "csrf-not-checked",
       "defect": "a cookie-authenticated POST without the CSRF header is accepted",
       "file": "app/auth.py",
-      "old": "        reason = csrf_reason(req, req.form_for_csrf)",
+      "old": "        reason = csrf_reason(req, form)",
       "new": "        reason = None",
       "expectedCaught": true
     },
