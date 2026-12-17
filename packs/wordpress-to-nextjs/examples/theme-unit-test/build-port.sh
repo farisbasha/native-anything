@@ -12,5 +12,6 @@ out="$(mkdir -p "${2:?out dir}" && cd "$2" && pwd)"
 for i in $(seq 1 180); do curl -s -o /dev/null "$ORIGIN/" && break; sleep 1; done
 node "$here/mirror.mjs" "$ORIGIN" "$here/urls.json" "$out/mirror"
 kill "$sp"; wait "$sp" 2>/dev/null || true
-rm -rf "$out/export/uploads"   # the same files are in wp-content/uploads of the built site
-du -sh "$out/export" "$out/mirror" "$out/wp-content"
+# only the export and the mirror travel: the media files and the built site are not needed again (the capture of this branch is not used)
+rm -rf "$out/export/uploads" "$out/wp-content" "$out/db.sql"
+du -sh "$out/export" "$out/mirror"
