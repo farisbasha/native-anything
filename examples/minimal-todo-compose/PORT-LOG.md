@@ -327,3 +327,6 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
   is an `<inset>`; InsetDrawable reads 4 dp with getDimensionPixelOffset (10 px), the port used 10.5 px. `editTextInsetsPx`; rule layout.18.
 - H31: the reminder row's children 1 px right (Remind Me 70.5 vs 70.1 dp): Compose Row weights vs LinearLayout's ordered integer shares.
   `LinearRow`; rule layout.17.
+- Order note (17 December 2026): H30 and H31 were committed before the A/A outcome for edit-date 04 was written down, against the
+  agreed order (outcome first, then port changes). They change checkpoint 03 only, are general platform rules, and were kept after
+  review. No port run with them happens before the A/A outcome is recorded.
