@@ -2,7 +2,7 @@
 
 A migration (a pack) is **verified** when this project's own workflow proved it and the [proof ledger](proof-ledger.md)
 holds the passing run. Nobody types that status: it is computed from the ledger every time. This page explains the rules
-behind it without the jargon. The exact rules, with every edge case, are in [the proof ledger](proof-ledger.md).
+behind it without the jargon: surfaces, applications, cancelled runs, and when the original varies. The exact rules, with every edge case, are in [the proof ledger](proof-ledger.md).
 
 ## Surfaces: every part you claim must pass
 
@@ -54,6 +54,26 @@ a failing proof by cancelling it, and counting it as a failure would demote a pa
   old pass alive.
 
 Details: [Cancelled runs](proof-ledger.md#cancelled-runs).
+
+## When the original varies: the only way a check is left out
+
+Sometimes the original application itself does not land in the same state every time: a screen that renders a little
+differently from run to run, or a step that fails on some runs only. Only then may one checkpoint be left out of a result,
+and only in the open:
+
+1. **Measure the original against itself.** Run the original alone, the same way, at least 5 times in each appearance (light
+   and dark). If those runs disagree with each other, the original varies.
+2. **Publish it before using it.** A dated amendment to the pre-registration, merged in public, holds the table of those runs
+   and their data. The checkpoint is marked "not judgeable: the original varies".
+3. **Say it in the result.** The result reads "N of N judgeable checkpoints, K excluded because the original varies", next to
+   that table.
+
+What is never allowed: leaving a check out because the **port** failed it, or because it looks like a bug in the original.
+An original that behaves the same way every time, even a strange way, is the behaviour to match, and a difference stays a
+failure. A state that a short wait would settle is not variation. When later runs of the original agree, the checkpoint is
+judged again.
+
+Details: [When the original varies](flows.md#when-the-original-varies-aa).
 
 ## Older or newer: what decides
 

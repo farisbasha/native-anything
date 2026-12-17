@@ -209,6 +209,59 @@ export function evidencePage(model) {
   return L.join('\n');
 }
 
+const SURFACE = { ios: 'iOS', android: 'Android', web: 'Web', api: 'API' };
+export const surfaceLabel = (s) => SURFACE[s] ?? s;
+const runLink = (repo, id) => `[${id}](${repo}/actions/runs/${id})`;
+
+/** "What's verified": one row per pack the ledger counts as verified, each declared surface with its own run, then the rest. */
+export function verifiedPage(model) {
+  const b = model.base;
+  const repo = model.repo;
+  const s = model.trust.selftest.summary;
+  const verified = model.packs.filter((p) => p.status !== 'experimental');
+  const others = model.packs.filter((p) => p.status === 'experimental');
+  const L = [];
+  L.push('---', 'title: "What\'s verified"', 'description: "Every migration the proof ledger counts as verified today: its surfaces, the run that proved each one, and how many planted defects its proof caught. Generated from the ledger, never typed."', 'slug: verified', 'sidebar:', '  order: 1', '---', '');
+  L.push(`Generated from the [proof ledger](${repo}/blob/main/docs/proof-ledger.md) when this site was built, through the site's data layer (the same one that writes the posters' snapshot, which can lag the ledger by a day). Nothing on this page is typed by hand: a newer failing run removes a migration from the table below on the next build.`, '');
+  if (!model.ledgerRead) {
+    L.push('**This build did not read the proof ledger, so no migration is shown as verified.** Run `rwa ledger pull` before building the site.', '');
+  }
+  L.push('## The rule', '');
+  L.push(`A migration is **verified** only when the newest proof of **every surface it declares** (iOS, Android, web pages, an HTTP API) passed, for **every application** it was proved on, in a run of this project's own workflow. One passing surface never covers for another. [The rules in plain words](${b}/proof-rules/) explain surfaces, application names and cancelled runs.`, '');
+  L.push('## Verified today', '');
+  L.push(`**${verified.length} of ${model.packs.length}** migrations: ${verified.filter((p) => p.mode === 'api').length} ${modeLabel('api')}, ${verified.filter((p) => p.mode !== 'api').length} ${modeLabel('app')}. The proof ledger holds ${plural(model.entries.length, model.entries.length === 1 ? 'entry' : 'entries')}.`, '');
+  L.push('| Migration | Kind | Surfaces (each with the run that proved it) | Applications | Latest proof run | Planted defects caught |', '| --- | --- | --- | --- | --- | --- |');
+  for (const p of verified) {
+    const surf = p.declaredSurfaces.length ? p.declaredSurfaces : Object.keys(p.surfaces);
+    const surfaces = surf
+      .map((k) => {
+        const x = p.surfaces[k];
+        if (!x) return `${surfaceLabel(k)}: no deciding run`;
+        const n = x.pass != null && x.total != null ? `${x.pass} of ${x.total}` : 'pass';
+        return `${surfaceLabel(k)} ${n}, run ${runLink(repo, x.run)}`;
+      })
+      .join('<br>');
+    const names = [...new Set(p.applications.map((a) => a.name))];
+    const run = p.run ? `[${p.run.key.split('/')[1].slice(0, 10)}](${p.run.url})${p.run.provenance === 'attested' ? ', attested' : `, ${esc(p.run.provenance)}`}` : 'none';
+    const planted = p.planted ? `[${p.planted.caught} of ${p.planted.total}](${repo}/blob/main/${p.planted.source})${p.planted.notRun ? `, ${p.planted.notRun} not run yet` : ''}` : 'no scored list committed';
+    const kind = surf.includes('web') && surf.includes('api') ? 'full stack (web and API)' : modeLabel(p.mode);
+    L.push(`| [${cell(p.title)}](${b}/migrations/${p.id}/) | ${cell(kind)} | ${surfaces} | ${names.length || 1} | ${run} | ${planted} |`);
+  }
+  L.push('');
+  L.push(`"Planted defects caught" counts mistakes put into that port on purpose, written down before the run, and how many the proof flagged: from the pack's \`proof/DEFECTS.md\`, else the committed seeded-defect run of its API rig. Where no scored list is committed, the column says so instead of guessing.`, '');
+  L.push('## The judge on its own', '');
+  L.push(`Separately from any one migration, \`rwa selftest\` plants known mistakes into recorded screenshots: the judge catches **${s.planted.caught} of ${s.planted.trials}** (${s.planted.catchRate}%), and raises ${s.benign.falseAlarms} false alarms in ${s.benign.trials} harmless changes. What it misses is listed on the [evidence page](${b}/evidence/).`, '');
+  L.push('## Not verified yet', '');
+  if (others.length) {
+    L.push('These packs are **experimental**: structurally valid, but the ledger has no passing proof of every surface they declare. They are not in the npm package.', '');
+    for (const p of others) L.push(`- [${esc(p.title)}](${b}/migrations/${p.id}/) (${esc(modeLabel(p.mode))}; declares ${p.declaredSurfaces.map(surfaceLabel).join(', ') || 'no surface'})`);
+    L.push('');
+  } else L.push('Every pack in the repository is verified.', '');
+  L.push('## What a verified migration does not promise', '');
+  L.push(bullets(['A proof covers what it compared: the listed screens, page states or requests, on the devices and versions it ran on. Each migration page lists what is not covered.', 'Most migrations are proved on one application. A different application can need more rules.', 'Verified is a status the ledger computes today, not a badge for life: the next failing run of a declared surface takes it away.']), '');
+  return L.join('\n');
+}
+
 // Category labels come from src/core/packs/wanted.ts through the model, so they are typed once.
 const PROOF_LABEL = { web: 'web', api: 'backend (API)', app: 'application (iOS, Android)', gap: 'no mode fits' };
 

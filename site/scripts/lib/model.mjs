@@ -87,10 +87,35 @@ function noGoGates(root) {
   return out.sort((a, b) => a.path.localeCompare(b.path));
 }
 
+/**
+ * Planted defects of one pack with a decided result: the pack's own `proof/DEFECTS.md` (the table `rwa pack done` reads, one row
+ * per defect, Result `caught` or `missed`), else the committed seeded-defect run of its API rig
+ * (`examples/api-<pack>/results/mutants.json`, every row except the unmodified baseline, predicted misses included). Lists written before a run and not yet scored count
+ * as not run. Undefined when no committed file has a result.
+ */
+export function plantedDefects(root, id, tableRows) {
+  const md = `packs/${id}/proof/DEFECTS.md`;
+  if (exists(path.join(root, md))) {
+    const t = tableRows(fs.readFileSync(path.join(root, md), 'utf8'));
+    const ri = t.header.indexOf('result');
+    const results = ri < 0 ? [] : t.rows.map((r) => (r[ri] ?? '').toLowerCase().replace(/[*`]/g, '').trim());
+    const decided = results.filter((x) => x === 'caught' || x === 'missed');
+    if (decided.length) return { caught: decided.filter((x) => x === 'caught').length, total: decided.length, notRun: results.length - decided.length, source: md };
+  }
+  const rig = `examples/api-${id}/results/mutants.json`;
+  if (exists(path.join(root, rig))) {
+    // Every planted defect counts, those its author predicted would be missed too; only the unmodified baseline is no defect.
+    const planted = (readJson(path.join(root, rig)).mutants ?? []).filter((x) => x.id !== 'baseline-unmodified');
+    if (planted.length) return { caught: planted.filter((x) => x.caught === true).length, total: planted.length, notRun: 0, source: rig };
+  }
+  return undefined;
+}
+
 /** The loaded model. `dist` is the built CLI (`dist/src`), `requireLedger` makes a missing ledger an error. */
 export async function loadModel({ root, dist, base, repo, requireLedger = false }) {
   const { buildCatalog } = await import(path.join(dist, 'core/packs/catalog.js'));
-  const { parseManifest } = await import(path.join(dist, 'core/packs/manifest.js'));
+  const { parseManifest, declaredSurfaces } = await import(path.join(dist, 'core/packs/manifest.js'));
+  const { tableRows } = await import(path.join(dist, 'core/packs/done.js'));
   const { loadLedgerFor, decidingEntries, entryApp, entrySurface, PRIMARY_APP } = await import(path.join(dist, 'core/ledger/ledger.js'));
   const { shownEntry, shownBySurface } = await import(path.join(root, 'scripts/showcase.mjs'));
   const { loadWanted, wantedRows, CATEGORIES: wantedCategories } = await import(path.join(dist, 'core/packs/wanted.js'));
@@ -142,6 +167,8 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       provenOn: e.provenOn,
       provenance: e.provenance,
       isolation: e.isolation,
+      declaredSurfaces: declaredSurfaces(manifest),
+      planted: plantedDefects(root, e.id, tableRows),
       surfaces: Object.fromEntries(Object.entries(bySurface).map(([k, x]) => [k, { pass: x.report?.summary?.pass, total: x.report?.summary?.total, run: x.meta.run.id }])),
       run: latest ? { id: latest.meta.run.id, url: latest.meta.run.url, key: latest.key, sha256: latest.meta.report.sha256, judge: latest.meta.judge.sha, workflow: latest.meta.run.workflow, provenance: latest.meta.provenance, stack: latest.meta.stack } : undefined,
       hasPoster: exists(path.join(root, `brand/posters/packs/pack-${e.id}.png`)),
