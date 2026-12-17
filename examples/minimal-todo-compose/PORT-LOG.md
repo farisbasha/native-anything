@@ -143,3 +143,22 @@ iterations; the rules each one produced are in the pack's mappings.
     arbitrary moment. The original settles: `Editor` decides visibility at draw time and only re-invalidates every 500 ms while the
     window has focus. The port now mirrors that rule. The earlier free-running toggle had raised the failure rate on `add` and `edit`
     (port caret visible in 2 of 6 captures, the original's in 1 of 40).
+
+## Rewrite (17 December 2026, after review)
+
+Iterations 1 to 8 tuned a static replica: positions and colours copied from the original's captures, no behaviour, frames placed at
+dumped coordinates. Their **numbers do not count** (pre-registration amendment 1). What does carry over are the *general rules* they
+found (whole-pixel XML text sizes, weights over the window height, 16 dp popup and dialog elevation, Compose's semantics clipping,
+Editor's caret, the theme a late `setTheme` leaves), because each one was traced to a platform or library source.
+
+The rewritten port (`Screens.kt`, `App.kt`, `DatePicker.kt`, `Theme.kt`):
+- layout from XML values through Compose layout: Row and Column weights for LinearLayout weights, padding and margins in dp, Toolbar
+  geometry from AppCompat 23.1 values, list rows from `list_circle_try.xml`, the picker from the library's phone dimensions;
+- colours from the theme chain (`Theme.kt`): the app's colorForeground grey600 at the platform's content alphas, colorBackground,
+  12 % dividers;
+- runtime values where the original takes them at runtime: drawable paddings (`getPadding`), font metrics, the window height;
+- behaviour: a screen stack with back, the FAB to a new to-do, rows to their form, typing, the reminder switch, the date picker (tap a
+  day, OK, CANCEL), send (empty title refused, first letter capitalised, saved in the original's file), the overflow menu to Settings and
+  About, the Night mode checkbox.
+
+The first complete run of this port is reported below as it is.
