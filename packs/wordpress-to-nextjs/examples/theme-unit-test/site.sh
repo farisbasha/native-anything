@@ -117,7 +117,9 @@ case "${1:-}" in
     # Two categories are both called "Foo A" (foo-a, and foo-a-foo-parent under Foo Parent). WordPress lists a post's categories by
     # name, so the two swap places between requests. The child gets its own name; no other name is shared.
     wp term update category "$(wp term get category foo-a-foo-parent --by=slug --field=term_id)" --name="Foo A (child)" >/dev/null
-    [ -z "$(wp db query "SELECT t.name FROM wp_terms t JOIN wp_term_taxonomy x USING (term_id) GROUP BY x.taxonomy, t.name HAVING COUNT(*) > 1" --skip-column-names)" ] || { echo "two terms share a name" >&2; exit 1; }
+    shared=$(wp db query "SELECT x.taxonomy, t.name, GROUP_CONCAT(t.slug) FROM wp_terms t JOIN wp_term_taxonomy x USING (term_id)
+      GROUP BY x.taxonomy, BINARY t.name HAVING COUNT(*) > 1" --skip-column-names)
+    [ -z "$shared" ] || { echo "terms of one taxonomy share a name: $shared" >&2; exit 1; }
     wp menu location assign all-pages primary >/dev/null
     wp menu location assign social-menu footer >/dev/null
     wp rewrite flush --hard >/dev/null 2>&1 || wp rewrite flush >/dev/null
