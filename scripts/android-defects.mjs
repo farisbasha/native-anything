@@ -57,6 +57,10 @@ function main() {
     // A defect on a screen the run does not cover is reported as not run (never caught, never missed); the runner writes the reason.
     const skip = path.join(out, 'defects', d.id, 'not-run.txt');
     if (fs.existsSync(skip)) return { ...d, result: 'not run', why: fs.readFileSync(skip, 'utf8').trim(), ink: null, status: null };
+    // A defect build whose APK content equals the faithful build did not take the defect: an error, never caught or missed.
+    const notBuilt = path.join(out, 'defects', d.id, 'not-built.txt');
+    if (fs.existsSync(notBuilt))
+      return { ...d, result: 'error', why: `defect not in the build: ${fs.readFileSync(notBuilt, 'utf8').trim()}`, ink: null, status: null };
     const rec = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
     return { ...d, ...judgeDefect(d, rec, scale), ink: rec?.pixel?.inkMatch ?? null, status: rec?.status ?? null };
   });

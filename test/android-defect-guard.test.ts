@@ -89,3 +89,58 @@ describe('android-defects.sh: a defect whose proof wrote no new iteration has no
     assert.equal(scored.rows[0].result, 'error');
   });
 });
+
+describe('android-defects.sh: a defect build whose APK content equals the faithful one is not in the build', () => {
+  const repo = path.resolve(import.meta.dirname, '../..');
+  const setup = (build: string) => {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-def-nb-')));
+    const out = path.join(dir, 'out');
+    fs.mkdirSync(path.join(out, 'runs/today/0001'), { recursive: true });
+    fs.writeFileSync(path.join(out, 'runs/today/0001/result.json'), '{"status":"pass","screen":"today"}');
+    fs.writeFileSync(
+      path.join(dir, 'defects.json'),
+      JSON.stringify({ defects: [{ id: 'd1', screen: 'today', what: 'x', region: [0, 0, 400, 800] }] }),
+    );
+    // a tiny APK (a zip) with a JS bundle; the build either leaves it as it is or writes the defect into the bundle
+    const mk = `import zipfile,sys\nwith zipfile.ZipFile(sys.argv[1],'w') as z: z.writestr('assets/index.android.bundle', sys.argv[2]); z.writestr('META-INF/CERT.SF', sys.argv[3])`;
+    fs.writeFileSync(path.join(dir, 'mk.py'), mk);
+    spawnSync('python3', [path.join(dir, 'mk.py'), path.join(dir, 'app.apk'), 'faithful', 'sig-1']);
+    fs.writeFileSync(path.join(dir, 'ci.config.json'), JSON.stringify({ native: { app: 'app.apk', build } }));
+    // a `rwa` that writes a failing iteration with a cluster over the region (what a judged defect looks like)
+    fs.mkdirSync(path.join(dir, 'ws/dist/src'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'ws/dist/src/cli.js'),
+      `const fs=require('fs');const d=process.env.RWA_OUT+'/runs/today/0002';fs.mkdirSync(d,{recursive:true});fs.writeFileSync(d+'/result.json',JSON.stringify({screen:'today',status:'fail',reasons:['ink 92%'],pixel:{inkMatch:92,clusters:[{x:10,y:10,w:100,h:100,pixels:9000}]}}));`,
+    );
+    fs.mkdirSync(path.join(dir, 'ws/scripts'), { recursive: true });
+    fs.copyFileSync(
+      path.join(repo, 'scripts/android-defects.mjs'),
+      path.join(dir, 'ws/scripts/android-defects.mjs'),
+    );
+    const r = spawnSync('bash', [path.join(repo, 'scripts/android-defects.sh')], {
+      env: {
+        ...process.env,
+        CI_DIR: dir,
+        CI_CONFIG: path.join(dir, 'ci.config.json'),
+        RWA_OUT: out,
+        GITHUB_WORKSPACE: path.join(dir, 'ws'),
+        GITHUB_STEP_SUMMARY: '',
+      },
+      encoding: 'utf8',
+    });
+    const scored = JSON.parse(fs.readFileSync(path.join(out, 'defects/defects.json'), 'utf8'));
+    return { r, row: scored.rows[0] };
+  };
+
+  it('scores error ("defect not in the build") when the rebuilt APK has the same content, even if re-signed', () => {
+    // the build re-signs (META-INF changes) but the content stays the faithful one
+    const { r, row } = setup('python3 mk.py app.apk faithful sig-2');
+    assert.equal(row.result, 'error', r.stdout + r.stderr);
+    assert.match(row.why, /not in the build/);
+  });
+
+  it('judges the defect as before when the bundle changed', () => {
+    const { r, row } = setup('python3 mk.py app.apk "$RWA_DEFECT" sig-2');
+    assert.equal(row.result, 'caught', r.stdout + r.stderr);
+  });
+});
