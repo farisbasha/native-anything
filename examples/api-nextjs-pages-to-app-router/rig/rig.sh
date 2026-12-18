@@ -25,13 +25,15 @@ PG=$P-pg
 port_of() { case $1 in old) echo "${RWA_RIG_PORT_OLD:-18301}" ;; *) echo "${RWA_RIG_PORT_NEW:-18302}" ;; esac; }
 # Both sides listen on 4002 inside their container (the original's own port) and are told that address (NEXTAUTH_URL,
 # APP_URL): Next.js builds the URLs it redirects to from the server's own host and port, so both sides write the same ones.
-# boxyhq.com and api.dicebear.com resolve to an address where nothing answers, on both sides: the shell logo (next/image,
-# fetched by the server) and the default avatar never depend on a live outside host.
+# boxyhq.com, api.dicebear.com and Svix's API hosts resolve to 127.0.0.1 inside the containers, where nothing answers on 443, on
+# both sides: the shell logo (next/image, fetched by the server), the default avatar and the webhook calls (`SVIX_API_KEY` unset is
+# the string "undefined", so the original calls Svix) fail at once the same way and never depend on a live outside host.
 SECRET=rwa-proof-secret-not-a-secret-0123456789abcdef
 ENVS=(-e NEXTAUTH_URL=http://localhost:4002 -e APP_URL=http://localhost:4002 -e NEXTAUTH_SECRET=$SECRET
   -e NEXTAUTH_SESSION_STRATEGY=jwt -e AUTH_PROVIDERS=credentials -e CONFIRM_EMAIL=false -e HIDE_LANDING_PAGE=false
   -e NEXT_PUBLIC_DARK_MODE=false -e DISABLE_NON_BUSINESS_EMAIL_SIGNUP=false -e TZ=UTC -e NEXT_TELEMETRY_DISABLED=1
-  --add-host boxyhq.com:192.0.2.1 --add-host api.dicebear.com:192.0.2.1)
+  --add-host boxyhq.com:127.0.0.1 --add-host api.dicebear.com:127.0.0.1 --add-host api.svix.com:127.0.0.1
+  --add-host api.eu.svix.com:127.0.0.1 --add-host api.us.svix.com:127.0.0.1 --add-host api.in.svix.com:127.0.0.1)
 # Mail: `up` (the API proof) points both sides at the proof's SMTP sink (saas-starter-kit.api.json, sinks.smtp, port 18325 on the
 # host); `up-side` (the web proof) sends no mail unless RWA_RIG_SMTP_PORT is set. Without SMTP_HOST the original skips sending.
 smtp_envs() {

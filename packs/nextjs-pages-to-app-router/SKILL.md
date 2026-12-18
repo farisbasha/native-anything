@@ -49,5 +49,5 @@ Ids are short; the full id is `nextjs-pages-to-app-router/<id>`. Cite them in yo
 | [mappings/data-fetching.md](mappings/data-fetching.md) | port, fix | pages | `data.*` (6) |
 | [mappings/navigation.md](mappings/navigation.md) | port, fix | pages | `nav.*` (7) |
 | [mappings/api-routes.md](mappings/api-routes.md) | port, fix | api | `api.*` (10) |
-| [mappings/i18n.md](mappings/i18n.md) | port, fix | pages | `i18n.*` (4) |
+| [mappings/i18n.md](mappings/i18n.md) | port, fix | pages | `i18n.*` (5) |
 | [mappings/auth-and-deps.md](mappings/auth-and-deps.md) | port, fix | all | `auth.*` (3), `deps.*` (2) |

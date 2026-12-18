@@ -77,6 +77,14 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - 20. Same run: `POST /api/auth/join` with a null JSON body, both 500, message "Cannot destructure property 'name' of 'a.body'"
   (original) against "... of 'b'" (port): the text of a TypeError carries the minified names of the handler's code. The handler now
   destructures `req.body` from its first argument, as the original did. One-off.
+- 21. First complete hosted web run (50207086453, preview): **40 of 46**, noise floor 0 px. `landing` failed at both viewports:
+  the port sent `/` to the sign-in page. With the `i18n` config the original's middleware matcher only ever saw locale-prefixed paths,
+  and `/` (`/en`) never matched it, so the landing page was open; the port's middleware lets `/` through. Rule: `i18n.05`.
+- 22. Same run: `login-en-prefix` (both viewports), `team-invite-sent` (desktop) and `dashboard-redirect` (phone) differed only in
+  the shell logo: a broken image with its alt text on one side, nothing yet on the other. The logo host was routed to `192.0.2.1`,
+  where the image optimizer's request hangs, so the result depended on timing; now `127.0.0.1` (refused at once). The same run
+  showed the invitation toast "HTTP-Code: 401" on both sides: the original calls Svix's live API with the key "undefined". Svix's
+  hosts are now routed to `127.0.0.1` too. PREREG amendment of 18 Dec. Not a rule of the pair: setup (`pre-port.05` covers it).
 
 ## Turned into rules
 
@@ -98,6 +106,7 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - layout.10: from entry 16
 - layout.11: from entry 17
 - auth.01: from entry 19
+- i18n.05: from entry 21
 
 ## Not turned into rules
 

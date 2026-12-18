@@ -91,6 +91,12 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.rewrite(url, init);
   };
 
+  // With the `i18n` config the matcher below was applied to locale-prefixed paths (`/en/...`), which the root (`/` and `/en`)
+  // never matched: the original's middleware did not run there, so the landing page was open to everyone (pack rule i18n.05).
+  if (pathname === '/') {
+    return forward();
+  }
+
   // Bypass routes that don't require authentication
   if (micromatch.isMatch(pathname, unAuthenticatedRoutes)) {
     return forward();
