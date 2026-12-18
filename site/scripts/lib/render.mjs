@@ -243,7 +243,7 @@ export function verifiedPage(model) {
       .join('<br>');
     const names = [...new Set(p.applications.map((a) => a.name))];
     const run = p.run ? `[${p.run.key.split('/')[1].slice(0, 10)}](${p.run.url})${p.run.provenance === 'attested' ? ', attested' : `, ${esc(p.run.provenance)}`}` : 'none';
-    const planted = p.planted ? `[${p.planted.caught} of ${p.planted.total}](${repo}/blob/main/${p.planted.source})${p.planted.notRun ? `, ${p.planted.notRun} not run yet` : ''}` : 'no scored list committed';
+    const planted = p.planted ? `[${p.planted.caught} of ${p.planted.total}](${repo}/blob/main/${p.planted.source})${p.planted.errors ? `, ${p.planted.errors} not judged (error)` : ''}${p.planted.notRun ? `, ${p.planted.notRun} not run yet` : ''}` : 'no scored list committed';
     const kind = surf.includes('web') && surf.includes('api') ? 'full stack (web and API)' : modeLabel(p.mode);
     L.push(`| [${cell(p.title)}](${b}/migrations/${p.id}/) | ${cell(kind)} | ${surfaces} | ${names.length || 1} | ${run} | ${planted} |`);
   }

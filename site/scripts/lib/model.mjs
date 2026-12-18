@@ -101,7 +101,9 @@ export function plantedDefects(root, id, tableRows, notePaths) {
     const ri = t.header.indexOf('result');
     const results = ri < 0 ? [] : t.rows.map((r) => (r[ri] ?? '').toLowerCase().replace(/[*`]/g, '').trim());
     const decided = results.filter((x) => x === 'caught' || x === 'missed');
-    if (decided.length) return { caught: decided.filter((x) => x === 'caught').length, total: decided.length, notRun: results.length - decided.length, source: md };
+    // `error`: the defect was run but nothing could be judged (the page did not load, the build failed, the defect was not in the build)
+    const errors = results.filter((x) => x === 'error').length;
+    if (decided.length) return { caught: decided.filter((x) => x === 'caught').length, total: decided.length, notRun: results.length - decided.length - errors, errors, source: md };
   }
   const rig = `examples/api-${id}/results/mutants.json`;
   if (exists(path.join(root, rig))) {

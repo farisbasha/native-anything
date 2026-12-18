@@ -13,11 +13,11 @@ four checks, so a "caught" below is the defect, not the build.
 
 | Id | Defect | Where | Expected finding | Result | Why missed |
 |---|---|---|---|---|---|
-| api-env-not-in-build | the code reads `VITE_API_URL`, the build sets only `REACT_APP_API_URL` | build environment | every API state | caught | |
-| api-env-old-prefix | `import.meta.env.REACT_APP_API_URL` with no `envPrefix` | port/src/common/axios.ts | every API state | caught | |
-| process-env-shim | `define: { "process.env": {} }` and `process.env.REACT_APP_API_URL` left in the code | port/vite.config.mts, port/src/common/axios.ts | every API state | caught | |
+| api-env-not-in-build | the code reads `VITE_API_URL`, the build sets only `REACT_APP_API_URL` | build environment | every API state | error | Published as caught; rescored as error (18 Dec, see below): the sign-in fails, so the states after it were not captured. |
+| api-env-old-prefix | `import.meta.env.REACT_APP_API_URL` with no `envPrefix` | port/src/common/axios.ts | every API state | error | Published as caught; rescored as error (18 Dec, see below): the sign-in fails, so the states after it were not captured. |
+| process-env-shim | `define: { "process.env": {} }` and `process.env.REACT_APP_API_URL` left in the code | port/vite.config.mts, port/src/common/axios.ts | every API state | error | Published as caught; rescored as error (18 Dec, see below): the sign-in fails, so the states after it were not captured. |
 | reset-url-old-prefix | the forgot form reads `import.meta.env.REACT_APP_URL` | port/src/components/user/forms/ForgotForm.tsx | none on screen (pre-registered) | missed | The address only goes into the request body (`url`), which the mock does not echo and no check reads. As expected in the pre-registration. |
-| public-url-left | `%PUBLIC_URL%` left in `index.html` | port/index.html | none on screen (pre-registered) | caught | Caught for a reason that is not the page: Vite leaves `%PUBLIC_URL%/favicon.ico` as it is, and the capture's static server stops with `URIError: URI malformed` on that address, so the states are not captured and fail. A real host answers 400 and the page looks the same. Counted as caught because the proof fails it; reported as a capture-server bug. |
+| public-url-left | `%PUBLIC_URL%` left in `index.html` | port/index.html | none on screen (pre-registered) | error | Published as caught; rescored as error (18 Dec, see below): the capture server stopped on the malformed address. Caught for a reason that is not the page: Vite leaves `%PUBLIC_URL%/favicon.ico` as it is, and the capture's static server stops with `URIError: URI malformed` on that address, so the states are not captured and fail. A real host answers 400 and the page looks the same. Counted as caught because the proof fails it; reported as a capture-server bug. |
 | relative-base | `base: "./"` | port/vite.config.mts | every nested address | caught | |
 | camelcase-locals-missing | no `css.modules.localsConvention` | port/vite.config.mts | home (Signup button), not-found | caught | |
 | viewport-meta-dropped | `index.html` without the viewport `<meta>` | port/index.html | every phone state | caught | |
@@ -25,11 +25,11 @@ four checks, so a "caught" below is the defect, not the build.
 | global-css-after-modules | `app.scss` imported after the components (and their CSS Modules) | port/src/App.tsx | the signed-out nav | caught | |
 | public-fonts-missing | `public/fonts` not carried over | port/public/fonts | every state | caught | |
 | alias-missing | the `@` alias left out of `vite.config` | port/vite.config.mts | caught (build) | missed | The build passes: Vite 8 resolves `@/...` from the `paths` of `tsconfig.paths.json` that `tsconfig.json` extends (with the `extends` removed too, the build stops: "failed to resolve import @/components/..."). The Sass `~@/` entry stays needed. Rule `build.03` corrected. |
-| type-error | a type error in a used file | port/src/common/truncate.ts | caught (build) | caught | `tsc --noEmit` stops `npm run build` (rule `build.07`); without it Vite would ship the file. |
+| type-error | a type error in a used file | port/src/common/truncate.ts | caught (build) | error | Published as caught; rescored as error (18 Dec, see below): the build failed, so no page was captured. `tsc --noEmit` stops `npm run build` (rule `build.07`); without it Vite would ship the file. |
 | template-title | the Vite template's `<title>` | port/index.html | none on screen (pre-registered) | missed | The document title is not drawn; no check reads it. As expected. |
 | strict-mode-added | `<React.StrictMode>` around the application | port/src/index.tsx | none on screen (pre-registered) | missed | React 16's production build ignores StrictMode (its double rendering and warnings are development only). As expected. |
 
-**10 of 15 caught** (9 by the checks on screen, 1 by the build), the control passes all four checks. Of the five misses, three were
+**5 of 10 judged defects caught, 5 errors** (rescored 18 December 2026; first published as 10 of 15 caught, 9 by the checks on screen and 1 by the build), the control passes all four checks. Of the five misses, three were
 pre-registered as invisible (a request body, the document title, StrictMode in production); two were expected to be caught and
 were not: sanitize.css is masked by Bootstrap's reboot, and Vite 8 resolves tsconfig `paths` without the alias. One catch
 (`public-url-left`) comes from the capture server failing on a malformed address, not from what a visitor would see.
@@ -40,3 +40,18 @@ a state that is not captured fails the proof (`error` in the table); the console
 How it ran: hosted workflow "Web mutants" (GitHub ubuntu runner, Chrome of the image), run 50225469244, 18 December 2026, on the
 port as committed at `fd15aa7e` plus the runner fix (branch `cra-vite/port`). Both viewports. The first hosted run (50221305767)
 stopped at its fourth row (port log, entry 20); its three rows matched.
+
+## Rescored under the not-loaded rule (18 December 2026, judge-change PR)
+
+The table above is kept as it was published. Since this rescoring, a planted defect whose page did not load (a state not captured),
+or whose build failed, scores **error**: neither caught nor missed, and left out of the judged count. Only a failing comparison on a
+loaded page counts as caught. Read from the hosted run's `results.tsv` (run 50225469244; the same cells in 50221305767):
+
+- `api-env-not-in-build`: checks error, error, error, fail; was caught, now **error**: the sign-in fails, so the states after it were not captured
+- `api-env-old-prefix`: checks error, error, error, fail; was caught, now **error**: the same
+- `process-env-shim`: checks error, error, error, fail; was caught, now **error**: the same
+- `public-url-left`: checks error, error, error, fail; was caught, now **error**: the capture server stopped on the malformed address (see above)
+- `type-error`: checks build failed; was caught, now **error**: the build failed, so no page was captured
+
+**5 of 10 judged defects caught**, with 5 errors. The other ten rows are unchanged. The three API defects may still differ on the
+states captured before the sign-in, but the run recorded only "error" for each whole check, so no catch can be claimed from it.
