@@ -1,0 +1,23 @@
+appId: de.kreativzirkel.coronika
+name: Create a person in the directory
+---
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "directory"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 01-directory
+- tapOn: "create new person"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 02-new-person
+# the name field: its placeholder is the only label it has ("name *", lowercased by the app)
+- tapOn: "name \\*"
+- inputText: "Ada Novak"
+- takeScreenshot: 03-name-typed
+- tapOn: "add"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Ada Novak"
+- takeScreenshot: 04-list

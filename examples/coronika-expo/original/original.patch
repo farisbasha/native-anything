@@ -1,0 +1,130 @@
+diff --git a/android/app/build.gradle b/android/app/build.gradle
+index 5aa8d14..7f8126f 100644
+--- a/android/app/build.gradle
++++ b/android/app/build.gradle
+@@ -133,7 +133,8 @@ def jscFlavor = 'org.webkit:android-jsc:+'
+  */
+ def enableHermes = project.ext.react.get("enableHermes", false);
+ 
+-def pass = getPassword("coronika-upload-key", "coronika-upload-key")
++// rewrite-anything: no macOS keychain on the build host; the release build is debug-signed (original.patch)
++def pass = ""
+ 
+ android {
+     compileSdkVersion rootProject.ext.compileSdkVersion
+@@ -181,7 +182,8 @@ android {
+             signingConfig signingConfigs.debug
+         }
+         release {
+-            signingConfig signingConfigs.release
++            signingConfig signingConfigs.debug
++            debuggable true
+             minifyEnabled enableProguardInReleaseBuilds
+             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+         }
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index f0b3807..c20e055 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -32,6 +32,13 @@
+         <action android:name="android.intent.action.MAIN"/>
+         <category android:name="android.intent.category.LAUNCHER"/>
+       </intent-filter>
++      <!-- rewrite-anything proof hook (original.patch): coronika://<screen> -->
++      <intent-filter>
++        <action android:name="android.intent.action.VIEW"/>
++        <category android:name="android.intent.category.DEFAULT"/>
++        <category android:name="android.intent.category.BROWSABLE"/>
++        <data android:scheme="coronika"/>
++      </intent-filter>
+     </activity>
+     <activity android:name="com.facebook.react.devsupport.DevSettingsActivity"/>
+     <meta-data android:name="com.dieam.reactnativepushnotification.notification_color"
+diff --git a/android/build.gradle b/android/build.gradle
+index 4aaa279..10d04d2 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -6,6 +6,9 @@ buildscript {
+         minSdkVersion = 19
+         compileSdkVersion = 29
+         targetSdkVersion = 29
++        // rewrite-anything (original.patch): react-native-push-notification asks for firebase-messaging:+ ; pin the
++        // release that was current on the day of the pinned commit (21.0.1, Dec 2020) instead of whatever is newest now
++        firebaseMessagingVersion = "21.0.1"
+     }
+     repositories {
+         google()
+diff --git a/src/components/screens/Splash.jsx b/src/components/screens/Splash.jsx
+index f8b67cd..c318d57 100644
+--- a/src/components/screens/Splash.jsx
++++ b/src/components/screens/Splash.jsx
+@@ -1,5 +1,5 @@
+ import React from 'react';
+-import { BackHandler, Image, Platform, StyleSheet, Text, View } from 'react-native';
++import { BackHandler, Image, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+ import SplashScreen from 'react-native-splash-screen';
+ import { ReactReduxContext } from 'react-redux';
+ import { COLOR_PRIMARY } from '../../constants';
+@@ -10,6 +10,7 @@ import Layout from '../widgets/Layout';
+ import { transformDataStructure } from './Dashboard/actions';
+ import { setVersionDataStructure } from './Settings/actions';
+ import { configurePushNotifications } from './Settings/logic';
++import { openRwaRoute } from '../../rwaRoute';
+ 
+ class Splash extends React.Component {
+   constructor(props, context) {
+@@ -47,6 +48,8 @@ class Splash extends React.Component {
+         navigation.navigate('Welcome');
+       } else {
+         navigation.navigate('App');
++        // rewrite-anything proof hook (examples/coronika-expo/original/original.patch): coronika://<screen>
++        openRwaRoute(await Linking.getInitialURL(), navigation, dispatch);
+       }
+ 
+       this._unsubscribe = navigation.addListener('state', (e) => {
+diff --git a/src/rwaRoute.js b/src/rwaRoute.js
+new file mode 100644
+index 0000000..d369d99
+--- /dev/null
++++ b/src/rwaRoute.js
+@@ -0,0 +1,40 @@
++// rewrite-anything proof hook, added at build time (examples/coronika-expo/original/original.patch). Not part of the
++// application: it opens one screen from a coronika://<screen>[?day=<n>] link, with the same navigate calls and the same
++// actions the application's own buttons use, so each screen can be captured on its own.
++import moment from 'moment';
++import { setTimestamp as setTimestampDay } from './components/screens/Day/actions';
++
++const TABS = { dashboard: 'Dashboard', directory: 'Directory', overview: 'Overview', tips: 'Tips' };
++const STACK = {
++  about: 'About',
++  encounter: 'Encounter',
++  export: 'Export',
++  legal: 'Legal',
++  menu: 'Menu',
++  settings: 'Settings',
++  'tip-am-i-infected': 'TipAmIInfected',
++  'tip-avoid-crowds': 'TipAvoidCrowdsOfPeople',
++  'tip-coughing-sneezing': 'TipCoughingSneezing',
++  'tip-distance-mouthguard': 'TipDistanceAndMouthguard',
++  'tip-mouthguard': 'TipMouthguard',
++  'tip-not-feeling-well': 'TipNotFeelingWell',
++  'tip-reliable-sources': 'TipReliableSources',
++  'tip-washing-hands': 'TipWashingHands',
++  ventilation: 'VentilationMode',
++  day: 'Day',
++};
++
++export const openRwaRoute = (url, navigation, dispatch) => {
++  if (!url || !url.startsWith('coronika://')) return;
++  const [path, query = ''] = url.substring('coronika://'.length).replace(/^\/+/, '').split('?');
++  const name = path.replace(/\/+$/, '');
++  const daysAgo = parseInt((query.match(/(?:^|&)day=(\d+)/) || [])[1] || '0', 10);
++  const day = moment().hours(0).minutes(0).seconds(0).milliseconds(0).subtract(daysAgo, 'days').valueOf();
++  if (TABS[name]) {
++    navigation.navigate('App', { screen: 'App', params: { screen: TABS[name] } });
++  } else if (STACK[name]) {
++    // the add-entry tab button and a tap on a day set the day first (App/ui.jsx, Dashboard/ui.jsx)
++    if (name === 'encounter' || name === 'day') dispatch(setTimestampDay(day));
++    navigation.navigate('App', { screen: STACK[name] });
++  }
++};

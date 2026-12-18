@@ -1,0 +1,26 @@
+{
+  "title": "coronika original against itself (pre-port check: builds, opens, settles)",
+  "platform": "android",
+  "device": "${ANDROID_SERIAL}",
+  "appearance": "light",
+  "original": { "bundleId": "de.kreativzirkel.coronika", "scheme": "coronika", "app": "${CORONIKA_APK}" },
+  "native": { "bundleId": "de.kreativzirkel.coronika", "app": "${CORONIKA_APK}", "routeMode": "deeplink", "scheme": "coronika" },
+  "seed": "node ../seed/seed.mjs",
+  "screens": [
+    { "name": "dashboard", "route": "/dashboard" },
+    { "name": "day", "route": "/day" },
+    { "name": "day-empty", "route": "/day?day=5" },
+    { "name": "encounter", "route": "/encounter" },
+    { "name": "directory", "route": "/directory" },
+    { "name": "overview", "route": "/overview" },
+    { "name": "tips", "route": "/tips" },
+    { "name": "menu", "route": "/menu" },
+    { "name": "settings", "route": "/settings" },
+    { "name": "about", "route": "/about" },
+    { "name": "legal", "route": "/legal" },
+    { "name": "export", "route": "/export" },
+    { "name": "ventilation", "route": "/ventilation" },
+    { "name": "tip-reliable-sources", "route": "/tip-reliable-sources" },
+    { "name": "tip-not-feeling-well", "route": "/tip-not-feeling-well" }
+  ]
+}
