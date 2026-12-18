@@ -1,0 +1,65 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "cra-to-vite",
+  "original": {
+    "repo": "https://github.com/johndatserakis/koa-react-notes-web",
+    "sha": "16036b6f5d8cf270c8ed72cd00377f7ed169ced9"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-18T06:17:32.769Z",
+  "result": "pass",
+  "run": {
+    "id": "50235015187",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50235015187",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "8b3efdd65d16f93bc75920bb06ccfe1a4e50483a"
+  },
+  "port": {
+    "sha": "8b3efdd65d16f93bc75920bb06ccfe1a4e50483a",
+    "tree": "ac1fd8438ab78027c685d25ec78b302bfdd7d819"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "2974f5acbb4df81fc5703c9bd112ff6f71cbc3f8942fedc4fa23c01d7d440f4c",
+    "verdict": "pass",
+    "generated": "2026-12-18T06:16:40.461Z"
+  },
+  "stack": [
+    {
+      "id": "vite",
+      "version": "8.4.4"
+    },
+    {
+      "id": "react",
+      "version": "16.13.1"
+    },
+    {
+      "id": "sass",
+      "version": "1.109.0"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 158.0.8127.88"
+    },
+    {
+      "id": "node",
+      "version": "v22.23.5"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261129.15.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:2974f5acbb4df81fc5703c9bd112ff6f71cbc3f8942fedc4fa23c01d7d440f4c"
+  },
+  "waivers": 0
+}
