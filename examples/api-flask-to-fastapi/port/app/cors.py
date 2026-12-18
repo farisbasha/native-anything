@@ -1,7 +1,7 @@
 """flask-cors as the original configures it (conduit/app.py: ``cors.init_app(blueprint, origins=CORS_ORIGIN_WHITELIST)``
 on the user, profile and articles blueprints; the list is in conduit/settings.py), with the defaults it keeps:
 ``always_send=True``, ``vary_header=True``, no credentials, ``allow_headers="*"``, no ``expose_headers``, no ``max_age``.
-Rule ``headers.01`` of packs/flask-to-fastapi; general rule ``stacks/flask`` ``keep.08``.
+Rule ``headers.01`` of packs/flask-to-fastapi.
 
 Starlette's ``CORSMiddleware`` is not used: it sends nothing when the request has no ``Origin``, and flask-cors does.
 """

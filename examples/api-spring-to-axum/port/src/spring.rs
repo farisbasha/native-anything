@@ -483,7 +483,7 @@ pub async fn front(req: Request, next: Next) -> Response {
     if ["%2f", "%2F", "%5c", "%5C"].iter().any(|s| raw.contains(s)) {
         let mut r = (StatusCode::BAD_REQUEST, TOMCAT_400).into_response();
         r.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("text/html;charset=utf-8"));
-        // ErrorReportValve writes the page in the response's locale (the JVM default, en) and says so
+        // ErrorReportValve sets the response locale from the request's (Accept-Language, else the server default: en) and says so
         r.headers_mut().insert(header::CONTENT_LANGUAGE, HeaderValue::from_static("en"));
         return r;
     }
