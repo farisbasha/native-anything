@@ -111,6 +111,16 @@ const withResponseCookies = async (run: () => Promise<Response>) => {
     response.headers.append('Set-Cookie', cookie);
   }
 
+  return withJsonCharset(response);
+};
+
+// `res.json()` in a Pages Router API route sent `Content-Type: application/json; charset=utf-8`; `NextResponse.json()` sends
+// `application/json` without the parameter. Every JSON answer of a route handler gets the original's header (pack rule api.11).
+export const withJsonCharset = (response: Response) => {
+  if (response.headers.get('content-type') === 'application/json') {
+    response.headers.set('Content-Type', 'application/json; charset=utf-8');
+  }
+
   return response;
 };
 

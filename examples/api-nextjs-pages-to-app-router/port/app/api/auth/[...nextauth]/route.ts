@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth';
 
 import { getAuthOptions } from '@/lib/nextAuth';
+import { withJsonCharset } from '@/lib/route';
 
 type Context = { params: Promise<{ nextauth: string[] }> };
 
@@ -25,7 +26,8 @@ const auth = async (req: Request, ctx: Context) => {
     });
   }
 
-  return response;
+  // NextAuth's JSON answers too (pack rule api.11)
+  return withJsonCharset(response);
 };
 
 export {

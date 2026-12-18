@@ -118,6 +118,14 @@ found a difference, add one entry. Then turn the entries that will happen again 
   compares; the original pins 7.x); `tedious`/`mssql` and `typeorm` through `mongodb` 6 (inside `@boxyhq/saml-jackson` 26.2.0, the
   newest release: the fixes need `tedious` 21 and `mongodb` 7, majors that library does not accept; the proof runs on PostgreSQL and
   none of these drivers is loaded). No pattern for other ports beyond `pre-port.07`; not a rule.
+- 28. First API ledger run after the dependency update (50249547268): **129 of 350**, 221 close, noise 0. Since #502 (merged the
+  same day) every run compares more response headers. Two differences, no body, status or row: `Content-Type` parameters on 201
+  results (`res.json` sent `charset=utf-8`, `NextResponse.json` none): fixed with one wrapper in `lib/route.ts`, rule `api.11`; and
+  `Vary` on 221 results (the App Router's `rsc, next-router-*` against the original's `Accept-Encoding` or nothing). Read in
+  Next.js 15.5.31's `dist/server/base-server.js` (`setVaryHeader`, `appendHeader('vary', ...)` for every app path) and
+  `dist/server/send-response.js` (a route handler's `Vary` is appended, never replaces it): not fixable in the port under
+  `next start`. Left open, rule `api.12`. The dependency update did not cause either: the earlier 350 of 350 run (50233845231) was
+  judged before #502.
 
 ## Turned into rules
 
@@ -141,6 +149,8 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - auth.01: from entry 19
 - i18n.05: from entry 21
 - check.01: from entry 24
+- api.11: from entry 28
+- api.12: from entry 28
 
 ## Not turned into rules
 

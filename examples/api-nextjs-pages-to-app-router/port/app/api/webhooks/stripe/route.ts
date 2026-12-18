@@ -10,6 +10,7 @@ import {
 import { getByCustomerId } from 'models/team';
 import { NextResponse } from 'next/server';
 import { stalledAnswer, uncaughtAnswer } from '../../_lib/pages-compat';
+import { withJsonCharset } from '@/lib/route';
 
 // The original turned the body parser off (`config.api.bodyParser = false`) and read the raw body itself, so this
 // route does not use methods()/anyMethod(): no body parsing (a broken JSON body is no 400 here), every method runs
@@ -127,7 +128,7 @@ async function handleSubscriptionCreated(event: Stripe.Event) {
 
 const handler = async (req: Request) => {
   try {
-    return await webhook(req);
+    return withJsonCharset(await webhook(req));
   } catch (error: any) {
     return uncaughtAnswer(error);
   }
