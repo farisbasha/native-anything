@@ -151,7 +151,10 @@ describe('Android capture script', () => {
     fs.writeFileSync(xml, fs.readFileSync(xml, 'utf8').replace('text="Title"', 'text="Unmatched Route"'));
     const out = path.join(dir, 'launch');
     fs.mkdirSync(out);
-    fs.writeFileSync(path.join(dir, 'flow.json'), JSON.stringify({ states: [{ name: 'home' }, { name: 'more', actions: [{ tap: 'Save' }] }] }));
+    fs.writeFileSync(
+      path.join(dir, 'flow.json'),
+      JSON.stringify({ states: [{ name: 'home' }, { name: 'more', actions: [{ tap: 'Save' }] }] }),
+    );
     const r = spawnSync(process.execPath, [script, path.join(dir, 'flow.json'), out, 'launch'], {
       encoding: 'utf8',
       env: {
