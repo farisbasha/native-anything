@@ -129,7 +129,23 @@ describe('freshness flags', () => {
       });
     const f = freshness(loadLedger(d), 'alpha-to-beta', now);
     assert.deepEqual(f.flaky, [{ id: 'b', passed: 3, runs: 4 }]);
+    assert.deepEqual(f.changed, []);
     assert.deepEqual(f.items, { passed: 2, total: 3, runs: 4 });
+  });
+
+  it('an item that changed only when the port (or the judge) changed is not flaky', () => {
+    const d = dir();
+    for (let i = 1; i <= 4; i++)
+      writeEntry(d, {
+        recorded: D(`2026-12-0${i}`),
+        kind: 'repro',
+        portTree: i <= 2 ? 'old-tree' : 'new-tree',
+        report: rep({ a: 'pass', b: i <= 2 ? 'pass' : 'fail', c: i === 4 ? 'fail' : 'pass' }),
+        result: 'pass',
+      });
+    const f = freshness(loadLedger(d), 'alpha-to-beta', now);
+    assert.deepEqual(f.changed, [{ id: 'b', passed: 2, runs: 4 }]);
+    assert.deepEqual(f.flaky, [{ id: 'c', passed: 3, runs: 4 }]);
   });
 });
 

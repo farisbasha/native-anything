@@ -98,7 +98,8 @@ export function packPage(p, model) {
   } else {
     L.push('No proof report is committed for this pack, so there are no numbers to show.');
   }
-  if (p.freshness?.items) L.push(`- **Recent runs:** ${p.freshness.items.passed} of ${p.freshness.items.total} items pass over the last ${plural(p.freshness.items.runs, p.freshness.items.runs === 1 ? 'run' : 'runs')}${p.freshness.flaky.length ? `; results that changed between runs (a judge change between runs shows here too): ${capped(p.freshness.flaky.map((f) => `${esc(f.id)} (${f.passed} of ${f.runs})`), 8, (n) => `and ${n} more`).join(', ')}` : ''}.`);
+  if (p.freshness?.items) L.push(`- **Recent runs:** ${p.freshness.items.passed} of ${p.freshness.items.total} items pass over the last ${plural(p.freshness.items.runs, p.freshness.items.runs === 1 ? 'run' : 'runs')}${p.freshness.flaky.length ? `; flaky (a different result with the same judge and port): ${capped(p.freshness.flaky.map((f) => `${esc(f.id)} (${f.passed} of ${f.runs})`), 8, (n) => `and ${n} more`).join(', ')}` : ''}.`);
+  if (p.freshness?.changed?.length) L.push(`- **Changed when the judge or the port changed** (not flakiness: no difference between runs with the same inputs): ${plural(p.freshness.changed.length, p.freshness.changed.length === 1 ? 'item' : 'items')}, for example ${p.freshness.changed.slice(0, 3).map((f) => `${esc(f.id)} (${f.passed} of ${f.runs})`).join(', ')}.`);
   L.push('');
 
   if (p.applications.length) {

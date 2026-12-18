@@ -27,8 +27,16 @@ export interface Freshness {
   /** One line per flag, for the catalog and `rwa pack check`. */
   notes: string[];
   matrix: MatrixRow[];
-  /** Items that did not pass in every one of the last runs (0 < passes < runs). */
+  /**
+   * Items whose result differed between recent runs with the same inputs: the same judge commit and the same port tree.
+   * Only the original, the runner or the port's own nondeterminism can explain those. Counts are over the whole window.
+   */
   flaky: { id: string; passed: number; runs: number }[];
+  /**
+   * Items that did not pass in every one of the last runs (0 < passes < runs) but never differed between runs with the
+   * same inputs: the judge or the port changed in between (a stricter judge, a fix). Not flakiness.
+   */
+  changed: { id: string; passed: number; runs: number }[];
   /** Passing items of the newest report over its total, and the number of entries behind the rate. */
   items?: { passed: number; total: number; runs: number };
   waivers?: number;
@@ -51,7 +59,7 @@ function itemResults(e: LedgerEntry): Map<string, boolean> {
 
 /** Flags, version matrix and flakiness of one pack. Pure: the ledger and the clock are the only inputs. */
 export function freshness(ledger: Ledger | undefined, pack: string, now: Date): Freshness {
-  const out: Freshness = { flags: [], notes: [], matrix: [], flaky: [] };
+  const out: Freshness = { flags: [], notes: [], matrix: [], flaky: [], changed: [] };
   if (!ledger?.root) return out;
   // The matrix, pass rate and flaky items describe ONE application: the pack's first (entries without `app`). Another
   // application's entries (docs/proof-ledger.md, "More than one application") would mix versions and items of different
@@ -103,15 +111,31 @@ export function freshness(ledger: Ledger | undefined, pack: string, now: Date): 
     }
     const window = all.slice(0, RATE_WINDOW).filter((e) => e.report);
     const tallies = new Map<string, { passed: number; runs: number }>();
-    for (const e of window)
+    // Results per item and per set of inputs (judge commit, port tree): a difference inside one set is flakiness.
+    const byInputs = new Map<string, Map<string, Set<boolean>>>();
+    for (const e of window) {
+      const inputs = `${e.meta.judge?.sha ?? ''}|${e.meta.port?.tree ?? ''}`;
       for (const [id, ok] of itemResults(e)) {
         const t2 = tallies.get(id) ?? { passed: 0, runs: 0 };
         t2.runs++;
         if (ok) t2.passed++;
         tallies.set(id, t2);
+        const per = byInputs.get(id) ?? new Map<string, Set<boolean>>();
+        per.set(inputs, (per.get(inputs) ?? new Set<boolean>()).add(ok));
+        byInputs.set(id, per);
       }
-    for (const [id, t2] of tallies) if (t2.passed > 0 && t2.passed < t2.runs) out.flaky.push({ id, ...t2 });
-    out.flaky.sort((a, b) => a.passed / a.runs - b.passed / b.runs || a.id.localeCompare(b.id));
+    }
+    for (const [id, t2] of tallies) {
+      if (!(t2.passed > 0 && t2.passed < t2.runs)) continue;
+      const sameInputs = [...(byInputs.get(id)?.values() ?? [])].some((s) => s.size > 1);
+      (sameInputs ? out.flaky : out.changed).push({ id, ...t2 });
+    }
+    const order = (
+      a: { id: string; passed: number; runs: number },
+      b: { id: string; passed: number; runs: number },
+    ) => a.passed / a.runs - b.passed / b.runs || a.id.localeCompare(b.id);
+    out.flaky.sort(order);
+    out.changed.sort(order);
     const items = itemResults(latest);
     out.items = {
       passed: [...items.values()].filter(Boolean).length,
