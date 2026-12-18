@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T11:19:21.653Z",
+  "generated": "2026-12-18T20:26:07.815Z",
   "title": "RealWorld (Conduit): Express 5 to Axum 0.8",
   "verdict": "pass",
   "old": {
@@ -12,7 +12,7 @@
     "baseUrl": "http://127.0.0.1:18242"
   },
   "totals": {
-    "requests": 630,
+    "requests": 650,
     "findings": {
       "high": 0,
       "medium": 0,
@@ -24,7 +24,7 @@
   },
   "noiseFloor": {
     "runs": 1,
-    "total": 630,
+    "total": 650,
     "differing": 0,
     "steps": [],
     "ids": []

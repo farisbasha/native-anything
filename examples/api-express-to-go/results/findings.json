@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T06:19:53.982Z",
+  "generated": "2026-12-18T20:26:32.393Z",
   "title": "RealWorld (Conduit): Express 5 to Go",
   "verdict": "pass",
   "old": {
@@ -12,7 +12,7 @@
     "baseUrl": "http://127.0.0.1:18252"
   },
   "totals": {
-    "requests": 554,
+    "requests": 571,
     "findings": {
       "high": 0,
       "medium": 0,
@@ -24,7 +24,7 @@
   },
   "noiseFloor": {
     "runs": 1,
-    "total": 554,
+    "total": 571,
     "differing": 0,
     "steps": [],
     "ids": []
