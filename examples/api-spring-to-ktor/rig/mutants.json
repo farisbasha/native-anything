@@ -1,0 +1,147 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "spring->ktor",
+  "root": ".",
+  "note": "One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. Each is a mistake a Kotlin port of a Spring service makes: a stock Ktor plugin where Spring answers differently, a layer in the wrong place, a tidier rewrite of a quirk. Pre-registered in packs/spring-to-ktor/proof/PREREG.md.",
+  "defects": [
+    {
+      "id": "ktor-cors-plugin",
+      "defect": "Ktor's own CORS plugin (any host, the six methods, the three headers, non-simple content types) instead of the Spring-shaped one",
+      "file": "src/main/kotlin/realworld/Main.kt",
+      "old": "        install(SpringCors)\n",
+      "new": "        install(io.ktor.server.plugins.cors.routing.CORS) {\n            anyHost()\n            listOf(\"HEAD\", \"GET\", \"POST\", \"PUT\", \"DELETE\", \"PATCH\").forEach { allowMethod(io.ktor.http.HttpMethod.parse(it)) }\n            allowHeader(\"Authorization\")\n            allowHeader(\"Cache-Control\")\n            allowHeader(\"Content-Type\")\n            allowNonSimpleContentTypes = true\n        }\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "default-headers-app-wide",
+      "defect": "DefaultHeaders installed for the whole application, so Tomcat's 400 and the firewall's 401 also get the security headers",
+      "file": "src/main/kotlin/realworld/Main.kt",
+      "old": "    intercept(ApplicationCallPipeline.Setup) {\n        if (servletContainerRejects(call)) finish()\n    }\n    install(AutoHeadResponse)\n    install(IgnoreTrailingSlash)\n    install(Authentication) { springTokenFilter(store) }\n    val api = Api(store)\n    routing {\n        install(DefaultHeaders) { springSecurityHeaders() }\n",
+      "new": "    install(DefaultHeaders) { springSecurityHeaders() }\n    intercept(ApplicationCallPipeline.Setup) {\n        if (servletContainerRejects(call)) finish()\n    }\n    install(AutoHeadResponse)\n    install(IgnoreTrailingSlash)\n    install(Authentication) { springTokenFilter(store) }\n    val api = Api(store)\n    routing {\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "bad-token-401",
+      "defect": "a bad or expired token is an authentication error (401), as Ktor's jwt provider challenges, instead of an anonymous request",
+      "file": "src/main/kotlin/realworld/Auth.kt",
+      "old": "            val id = subjectOf(token) ?: return@authenticate\n",
+      "new": "            val id = subjectOf(token) ?: return@authenticate ctx.error(\"spring\", io.ktor.server.auth.AuthenticationFailedCause.InvalidCredentials)\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "bearer-scheme-only",
+      "defect": "only the Bearer scheme is read from Authorization (Ktor's header parser), not any scheme as split(\" \")[1]",
+      "file": "src/main/kotlin/realworld/Auth.kt",
+      "old": "            val token = tokenOf(ctx.call.request.headers[\"Authorization\"]) ?: return@authenticate\n",
+      "new": "            val token = tokenOf(ctx.call.request.headers[\"Authorization\"]?.takeIf { it.startsWith(\"Bearer \") }) ?: return@authenticate\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "json-charset",
+      "defect": "JSON answered as application/json; charset=UTF-8 (Ktor's Jackson converter) instead of without a charset",
+      "file": "src/main/kotlin/realworld/Spring.kt",
+      "old": "respondBytes(mapper.writeValueAsBytes(body), ContentType.Application.Json, status)",
+      "new": "respondBytes(mapper.writeValueAsBytes(body), ContentType.parse(\"application/json; charset=UTF-8\"), status)",
+      "expectedCaught": true
+    },
+    {
+      "id": "gate-on-known-routes-only",
+      "defect": "the catch-all route sits outside authenticate, so the security gate never sees unknown routes and wrong methods",
+      "file": "src/main/kotlin/realworld/Main.kt",
+      "old": "            controllers(api)\n            route(\"{...}\") { handle { noHandler(call) } }\n        }\n",
+      "new": "            controllers(api)\n        }\n        route(\"{...}\") { handle { noHandler(call) } }\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "slash-stripped-before-gate",
+      "defect": "the security gate sees the path without its trailing slash, so GET /tags/ is public",
+      "file": "src/main/kotlin/realworld/Spring.kt",
+      "old": "permittedAnonymously(call.sentMethod, call.rawPath)",
+      "new": "permittedAnonymously(call.sentMethod, call.rawPath.trimEnd('/'))",
+      "expectedCaught": true
+    },
+    {
+      "id": "empty-in-list-false",
+      "defect": "Exposed's FALSE for an empty inList is kept, so the feed with no article in the page answers 200 instead of the original's 500",
+      "file": "src/main/kotlin/realworld/Store.kt",
+      "old": "    if (list.isEmpty()) throw MyBatisSqlError(\"empty <foreach>: near \\\")\\\": syntax error\")\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-in-request-order",
+      "defect": "tags stored in request order instead of java.util.HashSet order",
+      "file": "src/main/kotlin/realworld/Java.kt",
+      "old": "java.util.HashSet(items).toList()",
+      "new": "items.distinct()",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-hashed-on-update",
+      "defect": "PUT /user hashes the new password (the original stores it as sent)",
+      "file": "src/main/kotlin/realworld/Handlers.kt",
+      "old": "user.password = p.password\n",
+      "new": "user.password = hashPassword(p.password!!)\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "anonymous-favorites-count",
+      "defect": "an anonymous reader gets the real favoritesCount of one article (the original answers 0)",
+      "file": "src/main/kotlin/realworld/Handlers.kt",
+      "old": "        if (a == null || reader == null) return a\n",
+      "new": "        if (a == null) return a\n        a.favoritesCount = articleFavoriteCount(a.id)\n        if (reader == null) return a\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-user",
+      "defect": "any signed-in user can delete any comment",
+      "file": "src/main/kotlin/realworld/Handlers.kt",
+      "old": "            if (me.id != a.userId && me.id != author) throw forbidden()\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "415-without-accept",
+      "defect": "the 415 answer leaves out Accept: application/json, application/*+json",
+      "file": "src/main/kotlin/realworld/Spring.kt",
+      "old": "SpringFail(HttpStatusCode.UnsupportedMediaType, headers = mapOf(\"Accept\" to \"application/json, application/*+json\"))",
+      "new": "SpringFail(HttpStatusCode.UnsupportedMediaType)",
+      "expectedCaught": true
+    },
+    {
+      "id": "error-page-with-message",
+      "defect": "Spring Boot's error JSON gains a message key (server.error.include-message=always)",
+      "file": "src/main/kotlin/realworld/Spring.kt",
+      "old": "\"path\" to rawPath),",
+      "new": "\"path\" to rawPath, \"message\" to \"\"),",
+      "expectedCaught": true
+    },
+    {
+      "id": "updated-at-written",
+      "defect": "PUT /articles/{slug} also writes updated_at (the original's mapper never does)",
+      "file": "src/main/kotlin/realworld/Store.kt",
+      "old": "            if (a.body != \"\") it[body] = a.body\n",
+      "new": "            if (a.body != \"\") it[body] = a.body\n            it[updatedAt] = Clock.millis()\n",
+      "expectedCaught": false,
+      "missReason": "The judge masks timestamp values (it keeps their shape, which this patch does not change), and updated_at is not a column of the logical tables."
+    },
+    {
+      "id": "pagination-limit-cap",
+      "defect": "a limit above 100 is not capped",
+      "file": "src/main/kotlin/realworld/Store.kt",
+      "old": "if (limit > 100) 100 else if (limit > 0) limit else 20",
+      "new": "if (limit > 0) limit else 20",
+      "expectedCaught": false,
+      "missReason": "Too few rows: no request of the corpus lists more than 100 articles, so a cap of 100 and no cap give the same answer."
+    },
+    {
+      "id": "instant-tostring",
+      "defect": "timestamps written with Instant.toString(), which drops the fraction only when the millisecond is 0",
+      "file": "src/main/kotlin/realworld/Java.kt",
+      "old": "fun iso(ms: Long): String = isoMillis.format(Instant.ofEpochMilli(ms))",
+      "new": "fun iso(ms: Long): String = Instant.ofEpochMilli(ms).toString()",
+      "expectedCaught": false,
+      "missReason": "The judge keeps a timestamp's shape, but Instant.toString() differs from the original only on a whole second (about 1 timestamp in 1000), which a run rarely writes."
+    }
+  ]
+}

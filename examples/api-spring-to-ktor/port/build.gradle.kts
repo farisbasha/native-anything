@@ -16,6 +16,9 @@ dependencies {
     implementation("io.ktor:ktor-server-auth:$ktor")
     implementation("io.ktor:ktor-server-default-headers:$ktor")
     implementation("io.ktor:ktor-server-auto-head-response:$ktor")
+    // not used by the port: on the classpath for the planted defect `ktor-cors-plugin` (rig/mutants.json), which
+    // swaps the Spring-shaped CORS plugin for Ktor's own
+    implementation("io.ktor:ktor-server-cors:$ktor")
     implementation("org.jetbrains.exposed:exposed-core:$exposed")
     implementation("org.jetbrains.exposed:exposed-jdbc:$exposed")
     implementation("org.xerial:sqlite-jdbc:3.55.0.0")
