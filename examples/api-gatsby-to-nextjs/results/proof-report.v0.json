@@ -1,0 +1,1524 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-18T02:54:32.140Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.9"
+  },
+  "title": "Lumen blog: Gatsby 5 to Next.js 16, every address",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "gatsby"
+    },
+    "to": {
+      "framework": "nextjs"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location",
+      "JSON bodies after normalisation (; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "103 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 103,
+    "items": [
+      {
+        "id": "a001",
+        "locator": "GET /"
+      },
+      {
+        "id": "a002",
+        "locator": "GET /categories"
+      },
+      {
+        "id": "a003",
+        "locator": "GET /categories/"
+      },
+      {
+        "id": "a004",
+        "locator": "GET /category/creative-process"
+      },
+      {
+        "id": "a005",
+        "locator": "GET /category/creative-process/"
+      },
+      {
+        "id": "a006",
+        "locator": "GET /category/design-culture"
+      },
+      {
+        "id": "a007",
+        "locator": "GET /category/design-culture/"
+      },
+      {
+        "id": "a008",
+        "locator": "GET /category/design-inspiration"
+      },
+      {
+        "id": "a009",
+        "locator": "GET /category/design-inspiration/"
+      },
+      {
+        "id": "a010",
+        "locator": "GET /category/technology-trends"
+      },
+      {
+        "id": "a011",
+        "locator": "GET /category/technology-trends/"
+      },
+      {
+        "id": "a012",
+        "locator": "GET /favicon-32x32.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a013",
+        "locator": "GET /icons/icon-144x144.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a014",
+        "locator": "GET /icons/icon-192x192.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a015",
+        "locator": "GET /icons/icon-256x256.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a016",
+        "locator": "GET /icons/icon-384x384.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a017",
+        "locator": "GET /icons/icon-48x48.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a018",
+        "locator": "GET /icons/icon-512x512.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a019",
+        "locator": "GET /icons/icon-72x72.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a020",
+        "locator": "GET /icons/icon-96x96.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+      },
+      {
+        "id": "a021",
+        "locator": "GET /manifest.webmanifest"
+      },
+      {
+        "id": "a022",
+        "locator": "GET /no-such-page/"
+      },
+      {
+        "id": "a023",
+        "locator": "GET /page/1"
+      },
+      {
+        "id": "a024",
+        "locator": "GET /page/1/"
+      },
+      {
+        "id": "a025",
+        "locator": "GET /pages/about"
+      },
+      {
+        "id": "a026",
+        "locator": "GET /pages/about/"
+      },
+      {
+        "id": "a027",
+        "locator": "GET /pages/contacts"
+      },
+      {
+        "id": "a028",
+        "locator": "GET /pages/contacts/"
+      },
+      {
+        "id": "a029",
+        "locator": "GET /posts/a-brief-history-of-typography"
+      },
+      {
+        "id": "a030",
+        "locator": "GET /posts/a-brief-history-of-typography/"
+      },
+      {
+        "id": "a031",
+        "locator": "GET /posts/exploring-depths-of-innovation"
+      },
+      {
+        "id": "a032",
+        "locator": "GET /posts/exploring-depths-of-innovation/"
+      },
+      {
+        "id": "a033",
+        "locator": "GET /posts/no-such-post"
+      },
+      {
+        "id": "a034",
+        "locator": "GET /posts/perfecting-the-art-of-perfection"
+      },
+      {
+        "id": "a035",
+        "locator": "GET /posts/perfecting-the-art-of-perfection/"
+      },
+      {
+        "id": "a036",
+        "locator": "GET /posts/quantum-leap-digital-architecture"
+      },
+      {
+        "id": "a037",
+        "locator": "GET /posts/quantum-leap-digital-architecture/"
+      },
+      {
+        "id": "a038",
+        "locator": "GET /posts/the-origins-of-social-stationery-lettering"
+      },
+      {
+        "id": "a039",
+        "locator": "GET /posts/the-origins-of-social-stationery-lettering/"
+      },
+      {
+        "id": "a040",
+        "locator": "GET /rss.xml"
+      },
+      {
+        "id": "a041",
+        "locator": "GET /sitemap-0.xml"
+      },
+      {
+        "id": "a042",
+        "locator": "GET /sitemap-index.xml"
+      },
+      {
+        "id": "a043",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/061e5/image.webp"
+      },
+      {
+        "id": "a044",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/09b79/image.jpg"
+      },
+      {
+        "id": "a045",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/0f98f/image.jpg"
+      },
+      {
+        "id": "a046",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/35f32/image.jpg"
+      },
+      {
+        "id": "a047",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/644c5/image.jpg"
+      },
+      {
+        "id": "a048",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/6a068/image.jpg"
+      },
+      {
+        "id": "a049",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/7cc5e/image.jpg"
+      },
+      {
+        "id": "a050",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/882b9/image.webp"
+      },
+      {
+        "id": "a051",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/8ac56/image.webp"
+      },
+      {
+        "id": "a052",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/d3be9/image.webp"
+      },
+      {
+        "id": "a053",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/e46b2/image.webp"
+      },
+      {
+        "id": "a054",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/f992d/image.webp"
+      },
+      {
+        "id": "a055",
+        "locator": "GET /static/14a757c94d7ffb632ec309d049c669b1/image.jpg"
+      },
+      {
+        "id": "a056",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/22bfc/logo.webp"
+      },
+      {
+        "id": "a057",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/3c49f/logo.avif"
+      },
+      {
+        "id": "a058",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/5a128/logo.avif"
+      },
+      {
+        "id": "a059",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/65c8c/logo.avif"
+      },
+      {
+        "id": "a060",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/6766a/logo.webp"
+      },
+      {
+        "id": "a061",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/acb7c/logo.png"
+      },
+      {
+        "id": "a062",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/bf8e1/logo.png"
+      },
+      {
+        "id": "a063",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/ccc41/logo.png"
+      },
+      {
+        "id": "a064",
+        "locator": "GET /static/27f6eecfae4d758d4d455e6725e8d1bf/d689f/logo.webp"
+      },
+      {
+        "id": "a065",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/09b79/image.jpg"
+      },
+      {
+        "id": "a066",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/0f98f/image.jpg"
+      },
+      {
+        "id": "a067",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/20e0b/image.jpg"
+      },
+      {
+        "id": "a068",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/5fc5c/image.webp"
+      },
+      {
+        "id": "a069",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/644c5/image.jpg"
+      },
+      {
+        "id": "a070",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/6a068/image.jpg"
+      },
+      {
+        "id": "a071",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/7cc5e/image.jpg"
+      },
+      {
+        "id": "a072",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/882b9/image.webp"
+      },
+      {
+        "id": "a073",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/8ac56/image.webp"
+      },
+      {
+        "id": "a074",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/d3be9/image.webp"
+      },
+      {
+        "id": "a075",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/e46b2/image.webp"
+      },
+      {
+        "id": "a076",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/f992d/image.webp"
+      },
+      {
+        "id": "a077",
+        "locator": "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/image.jpg"
+      },
+      {
+        "id": "a078",
+        "locator": "GET /tag/architecture"
+      },
+      {
+        "id": "a079",
+        "locator": "GET /tag/architecture/"
+      },
+      {
+        "id": "a080",
+        "locator": "GET /tag/creative-thinking"
+      },
+      {
+        "id": "a081",
+        "locator": "GET /tag/creative-thinking/"
+      },
+      {
+        "id": "a082",
+        "locator": "GET /tag/digital-evolution"
+      },
+      {
+        "id": "a083",
+        "locator": "GET /tag/digital-evolution/"
+      },
+      {
+        "id": "a084",
+        "locator": "GET /tag/future-tech"
+      },
+      {
+        "id": "a085",
+        "locator": "GET /tag/future-tech/"
+      },
+      {
+        "id": "a086",
+        "locator": "GET /tag/handwriting"
+      },
+      {
+        "id": "a087",
+        "locator": "GET /tag/handwriting/"
+      },
+      {
+        "id": "a088",
+        "locator": "GET /tag/helvetica"
+      },
+      {
+        "id": "a089",
+        "locator": "GET /tag/helvetica/"
+      },
+      {
+        "id": "a090",
+        "locator": "GET /tag/history-of-typography"
+      },
+      {
+        "id": "a091",
+        "locator": "GET /tag/history-of-typography/"
+      },
+      {
+        "id": "a092",
+        "locator": "GET /tag/ideation"
+      },
+      {
+        "id": "a093",
+        "locator": "GET /tag/ideation/"
+      },
+      {
+        "id": "a094",
+        "locator": "GET /tag/innovation"
+      },
+      {
+        "id": "a095",
+        "locator": "GET /tag/innovation-methods"
+      },
+      {
+        "id": "a096",
+        "locator": "GET /tag/innovation-methods/"
+      },
+      {
+        "id": "a097",
+        "locator": "GET /tag/innovation/"
+      },
+      {
+        "id": "a098",
+        "locator": "GET /tag/learning-to-write"
+      },
+      {
+        "id": "a099",
+        "locator": "GET /tag/learning-to-write/"
+      },
+      {
+        "id": "a100",
+        "locator": "GET /tag/linotype"
+      },
+      {
+        "id": "a101",
+        "locator": "GET /tag/linotype/"
+      },
+      {
+        "id": "a102",
+        "locator": "GET /tags"
+      },
+      {
+        "id": "a103",
+        "locator": "GET /tags/"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "gatsby was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 103,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 0,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "a001",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a002",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a003",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a004",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a005",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a006",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a007",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a008",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a009",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a010",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a011",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a012",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a013",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a014",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a015",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a016",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a017",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a018",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a019",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a020",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a021",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a022",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "a023",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a024",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a025",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a026",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a027",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a028",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a029",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a030",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a031",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a032",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a033",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "a034",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a035",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a036",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a037",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a038",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a039",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a040",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a041",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a042",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a043",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a044",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a045",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a046",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a047",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a048",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a049",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a050",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a051",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a052",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a053",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a054",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a055",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a056",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a057",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a058",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a059",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a060",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a061",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a062",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a063",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a064",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a065",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a066",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a067",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a068",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a069",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a070",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a071",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a072",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a073",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a074",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a075",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a076",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a077",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a078",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a079",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a080",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a081",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a082",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a083",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a084",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a085",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a086",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a087",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a088",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a089",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a090",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a091",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a092",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a093",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a094",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a095",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a096",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a097",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a098",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a099",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a100",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a101",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a102",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "a103",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 103,
+    "pass": 103,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.9",
+      "old": "gatsby (http://127.0.0.1:18121)",
+      "new": "nextjs (http://127.0.0.1:18122)",
+      "normaliser page-facts": "gatsby-page-facts 0.1.0 (`node ./page-facts.mjs`), 309 bodies"
+    },
+    "note": "Normalisers written outside rewrite-anything rewrote response bodies before comparing (page-facts): they can hide real differences, so review them before relying on this report."
+  }
+}

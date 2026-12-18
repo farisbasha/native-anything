@@ -1,0 +1,1291 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-18T03:01:43.616Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.9"
+  },
+  "title": "Lumen blog: Gatsby 5 to Next.js 16 (static export)",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "gatsby",
+      "platform": "web"
+    },
+    "to": {
+      "framework": "nextjs",
+      "platform": "web"
+    }
+  },
+  "boundary": {
+    "unit": "state (first viewport after the page settled), per viewport",
+    "covers": [
+      "Replica: pixel match of each state's screenshot, ink match, solid diff clusters and flat-surface colour, and at most 0 differing pixel(s) per state (the measured noise floor of the original against itself)",
+      "Structure: the element tree of both pages (texts, controls with name and role, reading order, frames, colours), matched by content",
+      "Console: the port reports no uncaught exception and no console error (hydration errors included) that the original does not report in the same state",
+      "2 viewport(s): desktop-1280, galaxy-a22-5g",
+      "Both sides captured by the same browser at the same viewport against the same data; the clock is frozen, Math.random is seeded and animations are off"
+    ],
+    "excludes": [
+      "Behaviour after the first paint (clicks, forms, favourite, follow, editing)",
+      "Scrolling below the first viewport, hover and focus states, animations",
+      "Dark mode, other locales and other browsers (pixel results depend on the browser build and the fonts of the machine)",
+      "Server rendering (the client build is captured)"
+    ]
+  },
+  "corpus": {
+    "kind": "states",
+    "count": 32,
+    "items": [
+      {
+        "id": "categories@desktop-1280",
+        "locator": "/categories",
+        "note": "every category with its post count"
+      },
+      {
+        "id": "category@desktop-1280",
+        "locator": "/category/design-inspiration",
+        "note": "a category with two posts"
+      },
+      {
+        "id": "home@desktop-1280",
+        "locator": "/",
+        "note": "index page 1 of 2: four posts newest first, the sidebar (avatar from gatsby-plugin-image, menu, contacts), PREV disabled"
+      },
+      {
+        "id": "home-next@desktop-1280",
+        "locator": "/",
+        "note": "client-side navigation by the pagination link from page 1 to page 2"
+      },
+      {
+        "id": "home-page-2@desktop-1280",
+        "locator": "/page/1",
+        "note": "index page 2 of 2 (createPages pagination, path /page/1): the fifth post, NEXT disabled"
+      },
+      {
+        "id": "not-found@desktop-1280",
+        "locator": "/no-such-page",
+        "note": "an unknown address: the 404 page of the build"
+      },
+      {
+        "id": "page-about@desktop-1280",
+        "locator": "/pages/about",
+        "note": "a page (template page): a relative image processed by gatsby-remark-images"
+      },
+      {
+        "id": "page-contacts@desktop-1280",
+        "locator": "/pages/contacts",
+        "note": "a page whose image is written as /image.jpg"
+      },
+      {
+        "id": "post@desktop-1280",
+        "locator": "/posts/a-brief-history-of-typography",
+        "note": "a post: markdown body with a processed image (blur-up wrapper), a figure, the date, three tags, the author line"
+      },
+      {
+        "id": "post-by-link@desktop-1280",
+        "locator": "/",
+        "note": "client-side navigation from the index to a post by its title"
+      },
+      {
+        "id": "post-no-tags@desktop-1280",
+        "locator": "/posts/the-origins-of-social-stationery-lettering",
+        "note": "a post without tags: the tag list is not drawn"
+      },
+      {
+        "id": "tag@desktop-1280",
+        "locator": "/tag/innovation",
+        "note": "one tag's posts (createPages per tag, kebab-case path)"
+      },
+      {
+        "id": "tag-by-link@desktop-1280",
+        "locator": "/tags",
+        "note": "client-side navigation from the tag list to a tag"
+      },
+      {
+        "id": "tags@desktop-1280",
+        "locator": "/tags",
+        "note": "every tag with its post count (the useTagsList static query)"
+      },
+      {
+        "id": "theme-dark@desktop-1280",
+        "locator": "/",
+        "note": "the theme switch (shown only after hydration) turns the page dark"
+      },
+      {
+        "id": "theme-dark-kept@desktop-1280",
+        "locator": "/",
+        "note": "the choice is kept in localStorage and read by the inline script of the next full page load"
+      },
+      {
+        "id": "categories@galaxy-a22-5g",
+        "locator": "/categories",
+        "note": "every category with its post count"
+      },
+      {
+        "id": "category@galaxy-a22-5g",
+        "locator": "/category/design-inspiration",
+        "note": "a category with two posts"
+      },
+      {
+        "id": "home@galaxy-a22-5g",
+        "locator": "/",
+        "note": "index page 1 of 2: four posts newest first, the sidebar (avatar from gatsby-plugin-image, menu, contacts), PREV disabled"
+      },
+      {
+        "id": "home-next@galaxy-a22-5g",
+        "locator": "/",
+        "note": "client-side navigation by the pagination link from page 1 to page 2"
+      },
+      {
+        "id": "home-page-2@galaxy-a22-5g",
+        "locator": "/page/1",
+        "note": "index page 2 of 2 (createPages pagination, path /page/1): the fifth post, NEXT disabled"
+      },
+      {
+        "id": "not-found@galaxy-a22-5g",
+        "locator": "/no-such-page",
+        "note": "an unknown address: the 404 page of the build"
+      },
+      {
+        "id": "page-about@galaxy-a22-5g",
+        "locator": "/pages/about",
+        "note": "a page (template page): a relative image processed by gatsby-remark-images"
+      },
+      {
+        "id": "page-contacts@galaxy-a22-5g",
+        "locator": "/pages/contacts",
+        "note": "a page whose image is written as /image.jpg"
+      },
+      {
+        "id": "post@galaxy-a22-5g",
+        "locator": "/posts/a-brief-history-of-typography",
+        "note": "a post: markdown body with a processed image (blur-up wrapper), a figure, the date, three tags, the author line"
+      },
+      {
+        "id": "post-by-link@galaxy-a22-5g",
+        "locator": "/",
+        "note": "client-side navigation from the index to a post by its title"
+      },
+      {
+        "id": "post-no-tags@galaxy-a22-5g",
+        "locator": "/posts/the-origins-of-social-stationery-lettering",
+        "note": "a post without tags: the tag list is not drawn"
+      },
+      {
+        "id": "tag@galaxy-a22-5g",
+        "locator": "/tag/innovation",
+        "note": "one tag's posts (createPages per tag, kebab-case path)"
+      },
+      {
+        "id": "tag-by-link@galaxy-a22-5g",
+        "locator": "/tags",
+        "note": "client-side navigation from the tag list to a tag"
+      },
+      {
+        "id": "tags@galaxy-a22-5g",
+        "locator": "/tags",
+        "note": "every tag with its post count (the useTagsList static query)"
+      },
+      {
+        "id": "theme-dark@galaxy-a22-5g",
+        "locator": "/",
+        "note": "the theme switch (shown only after hydration) turns the page dark"
+      },
+      {
+        "id": "theme-dark-kept@galaxy-a22-5g",
+        "locator": "/",
+        "note": "the choice is kept in localStorage and read by the inline script of the next full page load"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "The original was captured twice in the same browser; the two captures were compared with the replica check and, for the structure, with the noise pairs that set its tolerances.",
+    "runs": 2,
+    "captures": 2,
+    "pairs": 16,
+    "mode": "same-browser",
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "items": [
+      {
+        "id": "categories@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "category@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-next@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-page-2@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "not-found@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "page-about@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "page-contacts@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "post@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "post-by-link@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "post-no-tags@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "tag@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "tag-by-link@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "tags@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "theme-dark@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "theme-dark-kept@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "categories@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "category@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-next@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "home-page-2@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "not-found@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "page-about@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "page-contacts@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "post@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "post-by-link@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "post-no-tags@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "tag@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "tag-by-link@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "tags@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "theme-dark@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "theme-dark-kept@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      }
+    ],
+    "thresholds": {
+      "pixelBudgetPx": 0,
+      "structureNoiseRuns": 64
+    },
+    "note": "The original differs from itself by at most 0 px in any state and viewport, which is the pixel budget of the replica check (strict: any differing pixel in the port is a real signal)."
+  },
+  "comparator": {
+    "id": "web-same-browser",
+    "description": "Structure (element tree) and replica (pixel) comparison of a web original and its web port captured by the same browser; a state passes only when every check in `comparators` passes. The script decides, no model is involved.",
+    "thresholds": {
+      "pixelBudgetPx": 0,
+      "pixelBudgetSource": "noise-floor",
+      "structure.position": 1,
+      "structure.textSize": 0.02,
+      "structure.boxSize": 0.02,
+      "structure.sizeSlack": 1,
+      "structure.color": 3,
+      "structure.typeScale": 0.02
+    }
+  },
+  "comparators": [
+    {
+      "id": "replica-pixel",
+      "description": "Pixel match of each screenshot (ink match, solid diff clusters, flat-surface colour) plus a budget of differing pixels taken from the original against itself.",
+      "thresholds": {
+        "pixelBudgetPx": 0,
+        "pixelBudgetSource": "noise-floor"
+      }
+    },
+    {
+      "id": "structure",
+      "description": "Element trees matched by content and reading order; texts, controls (name, role), positions, sizes and colours within tolerances derived from the noise pairs.",
+      "thresholds": {
+        "position": 1,
+        "textSize": 0.02,
+        "boxSize": 0.02,
+        "sizeSlack": 1,
+        "color": 3,
+        "typeScale": 0.02
+      }
+    },
+    {
+      "id": "console",
+      "description": "Uncaught exceptions and console errors of the port that the original does not report in the same state.",
+      "thresholds": {
+        "newMessages": 0
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "categories@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 22,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "category@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 30,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "home@desktop-1280",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 74.53,
+        "diffPx": 23111,
+        "largestClusterPx": 28,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "fail",
+          "coverage": 0.97,
+          "matched": 33,
+          "missing": 1,
+          "extra": 1,
+          "worst": {
+            "position": 263,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      },
+      "reasons": [
+        "structure, missing: text \"Lorem ipsum dolor sit amet, consectet...\" is in the original but not in the port",
+        "structure, extra: text \"Quisque cursus, metus vitae pharetra ...\" is in the port but not in the original",
+        "structure, position: \"September 2016\" is lower by 26 dp than in the original",
+        "structure, position: \"Creative Process\" is higher by 237 dp than in the original",
+        "structure, position: \"Exploring the Depths of Innovation\" is higher by 237 dp than in the original",
+        "replica: ink match 74.53% < 98.5%"
+      ]
+    },
+    {
+      "id": "home-next@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 24,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "home-page-2@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 24,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "not-found@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 19,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "page-about@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 22,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "page-contacts@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 22,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "post@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 6,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "post-by-link@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 7,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "post-no-tags@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 7,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "tag@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 25,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "tag-by-link@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 25,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "tags@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 30,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "theme-dark@desktop-1280",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 73.73,
+        "diffPx": 23103,
+        "largestClusterPx": 31,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "fail",
+          "coverage": 0.97,
+          "matched": 33,
+          "missing": 1,
+          "extra": 1,
+          "worst": {
+            "position": 263,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      },
+      "reasons": [
+        "structure, missing: text \"Lorem ipsum dolor sit amet, consectet...\" is in the original but not in the port",
+        "structure, extra: text \"Quisque cursus, metus vitae pharetra ...\" is in the port but not in the original",
+        "structure, position: \"September 2016\" is lower by 26 dp than in the original",
+        "structure, position: \"Creative Process\" is higher by 237 dp than in the original",
+        "structure, position: \"Exploring the Depths of Innovation\" is higher by 237 dp than in the original",
+        "replica: ink match 73.73% < 98.5%"
+      ]
+    },
+    {
+      "id": "theme-dark-kept@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 6,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "categories@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 21,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "category@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 19,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "home@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 20,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "home-next@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 20,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "home-page-2@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 20,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "not-found@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 18,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "page-about@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 18,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "page-contacts@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 18,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "post@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 6,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "post-by-link@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 7,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "post-no-tags@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 7,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "tag@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 20,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "tag-by-link@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 20,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "tags@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 21,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "theme-dark@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 20,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "theme-dark-kept@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 6,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    }
+  ],
+  "summary": {
+    "total": 32,
+    "pass": 30,
+    "candidate": 0,
+    "close": 0,
+    "fail": 2,
+    "verdict": "fail"
+  },
+  "waivers": [],
+  "environment": {
+    "device": "desktop-1280, galaxy-a22-5g",
+    "appearance": "light",
+    "tools": {
+      "chrome": "Google Chrome 159.0.8154.58",
+      "node": "v22.24.0",
+      "runner": "ubuntu26 20261214.36.1",
+      "rewrite-anything": "0.4.0-alpha.9"
+    }
+  }
+}

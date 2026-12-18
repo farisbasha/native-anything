@@ -1,0 +1,163 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "a-feed-order",
+      "defect": "Feed items oldest first.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /rss.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\")",
+      "findings": 1,
+      "top": [
+        "GET /rss.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\")"
+      ]
+    },
+    {
+      "id": "a-feed-link-slash",
+      "defect": "Feed item links end in a slash.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /rss.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\")",
+      "findings": 1,
+      "top": [
+        "GET /rss.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://...\")"
+      ]
+    },
+    {
+      "id": "a-sitemap-no-tags",
+      "defect": "/tags/ is missing from the sitemap.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /sitemap-0.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\")",
+      "findings": 1,
+      "top": [
+        "GET /sitemap-0.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\")"
+      ]
+    },
+    {
+      "id": "a-sitemap-no-slash",
+      "defect": "Sitemap addresses without their trailing slash.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /sitemap-0.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\")",
+      "findings": 1,
+      "top": [
+        "GET /sitemap-0.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\")"
+      ]
+    },
+    {
+      "id": "a-page-path",
+      "defect": "The second index page at /page/2 instead of /page/1.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /page/1 returns 404 on nextjs; gatsby returns 200",
+      "findings": 4,
+      "top": [
+        "GET /page/1 returns 404 on nextjs; gatsby returns 200",
+        "GET /page/1/ returns 404 on nextjs; gatsby returns 200",
+        "GET /: body text differs (\"title: Blog by John Doe\nmeta description: Pellentesque odio ...\" vs \"title: Blog by John Doe\nmeta description: Pellentesque odio ...\")",
+        "GET /sitemap-0.xml: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://...\")"
+      ]
+    },
+    {
+      "id": "a-tag-path",
+      "defect": "Tag pages at the URL-encoded tag instead of its kebab-case.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /tag/architecture returns 404 on nextjs; gatsby returns 200",
+      "findings": 25,
+      "top": [
+        "GET /tag/architecture returns 404 on nextjs; gatsby returns 200",
+        "GET /tag/architecture/ returns 404 on nextjs; gatsby returns 200",
+        "GET /tag/creative-thinking returns 404 on nextjs; gatsby returns 200",
+        "GET /tag/creative-thinking/ returns 404 on nextjs; gatsby returns 200"
+      ]
+    },
+    {
+      "id": "a-no-description",
+      "defect": "A post without its meta description.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /posts/a-brief-history-of-typography: body text differs (\"title: A Brief History of Typography - Blog by John Doe\nmeta...\" vs \"title: A Brief History of Typography - Blog by John Doe\nmeta...\")",
+      "findings": 10,
+      "top": [
+        "GET /posts/a-brief-history-of-typography: body text differs (\"title: A Brief History of Typography - Blog by John Doe\nmeta...\" vs \"title: A Brief History of Typography - Blog by John Doe\nmeta...\")",
+        "GET /posts/a-brief-history-of-typography/: body text differs (\"title: A Brief History of Typography - Blog by John Doe\nmeta...\" vs \"title: A Brief History of Typography - Blog by John Doe\nmeta...\")",
+        "GET /posts/exploring-depths-of-innovation: body text differs (\"title: Exploring the Depths of Innovation - Blog by John Doe...\" vs \"title: Exploring the Depths of Innovation - Blog by John Doe...\")",
+        "GET /posts/exploring-depths-of-innovation/: body text differs (\"title: Exploring the Depths of Innovation - Blog by John Doe...\" vs \"title: Exploring the Depths of Innovation - Blog by John Doe...\")"
+      ]
+    },
+    {
+      "id": "a-no-target",
+      "defect": "Sidebar contact links without target=\"_blank\".",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /: body text differs (\"title: Blog by John Doe\nmeta description: Pellentesque odio ...\" vs \"title: Blog by John Doe\nmeta description: Pellentesque odio ...\")",
+      "findings": 45,
+      "top": [
+        "GET /: body text differs (\"title: Blog by John Doe\nmeta description: Pellentesque odio ...\" vs \"title: Blog by John Doe\nmeta description: Pellentesque odio ...\")",
+        "GET /categories: body text differs (\"title: Categories - Blog by John Doe\nmeta description: Pelle...\" vs \"title: Categories - Blog by John Doe\nmeta description: Pelle...\")",
+        "GET /categories/: body text differs (\"title: Categories - Blog by John Doe\nmeta description: Pelle...\" vs \"title: Categories - Blog by John Doe\nmeta description: Pelle...\")",
+        "GET /category/creative-process: body text differs (\"title: Creative Process - Blog by John Doe\nmeta description:...\" vs \"title: Creative Process - Blog by John Doe\nmeta description:...\")"
+      ]
+    },
+    {
+      "id": "a-image-relative",
+      "defect": "The social image meta of a post without the site address.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /posts/a-brief-history-of-typography: body text differs (\"title: A Brief History of Typography - Blog by John Doe\nmeta...\" vs \"title: A Brief History of Typography - Blog by John Doe\nmeta...\")",
+      "findings": 10,
+      "top": [
+        "GET /posts/a-brief-history-of-typography: body text differs (\"title: A Brief History of Typography - Blog by John Doe\nmeta...\" vs \"title: A Brief History of Typography - Blog by John Doe\nmeta...\")",
+        "GET /posts/a-brief-history-of-typography/: body text differs (\"title: A Brief History of Typography - Blog by John Doe\nmeta...\" vs \"title: A Brief History of Typography - Blog by John Doe\nmeta...\")",
+        "GET /posts/exploring-depths-of-innovation: body text differs (\"title: Exploring the Depths of Innovation - Blog by John Doe...\" vs \"title: Exploring the Depths of Innovation - Blog by John Doe...\")",
+        "GET /posts/exploring-depths-of-innovation/: body text differs (\"title: Exploring the Depths of Innovation - Blog by John Doe...\" vs \"title: Exploring the Depths of Innovation - Blog by John Doe...\")"
+      ]
+    },
+    {
+      "id": "a-srcset-width",
+      "defect": "One width (1440) missing from the markdown images.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /static/14a757c94d7ffb632ec309d049c669b1/644c5/image.jpg returns 404 on nextjs; gatsby returns 200",
+      "findings": 23,
+      "top": [
+        "GET /static/14a757c94d7ffb632ec309d049c669b1/644c5/image.jpg returns 404 on nextjs; gatsby returns 200",
+        "GET /static/14a757c94d7ffb632ec309d049c669b1/f992d/image.webp returns 404 on nextjs; gatsby returns 200",
+        "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/644c5/image.jpg returns 404 on nextjs; gatsby returns 200",
+        "GET /static/9197cf7985a10ef1d2faf9ec63c98bbb/f992d/image.webp returns 404 on nextjs; gatsby returns 200"
+      ]
+    },
+    {
+      "id": "a-manifest",
+      "defect": "The manifest's short_name changed.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /manifest.webmanifest: value of `short_name` differs",
+      "findings": 1,
+      "top": [
+        "GET /manifest.webmanifest: value of `short_name` differs"
+      ]
+    },
+    {
+      "id": "a-drafts",
+      "defect": "Drafts not filtered out (of the feed and every list).",
+      "expectedCaught": false,
+      "missReason": "The sample has no draft post (every post has draft: false), so nothing changes: the proof cannot see this defect on this content.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    }
+  ]
+}

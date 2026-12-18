@@ -1328,8 +1328,7 @@ the layout is right, report it as `close` instead of tuning against the diff.
 
 Port a Gatsby site to Next.js (App Router, `output: "export"`) template by template, keeping every page, its old address, the feed,
 the sitemap, the manifest and the resized images the same, and prove it with a web proof (pages in a browser) and an API proof
-(every address the original answers). This pack is pre-registered on one blog (lumen, Gatsby 5.14); its port has not started, so
-it lists what a Gatsby build writes that a port must keep, and the Next.js rules come from the port log.
+(every address the original answers). This pack is pre-registered on one blog (lumen, Gatsby 5.14); its rules come from that port and its port log.
 
 ## Guardrails
 
@@ -1360,8 +1359,11 @@ Ids are short; the full id is `gatsby-to-nextjs/<id>`. Cite them in your mapping
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
 | [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (8) |
+| [mappings/data-layer.md](mappings/data-layer.md) | port, fix | data | `data.*` (6) |
+| [mappings/pages-and-routing.md](mappings/pages-and-routing.md) | port, fix | routing, browser APIs, styles | `pages.*` (10) |
+| [mappings/images.md](mappings/images.md) | port, fix | images | `images.*` (5) |
 
 ---
 
