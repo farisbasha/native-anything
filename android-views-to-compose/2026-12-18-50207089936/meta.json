@@ -1,0 +1,65 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "android-views-to-compose",
+  "kind": "prove",
+  "mode": "app",
+  "surface": "android",
+  "recorded": "2026-12-18T02:43:57.585Z",
+  "result": "pass",
+  "run": {
+    "id": "50207089936",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50207089936",
+    "workflow": "Android proof (hosted emulator)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "a98b1663aea70b48f97cc93c8e02e50d05edeb0d"
+  },
+  "port": {
+    "sha": "a98b1663aea70b48f97cc93c8e02e50d05edeb0d",
+    "tree": "fd779be1b76ef9f41e26948a1811175c3c00b9a4"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "3c4b2c4daf679657c2fd6d97b88b02f097587e002115320beb8b3dc25ec0bb8d",
+    "verdict": "pass",
+    "generated": "2026-12-18 02:22"
+  },
+  "stack": [
+    {
+      "id": "android-support-library",
+      "version": "23.1.0"
+    },
+    {
+      "id": "language",
+      "version": "java"
+    },
+    {
+      "id": "original-target-sdk",
+      "version": "23"
+    },
+    {
+      "id": "compose-bom",
+      "version": "unknown"
+    },
+    {
+      "id": "kotlin",
+      "version": "unknown"
+    },
+    {
+      "id": "android",
+      "version": "API 34 google_apis x86_64 (emulator, pixel_2)"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:3c4b2c4daf679657c2fd6d97b88b02f097587e002115320beb8b3dc25ec0bb8d"
+  },
+  "waivers": 1
+}
