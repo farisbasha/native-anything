@@ -1,0 +1,133 @@
+{
+  "about": "Planted defects of the Streaks port on iOS, fixed before the first defect run and never loosened after. Regions are pt from the top-left of the iPhone 16 screen (393 x 852, status bar included), taken from the original's source layout (59 pt top inset, 152 pt large app bar, 20 pt side padding), not from captures. Built with RWA_DEFECT=<id> ./build-ios.sh (EXPO_PUBLIC_RWA_DEFECT in the bundle).",
+  "defects": [
+    {
+      "id": "d1-summary-percent",
+      "screen": "today",
+      "what": "summary ring percentage 20 points too high",
+      "element": "of 5 done",
+      "region": [
+        20,
+        211,
+        353,
+        132
+      ]
+    },
+    {
+      "id": "d2-habit-name",
+      "screen": "today",
+      "what": "first habit named Drink tea instead of Drink water",
+      "element": "Drink water|Drink tea",
+      "region": [
+        20,
+        443,
+        353,
+        72
+      ]
+    },
+    {
+      "id": "d3-tile-gap",
+      "screen": "today",
+      "what": "habit tiles 6 pt apart instead of 10",
+      "region": [
+        20,
+        443,
+        353,
+        409
+      ]
+    },
+    {
+      "id": "d4-week-selection",
+      "screen": "today",
+      "what": "no day selected in the week strip",
+      "region": [
+        20,
+        355,
+        353,
+        72
+      ]
+    },
+    {
+      "id": "d5-fab-icon",
+      "screen": "today",
+      "what": "New habit button without its plus icon",
+      "element": "New habit",
+      "region": [
+        200,
+        660,
+        193,
+        90
+      ]
+    },
+    {
+      "id": "d6-bar-colour",
+      "screen": "stats",
+      "what": "7-day bars in the outline colour instead of primary",
+      "region": [
+        20,
+        211,
+        353,
+        260
+      ]
+    },
+    {
+      "id": "d7-streak-order",
+      "screen": "stats",
+      "what": "top streaks listed shortest first",
+      "element": "days?$|day streak",
+      "region": [
+        20,
+        211,
+        353,
+        641
+      ]
+    },
+    {
+      "id": "d8-best-streak",
+      "screen": "habit",
+      "what": "Best streak tile shows the current streak",
+      "element": "Best streak",
+      "region": [
+        0,
+        100,
+        393,
+        300
+      ]
+    },
+    {
+      "id": "d9-heatmap-title",
+      "screen": "habit",
+      "what": "heatmap card titled Last 10 weeks",
+      "element": "Last 12 weeks|Last 10 weeks",
+      "region": [
+        0,
+        300,
+        393,
+        552
+      ]
+    },
+    {
+      "id": "d10-goal-default",
+      "screen": "new",
+      "what": "Goal starts at 5 days instead of Every day",
+      "element": "5 days|Every day",
+      "region": [
+        0,
+        200,
+        393,
+        652
+      ]
+    },
+    {
+      "id": "d11-colour-order",
+      "screen": "new",
+      "what": "first two habit colours swapped (red is first and checked)",
+      "region": [
+        0,
+        200,
+        393,
+        652
+      ]
+    }
+  ]
+}

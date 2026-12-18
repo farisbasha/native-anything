@@ -1,0 +1,11 @@
+name: shadow_probe
+description: Platform probe (not Streaks) - how Flutter 3.50.3 draws Material elevation shadows on the iOS simulator.
+publish_to: "none"
+version: 1.0.0+1
+environment:
+  sdk: ^3.8.0
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  uses-material-design: true

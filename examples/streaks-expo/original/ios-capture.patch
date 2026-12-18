@@ -1,0 +1,14 @@
+diff --git a/lib/main.dart b/lib/main.dart
+index 940f23e..06e62c4 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -9,6 +9,9 @@ import 'features/shell.dart';
+ void main() {
+   WidgetsFlutterBinding.ensureInitialized();
+   SemanticsBinding.instance.ensureSemantics();
++  // Capture mode only (--dart-define=RWA_PROOF=true, the iOS proof build): a steady caret, so the screen with the autofocused
++  // field settles between screenshots. Flutter's own switch for it; the port shows a steady caret behind its proof flag.
++  if (const bool.fromEnvironment('RWA_PROOF')) EditableText.debugDeterministicCursor = true;
+   runApp(StreaksApp(store: HabitStore()));
+ }
+ 

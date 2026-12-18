@@ -10,6 +10,7 @@ npm ci
 rm -rf android
 # Proof build only: no soft keyboard on focus (see MAPPING.md, "Focused text field").
 export EXPO_PUBLIC_RWA_PROOF=1
+export EXPO_PUBLIC_RWA_DEFECT="${RWA_DEFECT:-}"
 npx expo prebuild -p android --no-install
 cd android
 ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures="$ABI" -q

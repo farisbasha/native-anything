@@ -47,9 +47,20 @@ on:
         description: What the port is written in (selects the toolchain and the report's `to`)
         default: swiftui
         type: choice
-        options: [swiftui, flutter]
+        options: [swiftui, flutter, react-native-expo]
+      from_framework:
+        description: What the original is written in (the report's `from`; flutter also installs the Flutter SDK)
+        default: react-native-expo
+        type: choice
+        options: [react-native-expo, flutter]
+      original_build:
+        description: 'Command that builds the original instead of the Expo prebuild (a Flutter original). Run from the repo root with ORIG_OUT set; it must leave $ORIG_OUT/<app_name>.app for the simulator. SOURCE_REPO and SOURCE_SHA are in its environment.'
+        default: ''
+      platform_probe:
+        description: 'Instead of a proof: build and capture a platform probe app (a folder with build.sh <out>, for example examples/streaks-expo/probe/shadow). Never recorded.'
+        default: ''
       defects:
-        description: After the proof, build and prove each planted defect of defects.json next to the config (RWA_DEFECT=<id>, only the screen it touches; scripts/ios-defects.sh)
+        description: After the proof, build and prove each planted defect of defects.json next to the config (RWA_DEFECT=<id>, only the screen it touches). Never recorded in the ledger.
         default: false
         type: boolean
       matrix:
@@ -78,6 +89,7 @@ on:
       - '.github/workflows/ios-proof.yml'
       - 'examples/streakly-swiftui/**/*.swift'
       - 'examples/streakly-swiftui/*.config.json'
+      - 'scripts/ios-defects.sh'
       - 'packs/expo-to-swiftui/snippets/**'
       - 'src/modes/app/drivers/ios/**'
       - 'scripts/compare-reports.mjs'
@@ -104,6 +116,10 @@ env:
   LEDGER_DRIFTNOTE_CONFIG: examples/driftnote-swiftui/rewrite-anything.config.json
   LEDGER_DRIFTNOTE_REPO: https://github.com/kelvinagyareyeboah/Driftnote
   LEDGER_DRIFTNOTE_SHA: daccc98c084e329bdb5a4d86e68f7bf20590e1f3
+  # flutter-to-expo: Streaks (Flutter) ported to Expo, the iOS surface of its first application; recorded only for its pinned source.
+  LEDGER_STREAKS_CONFIG: examples/streaks-expo/rewrite-anything.ios.config.json
+  LEDGER_STREAKS_REPO: https://github.com/lenivalestevao/flutter-habit-tracker
+  LEDGER_STREAKS_SHA: 1a7bcfa0fa31cff26c418ca500bbabf6fb692652
   SOURCE_REPO: ${{ inputs.source_repo || 'https://github.com/TanturliMatteo/streakly' }}
   SOURCE_SHA: ${{ inputs.source_sha || '06649b9d8825689981075a2c4b6c1f1d6608a83a' }}
   BUNDLE_ID: ${{ inputs.bundle_id || 'dev.rewriteanything.gate.streakly' }}
@@ -111,14 +127,17 @@ env:
   PFX: ${{ inputs.env_prefix || 'STREAKLY' }}
   INSTALL_CMD: ${{ inputs.install_cmd || 'npm ci' }}
   RWA_DEVICE: 'RWA CI iPhone 16'
-  DEFECTS: ${{ inputs.defects || 'false' }}
   TO_FRAMEWORK: ${{ inputs.to_framework || 'swiftui' }}
+  FROM_FRAMEWORK: ${{ inputs.from_framework || 'react-native-expo' }}
+  ORIGINAL_BUILD: ${{ inputs.original_build }}
+  DEFECTS: ${{ inputs.defects && 'true' || 'false' }}
   FLUTTER_VERSION: '3.50.3'
 
 jobs:
   reproduce:
+    if: inputs.platform_probe == '' || inputs.platform_probe == null
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 120
+    timeout-minutes: ${{ inputs.defects && 300 || 180 }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -143,6 +162,10 @@ jobs:
             echo "LEDGER_RECORD=true" >> "$GITHUB_ENV"
             echo "LEDGER_APP=driftnote" >> "$GITHUB_ENV"
             echo "LEDGER_PORT_DIR=examples/driftnote-swiftui/Sources" >> "$GITHUB_ENV"
+          elif [ "$CONFIG" = "$LEDGER_STREAKS_CONFIG" ] && [ "$TO_FRAMEWORK" = "react-native-expo" ] && [ "$FROM_FRAMEWORK" = "flutter" ] && [ "$SOURCE_REPO" = "$LEDGER_STREAKS_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_STREAKS_SHA" ] && [ -n "$ORIGINAL_BUILD" ]; then
+            echo "LEDGER_RECORD=true" >> "$GITHUB_ENV"
+            echo "LEDGER_PACK=flutter-to-expo" >> "$GITHUB_ENV"
+            echo "LEDGER_PORT_DIR=examples/streaks-expo" >> "$GITHUB_ENV"
           else
             echo "LEDGER_RECORD=false" >> "$GITHUB_ENV"
           fi
@@ -151,6 +174,7 @@ jobs:
         run: |
           uname -m; sw_vers; xcodebuild -version; java -version 2>&1 | head -1
           xcrun simctl list runtimes | grep -i ios || true
+          python3 scripts/ios-font-metrics.py > "$RUNNER_TEMP/system-font-metrics.txt" 2>&1 || true
 
       - name: Create the simulator (iPhone 16, newest iOS runtime)
         id: sim
@@ -161,8 +185,26 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "ios=${RT##* }" >> "$GITHUB_OUTPUT"
 
+      - name: Keyboard without the slide-to-type introduction and without suggestions (Flutter original path; the same device for both apps)
+        # The first keyboard on a new simulator shows an animated "Speed up your typing by sliding your finger" card over the bottom
+        # half, so a screen with a focused field never settles. Written into the device's preferences before its first boot.
+        if: env.ORIGINAL_BUILD != ''
+        run: |
+          PREFS="$HOME/Library/Developer/CoreSimulator/Devices/${{ steps.sim.outputs.udid }}/data/Library/Preferences"
+          mkdir -p "$PREFS"
+          for f in com.apple.keyboard.ContinuousPath com.apple.Preferences; do
+            [ -f "$PREFS/$f.plist" ] || plutil -create binary1 "$PREFS/$f.plist"
+          done
+          plutil -replace EnabledAtLeastOnce -bool YES "$PREFS/com.apple.keyboard.ContinuousPath.plist"
+          plutil -replace DidShowContinuousPathIntroduction -bool YES "$PREFS/com.apple.Preferences.plist"
+          plutil -replace KeyboardContinuousPathEnabled -bool NO "$PREFS/com.apple.Preferences.plist"
+          # QuickType suggestions appear in some captures and not in others (branch run 50185738372, A/A of the original): off for the device
+          plutil -replace KeyboardPrediction -bool NO "$PREFS/com.apple.Preferences.plist"
+          plutil -replace KeyboardShowPredictionBar -bool NO "$PREFS/com.apple.Preferences.plist"
+          plutil -p "$PREFS/com.apple.Preferences.plist"
+
       - name: Flutter SDK (pinned tag, cloned; no third-party action)
-        if: env.TO_FRAMEWORK == 'flutter'
+        if: env.TO_FRAMEWORK == 'flutter' || env.FROM_FRAMEWORK == 'flutter'
         run: |
           git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$HOME/flutter"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
@@ -174,6 +216,7 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: The original app at the pinned commit
+        if: env.ORIGINAL_BUILD == ''
         run: |
           git clone --quiet "$SOURCE_REPO" "$RUNNER_TEMP/streakly"
           git -C "$RUNNER_TEMP/streakly" checkout --quiet "$SOURCE_SHA"
@@ -182,6 +225,10 @@ jobs:
           echo "${PFX}_DIR=$PWD" >> "$GITHUB_ENV"
           echo "${PFX}_DERIVED_DATA=$RUNNER_TEMP/streakly-dd" >> "$GITHUB_ENV"
           echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
+
+      - name: Output folder (an original built by original_build has no project folder)
+        if: env.ORIGINAL_BUILD != ''
+        run: echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
 
       - name: Prepare the config (appearance override, written next to the original)
         run: |
@@ -195,10 +242,18 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/streakly-app
-          key: streakly-app-${{ env.APP_NAME }}-${{ env.SOURCE_SHA }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/ios-proof.yml') }}-${{ steps.sim.outputs.ios }}
+          key: streakly-app-${{ env.APP_NAME }}-${{ env.SOURCE_SHA }}-${{ runner.arch }}-${{ inputs.original_build && format('flutter-{0}', hashFiles('examples/*/original/**')) || hashFiles('.github/workflows/ios-proof.yml') }}-${{ steps.sim.outputs.ios }}
+
+      - name: Build the original (original_build command, for example a Flutter original)
+        if: steps.appcache.outputs.cache-hit != 'true' && env.ORIGINAL_BUILD != ''
+        run: |
+          export ORIG_OUT="$RUNNER_TEMP/streakly-app" SOURCE_REPO SOURCE_SHA
+          bash -c "$ORIGINAL_BUILD"
+          [ -d "$ORIG_OUT/$APP_NAME.app" ] || { echo "original_build did not leave $ORIG_OUT/$APP_NAME.app"; exit 1; }
+          rm -rf "$ORIG_OUT/src"
 
       - name: Build the original (expo prebuild, pods, xcodebuild Release)
-        if: steps.appcache.outputs.cache-hit != 'true'
+        if: steps.appcache.outputs.cache-hit != 'true' && env.ORIGINAL_BUILD == ''
         run: |
           cd "$(printenv ${PFX}_DIR)" && $INSTALL_CMD && npx expo prebuild -p ios --no-install && (cd ios && pod install)
           cd "$CI_DIR"
@@ -218,22 +273,66 @@ jobs:
           cd "$CI_DIR"
           env "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app" node "$GITHUB_WORKSPACE/dist/src/cli.js" capture --config "$CI_CONFIG"
 
-      - name: Noise floor (optional), prove, board, report
+      - name: Cache the built port (keyed by the port's own files, so a changed port always rebuilds)
+        id: portcache
+        if: env.ORIGINAL_BUILD != '' && env.DEFECTS != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ env.CI_DIR }}/ios/build/Build/Products
+          key: ios-port-${{ env.CONFIG }}-${{ runner.arch }}-${{ steps.sim.outputs.ios }}-${{ hashFiles('examples/streaks-expo/app/**', 'examples/streaks-expo/src/**', 'examples/streaks-expo/package-lock.json', 'examples/streaks-expo/app.json', 'examples/streaks-expo/build-ios.sh') }}
+
+      - name: Build the port (its own step for an original built by original_build, so its time and log are visible)
+        if: env.ORIGINAL_BUILD != ''
+        timeout-minutes: 90
+        run: |
+          cd "$CI_DIR"
+          CMD=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.CI_CONFIG)).native.build||"")')
+          start=$(date +%s)
+          if [ "${{ steps.portcache.outputs.cache-hit }}" = "true" ]; then
+            echo "port restored from the cache (same port files)" > "$RUNNER_TEMP/port-build.log"
+          elif [ -n "$CMD" ]; then
+            REBUILD=1 sh -c "$CMD" > "$RUNNER_TEMP/port-build.log" 2>&1 || { tail -80 "$RUNNER_TEMP/port-build.log"; exit 1; }
+          fi
+          tail -5 "$RUNNER_TEMP/port-build.log" || true
+          echo "port built in $(( $(date +%s) - start )) s"
+          echo "PORT_BUILT=--no-build" >> "$GITHUB_ENV"
+
+      - name: Save the built port to the cache
+        if: env.ORIGINAL_BUILD != '' && env.DEFECTS != 'true' && steps.portcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ env.CI_DIR }}/ios/build/Build/Products
+          key: ${{ steps.portcache.outputs.cache-primary-key }}
+
+      - name: Noise floor of the original (optional)
+        if: env.NOISE_FLOOR == 'true'
+        timeout-minutes: 60
+        run: |
+          cd "$CI_DIR"
+          export "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app"
+          TARGET="${SCREENS:---all}"; [ -n "$SCREENS" ] || TARGET="--all"
+          node "$GITHUB_WORKSPACE/dist/src/cli.js" prove --noise-floor $TARGET --captures "$CAPTURES" --config "$CI_CONFIG" || echo "noise floor exit $?"
+
+      - name: Prove, board, report
         id: prove
         run: |
           cd "$CI_DIR"
           RWA="node $GITHUB_WORKSPACE/dist/src/cli.js"
           export "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app"
           TARGET="${SCREENS:---all}"; [ -n "$SCREENS" ] || TARGET="--all"
-          if [ "$NOISE_FLOOR" = "true" ]; then
-            $RWA prove --noise-floor $TARGET --captures "$CAPTURES" --config "$CI_CONFIG" || echo "noise floor exit $?"
-          fi
-          $RWA prove $TARGET $EXTRA_ARGS --config "$CI_CONFIG" || echo "prove exit $? (differences are reported below)"
+          $RWA prove $TARGET ${PORT_BUILT:-} $EXTRA_ARGS --config "$CI_CONFIG" || echo "prove exit $? (differences are reported below)"
           $RWA report --no-gif --config "$CI_CONFIG"
           $RWA report convert "$REWRITE_ANYTHING_OUT_DIR/report/board.json" --config "$CI_CONFIG" \
-            --from react-native-expo --to "$TO_FRAMEWORK" --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \
+            --from "$FROM_FRAMEWORK" --to "$TO_FRAMEWORK" --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \
             --env "xcode=$(xcodebuild -version | head -1)" --env "appearance=$APPEARANCE" \
             --out "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json"
+
+      - name: Planted defects, one by one (optional)
+        if: env.DEFECTS == 'true'
+        timeout-minutes: 90
+        run: |
+          export "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app"
+          bash scripts/ios-defects.sh
 
       - name: Behavioural flows (optional, rwa flows run)
         if: env.FLOWS != ''
@@ -264,13 +363,6 @@ jobs:
           echo "compare exit $exit_code"
           exit $exit_code
 
-      - name: Planted defects, one by one
-        if: always() && env.DEFECTS == 'true'
-        timeout-minutes: 60
-        run: |
-          export "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app"
-          bash scripts/ios-defects.sh
-
       - name: Upload the board and the reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -278,7 +370,9 @@ jobs:
           name: ios-proof-board
           path: |
             ${{ runner.temp }}/rwa-out
+            ${{ runner.temp }}/system-font-metrics.txt
             !${{ runner.temp }}/rwa-out/DerivedData*
+            ${{ runner.temp }}/port-build.log
           if-no-files-found: warn
 
       - name: Proof metadata for the ledger (data only; the publish workflow recomputes the verdict)
@@ -295,6 +389,8 @@ jobs:
           export XCODE="$(xcodebuild -version | head -1)"
           export PORT_TREE="$(git rev-parse HEAD:$LEDGER_PORT_DIR)"
           export APP_DIR="$(printenv "${PFX}_DIR")"
+          # a Flutter original has no package.json: the Expo stack is the port's
+          [ "$LEDGER_PACK" = "flutter-to-expo" ] && export APP_DIR="$GITHUB_WORKSPACE/$LEDGER_PORT_DIR"
           export RN=$(node -p 'require(process.env.APP_DIR+"/package.json").dependencies["react-native"]' 2>/dev/null || echo unknown)
           export EXPO=$(node -p 'require(process.env.APP_DIR+"/package.json").dependencies.expo' 2>/dev/null || echo unknown)
           node -e '
@@ -306,7 +402,7 @@ jobs:
               pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
               stack: [
                 { id: "expo", version: e.EXPO }, { id: "react-native", version: e.RN },
-                ...(e.LEDGER_PACK === "expo-to-flutter" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
+                ...(e.LEDGER_PACK === "expo-to-flutter" || e.LEDGER_PACK === "flutter-to-expo" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
                 { id: "ios", version: e.IOS }, { id: "xcode", version: e.XCODE },
                 { id: "runner", version: (e.ImageOS || "macos") + " " + (e.ImageVersion || "") }
               ]
@@ -324,3 +420,51 @@ jobs:
       - name: Shut the simulator down
         if: always()
         run: xcrun simctl shutdown all || true
+
+  # Platform probe (input platform_probe): a small Flutter app that is not a ported application, captured on the same simulator, so a
+  # pack can derive a platform rule from it instead of from an original's captures (examples/streaks-expo/probe/shadow).
+  probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.platform_probe != ''
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 90
+    env:
+      RWA_DEVICE: 'RWA CI iPhone 16'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Simulator (iPhone 16, newest iOS runtime)
+        id: sim
+        run: |
+          RT=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys;r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"]=="iOS"];r.sort(key=lambda x:[int(v) for v in x["version"].split(".")]);print(r[-1]["identifier"]+" "+r[-1]["version"])')
+          UDID=$(xcrun simctl create "$RWA_DEVICE" com.apple.CoreSimulator.SimDeviceType.iPhone-16 "${RT%% *}")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"; echo "runtime $RT"
+      - name: Flutter SDK (pinned tag, cloned; no third-party action)
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build the probe
+        run: bash "${{ inputs.platform_probe }}/build.sh" "$RUNNER_TEMP/probe"
+      - name: Capture each variant (cold launch, then 3 screenshots 2 s apart)
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl ui "$UDID" appearance light
+          mkdir -p "$RUNNER_TEMP/captures"
+          for v in stock hook; do
+            APP="$RUNNER_TEMP/probe/$v/Runner.app"
+            BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch --terminate-running-process "$UDID" "$BID"
+            sleep 20
+            for n in 1 2 3; do xcrun simctl io "$UDID" screenshot --type=png "$RUNNER_TEMP/captures/$v-$n.png"; sleep 2; done
+            xcrun simctl terminate "$UDID" "$BID" || true
+            xcrun simctl uninstall "$UDID" "$BID" || true
+          done
+          xcrun simctl shutdown "$UDID" || true
+          (sw_vers; xcodebuild -version; flutter --version) > "$RUNNER_TEMP/captures/environment.txt" 2>&1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: ios-flutter-probe
+          path: ${{ runner.temp }}/captures

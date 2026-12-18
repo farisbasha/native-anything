@@ -50,6 +50,9 @@ function main() {
   const scale = Number(opt('--scale') ?? 2.625);
   const rows = list.map((d) => {
     const f = path.join(out, 'defects', d.id, 'result.json');
+    // A defect on a screen the run does not cover is reported as not run (never caught, never missed); the runner writes the reason.
+    const skip = path.join(out, 'defects', d.id, 'not-run.txt');
+    if (fs.existsSync(skip)) return { ...d, result: 'not run', why: fs.readFileSync(skip, 'utf8').trim(), ink: null, status: null };
     const rec = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
     return { ...d, ...judgeDefect(d, rec, scale), ink: rec?.pixel?.inkMatch ?? null, status: rec?.status ?? null };
   });
@@ -59,10 +62,10 @@ function main() {
     `|---|---|---|---|---|---|`,
     ...rows.map((r) => `| ${r.id} | ${r.screen} | ${r.what} | ${r.result} | ${r.ink ?? '-'} | ${(r.why ?? '').replaceAll('|', '/')} |`),
     '',
-    `**${caught} of ${rows.length} caught.**`,
+    `**${caught} of ${rows.filter((r) => r.result !== 'not run').length} caught**${rows.some((r) => r.result === 'not run') ? ` (${rows.filter((r) => r.result === 'not run').length} not run: their screen is not in this proof)` : ''}.`,
   ].join('\n');
   console.log(md);
-  if (opt('--json')) fs.writeFileSync(opt('--json'), `${JSON.stringify({ caught, total: rows.length, rows }, null, 2)}\n`);
+  if (opt('--json')) fs.writeFileSync(opt('--json'), `${JSON.stringify({ caught, total: rows.filter((r) => r.result !== 'not run').length, notRun: rows.filter((r) => r.result === 'not run').length, rows }, null, 2)}\n`);
   if (opt('--md')) fs.writeFileSync(opt('--md'), `${md}\n`);
   if (rows.some((r) => r.result === 'error')) process.exit(1);
 }

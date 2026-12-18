@@ -3,7 +3,7 @@
 // React Native's CustomLineHeightSpan does the same with a whole-pixel line box, so the helper below asks for the pixel box
 // Flutter's fractional one rounds to (React Native ceils a pixel line box, hence the 0.01 px margin).
 import { type ReactNode, useState } from 'react';
-import { PixelRatio, Text, type TextProps, type TextStyle, View } from 'react-native';
+import { PixelRatio, Platform, Text, type TextProps, type TextStyle, View } from 'react-native';
 
 export type Role =
   | 'headlineMedium'
@@ -42,6 +42,37 @@ export const roles: Record<Role, Spec> = {
 
 const ratio = PixelRatio.get();
 
+// iOS: React Native draws the system font through TextKit, which applies SF's size-dependent tracking (the font's `trak` table, track 0);
+// Flutter draws it through Skia, which turns tracking off (SkCTFontCreateExactCopy sets NSCTFontUnscaledTrackingAttribute = 0). React
+// Native's letterSpacing becomes NSKernAttributeName, which CoreText ADDS to that tracking (measured with CoreText on macOS's SF: width
+// grows by exactly kern x characters, pair kerning kept), but a kern of exactly 0 turns pair kerning off. So the port asks for Flutter's
+// letterSpacing minus the tracking iOS would add, never exactly 0. Table: SFUI.ttf `trak` of the iOS 26.5 runtime, font units of 2048 at
+// each point size, linear between sizes (scripts/ios-font-metrics.py prints it in every iOS proof run).
+const SF_TRAK: [number, number][] = [
+  [6, 82], [9, 38], [10, 24], [11, 12], [12, 0], [13, -12], [14, -22], [15, -32], [16, -40], [17, -52], [20, -46], [22, -24],
+  [24, 6], [28, 28], [32, 26], [36, 21], [50, 14], [64, 7], [80, 0],
+];
+
+export function sfTracking(size: number): number {
+  const t = SF_TRAK;
+  if (size <= t[0][0]) return (t[0][1] / 2048) * size;
+  for (let i = 1; i < t.length; i++) {
+    if (size <= t[i][0]) {
+      const [s0, u0] = t[i - 1];
+      const [s1, u1] = t[i];
+      return ((u0 + ((u1 - u0) * (size - s0)) / (s1 - s0)) / 2048) * size;
+    }
+  }
+  return 0;
+}
+
+/** The letterSpacing to give React Native so the text is spaced like Flutter's (iOS only; elsewhere the spacing as is). */
+export function flutterSpacing(spacing: number, size: number): number {
+  if (Platform.OS !== 'ios') return spacing;
+  const v = spacing - sfTracking(size);
+  return v === 0 ? 1e-4 : v;
+}
+
 /** Line box in dp for a Flutter line of `dp` (fractional): the same number of whole pixels, rounded the Flutter way. */
 export const lineBox = (dp: number): number => (Math.round(dp * ratio) - 0.01) / ratio;
 
@@ -51,12 +82,13 @@ export function textStyle(role: Role, color: string, extra?: { weight?: TextStyl
     color,
     fontSize: r.size,
     fontWeight: extra?.weight ?? r.weight,
-    letterSpacing: r.spacing,
+    letterSpacing: flutterSpacing(r.spacing, r.size),
     lineHeight: lineBox(r.size * r.height),
     includeFontPadding: false,
     // Flutter's box is the fractional size * height; letting the view take that height keeps the layout sums the same as Flutter's
     // (React Native would otherwise round every line up to a whole pixel and the error would add up down the screen).
-    height: r.size * r.height,
+    // iOS: a minimum, so a text Flutter wraps (StatTile's "Current streak") can take its second line; one line keeps the fractional box.
+    ...(Platform.OS === 'ios' ? { minHeight: r.size * r.height } : { height: r.size * r.height }),
   };
 }
 
@@ -72,19 +104,49 @@ interface TxtProps extends Omit<TextProps, 'style' | 'role'> {
 
 export function Txt({ v, color, weight, strike, style, children, ...rest }: TxtProps) {
   const [w, setW] = useState(0);
+  const [metrics, setMetrics] = useState<{ ascender: number; descender: number } | null>(null);
   const r = roles[v];
   const text = (
     <Text
       allowFontScaling={false}
       {...rest}
-      onTextLayout={strike ? (e) => setW(e.nativeEvent.lines[0]?.width ?? 0) : rest.onTextLayout}
+      onTextLayout={
+        strike
+          ? (e) => {
+              const line = e.nativeEvent.lines[0];
+              setW(line?.width ?? 0);
+              if (line) setMetrics({ ascender: line.ascender, descender: Math.abs(line.descender) });
+            }
+          : rest.onTextLayout
+      }
       style={[textStyle(v, color, { weight }), style]}
     >
       {children}
     </Text>
   );
   if (!strike) return text;
-  // Roboto: ascent 1900/2048, descent 500/2048 em; Flutter puts the baseline at (box - (ascent + descent)) / 2 + ascent (even leading)
+  if (Platform.OS === 'ios') {
+    // iOS (SkParagraph on CoreText, Decorations.cpp + SkScalerContext_mac_ct.cpp at Flutter 3.50.3's Skia): the bar's TOP edge is the baseline
+    // minus the raw OS/2 yStrikeoutPosition, its height the raw OS/2 yStrikeoutSize, both of the system font file (default instance, so
+    // they do not follow weight or optical size). SFUI.ttf of the iOS 26.5 runtime: 620 and 120 of 2048 units
+    // (scripts/ios-font-metrics.py, printed by the iOS proof workflow). The baseline is Flutter's even-leading one,
+    // (box - (ascent + descent)) / 2 + ascent, with this platform's font metrics as React Native reports them.
+    const asc = metrics?.ascender ?? 0;
+    const desc = metrics?.descender ?? 0;
+    const baseline = (r.size * r.height - (asc + desc)) / 2 + asc;
+    return (
+      <View style={{ alignSelf: 'flex-start' }}>
+        {text}
+        {w > 0 && metrics && (
+          <View
+            pointerEvents="none"
+            style={{ position: 'absolute', left: 0, width: w, top: baseline - (620 / 2048) * r.size, height: (120 / 2048) * r.size, backgroundColor: strike }}
+          />
+        )}
+      </View>
+    );
+  }
+  // Android, Roboto: ascent 1900/2048, descent 500/2048 em; Flutter puts the baseline at (box - (ascent + descent)) / 2 + ascent (even leading)
   const asc = 0.927734375 * r.size;
   const desc = 0.244140625 * r.size;
   const baseline = (r.size * r.height - (asc + desc)) / 2 + asc;

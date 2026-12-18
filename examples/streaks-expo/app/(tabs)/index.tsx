@@ -1,7 +1,7 @@
 // lib/features/today/today_screen.dart
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProgressRing } from '../../src/charts';
 import { Icon } from '../../src/icons';
@@ -12,6 +12,7 @@ import { Txt } from '../../src/type';
 import { shift, within } from '../../src/fx';
 import { Card, CheckCircle, ExtendedFab, LargeAppBar } from '../../src/widgets';
 import { habitIconName } from '../../src/habit-icons';
+import { defect } from '../../src/defect';
 
 export default function TodayScreen() {
   const store = useStore();
@@ -21,7 +22,7 @@ export default function TodayScreen() {
   const [selected, setSelected] = useState<Date | null>(null);
   const day = selected ?? store.today;
   const isToday = sameDay(day, store.today);
-  const habits = store.habits;
+  const habits = defect('d2-habit-name') ? store.habits.map((h, i) => (i === 0 ? { ...h, name: 'Drink tea' } : h)) : store.habits;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
@@ -40,7 +41,7 @@ export default function TodayScreen() {
             </Txt>
           </View>
         ) : (
-          <View style={{ paddingHorizontal: 20, gap: 10 }}>
+          <View style={{ paddingHorizontal: 20, gap: defect('d3-tile-gap') ? 6 : 10 }}>
             {habits.map((h) => (
               <HabitTile key={h.id} c={c} habit={h} day={day} />
             ))}
@@ -48,7 +49,7 @@ export default function TodayScreen() {
         )}
       </ScrollView>
       <View style={{ position: 'absolute', right: 16, bottom: 16 }}>
-        <ExtendedFab c={c} icon="add_rounded" label="New habit" onPress={() => router.push('/new')} />
+        <ExtendedFab c={c} icon={defect('d5-fab-icon') ? undefined : 'add_rounded'} label="New habit" onPress={() => router.push('/new')} />
       </View>
     </View>
   );
@@ -59,6 +60,7 @@ function Summary({ c, day }: { c: Colors; day: Date }) {
   const done = store.countOn(day);
   const total = store.habits.length;
   const progress = store.progressOn(day);
+  const percent = Math.round(progress * 100) + (defect('d1-summary-percent') ? 20 : 0);
   const message =
     total === 0
       ? 'Add your first habit to get started.'
@@ -70,11 +72,11 @@ function Summary({ c, day }: { c: Colors; day: Date }) {
             ? 'Good start. Keep going.'
             : 'A small step counts. Start with one.';
   return (
-    <Card c={c} color={c.primaryContainer} label={`${Math.round(progress * 100)}%\n${done} of ${total} done\n${message}`} style={{ padding: 20, flexDirection: 'row', alignItems: 'center', transform: [{ translateX: shift([20]) }] }}>
+    <Card c={c} color={c.primaryContainer} label={`${percent}%\n${done} of ${total} done\n${message}`} style={{ padding: 20, flexDirection: 'row', alignItems: 'center', transform: [{ translateX: shift([20]) }] }}>
       <View style={{ transform: [{ translateX: within([20], [20]) }] }}>
       <ProgressRing progress={progress} color={c.primary} track={c.surfaceContainerHighest} size={92}>
         <Txt v="titleMedium" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateY: -2 * NUDGE }] }}>
-          {`${Math.round(progress * 100)}%`}
+          {`${percent}%`}
         </Txt>
       </ProgressRing>
       </View>
@@ -100,7 +102,7 @@ function WeekStrip({ c, selected, onSelect }: { c: Colors; selected: Date; onSel
       {Array.from({ length: 7 }, (_, i) => {
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
         const future = store.isFuture(d);
-        const isSelected = sameDay(d, selected);
+        const isSelected = !defect('d4-week-selection') && sameDay(d, selected);
         return (
           <View key={i} style={{ flex: 1, paddingHorizontal: 3 }}>
             <Pressable
@@ -138,8 +140,9 @@ function WeekStrip({ c, selected, onSelect }: { c: Colors; selected: Date; onSel
   );
 }
 
-// Measured on the emulator (proof run 4): this screen's tile content sits 1 px right and below Flutter's. See MAPPING.md.
-const NUDGE = 1 / 2.625;
+// Measured on the Android emulator (proof run 4): this screen's tile content sits 1 px right and below Flutter's. See MAPPING.md.
+// Android only: a hand nudge is not a rule, so iOS has none.
+const NUDGE = Platform.OS === 'android' ? 1 / 2.625 : 0;
 
 function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
   const store = useStore();

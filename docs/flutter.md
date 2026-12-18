@@ -76,6 +76,23 @@ their trees differently; it is information, not a gate. `flutter-to-expo` was me
 Reproduce: `gh workflow run android-proof.yml -f noise_floor=true` (see [CI](ci.md)).
 
 
+## Why Flutter text and native text differ on iOS
+
+Flutter and a native port both use the system font (SF) on iOS, but they do not lay it out the same way:
+
+- **Tracking.** UIKit and TextKit apply SF's size-dependent tracking (the font's `trak` table). Flutter's Skia turns it off.
+  This can be corrected: a port can cancel it with a `letterSpacing` computed from the table for each size (the flutter-to-expo
+  pack's rule).
+- **Optical size.** Skia makes every size from one copy of the font with a fixed optical size: the 29 pt display face for headlines,
+  the default text face for body styles. Native text gets the optical size of its own point size. React Native and SwiftUI have
+  no documented way to pin the optical size of the system font, so glyph shapes and widths still differ a little. A headline at 24
+  pt is about 0.3 pt wider per glyph natively.
+- **Rendering.** Skia and CoreText rasterise the same outlines slightly differently.
+
+An iOS proof of a Flutter-to-native port therefore reports these differences instead of hiding them; the pack's proof README
+names the affected screens. The same holds the other way round: a Flutter port of a native iOS app draws its text with the
+platform's renderer (see the expo-to-flutter pack).
+
 ## Adding another framework (use this profile as the example)
 
 A profile is code, so it needs a maintainer review. Start from `rwa new profile <framework>`, then copy the shape of

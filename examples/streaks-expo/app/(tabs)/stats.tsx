@@ -9,6 +9,7 @@ import { useStore } from '../../src/store';
 import { useColors } from '../../src/theme';
 import { Txt } from '../../src/type';
 import { LargeAppBar, SectionCard } from '../../src/widgets';
+import { defect } from '../../src/defect';
 
 export default function StatsScreen() {
   const store = useStore();
@@ -18,13 +19,14 @@ export default function StatsScreen() {
   const counts = store.countsPerDay();
   const labels = Array.from({ length: 7 }, (_, k) => weekdayShort(store.daysAgo(6 - k)));
   const ranked = [...store.habits].sort((a, b) => store.streak(b) - store.streak(a));
+  if (defect('d7-streak-order')) ranked.reverse();
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
       <ScrollView>
         <LargeAppBar c={c} top={insets.top} title="Stats" />
         <View style={{ paddingHorizontal: 20, paddingBottom: 32, gap: 14 }}>
           <SectionCard c={c} title="Habits done, last 7 days" label={`Habits done, last 7 days\n${counts.map((v, k) => `${v}\n${labels[k]}`).join('\n')}`}>
-            <MiniBars values={counts} labels={labels} color={c.primary} maxValue={store.habits.length} c={c} />
+            <MiniBars values={counts} labels={labels} color={defect('d6-bar-colour') ? c.outline : c.primary} maxValue={store.habits.length} c={c} />
           </SectionCard>
           <SectionCard c={c} title="Consistency, last 12 weeks">
             <Heatmap weeks={store.heatmap()} color={c.primary} empty={c.surfaceContainerHighest} width={width - 76} />

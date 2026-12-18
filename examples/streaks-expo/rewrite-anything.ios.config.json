@@ -1,0 +1,40 @@
+{
+  "title": "Streaks: Flutter to React Native (Expo), iOS",
+  "device": "${RWA_DEVICE}",
+  "appearance": "light",
+  "original": {
+    "bundleId": "dev.rewriteanything.streaksHabits",
+    "scheme": "streaksorig",
+    "app": "${ORIGINAL_APP}"
+  },
+  "native": {
+    "bundleId": "dev.rewriteanything.streaksexpo",
+    "app": "ios/build/Build/Products/Release-iphonesimulator/streaksexpo.app",
+    "build": "./build-ios.sh",
+    "routeMode": "deeplink",
+    "scheme": "streaksexpo"
+  },
+  "flats": [
+    "#FFF8F4",
+    "#FFF1E5",
+    "#FFDDB8",
+    "#F9ECE0"
+  ],
+  "screens": [
+    {
+      "name": "today",
+      "route": "/",
+      "note": "Today: summary ring, week strip, five seeded habits (live date)"
+    },
+    {
+      "name": "habit",
+      "route": "/habit/h1",
+      "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap"
+    },
+    {
+      "name": "new",
+      "route": "/new",
+      "note": "New habit bottom sheet over Today, the name field autofocused with the system keyboard; capture mode: steady caret on both sides (PREREG-IOS.md)"
+    }
+  ]
+}

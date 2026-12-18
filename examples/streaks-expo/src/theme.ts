@@ -73,3 +73,11 @@ export const withAlpha = (hex: string, alpha: number): string => {
   const a = Math.round(alpha * 255);
   return `${hex}${a.toString(16).padStart(2, '0').toUpperCase()}`;
 };
+
+/** Color.alphaBlend(foreground, background): an #AARRGGBB foreground over an opaque #RRGGBB background, as Flutter composes it. */
+export const alphaBlend = (argb: string, background: string): string => {
+  const a = Number.parseInt(argb.slice(1, 3), 16) / 255;
+  const ch = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
+  const out = [0, 1, 2].map((k) => Math.round(ch(argb, 3 + 2 * k) * a + ch(background, 1 + 2 * k) * (1 - a)));
+  return `#${out.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+};

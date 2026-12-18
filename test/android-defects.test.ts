@@ -84,4 +84,33 @@ describe('android planted defects', async () => {
     assert.match(r.stdout, /1 of 2 caught/);
     fs.rmSync(dir, { recursive: true, force: true });
   });
+
+  it('a defect whose screen the proof does not cover is not run, and is not counted', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-adef-'));
+    const list = path.join(dir, 'defects.json');
+    fs.writeFileSync(
+      list,
+      JSON.stringify({
+        defects: [
+          { id: 'a', screen: 'list', what: 'x', region: [0, 0, 411, 731] },
+          { id: 'c', screen: 'stats', what: 'z' },
+        ],
+      }),
+    );
+    fs.mkdirSync(path.join(dir, 'defects/a'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'defects/c'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'defects/a/result.json'),
+      JSON.stringify(rec('fail', [], [{ x: 0, y: 0, w: 10, h: 10, pixels: 200 }])),
+    );
+    fs.writeFileSync(
+      path.join(dir, 'defects/c/not-run.txt'),
+      'screen stats is not in this config: not run\n',
+    );
+    const r = spawnSync(process.execPath, [script, 'score', list, dir], { encoding: 'utf8' });
+    assert.equal(r.status, 0);
+    assert.match(r.stdout, /\| c \| stats \| z \| not run/);
+    assert.match(r.stdout, /1 of 1 caught\*\* \(1 not run/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
 });

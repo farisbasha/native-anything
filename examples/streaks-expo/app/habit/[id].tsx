@@ -1,7 +1,7 @@
 // lib/features/habit/habit_detail_screen.dart
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Heatmap } from '../../src/charts';
 import { habitIconName } from '../../src/habit-icons';
@@ -11,6 +11,7 @@ import { type Habit, useStore } from '../../src/store';
 import { type Colors, useColors, withAlpha } from '../../src/theme';
 import { Txt } from '../../src/type';
 import { CheckCircle, SectionCard, StatTile } from '../../src/widgets';
+import { defect } from '../../src/defect';
 
 export default function HabitDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -39,7 +40,8 @@ export default function HabitDetailScreen() {
           onPress={() => router.back()}
           style={{ width: 48, height: 48, marginLeft: 4, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Icon name="arrow_back" color={c.onSurface} />
+          {/* BackButtonIcon (material/action_buttons.dart, 3.50.3): arrow_back_ios_new_rounded on iOS, arrow_back elsewhere */}
+          <Icon name={Platform.OS === 'ios' ? 'arrow_back_ios_new_rounded' : 'arrow_back'} color={c.onSurface} />
         </Pressable>
         <View style={{ flex: 1 }} />
         <Pressable
@@ -72,7 +74,7 @@ export default function HabitDetailScreen() {
         <View style={{ height: 20 }} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <StatTile c={c} value={`${store.streak(habit)}`} label="Current streak" icon="local_fire_department_rounded" color={habit.color} />
-          <StatTile c={c} value={`${store.bestStreak(habit)}`} label="Best streak" icon="emoji_events_rounded" color={habit.color} />
+          <StatTile c={c} value={`${defect('d8-best-streak') ? store.streak(habit) : store.bestStreak(habit)}`} label="Best streak" icon="emoji_events_rounded" color={habit.color} />
           <StatTile c={c} value={`${Math.round(store.rate(habit) * 100)}%`} label="Last 30 days" icon="percent_rounded" color={habit.color} />
         </View>
         <View style={{ height: 14 }} />
@@ -84,7 +86,7 @@ export default function HabitDetailScreen() {
           <WeekRow c={c} habit={habit} start={start} />
         </SectionCard>
         <View style={{ height: 14 }} />
-        <SectionCard c={c} title="Last 12 weeks">
+        <SectionCard c={c} title={defect('d9-heatmap-title') ? 'Last 10 weeks' : 'Last 12 weeks'}>
           <Heatmap weeks={store.heatmap(12, habit)} color={habit.color} empty={c.surfaceContainerHighest} width={width - 76} />
         </SectionCard>
       </ScrollView>
