@@ -46,7 +46,7 @@
     "redux-thunk": "^2.3.0",
     "sanitize.css": "^11.0.0",
     "typescript": "~5.9.3",
-    "uuid": "^7.0.3",
+    "uuid": "^14.0.0",
     "yup": "^0.28.3"
   },
   "scripts": {
