@@ -77,6 +77,8 @@ describe('assess: counts and estimates', () => {
         ['expo-to-compose', false],
         ['expo-to-flutter', false],
         ['expo-to-swiftui', false],
+        // the detector reads bare and Expo React Native apps as one stack, so the bare-to-Expo pack is listed too
+        ['react-native-to-expo', false],
       ],
     );
     assert.match(r.effortNote, /Rough hands-on hours/);
