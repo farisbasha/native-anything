@@ -38,19 +38,29 @@ mkdir -p "$JDK" && tar -xzf jdk.tgz -C "$JDK" --strip-components=1
 git clone --quiet https://github.com/davidortinau/Xappy "$W/src"; git -C "$W/src" checkout --quiet 9298c62d504fe053e01c6c3c243e3ec3975c210d
 
 cat > "$W/inner.sh" <<'IN'
-set -euxo pipefail
-mono --version | head -1; msbuild -version | tail -1
-apt-get update -qq >/dev/null 2>&1 || true
-apt-get install -y -qq libzip4 >/dev/null 2>&1 || apt-get install -y -qq libzip-dev >/dev/null 2>&1 || true
-ls /usr/lib/x86_64-linux-gnu/ | grep -i zip || true
-Z=$(ls /usr/lib/x86_64-linux-gnu/libzip.so* | head -1); ln -sf "$Z" "$XA/xbuild/Xamarin/Android/libzip.so"
+set -uxo pipefail
+mono --version | head -1; msbuild -version | tail -1; cat /etc/os-release | head -2
+ls /usr/lib/mono/msbuild/Current/bin/Sdks 2>&1 | head -30
+apt-get update 2>&1 | tail -5
+if ! apt-get install -y libzip4 2>&1 | tail -3; then :; fi
+if ! ls /usr/lib/x86_64-linux-gnu/libzip.so* >/dev/null 2>&1; then
+  . /etc/os-release
+  echo "deb http://archive.debian.org/debian $VERSION_CODENAME main" > /etc/apt/sources.list
+  apt-get -o Acquire::Check-Valid-Until=false update 2>&1 | tail -3
+  apt-get install -y libzip4 2>&1 | tail -3
+fi
+ls -la /usr/lib/x86_64-linux-gnu/ | grep -i zip
+Z=$(ls /usr/lib/x86_64-linux-gnu/libzip.so.* | head -1); ln -sf "$Z" "$XA/xbuild/Xamarin/Android/libzip.so"
+mkdir -p /usr/lib/mono/xbuild/Xamarin /usr/lib/mono/xbuild-frameworks
 ln -sfn "$XA/xbuild/Xamarin/Android" /usr/lib/mono/xbuild/Xamarin/Android
 ln -sfn "$XA/xbuild-frameworks/MonoAndroid" /usr/lib/mono/xbuild-frameworks/MonoAndroid
-mkdir -p /usr/lib/xamarin.android; ln -sfn "$XA" /usr/lib/xamarin.android/current || true
 cd /w/src/Xappy/Xappy.Android
-msbuild -nologo -v:m -restore -t:SignAndroidPackage -p:Configuration=Release \
+msbuild -nologo -v:n -restore -t:SignAndroidPackage -p:Configuration=Release \
   -p:AotAssemblies=false -p:AndroidEnableProfiledAot=false -p:AndroidCreatePackagePerAbi=false -p:AndroidSupportedAbis=x86_64 \
-  -p:AndroidSdkDirectory=/sdk -p:JavaSdkDirectory=/jdk -p:AndroidNdkDirectory=/ndk 2>&1 | tail -150
+  -p:AndroidSdkDirectory=/sdk -p:JavaSdkDirectory=/jdk -p:AndroidNdkDirectory=/ndk > /w/build.log 2>&1
+echo "msbuild exit $?"
+grep -nE "error|warning XA|Using .*aapt2|binutils" /w/build.log | head -80
+tail -40 /w/build.log
 find bin/Release -name '*.apk' -exec ls -la {} \;
 IN
 docker run --rm -e XA="/w/root/Library/Frameworks/Xamarin.Android.framework/Versions/$XA_VER/lib/xamarin.android" \
