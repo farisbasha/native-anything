@@ -72,6 +72,8 @@ const FREEZE_CSS =
  * side waits too. What lives shorter than this after an action is therefore not compared.
  */
 export const TIMER_WAIT_MS = 5000;
+/** How long a page must set no new short timeout before a capture is taken. */
+const TIMER_WATCH_MS = 500;
 
 /** The page-side shim: frozen Date and a seeded Math.random. Exported so ports can mirror it. */
 export const determinismScript = (d: Determinism): string => `(() => {
@@ -101,6 +103,7 @@ export const determinismScript = (d: Determinism): string => `(() => {
     window.clearTimeout = function (id) { due.delete(id); return realClear.call(window, id); };
     window.__rwaTimersDue = () => { let last = 0; for (const t of due.values()) last = Math.max(last, t); return last ? Math.max(0, last - RealDate.now()) : 0; };
     window.__rwaSleep = (ms) => new Promise((r) => realSet.call(window, r, ms));
+    window.__rwaNow = () => RealDate.now();
   }
   const seed0 = ${d.seed >>> 0};
   let s = seed0;
@@ -367,16 +370,23 @@ export class WebSession {
   async settle(): Promise<void> {
     await this.eval(`(async () => {
       await document.fonts.ready;
-      // The page's own timeouts of up to TIMER_WAIT_MS (the shim tracks them); bounded, so a page that keeps setting them still settles.
-      for (let waited = 0; window.__rwaTimersDue && waited < ${TIMER_WAIT_MS + 500}; ) {
-        const left = window.__rwaTimersDue();
-        if (!left) break;
-        const step = Math.min(left + 30, ${TIMER_WAIT_MS + 500} - waited);
-        await window.__rwaSleep(step);
-        waited += step;
-      }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       await new Promise((r) => setTimeout(r, 120));
+      // The page's own timeouts of up to TIMER_WAIT_MS (the shim tracks them), also those set a little after the action (after an
+      // await or a few frames): wait while one is due, and settle only after ${TIMER_WATCH_MS} ms with none. Bounded, so a page that
+      // keeps setting them still settles (real time: the page's Date is frozen).
+      if (window.__rwaTimersDue) {
+        const end = window.__rwaNow() + ${TIMER_WAIT_MS + TIMER_WATCH_MS};
+        let quietSince = window.__rwaNow();
+        while (window.__rwaNow() < end && window.__rwaNow() - quietSince < ${TIMER_WATCH_MS}) {
+          const left = window.__rwaTimersDue();
+          if (left) {
+            await window.__rwaSleep(Math.min(left + 30, Math.max(0, end - window.__rwaNow())));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            quietSince = window.__rwaNow();
+          } else await window.__rwaSleep(40);
+        }
+      }
     })()`);
   }
 
