@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { createEvents, type Events, type Mailer, smtpMailer } from './events.js';
 import { requireUser } from './http/auth.js';
 import { HttpError, ValidationError } from './http/errors.js';
+import { laravelFrame, laravelJson } from './http/frame.js';
 import { parseInput } from './http/input.js';
 import { methodNotAllowed } from './routes/registry.js';
 import { throttle } from './http/throttle.js';
@@ -29,6 +30,8 @@ export function createApp(opts: AppOptions) {
   app.disable('etag');
   app.set('case sensitive routing', true);
   app.set('trust proxy', false);
+  // global middleware: HandleCors and the Cache-Control Symfony adds; JSON as JsonResponse writes it
+  app.use(laravelFrame, laravelJson);
 
   // global middleware: TrimStrings + ConvertEmptyStringsToNull live in parseInput
   app.use(...parseInput());
