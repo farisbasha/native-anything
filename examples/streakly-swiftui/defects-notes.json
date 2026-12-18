@@ -1,4 +1,4 @@
 {
- "s03-today-letter-muted": "Miss reason: a 14 pt glyph in another grey changes well under 1% of the ink, so the ink threshold (98.5%) is not reached, and the element frames carry no text colour. Reported to the judge owners in #469, no threshold changed",
+ "s03-today-letter-muted": "Miss reason: a 14 pt glyph in another grey changes well under 1% of the ink, so the ink threshold (98.5%) is not reached; the per-element colour check (#508) cannot see it on iOS because the iOS element tree has no element per week letter (the habit card's label lists them, so the leaf is the whole card). No threshold changed (#469)",
  "s12-name-placeholder-text": "Miss reason: the screen passes (ink 99.01%, above the 98.5% threshold) and no element finding names the field's hint text. Not investigated further in this lane (whether the iOS hierarchy carries the placeholder); reported in #469"
 }
