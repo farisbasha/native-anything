@@ -1,0 +1,847 @@
+{
+  "start": "/",
+  "now": "2026-03-02T09:00:00Z",
+  "states": [
+    {
+      "name": "home",
+      "note": "signed out: nav (wordmark, View on GitHub, Login, Signup), the Home text, the badges (offline: their alt texts), the footer"
+    },
+    {
+      "name": "not-found",
+      "start": "/no-such-page",
+      "note": "catch-all route: the 404 image from src/assets (a hashed asset URL), CSS-module classes of NotFound.module.scss"
+    },
+    {
+      "name": "maintenance",
+      "start": "/maintenance",
+      "note": "no nav and no footer (the app reads window.location.pathname), the maintenance image, Maintenance.module.scss"
+    },
+    {
+      "name": "login",
+      "start": "/user/login",
+      "note": "the form: two labelled fields, the submit button, the forgot and signup links"
+    },
+    {
+      "name": "login-required",
+      "start": "/user/login",
+      "actions": [
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "submit with both fields empty: the two Yup messages"
+    },
+    {
+      "name": "login-short-password",
+      "start": "/user/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "short"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "a 5-character password: the min-length message (its text says 6, the rule is 8)"
+    },
+    {
+      "name": "login-wrong-password",
+      "start": "/user/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "wrongpassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "the API's 400 INVALID_DATA: the red toast top right, the form stays"
+    },
+    {
+      "name": "login-ok",
+      "start": "/user/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "POST /user/authenticate, the token decoded in the browser, GET /notes?limit=1000, push to /dashboard: 25 notes, newest first, no 'Load more'"
+    },
+    {
+      "name": "dashboard-signed-out",
+      "start": "/dashboard",
+      "note": "deep link /dashboard with no tokens: the route's Redirect sends it to the home page"
+    },
+    {
+      "name": "dashboard-reload",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "goto": "/dashboard"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "signed in, then a full load of /dashboard: the user comes from the token in localStorage, GET /notes?page=0&limit=20: 20 notes and 'Load more...'"
+    },
+    {
+      "name": "dashboard-load-more",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "goto": "/dashboard"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "tap": "Load more..."
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "as dashboard-reload, then 'Load more...': page 1, 25 notes, the button gone"
+    },
+    {
+      "name": "home-signed-in",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "goto": "/"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "signed in, full load of /: the nav with the account picture, the user object as JSON"
+    },
+    {
+      "name": "user-menu",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".navbar-toggler, .navbar-collapse"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": "#basic-nav-dropdown"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "note": "signed in: the account dropdown open with 'Signed in as' and the e-mail (phone: the collapsed nav is opened first; on the desktop the same click lands on the already open nav bar and does nothing)"
+    },
+    {
+      "name": "logout",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".navbar-toggler, .navbar-collapse"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": "#basic-nav-dropdown"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "tap": "Logout"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the dropdown's Logout: tokens and notes cleared, back on the signed-out home page"
+    },
+    {
+      "name": "create-note",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "tap": "Create Note"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "the dashboard's 'Create Note' button: the empty note form"
+    },
+    {
+      "name": "create-note-required",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "tap": "Create Note"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "submit the empty note form: the Yup messages"
+    },
+    {
+      "name": "create-note-ok",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "tap": "Create Note"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "selector": "input[name=title]",
+            "text": "Shopping for the picnic"
+          }
+        },
+        {
+          "type": {
+            "selector": "textarea[name=content]",
+            "text": "Bread, olives, two lemons and a bottle of sparkling water."
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "POST /notes, the new note on top of the dashboard list"
+    },
+    {
+      "name": "edit-note",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".list-group-item"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "click the first note: GET /notes/25, the edit form filled"
+    },
+    {
+      "name": "edit-note-save",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".list-group-item"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "type": {
+            "selector": "input[name=title]",
+            "text": "Tea blends to try this winter"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "change the title and Update: PUT /notes/25, the dashboard shows the new title"
+    },
+    {
+      "name": "edit-note-delete",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".list-group-item"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "tap": "Delete"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "Delete, the confirm dialog accepted: DELETE /notes/25, the dashboard without it"
+    },
+    {
+      "name": "edit-note-missing",
+      "actions": [
+        {
+          "goto": "/user/login"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "demopassword"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "goto": "/edit-note/999"
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "note": "signed in, deep link /edit-note/999: the API's empty note, the 'No note found...' toast, back to the dashboard"
+    },
+    {
+      "name": "signup",
+      "start": "/user/signup",
+      "note": "the signup form: six labelled fields"
+    },
+    {
+      "name": "signup-invalid",
+      "start": "/user/signup",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=firstName]",
+            "text": "Rosa"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=lastName]",
+            "text": "Lind"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "rosalind"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "not-an-email"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "longenough1"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=passwordConfirm]",
+            "text": "longenough2"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "an invalid e-mail and passwords that differ: the Yup messages"
+    },
+    {
+      "name": "signup-duplicate",
+      "start": "/user/signup",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=firstName]",
+            "text": "Rosa"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=lastName]",
+            "text": "Lind"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "demousername"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "rosa.lind@example.org"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "longenough1"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=passwordConfirm]",
+            "text": "longenough1"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "the taken username: the API's 400 DUPLICATE_USERNAME and the toast the application shows for it"
+    },
+    {
+      "name": "signup-ok",
+      "start": "/user/signup",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=firstName]",
+            "text": "Rosa"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=lastName]",
+            "text": "Lind"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=username]",
+            "text": "rosalind"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "rosa.lind@example.org"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "longenough1"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=passwordConfirm]",
+            "text": "longenough1"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "a new account: POST /user/signup, push to home with the green 'Account created' toast"
+    },
+    {
+      "name": "forgot",
+      "start": "/user/forgot",
+      "note": "the forgot-password form"
+    },
+    {
+      "name": "forgot-sent",
+      "start": "/user/forgot",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "demo.user@example.org"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "POST /user/forgot with the reset address built from REACT_APP_URL: push to home with the 'Please check your email' toast"
+    },
+    {
+      "name": "reset",
+      "start": "/user/reset?passwordResetToken=offlineResetToken_0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ&email=demo.user@example.org",
+      "note": "the reset form opened from the mailed link (token and e-mail from the query string)"
+    },
+    {
+      "name": "reset-mismatch",
+      "start": "/user/reset?passwordResetToken=offlineResetToken_0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ&email=demo.user@example.org",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "newpassword1"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=passwordConfirm]",
+            "text": "newpassword2"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "passwords that differ: the Yup message"
+    },
+    {
+      "name": "reset-ok",
+      "start": "/user/reset?passwordResetToken=offlineResetToken_0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ&email=demo.user@example.org",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "newpassword1"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=passwordConfirm]",
+            "text": "newpassword1"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "POST /user/reset: push to home with the 'Password Reset' toast"
+    }
+  ]
+}
