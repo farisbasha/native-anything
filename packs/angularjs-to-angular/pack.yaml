@@ -1,0 +1,33 @@
+# From the wanted catalogue (packs/wanted.yaml, entry angularjs-to-angular): AngularJS support officially ended in January 2022; Angular is the path its own team points to.
+# Proof: web. Difficulty L: Different framework despite the name: controllers, scopes and $http become components, DI and HttpClient, usually screen by screen.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/angularjs-to-angular` after every change. Each unfinished marker is a warning until you remove it.
+schema_version: 0
+id: angularjs-to-angular
+title: "AngularJS to Angular"
+mode: app
+from:
+  framework: angularjs
+  tested_versions: ["AngularJS 1.5.11 (components, angular-ui-router 0.4.3, $http interceptors, hash addresses), gulp 3 build", "headless Chrome of the GitHub-hosted ubuntu runner (desktop 1280 x 900 and phone 384 x 762)"]
+to:
+  framework: angular
+  platform: web
+  tested_versions: ["Angular 22 (pre-registered; the port and its versions follow)"]
+profiles: []
+driver: web
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/gothinkster/angularjs-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}   # the first proof report is added with the port
