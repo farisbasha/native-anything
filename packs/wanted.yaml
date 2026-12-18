@@ -218,7 +218,6 @@ entries:
     difficulty_why: "Vue 2 to 3 plus a new server engine (Nitro), new data fetching and new module APIs."
     why: "Nuxt 2 reached end of life on 30 June 2024."
     source: https://nuxt.com/blog/nuxt2-eol
-    sample: {url: "https://github.com/nuxt/hackernews", licence: MIT}
   - id: polymer-to-lit
     category: legacy-web
     from: {framework: polymer, name: Polymer}
