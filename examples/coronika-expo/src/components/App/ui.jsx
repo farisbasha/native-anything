@@ -210,6 +210,8 @@ const App = () => (
     // React Navigation 6+ defaults to 'firstRoute', which made Splash's history-length check exit the app (nav.04).
     backBehavior={'history'}
     initialRouteName={'Dashboard'}
+    // bottom tabs draw a header by default since React Navigation 6; version 5 had none (nav.07)
+    screenOptions={{ headerShown: false }}
     /* eslint-disable-next-line react/jsx-props-no-spreading */
     tabBar={(props) => <AppNavigatorTabBar {...props} />}>
     <Tab.Screen component={screens.Directory} name={'Directory'} />

@@ -46,6 +46,14 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
     tab state's `history` has one entry; the original's `backBehaviour` prop is misspelt, so the default applies, and that default
     changed from `'history'` (React Navigation 5 `TabRouter`) to `'firstRoute'` (7 `SwitchRouter`), which keeps only the focused
     first route. Set `backBehavior="history"` on both tab navigators.
+12. Launch check again with `backBehavior="history"` (run 50269815980): every registered route opens and stays in front on the
+    port (13 of 13, port against itself 100 %). The hypothesis of entry 11 holds. Looking at the port only: two header bars
+    ("App", then the tab's name) above every screen; React Navigation 6 turned bottom-tab headers on by default. Set
+    `headerShown: false` on both tab navigators.
+13. Window height (before any comparison): the modals size themselves in `vh()` of `Dimensions.get('window').height`. React Native
+    0.63 took it from the app's resource metrics (`DisplayMetricsHolder.java`), 0.88 from the window bounds, which edge-to-edge
+    include the navigation bar (`DeviceInfoModule.kt`). The port subtracts the bottom inset where the app stores the height.
+    Unverified until the modal checkpoints of the registered run.
 
 ## Turned into rules
 
@@ -55,7 +63,12 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
 - pre-port.06: from entry 4
 - pre-port.09: from entry 5
 - pre-port.12: from entry 6
+- nav.04: from entries 11 and 12
+- nav.07: from entry 12
+- system-bars.03: from entry 13
 
 ## Not turned into rules
 
 - Entry 7: selectors are specific to this application's labels.
+- Entries 8 to 10 (autolinking of a JS-only package, nested `@expo/metro-config` and `babel-preset-expo`): turned into rules once a
+  second application shows them; for now they are in `examples/coronika-expo/MAPPING.md`.
