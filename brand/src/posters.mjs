@@ -269,16 +269,17 @@ const OVERVIEW_LABELS = {
 /** The overview: every verified migration by kind, in one poster. */
 export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const claims = [];
+  // the two tallest columns share a grid row, so the grid is as short as it can be
   const GROUPS = [
     [
       ['Web frontend', ['vue-to-react', 'vue2-to-vue3', 'angular-to-react', 'angularjs-to-react', 'angularjs-to-angular', 'jquery-to-react', 'react-vite-to-nextjs', 'gatsby-to-nextjs']],
       ['Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono']],
-      ['Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express']],
+      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'rails-to-axum', 'express-to-go', 'spring-to-go']],
     ],
     [
       ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo', 'android-views-to-compose']],
       ['Full-stack and CMS', ['nextjs-to-laravel', 'symfony-to-laravel', 'wordpress-to-nextjs', 'codeigniter-to-laravel']],
-      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'rails-to-axum', 'express-to-go', 'spring-to-go']],
+      ['Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express']],
     ],
   ];
   // The row height comes from the tallest column of each grid row and the canvas height (the layout is 1280 wide, zoomed),

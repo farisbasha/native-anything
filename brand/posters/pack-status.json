@@ -20,6 +20,7 @@
     "express-to-nestjs",
     "flask-to-axum",
     "flask-to-fastapi",
+    "gatsby-to-nextjs",
     "jquery-to-react",
     "laravel-to-axum",
     "laravel-to-express",
