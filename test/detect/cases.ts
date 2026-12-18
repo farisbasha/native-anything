@@ -22,6 +22,7 @@ export const CASES: DetectCase[] = [
   { fixture: 'nextjs', about: 'Next.js App Router, Prisma, next-auth', expect: ['. nextjs web-app'] },
   { fixture: 'next-pages-api', about: 'Next.js Pages Router with API routes', expect: ['. nextjs web-app'] },
   { fixture: 'nuxt', about: 'Nuxt 3', expect: ['. nuxt web-app'] },
+  { fixture: 'gatsby', about: 'Gatsby 5 blog', expect: ['. gatsby web-app'] },
   { fixture: 'vue', about: 'Vue 3 + Vite + vue-router', expect: ['. vue web-app'] },
   { fixture: 'vue2', about: 'Vue 2 + Vue CLI + vue-router + Vuex', expect: ['. vue2 web-app'] },
   { fixture: 'angular', about: 'Angular standalone routes', expect: ['. angular web-app'] },
