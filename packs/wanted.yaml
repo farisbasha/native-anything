@@ -355,7 +355,7 @@ entries:
     why: "Astro ships no JavaScript by default for content pages, which suits most Gatsby blogs and docs sites."
     source: https://docs.astro.build/en/guides/migrate-to-astro/from-gatsby/
     sample: {url: "https://github.com/gatsbyjs/gatsby-starter-blog", licence: 0BSD}
-  - id: nextjs-pages-to-nextjs-app
+  - id: nextjs-pages-to-app-router
     category: modern-web
     from: {framework: nextjs-pages, name: Next.js Pages Router, stack: nextjs}
     to: {framework: nextjs-app, name: Next.js App Router, stack: nextjs}
