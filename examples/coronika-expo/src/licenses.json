@@ -1,0 +1,266 @@
+{
+    "@iconscout/react-native-unicons@1.0.3": {
+        "licenses": "Apache-2.0",
+        "repository": "https://github.com/Iconscout/react-native-unicons",
+        "licenseUrl": "https://github.com/Iconscout/react-native-unicons",
+        "parents": "coronika"
+    },
+    "@pdf-lib/fontkit@1.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Hopding/fontkit",
+        "licenseUrl": "https://github.com/Hopding/fontkit",
+        "parents": "coronika"
+    },
+    "@react-native-community/async-storage@1.12.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-native-community/react-native-async-storage",
+        "licenseUrl": "https://github.com/react-native-community/react-native-async-storage/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "@react-native-community/datetimepicker@3.0.8": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-native-community/datetimepicker",
+        "licenseUrl": "https://github.com/react-native-community/datetimepicker/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "@react-native-community/masked-view@0.1.10": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-native-community/react-native-masked-view",
+        "licenseUrl": "https://github.com/react-native-community/react-native-masked-view",
+        "parents": "coronika"
+    },
+    "@react-native-community/push-notification-ios@1.8.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-native-community/push-notification-ios",
+        "licenseUrl": "https://github.com/react-native-community/push-notification-ios/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "@react-navigation/bottom-tabs@5.11.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-navigation/react-navigation",
+        "licenseUrl": "https://github.com/react-navigation/react-navigation/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "@react-navigation/native@5.8.10": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-navigation/react-navigation",
+        "licenseUrl": "https://github.com/react-navigation/react-navigation/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "@react-navigation/stack@5.12.8": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-navigation/react-navigation",
+        "licenseUrl": "https://github.com/react-navigation/react-navigation/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "csv-stringify@5.5.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/adaltas/node-csv-stringify",
+        "licenseUrl": "https://github.com/adaltas/node-csv-stringify/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "date-fns@2.16.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/date-fns/date-fns",
+        "licenseUrl": "https://github.com/date-fns/date-fns/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "fast-deep-equal@3.1.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/epoberezkin/fast-deep-equal",
+        "licenseUrl": "https://github.com/epoberezkin/fast-deep-equal/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "lodash@4.17.20": {
+        "licenses": "MIT",
+        "repository": "https://github.com/lodash/lodash",
+        "licenseUrl": "https://github.com/lodash/lodash/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "lottie-ios@3.1.9": {
+        "licenses": "Apache-2.0",
+        "repository": "https://github.com/airbnb/lottie-ios",
+        "licenseUrl": "https://github.com/airbnb/lottie-ios/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "lottie-react-native@3.5.0": {
+        "licenses": "Apache-2.0",
+        "repository": "https://github.com/react-native-community/lottie-react-native",
+        "licenseUrl": "https://github.com/react-native-community/lottie-react-native/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "moment@2.29.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/moment/moment",
+        "licenseUrl": "https://github.com/moment/moment/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "node-libs-react-native@1.2.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/parshap/node-libs-react-native",
+        "licenseUrl": "https://github.com/parshap/node-libs-react-native/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "pdf-lib@1.14.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Hopding/pdf-lib",
+        "licenseUrl": "https://github.com/Hopding/pdf-lib/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "react-native-app-intro-slider@4.0.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jacse/react-native-app-intro-slider",
+        "licenseUrl": "https://github.com/jacse/react-native-app-intro-slider/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-contacts@6.0.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rt2zz/react-native-contacts",
+        "licenseUrl": "https://github.com/rt2zz/react-native-contacts/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-countdown-circle-timer@2.3.10": {
+        "licenses": "MIT",
+        "repository": "https://github.com/vydimitrov/react-countdown-circle-timer",
+        "licenseUrl": "https://github.com/vydimitrov/react-countdown-circle-timer",
+        "parents": "coronika"
+    },
+    "react-native-fs@2.16.6": {
+        "licenses": "MIT",
+        "repository": "https://github.com/itinance/react-native-fs",
+        "licenseUrl": "https://github.com/itinance/react-native-fs/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-gesture-handler@1.9.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/software-mansion/react-native-gesture-handler",
+        "licenseUrl": "https://github.com/software-mansion/react-native-gesture-handler/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-get-random-values@1.5.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/LinusU/react-native-get-random-values",
+        "licenseUrl": "https://github.com/LinusU/react-native-get-random-values/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-interactable@2.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/wix/react-native-interactable",
+        "licenseUrl": "https://github.com/wix/react-native-interactable/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-keyboard-aware-scroll-view@0.9.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/APSL/react-native-keyboard-aware-scroll-view",
+        "licenseUrl": "https://github.com/APSL/react-native-keyboard-aware-scroll-view/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-keyboard-manager@4.0.13-17": {
+        "licenses": "MIT",
+        "repository": "https://github.com/douglasjunior/react-native-keyboard-manager",
+        "licenseUrl": "https://github.com/douglasjunior/react-native-keyboard-manager/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-localize@2.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/zoontek/react-native-localize",
+        "licenseUrl": "https://github.com/zoontek/react-native-localize/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-modal-datetime-picker@9.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mmazzarolo/react-native-modal-datetime-picker",
+        "licenseUrl": "https://github.com/mmazzarolo/react-native-modal-datetime-picker/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "react-native-modal@11.6.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-native-community/react-native-modal",
+        "licenseUrl": "https://github.com/react-native-community/react-native-modal/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "react-native-push-notification@6.1.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/zo0r/react-native-push-notification",
+        "licenseUrl": "https://github.com/zo0r/react-native-push-notification/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-reanimated@1.13.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/software-mansion/react-native-reanimated",
+        "licenseUrl": "https://github.com/software-mansion/react-native-reanimated/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-safe-area-context@3.1.9": {
+        "licenses": "MIT",
+        "repository": "https://github.com/th3rdwave/react-native-safe-area-context",
+        "licenseUrl": "https://github.com/th3rdwave/react-native-safe-area-context/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-screens@2.16.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/kmagiera/react-native-screens",
+        "licenseUrl": "https://github.com/kmagiera/react-native-screens/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-share@4.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-native-community/react-native-share",
+        "licenseUrl": "https://github.com/react-native-community/react-native-share/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-splash-screen@3.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/crazycodeboy/react-native-splash-screen",
+        "licenseUrl": "https://github.com/crazycodeboy/react-native-splash-screen/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native-svg@12.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react-native-community/react-native-svg",
+        "licenseUrl": "https://github.com/react-native-community/react-native-svg/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-native@0.63.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/facebook/react-native",
+        "licenseUrl": "https://github.com/facebook/react-native/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "react-redux@7.2.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/reduxjs/react-redux",
+        "licenseUrl": "https://github.com/reduxjs/react-redux/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "react@16.13.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/facebook/react",
+        "licenseUrl": "https://github.com/facebook/react/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "redux-persist@6.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rt2zz/redux-persist",
+        "licenseUrl": "https://github.com/rt2zz/redux-persist/raw/master/LICENSE",
+        "parents": "coronika"
+    },
+    "redux-thunk@2.3.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/reduxjs/redux-thunk",
+        "licenseUrl": "https://github.com/reduxjs/redux-thunk/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "redux@4.0.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/reduxjs/redux",
+        "licenseUrl": "https://github.com/reduxjs/redux/raw/master/LICENSE.md",
+        "parents": "coronika"
+    },
+    "uuid@8.3.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/uuidjs/uuid",
+        "licenseUrl": "https://github.com/uuidjs/uuid/raw/master/LICENSE.md",
+        "parents": "coronika"
+    }
+}

@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "coronika",
+    "slug": "coronika-expo",
+    "version": "2.1.1",
+    "scheme": "coronikaexpo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#17D9BD",
+    "android": {
+      "package": "dev.rewriteanything.coronika_expo",
+      "versionCode": 72,
+      "softwareKeyboardLayoutMode": "pan",
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.VIBRATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./src/assets/fonts/DejaVuSansMono-Bold.ttf",
+            "./src/assets/fonts/DejaVuSansMono.ttf",
+            "./src/assets/fonts/JetBrainsMono-Bold.ttf",
+            "./src/assets/fonts/JetBrainsMono-Regular.ttf",
+            "./src/assets/fonts/NotoSansJP-Regular.otf",
+            "./src/assets/fonts/NotoSansSC-Regular.otf",
+            "./src/assets/fonts/NotoSansSinhala-Regular.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#17D9BD",
+          "image": "./src/assets/images/splash_screen.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow coronika to import your contacts."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#17D9BD"
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ]
+    ]
+  }
+}

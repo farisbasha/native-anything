@@ -1,0 +1,73 @@
+{
+  "title": "coronika: bare React Native 0.63 to Expo SDK 58",
+  "platform": "android",
+  "device": "${ANDROID_SERIAL}",
+  "appearance": "light",
+  "original": {
+    "bundleId": "de.kreativzirkel.coronika",
+    "scheme": "coronika",
+    "app": "${CORONIKA_APK}"
+  },
+  "native": {
+    "bundleId": "dev.rewriteanything.coronika_expo",
+    "app": "android/app/build/outputs/apk/release/app-release.apk",
+    "build": "./build.sh",
+    "routeMode": "deeplink",
+    "scheme": "coronikaexpo"
+  },
+  "seed": "node seed/seed.mjs",
+  "screens": [
+    {
+      "name": "dashboard",
+      "route": "/dashboard"
+    },
+    {
+      "name": "day",
+      "route": "/day"
+    },
+    {
+      "name": "day-empty",
+      "route": "/day?day=5"
+    },
+    {
+      "name": "encounter",
+      "route": "/encounter"
+    },
+    {
+      "name": "directory",
+      "route": "/directory"
+    },
+    {
+      "name": "overview",
+      "route": "/overview"
+    },
+    {
+      "name": "tips",
+      "route": "/tips"
+    },
+    {
+      "name": "menu",
+      "route": "/menu"
+    },
+    {
+      "name": "settings",
+      "route": "/settings"
+    },
+    {
+      "name": "legal",
+      "route": "/legal"
+    },
+    {
+      "name": "export",
+      "route": "/export"
+    },
+    {
+      "name": "ventilation",
+      "route": "/ventilation"
+    },
+    {
+      "name": "tip-not-feeling-well",
+      "route": "/tip-not-feeling-well"
+    }
+  ]
+}
