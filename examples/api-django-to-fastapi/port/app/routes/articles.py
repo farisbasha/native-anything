@@ -155,7 +155,10 @@ def list_articles(
     limit: int = 20,
     offset: int = 0,
 ) -> Response:
-    # `list_articles` has no `auth=`: it never reads the token, so `favorited` and `following` are always false
+    # `list_articles` has no `auth=`: it never reads the token, so `favorited` and `following` are always false.
+    # It reads Django's lazy `request.user` instead, which loads the session: SessionMiddleware then adds
+    # `Vary: Cookie` to whatever the view answers (a 500 too), not to Ninja's 422. Rule headers.03.
+    request.state.session_accessed = True
     where: list[str] = []
     params: list[Any] = []
     # an empty value is no filter, as in `queryset.filter(...) if tag else queryset`
