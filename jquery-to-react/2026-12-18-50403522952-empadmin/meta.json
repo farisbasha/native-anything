@@ -1,0 +1,62 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "jquery-to-react",
+  "app": "empadmin",
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-18T23:14:41.391Z",
+  "result": "fail",
+  "run": {
+    "id": "50403522952",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50403522952",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "42b6c68129af7879cfbe92ccfd4452037370d787"
+  },
+  "port": {
+    "sha": "42b6c68129af7879cfbe92ccfd4452037370d787",
+    "tree": "d912c9d206099061dbd6bc34912790d4541ad53a"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "56689f178f868388a349198cd964f8f4b751fafe84052344a6791f3cb194d845",
+    "verdict": "fail",
+    "generated": "2026-12-18T23:13:31.558Z"
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19.3.1"
+    },
+    {
+      "id": "vite",
+      "version": "6.4.6"
+    },
+    {
+      "id": "typescript",
+      "version": "5.8.3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:56689f178f868388a349198cd964f8f4b751fafe84052344a6791f3cb194d845"
+  },
+  "waivers": 0
+}
