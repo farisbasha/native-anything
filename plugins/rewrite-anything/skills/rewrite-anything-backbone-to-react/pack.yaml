@@ -1,0 +1,33 @@
+# From the wanted catalogue (packs/wanted.yaml, entry backbone-to-react): Backbone views re-render by hand; React components render from state, which removes a class of stale-view bugs.
+# Proof: web. Difficulty M: Models and collections map to state and fetch calls; views with manual re-render become components.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/backbone-to-react` after every change. Each unfinished marker is a warning until you remove it.
+schema_version: 0
+id: backbone-to-react
+title: "Backbone.js to React"
+mode: app
+from:
+  framework: backbone
+  tested_versions: ["Backbone 1.1.2 with Underscore 1.6.0, jQuery 2.1.0, Bootstrap 3.1.1 and Showdown 0.3.1, hash router, REST sync, no build step", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
+to:
+  framework: react
+  platform: web
+  tested_versions: ["React 19 with React Router 7, Vite and TypeScript (planned in proof/PREREG.md; set to the built versions with the port)"]
+profiles: []
+driver: web
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/ryan-roemer/backbone-testing
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}

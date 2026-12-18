@@ -1,0 +1,284 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "name": "notes",
+      "note": "list of the four notes from GET /api/notes, sorted by createdAt (the API returns them in another order), the new-note row first, the filter in the navigation"
+    },
+    {
+      "name": "notes-filter",
+      "actions": [
+        {
+          "keys": {
+            "selector": ".search-query",
+            "text": "RE"
+          }
+        }
+      ],
+      "note": "filter typed with real keys (the view listens to keypress and keyup): two titles contain \"re\" in any case, the other rows are hidden"
+    },
+    {
+      "name": "notes-filter-none",
+      "actions": [
+        {
+          "keys": {
+            "selector": ".search-query",
+            "text": "xyz"
+          }
+        }
+      ],
+      "note": "filter that matches nothing: only the new-note row is left"
+    },
+    {
+      "name": "note-view",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/view",
+      "note": "deep link to a note: Markdown (heading, ordered list, quote, link) rendered by Showdown, View active in the note navigation"
+    },
+    {
+      "name": "note-view-list",
+      "start": "/#note/6541b8d3f1a2c00a1b2c3d01/view",
+      "note": "second note: bullet list, emphasis and strong text"
+    },
+    {
+      "name": "note-edit",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/edit",
+      "note": "edit pane: title field and the Markdown source in a 15-row textarea, Edit active"
+    },
+    {
+      "name": "note-view-to-edit",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/view",
+      "actions": [
+        {
+          "click": "#note-nav .note-edit a"
+        }
+      ],
+      "note": "Edit in the navigation: the NoteNav view triggers nav:edit, the note view swaps panes and replaces the address"
+    },
+    {
+      "name": "note-edit-to-view",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/edit",
+      "actions": [
+        {
+          "click": "#note-nav .note-view a"
+        }
+      ],
+      "note": "View in the navigation from the edit pane"
+    },
+    {
+      "name": "note-from-list",
+      "actions": [
+        {
+          "click": "#notes-list tr.notes-item:nth-child(5) .note-title"
+        }
+      ],
+      "note": "title of the last row clicked: the item view navigates with trigger, the router renders the note"
+    },
+    {
+      "name": "note-edit-from-list",
+      "actions": [
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-edit"
+        }
+      ],
+      "note": "pencil of the first row: straight to the edit pane"
+    },
+    {
+      "name": "note-switch",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/view",
+      "actions": [
+        {
+          "click": ".navbar-brand"
+        },
+        {
+          "click": "#notes-list tr.notes-item:nth-child(4) .note-title"
+        }
+      ],
+      "note": "brand link back to the list, then another note: the router removes the old note view and builds a new one"
+    },
+    {
+      "name": "note-reuse-edit",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/view",
+      "actions": [
+        {
+          "click": ".navbar-brand"
+        },
+        {
+          "click": "#notes-list tr.notes-item:nth-child(3) .note-edit"
+        }
+      ],
+      "note": "back to the list, then the pencil of the same note: the router reuses the note view (update:edit)"
+    },
+    {
+      "name": "brand-to-list",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/view",
+      "actions": [
+        {
+          "click": ".navbar-brand"
+        }
+      ],
+      "note": "brand link from a note: the notes region is shown again, the note region hidden"
+    },
+    {
+      "name": "note-missing",
+      "start": "/#note/000000000000000000000000/view",
+      "note": "address of a note that is not in the collection: the router navigates to the list"
+    },
+    {
+      "name": "note-bad-action",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/bogus",
+      "note": "unknown action: the note region is shown with both panes hidden and no navigation item active"
+    },
+    {
+      "name": "unknown-route",
+      "start": "/#no-such-page",
+      "note": "no route matches: both regions stay hidden, only the navigation bar shows"
+    },
+    {
+      "name": "note-create-blank",
+      "actions": [
+        {
+          "keys": {
+            "selector": "#note-new-input",
+            "text": "   "
+          }
+        },
+        {
+          "press": "Enter"
+        }
+      ],
+      "note": "spaces and Enter: the input is emptied and nothing is created"
+    },
+    {
+      "name": "note-create-enter",
+      "actions": [
+        {
+          "keys": {
+            "selector": "#note-new-input",
+            "text": "Buy stamps"
+          }
+        },
+        {
+          "press": "Enter"
+        }
+      ],
+      "note": "keypress Enter: POST /api/notes, the new row is added after the last row once the server answers, the input emptied"
+    },
+    {
+      "name": "note-create-click",
+      "actions": [
+        {
+          "keys": {
+            "selector": "#note-new-input",
+            "text": "Call the plumber"
+          }
+        },
+        {
+          "click": "#note-create"
+        }
+      ],
+      "note": "the plus button creates the note; the list now holds the note of the previous state too, after a reload"
+    },
+    {
+      "name": "note-create-filtered",
+      "actions": [
+        {
+          "keys": {
+            "selector": ".search-query",
+            "text": "gro"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#note-new-input",
+            "text": "Grout for the tiles"
+          }
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "keys": {
+            "selector": "#note-new-input",
+            "text": "Paint"
+          }
+        },
+        {
+          "press": "Enter"
+        }
+      ],
+      "note": "two notes created while a filter is set: the filter view hides the one that does not match (notes:add)"
+    },
+    {
+      "name": "note-edit-save",
+      "start": "/#note/6533d9a8f1a2c00a1b2c3d02/edit",
+      "actions": [
+        {
+          "type": {
+            "selector": "#input-title",
+            "text": "Bike repair: done"
+          }
+        },
+        {
+          "type": {
+            "selector": "#input-text",
+            "text": "All **three** checks done."
+          }
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "click": "#note-nav .note-view a"
+        }
+      ],
+      "note": "fields edited, Tab moves the focus out of the form (the delegated blur saves: model.set, PUT), then View shows the new title and Markdown"
+    },
+    {
+      "name": "notes-after-edit",
+      "note": "fresh load of the list: the edited title came back from the API, the created notes are at the end"
+    },
+    {
+      "name": "note-delete-list",
+      "actions": [
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-delete"
+        }
+      ],
+      "note": "trash on the first row: DELETE, the row is removed"
+    },
+    {
+      "name": "note-delete-nav",
+      "start": "/#note/656983f0f1a2c00a1b2c3d03/view",
+      "actions": [
+        {
+          "click": "#note-nav .note-delete a"
+        }
+      ],
+      "note": "Delete in the note navigation: confirm(\"Delete note?\") is accepted, DELETE, back to the list"
+    },
+    {
+      "name": "notes-empty",
+      "actions": [
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-delete"
+        },
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-delete"
+        },
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-delete"
+        },
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-delete"
+        },
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-delete"
+        },
+        {
+          "click": "#notes-list tr.notes-item:nth-child(2) .note-delete"
+        }
+      ],
+      "note": "every remaining note deleted from the list: only the new-note row is left"
+    }
+  ]
+}

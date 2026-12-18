@@ -1,0 +1,32 @@
+{
+  "notes": [
+    {
+      "title": "Groceries for the week",
+      "text": "- oat milk\n- *two* lemons\n- rye bread\n- coffee beans\n\nAsk for the **small** basket at the stall.",
+      "createdAt": "2025-11-03T09:15:00.000Z",
+      "_id": "6541b8d3f1a2c00a1b2c3d01",
+      "__v": 0
+    },
+    {
+      "title": "Bike repair checklist",
+      "text": "## Before the ride\n\n1. Pump the tyres to 4 bar\n2. Oil the chain\n3. Check the brake pads\n\n> Replace the pads when the groove is gone.\n\nThe shop opens at 9; hours are on [the notice board](http://example.com/hours).",
+      "createdAt": "2025-10-21T18:40:00.000Z",
+      "_id": "6533d9a8f1a2c00a1b2c3d02",
+      "__v": 0
+    },
+    {
+      "title": "Reading list",
+      "text": "Started *The Long Way Home*, chapter three.\n\nA line worth keeping:\n\n    keep the first draft short\n\nNext up: a small book on `git` internals.",
+      "createdAt": "2025-12-01T07:00:00.000Z",
+      "_id": "656983f0f1a2c00a1b2c3d03",
+      "__v": 0
+    },
+    {
+      "title": "Meeting notes: garden club",
+      "text": "### Agenda\n\nWe agreed to move the compost bins to the north fence before the first frost, and to share the seed order between the four plots so that nobody buys the same tomatoes twice.\n\n* Tools: Sam\n* Seeds: Lee\n* Water rota: everyone",
+      "createdAt": "2025-09-14T16:05:00.000Z",
+      "_id": "65033ea4f1a2c00a1b2c3d04",
+      "__v": 0
+    }
+  ]
+}

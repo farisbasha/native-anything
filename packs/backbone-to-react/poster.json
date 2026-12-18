@@ -1,0 +1,7 @@
+{
+  "title": "Backbone.js to React",
+  "subtitle": "Views, events, routes and REST sync, checked state by state in the same browser.",
+  "from": { "label": "Backbone.js" },
+  "to": { "label": "React" },
+  "example": "Notes"
+}
