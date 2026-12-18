@@ -121,6 +121,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
+	// Spring Security's HeaderWriterFilter sits before CorsFilter: every answer from here on carries its headers.
+	writeSecurityHeaders(w.Header())
 	// Spring Security's CorsFilter runs first: Vary on every response, a preflight answered here.
 	if applyCORS(w, r) {
 		return

@@ -30,6 +30,8 @@ func containerRejects(w http.ResponseWriter, r *http.Request) bool {
 	for _, s := range tomcatBlocked {
 		if strings.Contains(raw, s) {
 			w.Header().Set("Content-Type", "text/html;charset=utf-8")
+			// ErrorReportValve sets the response locale from the request's (Accept-Language, else the server default: en) and says so
+			w.Header().Set("Content-Language", "en")
 			w.WriteHeader(http.StatusBadRequest)
 			_, _ = w.Write([]byte(tomcatBadRequest))
 			return true
