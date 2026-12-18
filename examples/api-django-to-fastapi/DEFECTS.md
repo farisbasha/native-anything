@@ -60,3 +60,14 @@ result: [results/mutants-2026-12-18.json](results/mutants-2026-12-18.json).
 **First run 12 of 14 caught (the counts of the defects in this table); this run 13 of 14.**
 
 How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50207422377), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
+
+## Third run of password-check-lowercases-input (18 Dec 2026), after the edge corpus fix
+
+| Defect | Second run | Third run |
+|---|---|---|
+| password-check-lowercases-input | missed (the edge registrations were refused: `.test` addresses) | caught: `POST /api/users/login` answers 401 on the port, 200 on the original (the mixed-case password of `edges/case-*`) |
+
+The clean port's run in the same job had no finding. How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50329706070),
+`api-mutants.yml --only password-check-lowercases-input` on branch `api-gaps/runs3` after pull request 503 merged (the edge
+corpus with example.com addresses), `rwa prove api --no-probes --noise-runs 0`, results in
+`results/mutants-password-2026-12-18.json`. The first two runs' tables stay as they were.
