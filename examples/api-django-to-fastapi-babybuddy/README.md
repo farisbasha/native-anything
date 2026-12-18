@@ -9,7 +9,7 @@ A FastAPI port of the REST API of [Baby Buddy](https://github.com/babybuddy/baby
 | Django 5.2.17 + Django REST framework 3.18.2 + django-filter + django-taggit, gunicorn, PostgreSQL 17 (Python 3.12) | FastAPI 0.168 + SQLAlchemy 2.1 + Alembic 1.20, uvicorn, the same schema | 1024 of 1024 (verdict `pass`) | 0 / 0 / 0, no waiver | 0 of 901 requests differ between two runs of the original |
 
 The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
-[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 50161914860 (a preview from the pull request's branch, judged by that branch) produced them; the ledger run comes from `main` after the merge. Pre-registration, port
+[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 50161914860 (a preview from the pull request's branch) produced them; the ledger run from `main`, 50188302219, gave the same 1024 of 1024. Pre-registration, port
 log and planted defects: [packs/django-to-fastapi/proof/babybuddy](../../packs/django-to-fastapi/proof/babybuddy).
 
 ## What is compared
@@ -37,6 +37,14 @@ are written out in `port/app/drf.py` and `port/app/main.py`; Django's sessions, 
 `port/app/compat.py` and `port/app/auth.py`; the model rules and the webhook outbox in `port/app/core.py`; each
 ViewSet as data in `port/app/resources.py`. FastAPI's own validation and error bodies are not used. The port log
 (26 entries) says what each run found.
+
+## Can the proof fail? Seeded defects
+
+Seventeen planted mistakes, one at a time (hosted run 50161922038): 16 caught, among them a door opened by a wrong
+group permission, an overlapping sleep accepted, a missing index in the Alembic migration, a session cookie without
+`HttpOnly`, an unchecked CSRF token, a webhook event not queued and a secret read back. One missed, as pre-registered:
+a tag's `last_used` not updated (the clock is frozen). Table: [packs/django-to-fastapi/proof/babybuddy/DEFECTS.md](../../packs/django-to-fastapi/proof/babybuddy/DEFECTS.md),
+raw result `results/mutants.json`.
 
 ## Reproduce
 

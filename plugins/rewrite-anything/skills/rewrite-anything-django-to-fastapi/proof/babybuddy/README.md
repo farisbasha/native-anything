@@ -4,8 +4,9 @@ Baby Buddy's REST API (Django REST framework) ported to FastAPI with SQLAlchemy 
 [examples/api-django-to-fastapi-babybuddy](../../../../examples/api-django-to-fastapi-babybuddy). Pre-registration:
 [PREREG.md](PREREG.md), port log: [PORT-LOG.md](PORT-LOG.md), planted defects: [DEFECTS.md](DEFECTS.md).
 
-Status comes from the proof ledger, not from this file: this application counts once a run from `main` with
-`app: babybuddy` is on it.
+Status comes from the proof ledger, not from this file. The run from `main` is on it: 50188302219, pass, 1024 of 1024,
+entry `django-to-fastapi/2026-12-18-50188302219-babybuddy` (attested). Planted defects: 16 of 17 caught (run
+50161922038, [DEFECTS.md](DEFECTS.md)).
 
 ## Result
 

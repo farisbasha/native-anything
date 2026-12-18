@@ -1,0 +1,234 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "django->fastapi (babybuddy)",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "caregiver-deletes-child",
+      "defect": "the port's data migration also gives the caregiver group core.delete_child",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "group_permissions: 1 row(s) stored by fastapi that django does not store",
+      "findings": 22,
+      "top": [
+        "group_permissions: 1 row(s) stored by fastapi that django does not store",
+        "DELETE /api/children/{{slug_temp}}/ with the credentials the corpus uses: django denied (403), fastapi allowed (204) - NEW OPENED A DOOR",
+        "DELETE /api/children/{{slug_temp}}/ as carer: django denied (403), fastapi allowed (204) - NEW OPENED A DOOR",
+        "DELETE /api/children/{{slug_temp}}/ returns 204 on fastapi; django returns 403"
+      ]
+    },
+    {
+      "id": "read-only-writes",
+      "defect": "the port's data migration also gives the read_only group core.add_feeding",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "group_permissions: 1 row(s) stored by fastapi that django does not store",
+      "findings": 2,
+      "top": [
+        "group_permissions: 1 row(s) stored by fastapi that django does not store",
+        "POST /api/feedings/: error body wording differs (status 403)"
+      ]
+    },
+    {
+      "id": "overlap-allowed",
+      "defect": "a sleep entry that overlaps another one of the same child is accepted",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "sleep: 1 row(s) stored by fastapi that django does not store",
+      "findings": 13,
+      "top": [
+        "sleep: 1 row(s) stored by fastapi that django does not store",
+        "webhook_events: 2 row(s) stored by fastapi that django does not store",
+        "POST /api/sleep/ returns 201 on fastapi; django returns 400",
+        "PATCH /api/sleep/{{sleep_1}}/ returns 200 on fastapi; django returns 400"
+      ]
+    },
+    {
+      "id": "duration-not-stored",
+      "defect": "a feeding is stored without its duration",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "feedings.duration: stored value differs for 2 row(s), e.g. {id=3}: \"00:40:00\" vs null",
+      "findings": 21,
+      "top": [
+        "feedings.duration: stored value differs for 2 row(s), e.g. {id=3}: \"00:40:00\" vs null",
+        "POST /api/feedings/: type of `duration` differs",
+        "POST /api/feedings/: type of `duration` differs",
+        "POST /api/feedings/: type of `duration` differs"
+      ]
+    },
+    {
+      "id": "timer-kept",
+      "defect": "a timer used for an entry is kept instead of deleted",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "timers: 2 row(s) stored by fastapi that django does not store",
+      "findings": 3,
+      "top": [
+        "timers: 2 row(s) stored by fastapi that django does not store",
+        "webhook_events: 2 row(s) stored by django are not stored by fastapi after the same requests",
+        "GET /api/timers/{{timer_feed}}/ returns 200 on fastapi; django returns 404"
+      ]
+    },
+    {
+      "id": "tag-last-used-kept",
+      "defect": "tagging an entry does not update the tag's last_used",
+      "expectedCaught": false,
+      "missReason": "the clock is frozen on both sides, so a tag's creation time and the time it is used are the same instant (pre-registered as missed)",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "page-size-50",
+      "defect": "lists default to 50 items instead of 100",
+      "expectedCaught": false,
+      "missReason": "no list in the corpus holds more than 50 rows (pre-registered as missed)",
+      "caught": true,
+      "firstFinding": "GET /api/feedings/: value of `previous` differs",
+      "findings": 1,
+      "top": [
+        "GET /api/feedings/: value of `previous` differs"
+      ]
+    },
+    {
+      "id": "ordering-ignored",
+      "defect": "?ordering= is ignored on feedings",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/feedings/: fastapi adds field(s) `results[1].tags[0]`, `results[1].tags[1]` that django does not return",
+      "findings": 4,
+      "top": [
+        "GET /api/feedings/: fastapi adds field(s) `results[1].tags[0]`, `results[1].tags[1]` that django does not return",
+        "GET /api/feedings/: fastapi omits field(s) `results[0].tags[0]`, `results[0].tags[1]` that django returns",
+        "GET /api/feedings/: type of `results[0].amount`, `results[0].notes`, `results[1].amount`, `results[1].notes` differs",
+        "GET /api/feedings/: value of `results[0].duration`, `results[0].method`, `results[1].duration`, `results[1].method` differs"
+      ]
+    },
+    {
+      "id": "child-filter-ignored",
+      "defect": "?child= is ignored on diaper changes",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/changes/ returns 200 on fastapi; django returns 400",
+      "findings": 3,
+      "top": [
+        "GET /api/changes/ returns 200 on fastapi; django returns 400",
+        "GET /api/changes/: fastapi adds field(s) `results[1]` that django does not return",
+        "GET /api/changes/: value of `count` differs"
+      ]
+    },
+    {
+      "id": "no-event-on-delete",
+      "defect": "deleting an entry queues no webhook event",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "webhook_events: 2 row(s) stored by django are not stored by fastapi after the same requests",
+      "findings": 1,
+      "top": [
+        "webhook_events: 2 row(s) stored by django are not stored by fastapi after the same requests"
+      ]
+    },
+    {
+      "id": "webhook-secret-read",
+      "defect": "a webhook endpoint's secret is shown when it is read back",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PATCH /api/webhook-endpoints/{{hook_2}}/: fastapi adds field(s) `secret` that django does not return (possible data exposure)",
+      "findings": 4,
+      "top": [
+        "PATCH /api/webhook-endpoints/{{hook_2}}/: fastapi adds field(s) `secret` that django does not return (possible data exposure)",
+        "GET /api/webhook-endpoints/{{hook_1}}/: fastapi adds field(s) `secret` that django does not return (possible data exposure)",
+        "GET /api/webhook-endpoints/: fastapi adds field(s) `results[0].secret` that django does not return (possible data exposure)",
+        "GET /api/webhook-endpoints/: fastapi adds field(s) `results[0].secret`, `results[1].secret` that django does not return (possible data exposure)"
+      ]
+    },
+    {
+      "id": "csrf-not-checked",
+      "defect": "a cookie-authenticated POST without the CSRF header is accepted",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "children: 1 row(s) stored by fastapi that django does not store",
+      "findings": 115,
+      "top": [
+        "children: 1 row(s) stored by fastapi that django does not store",
+        "webhook_events: 4 row(s) stored by fastapi that django does not store",
+        "webhook_events: 4 row(s) stored by django are not stored by fastapi after the same requests",
+        "POST /api/children/ with the credentials the corpus uses: django denied (403), fastapi allowed (201) - NEW OPENED A DOOR"
+      ]
+    },
+    {
+      "id": "expired-access-accepted",
+      "defect": "a caregiver whose access expired can still use their key",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/children/ returns 200 on fastapi; django returns 403",
+      "findings": 1,
+      "top": [
+        "GET /api/children/ returns 200 on fastapi; django returns 403"
+      ]
+    },
+    {
+      "id": "feeding-index-missing",
+      "defect": "the port's migration leaves out the index on feeding (child, start)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "schema_indexes: 1 row(s) stored by django are not stored by fastapi after the same requests",
+      "findings": 1,
+      "top": [
+        "schema_indexes: 1 row(s) stored by django are not stored by fastapi after the same requests"
+      ]
+    },
+    {
+      "id": "session-cookie-scripts",
+      "defect": "the session cookie is set without HttpOnly",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/auth/login/: cookie sessionid attributes differ: fastapi [SameSite=lax; Path=/; Max-Age; Expires], django [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires]",
+      "findings": 5,
+      "top": [
+        "POST /api/auth/login/: cookie sessionid attributes differ: fastapi [SameSite=lax; Path=/; Max-Age; Expires], django [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires]",
+        "GET /api/children/: cookie sessionid attributes differ: fastapi [SameSite=lax; Path=/; Max-Age; Expires], django [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires]",
+        "POST /api/auth/login/: cookie sessionid attributes differ: fastapi [SameSite=lax; Path=/; Max-Age; Expires], django [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires]",
+        "POST /api/children/: cookie sessionid attributes differ: fastapi [SameSite=lax; Path=/; Max-Age; Expires], django [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires]"
+      ]
+    },
+    {
+      "id": "future-weight-allowed",
+      "defect": "a weight dated in the future is accepted",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "webhook_events: 1 row(s) stored by fastapi that django does not store",
+      "findings": 8,
+      "top": [
+        "webhook_events: 1 row(s) stored by fastapi that django does not store",
+        "weight: 1 row(s) stored by fastapi that django does not store",
+        "POST /api/weight/ returns 201 on fastapi; django returns 400",
+        "weight.date: stored value differs for 1 row(s), e.g. {id=3}: \"2026-05-01\" vs \"2026-06-16\""
+      ]
+    },
+    {
+      "id": "slug-ascii-only",
+      "defect": "child slugs drop non-ASCII letters",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "app_data: 1 row(s) stored by fastapi that django does not store",
+      "findings": 13,
+      "top": [
+        "app_data: 1 row(s) stored by fastapi that django does not store",
+        "app_data: 1 row(s) stored by django are not stored by fastapi after the same requests",
+        "children: 1 row(s) stored by fastapi that django does not store",
+        "children: 1 row(s) stored by django are not stored by fastapi after the same requests"
+      ]
+    }
+  ]
+}
