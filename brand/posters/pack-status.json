@@ -29,6 +29,8 @@
     "nextjs-api-to-fastify",
     "nextjs-api-to-hono",
     "nextjs-to-laravel",
+    "rails-to-axum",
+    "rails-to-express",
     "react-vite-to-nextjs",
     "spring-to-axum",
     "spring-to-go",

@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T13:57:49.315Z",
+  "generated": "2026-12-18T17:01:42.807Z",
   "tool": {
     "name": "rewrite-anything",
     "version": "0.4.0-alpha.12"
@@ -20,7 +20,7 @@
     "covers": [
       "Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy",
       "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 1 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
-      "277 corpus request(s) and 541 generated edge probe(s), replayed on both sides from a clean reset",
+      "277 corpus request(s) and 569 generated edge probe(s), replayed on both sides from a clean reset",
       "Database state after the run, through the logical mapping: tables users, topics, replies, notifications, actions, devices, tokens, nodes",
       "Access matrix: 99 endpoint(s) x roles anon, other-user, as-written"
     ],
@@ -37,7 +37,7 @@
   },
   "corpus": {
     "kind": "requests",
-    "count": 925,
+    "count": 953,
     "items": [
       {
         "id": "oauth-token-alice",
@@ -1173,6 +1173,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/oauth-token-alice/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /oauth/token",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/oauth-token-alice/field-missing-grant-type-omitted",
         "locator": "POST /oauth/token",
         "note": "probe (field-missing): grant_type omitted"
@@ -1186,6 +1191,11 @@
         "id": "probe/oauth-token-alice/field-wrong-type-grant-type-has-the-wrong-type",
         "locator": "POST /oauth/token",
         "note": "probe (field-wrong-type): grant_type has the wrong type"
+      },
+      {
+        "id": "probe/oauth-token-alice/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /oauth/token",
+        "note": "probe (method-unsupported): DELETE on a POST route"
       },
       {
         "id": "probe/hello-old-token-after-refresh/auth-missing-no-authorization-header",
@@ -1226,6 +1236,11 @@
         "id": "probe/hello-old-token-after-refresh/pagination-offset-1",
         "locator": "GET /api/v3/hello?offset=-1",
         "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/hello-old-token-after-refresh/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/v3/hello",
+        "note": "probe (method-unsupported): DELETE on a GET route"
       },
       {
         "id": "probe/nodes-index/pagination-limit-0",
@@ -1943,6 +1958,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/topics-create-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/topics-create-anonymous/field-missing-title-omitted",
         "locator": "POST /api/v3/topics",
         "note": "probe (field-missing): title omitted"
@@ -2008,6 +2028,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/topics-update-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/{{t_alice}}",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/topics-update-anonymous/field-missing-title-omitted",
         "locator": "POST /api/v3/topics/{{t_alice}}",
         "note": "probe (field-missing): title omitted"
@@ -2063,6 +2088,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/topics-update-move-node/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/{{t_bob}}",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/topics-update-maintainer/auth-missing-no-authorization-header",
         "locator": "POST /api/v3/topics/{{t_carol}}",
         "note": "probe (auth-missing): no Authorization header"
@@ -2101,6 +2131,11 @@
         "id": "probe/topics-update-maintainer/body-no-content-type-sent-without-content-type",
         "locator": "POST /api/v3/topics/{{t_carol}}",
         "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/topics-update-maintainer/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/{{t_carol}}",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
       },
       {
         "id": "probe/topics-update-closed/auth-missing-no-authorization-header",
@@ -2143,6 +2178,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/topics-update-closed/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/3",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/topics-update-unknown/auth-missing-no-authorization-header",
         "locator": "POST /api/v3/topics/999",
         "note": "probe (auth-missing): no Authorization header"
@@ -2181,6 +2221,11 @@
         "id": "probe/topics-update-unknown/body-no-content-type-sent-without-content-type",
         "locator": "POST /api/v3/topics/999",
         "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/topics-update-unknown/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/999",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
       },
       {
         "id": "probe/topics-delete-anonymous/unknown-id-resource-id-that-does-not-exist",
@@ -2248,6 +2293,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/replies-create-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/replies-create-anonymous/field-null-body-is-null",
         "locator": "POST /api/v3/topics/{{t_alice}}/replies",
         "note": "probe (field-null): body is null"
@@ -2303,6 +2353,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/replies-create-closed-topic/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/3/replies",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/replies-create-unknown-topic/auth-missing-no-authorization-header",
         "locator": "POST /api/v3/topics/999/replies",
         "note": "probe (auth-missing): no Authorization header"
@@ -2341,6 +2396,11 @@
         "id": "probe/replies-create-unknown-topic/body-no-content-type-sent-without-content-type",
         "locator": "POST /api/v3/topics/999/replies",
         "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/replies-create-unknown-topic/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/999/replies",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
       },
       {
         "id": "probe/topics-replies-after/auth-missing-no-authorization-header",
@@ -2418,6 +2478,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/replies-update-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/replies/{{r_bob}}",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/replies-update-anonymous/field-null-body-is-null",
         "locator": "POST /api/v3/replies/{{r_bob}}",
         "note": "probe (field-null): body is null"
@@ -2473,6 +2538,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/replies-update-admin/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/replies/{{r_carol}}",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/replies-update-unknown/auth-missing-no-authorization-header",
         "locator": "POST /api/v3/replies/999",
         "note": "probe (auth-missing): no Authorization header"
@@ -2511,6 +2581,11 @@
         "id": "probe/replies-update-unknown/body-no-content-type-sent-without-content-type",
         "locator": "POST /api/v3/replies/999",
         "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/replies-update-unknown/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/replies/999",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
       },
       {
         "id": "probe/replies-delete-anonymous/unknown-id-resource-id-that-does-not-exist",
@@ -2598,6 +2673,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/likes-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/likes",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/likes-anonymous/field-missing-obj-type-omitted",
         "locator": "POST /api/v3/likes",
         "note": "probe (field-missing): obj_type omitted"
@@ -2611,6 +2691,11 @@
         "id": "probe/likes-anonymous/field-wrong-type-obj-type-has-the-wrong-type",
         "locator": "POST /api/v3/likes",
         "note": "probe (field-wrong-type): obj_type has the wrong type"
+      },
+      {
+        "id": "probe/likes-anonymous/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/v3/likes",
+        "note": "probe (method-unsupported): DELETE on a POST route"
       },
       {
         "id": "probe/likes-destroy/auth-missing-no-authorization-header",
@@ -2651,6 +2736,16 @@
         "id": "probe/likes-destroy/body-no-content-type-sent-without-content-type",
         "locator": "DELETE /api/v3/likes",
         "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/likes-destroy/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "DELETE /api/v3/likes",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/likes-destroy/method-unsupported-put-on-a-delete-route",
+        "locator": "PUT /api/v3/likes",
+        "note": "probe (method-unsupported): PUT on a DELETE route"
       },
       {
         "id": "probe/topics-follow-anonymous/method-unsupported-delete-on-a-post-route",
@@ -2841,6 +2936,11 @@
         "id": "probe/replies-create-after-close/body-no-content-type-sent-without-content-type",
         "locator": "POST /api/v3/topics/{{t_bob}}/replies",
         "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/replies-create-after-close/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/topics/{{t_bob}}/replies",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
       },
       {
         "id": "probe/topics-ban-admin/auth-missing-no-authorization-header",
@@ -3413,6 +3513,11 @@
         "note": "probe (pagination): offset=-1"
       },
       {
+        "id": "probe/users-blocked-self/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/v3/users/alice/blocked",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
         "id": "probe/users-follow-anonymous/method-unsupported-delete-on-a-post-route",
         "locator": "DELETE /api/v3/users/erin/follow",
         "note": "probe (method-unsupported): DELETE on a POST route"
@@ -3543,6 +3648,11 @@
         "note": "probe (pagination): offset=-1"
       },
       {
+        "id": "probe/users-blocked-after/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/v3/users/bob/blocked",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
         "id": "probe/notifications-anonymous/pagination-limit-0",
         "locator": "GET /api/v3/notifications?limit=0",
         "note": "probe (pagination): limit=0"
@@ -3613,6 +3723,11 @@
         "note": "probe (pagination): offset=-1"
       },
       {
+        "id": "probe/notifications-unread-count/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/v3/notifications/unread_count",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
         "id": "probe/notifications-read-no-ids/auth-missing-no-authorization-header",
         "locator": "POST /api/v3/notifications/read",
         "note": "probe (auth-missing): no Authorization header"
@@ -3646,6 +3761,11 @@
         "id": "probe/notifications-read-no-ids/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
         "locator": "POST /api/v3/notifications/read",
         "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/notifications-read-no-ids/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/notifications/read",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
       },
       {
         "id": "probe/notifications-read-no-ids/method-unsupported-delete-on-a-post-route",
@@ -3763,6 +3883,11 @@
         "note": "probe (body-no-content-type): sent without Content-Type"
       },
       {
+        "id": "probe/devices-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/v3/devices",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
         "id": "probe/devices-anonymous/field-missing-platform-omitted",
         "locator": "POST /api/v3/devices",
         "note": "probe (field-missing): platform omitted"
@@ -3776,6 +3901,11 @@
         "id": "probe/devices-anonymous/field-wrong-type-platform-has-the-wrong-type",
         "locator": "POST /api/v3/devices",
         "note": "probe (field-wrong-type): platform has the wrong type"
+      },
+      {
+        "id": "probe/devices-anonymous/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/v3/devices",
+        "note": "probe (method-unsupported): DELETE on a POST route"
       },
       {
         "id": "probe/devices-destroy/auth-missing-no-authorization-header",
@@ -3816,6 +3946,16 @@
         "id": "probe/devices-destroy/body-no-content-type-sent-without-content-type",
         "locator": "DELETE /api/v3/devices",
         "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/devices-destroy/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "DELETE /api/v3/devices",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/devices-destroy/method-unsupported-put-on-a-delete-route",
+        "locator": "PUT /api/v3/devices",
+        "note": "probe (method-unsupported): PUT on a DELETE route"
       },
       {
         "id": "probe/hello-wrong-route-after/pagination-limit-0",
@@ -4385,7 +4525,7 @@
     "status": "measured",
     "method": "rails was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
     "runs": 2,
-    "total": 818,
+    "total": 846,
     "differing": 0,
     "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
   },
@@ -4403,303 +4543,153 @@
   "results": [
     {
       "id": "oauth-token-alice",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-alice:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-bob",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-bob:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-carol",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-carol:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-dave",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-dave:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-erin",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-erin:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-admin",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-admin:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-form",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-form:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-email-login",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-email-login:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-upper-login",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-token-upper-login:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-wrong-password",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": [
-          {
-            "id": "response:oauth-token-wrong-password:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-unknown-user",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": [
-          {
-            "id": "response:oauth-token-unknown-user:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-deleted-user",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": [
-          {
-            "id": "response:oauth-token-deleted-user:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-bad-client",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 401,
         "newStatus": 401,
-        "findings": [
-          {
-            "id": "response:oauth-token-bad-client:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-bad-secret",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 401,
         "newStatus": 401,
-        "findings": [
-          {
-            "id": "response:oauth-token-bad-secret:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-no-client",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 401,
         "newStatus": 401,
-        "findings": [
-          {
-            "id": "response:oauth-token-no-client:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-token-no-grant",
@@ -7253,103 +7243,53 @@
     },
     {
       "id": "oauth-lock-attempt-1",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": [
-          {
-            "id": "response:oauth-lock-attempt-1:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-lock-attempt-2",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": [
-          {
-            "id": "response:oauth-lock-attempt-2:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-lock-attempt-3",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": [
-          {
-            "id": "response:oauth-lock-attempt-3:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-lock-attempt-4",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": [
-          {
-            "id": "response:oauth-lock-attempt-4:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "oauth-lock-right-password",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": [
-          {
-            "id": "response:oauth-lock-right-password:cookie:_homeland_session",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
-          }
-        ]
-      },
-      "reasons": [
-        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "hello-after-lock",
@@ -7422,6 +7362,16 @@
       }
     },
     {
+      "id": "probe/oauth-token-alice/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/oauth-token-alice/field-missing-grant-type-omitted",
       "status": "pass",
       "iterations": 1,
@@ -7448,6 +7398,16 @@
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/oauth-token-alice/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
         "findings": []
       }
     },
@@ -7528,6 +7488,16 @@
       "metrics": {
         "oldStatus": 401,
         "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/hello-old-token-after-refresh/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
         "findings": []
       }
     },
@@ -8962,6 +8932,16 @@
       }
     },
     {
+      "id": "probe/topics-create-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/topics-create-anonymous/field-missing-title-omitted",
       "status": "pass",
       "iterations": 1,
@@ -9092,6 +9072,16 @@
       }
     },
     {
+      "id": "probe/topics-update-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/topics-update-anonymous/field-missing-title-omitted",
       "status": "pass",
       "iterations": 1,
@@ -9202,6 +9192,16 @@
       }
     },
     {
+      "id": "probe/topics-update-move-node/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/topics-update-maintainer/auth-missing-no-authorization-header",
       "status": "pass",
       "iterations": 1,
@@ -9273,6 +9273,16 @@
     },
     {
       "id": "probe/topics-update-maintainer/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/topics-update-maintainer/media-type-unsupported-json-body-sent-as-text-plain",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -9362,6 +9372,16 @@
       }
     },
     {
+      "id": "probe/topics-update-closed/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/topics-update-unknown/auth-missing-no-authorization-header",
       "status": "pass",
       "iterations": 1,
@@ -9433,6 +9453,16 @@
     },
     {
       "id": "probe/topics-update-unknown/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/topics-update-unknown/media-type-unsupported-json-body-sent-as-text-plain",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -9572,6 +9602,16 @@
       }
     },
     {
+      "id": "probe/replies-create-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/replies-create-anonymous/field-null-body-is-null",
       "status": "pass",
       "iterations": 1,
@@ -9682,6 +9722,16 @@
       }
     },
     {
+      "id": "probe/replies-create-closed-topic/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/replies-create-unknown-topic/auth-missing-no-authorization-header",
       "status": "pass",
       "iterations": 1,
@@ -9753,6 +9803,16 @@
     },
     {
       "id": "probe/replies-create-unknown-topic/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/replies-create-unknown-topic/media-type-unsupported-json-body-sent-as-text-plain",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -9912,6 +9972,16 @@
       }
     },
     {
+      "id": "probe/replies-update-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/replies-update-anonymous/field-null-body-is-null",
       "status": "pass",
       "iterations": 1,
@@ -10022,6 +10092,16 @@
       }
     },
     {
+      "id": "probe/replies-update-admin/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/replies-update-unknown/auth-missing-no-authorization-header",
       "status": "pass",
       "iterations": 1,
@@ -10093,6 +10173,16 @@
     },
     {
       "id": "probe/replies-update-unknown/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/replies-update-unknown/media-type-unsupported-json-body-sent-as-text-plain",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -10272,6 +10362,16 @@
       }
     },
     {
+      "id": "probe/likes-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/likes-anonymous/field-missing-obj-type-omitted",
       "status": "pass",
       "iterations": 1,
@@ -10293,6 +10393,16 @@
     },
     {
       "id": "probe/likes-anonymous/field-wrong-type-obj-type-has-the-wrong-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/likes-anonymous/method-unsupported-delete-on-a-post-route",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -10378,6 +10488,26 @@
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/likes-destroy/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/likes-destroy/method-unsupported-put-on-a-delete-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
         "findings": []
       }
     },
@@ -10753,6 +10883,16 @@
     },
     {
       "id": "probe/replies-create-after-close/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/replies-create-after-close/media-type-unsupported-json-body-sent-as-text-plain",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -11902,6 +12042,16 @@
       }
     },
     {
+      "id": "probe/users-blocked-self/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/users-follow-anonymous/method-unsupported-delete-on-a-post-route",
       "status": "pass",
       "iterations": 1,
@@ -12162,6 +12312,16 @@
       }
     },
     {
+      "id": "probe/users-blocked-after/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/notifications-anonymous/pagination-limit-0",
       "status": "pass",
       "iterations": 1,
@@ -12302,6 +12462,16 @@
       }
     },
     {
+      "id": "probe/notifications-unread-count/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/notifications-read-no-ids/auth-missing-no-authorization-header",
       "status": "pass",
       "iterations": 1,
@@ -12363,6 +12533,16 @@
     },
     {
       "id": "probe/notifications-read-no-ids/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/notifications-read-no-ids/media-type-unsupported-json-body-sent-as-text-plain",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -12602,6 +12782,16 @@
       }
     },
     {
+      "id": "probe/devices-anonymous/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/devices-anonymous/field-missing-platform-omitted",
       "status": "pass",
       "iterations": 1,
@@ -12623,6 +12813,16 @@
     },
     {
       "id": "probe/devices-anonymous/field-wrong-type-platform-has-the-wrong-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/devices-anonymous/method-unsupported-delete-on-a-post-route",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -12708,6 +12908,26 @@
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/devices-destroy/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/devices-destroy/method-unsupported-put-on-a-delete-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
         "findings": []
       }
     },
@@ -15105,12 +15325,12 @@
     }
   ],
   "summary": {
-    "total": 925,
-    "pass": 905,
+    "total": 953,
+    "pass": 953,
     "candidate": 0,
     "close": 0,
-    "fail": 20,
-    "verdict": "fail"
+    "fail": 0,
+    "verdict": "pass"
   },
   "waivers": [],
   "environment": {
