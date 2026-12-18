@@ -111,6 +111,9 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
     React Native's bundle task tracks only .js/.jsx/.ts/.tsx files, and the switch was `src/rwaDefect.json`, so Gradle kept the
     faithful bundle. These results are void as well. Change: the switch is `src/rwaDefectId.js`. (`ios-defects.sh` checks the
     bundle hash for exactly this; `android-defects.sh` does not.)
+22. Defects, third run (50333197996, the .js switch): every defect build differs from the faithful one (inks move: d06 59.77 %,
+    d15 82.92 %, d13 98.80 % with the colour finding on `export now`). 14 of 16 caught; d07 (no-op, amendment 1) and d12 (outside
+    its region) scored *other finding only*, recorded as missed with the reason.
 
 ## Turned into rules
 

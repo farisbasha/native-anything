@@ -12,7 +12,7 @@ from:
 to:
   framework: expo
   platform: android
-  tested_versions: ["Expo SDK 58 (React Native 0.88.2, Hermes, New Architecture, React Navigation 7): port not written yet"]
+  tested_versions: ["Expo SDK 58.1 (React Native 0.88.2, React 19.3, Hermes, New Architecture, React Navigation 7): coronika port, hosted emulator, 1 of 13 screens pass, text width open (mappings/text.md)"]
 driver: android
 platforms: [android]
 comparator: replica
@@ -31,4 +31,5 @@ commands:
   - run: npx rewrite-anything doctor --platform android
     purpose: Check adb and that a device or emulator is online before the first port.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  report: proof/proof-report.v0.json

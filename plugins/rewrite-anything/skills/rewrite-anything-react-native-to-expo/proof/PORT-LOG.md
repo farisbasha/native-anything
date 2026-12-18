@@ -97,6 +97,23 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
     - `03-name-typed`: after typing, the port's sheet rises 24.0 dp (`new person` 455.2 -> 431.2), the original's stays. 0.63's
       `ReactRootView` reports a keyboard only above 60 dp (`mMinKeyboardHeightDetected`); with the emulator's hardware keyboard the
       IME shows only a bar, which 0.88 reports. Not changed: a known difference (system-bars.05), not something a port emulates.
+19. Subset run 50307171418 (light, `export` and the `add-encounter` flow): with both insets subtracted the location sheet's title
+    is at y 256.8 dp on both sides (`Climbing gym` 604.2 on both). Entry 18's correction holds.
+20. Run 4, the final port (commit `410e35b`; runs 50310693731 light with planted defects, 50310708345 dark). Screens: light PASS 1,
+    CLOSE 7, FAIL 5; dark PASS 1, CLOSE 6, FAIL 6 (numbers in proof/README.md). Flows: every step runs on the port in both
+    appearances; 0 of 26 checkpoints pass; the location sheet now differs only in text (96.13 % light, 97.01 % dark). The planted
+    defects of this run are **void**: all 16 rebuilt APKs crashed at start (`DefaultNewArchitectureEntryPoint.load`, native
+    libraries not found: `build.sh` defaulted to arm64-v8a because the defects step does not set `FLUTTER_TARGET_PLATFORM`), and
+    the scorer counted the launcher screenshot as "caught" for all 16. Change: `build.sh` defaults to x86_64 on a hosted runner;
+    the defects are run again.
+21. Defects again (run 50325659684): every planted build gave the faithful port's numbers (export 99.28 % with d13, dashboard
+    92.78 % with d01 and d02 ...), 3 of 16 "caught" only by clusters the faithful port has too. The build logs show no bundling:
+    React Native's bundle task tracks only .js/.jsx/.ts/.tsx files, and the switch was `src/rwaDefect.json`, so Gradle kept the
+    faithful bundle. These results are void as well. Change: the switch is `src/rwaDefectId.js`. (`ios-defects.sh` checks the
+    bundle hash for exactly this; `android-defects.sh` does not.)
+22. Defects, third run (50333197996, the .js switch): every defect build differs from the faithful one (inks move: d06 59.77 %,
+    d15 82.92 %, d13 98.80 % with the colour finding on `export now`). 14 of 16 caught; d07 (no-op, amendment 1) and d12 (outside
+    its region) scored *other finding only*, recorded as missed with the reason.
 
 ## Turned into rules
 

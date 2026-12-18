@@ -1,0 +1,875 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-18 14:31",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.11"
+  },
+  "title": "coronika: bare React Native 0.63 to Expo SDK 58",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "react-native"
+    },
+    "to": {
+      "framework": "react-native-expo"
+    }
+  },
+  "boundary": {
+    "unit": "screen, first viewport, still frame",
+    "covers": [
+      "Pixel \"ink\" match: pixels that are not a flat surface colour, status bar and navigation bar masked",
+      "Solid diff clusters (missing or moved elements)",
+      "Labelled element frames (x, y, height) from the accessibility tree"
+    ],
+    "excludes": [
+      "Anything below the first viewport (scrolling content)",
+      "Dark mode, Dynamic Type, RTL, other locales and other device sizes",
+      "Animations, gestures and any behaviour (still frames only)",
+      "Network, storage and side effects"
+    ]
+  },
+  "corpus": {
+    "kind": "routes",
+    "count": 13,
+    "items": [
+      {
+        "id": "dashboard",
+        "locator": "/dashboard"
+      },
+      {
+        "id": "day",
+        "locator": "/day"
+      },
+      {
+        "id": "day-empty",
+        "locator": "/day?day=5"
+      },
+      {
+        "id": "encounter",
+        "locator": "/encounter"
+      },
+      {
+        "id": "directory",
+        "locator": "/directory"
+      },
+      {
+        "id": "overview",
+        "locator": "/overview"
+      },
+      {
+        "id": "tips",
+        "locator": "/tips"
+      },
+      {
+        "id": "menu",
+        "locator": "/menu"
+      },
+      {
+        "id": "settings",
+        "locator": "/settings"
+      },
+      {
+        "id": "legal",
+        "locator": "/legal"
+      },
+      {
+        "id": "export",
+        "locator": "/export"
+      },
+      {
+        "id": "ventilation",
+        "locator": "/ventilation"
+      },
+      {
+        "id": "tip-not-feeling-well",
+        "locator": "/tip-not-feeling-well"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "Each original state captured 3 times; all 3 pair(s) per screen compared with the same pixel and frame comparators as the judge.",
+    "mode": "light",
+    "runs": 3,
+    "captures": 3,
+    "pairs": 3,
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "worstFrameDeltaPt": 0,
+    "unstable": [],
+    "items": [
+      {
+        "id": "dashboard",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "day",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "day-empty",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "encounter",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "directory",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "overview",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "tips",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "menu",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "settings",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "legal",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "export",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "ventilation",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "tip-not-feeling-well",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      }
+    ],
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8,
+      "textColourDelta": 64
+    },
+    "note": "The defaults already clear the floor; thresholds unchanged."
+  },
+  "comparator": {
+    "id": "replica",
+    "description": "Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved. Flat surfaces were detected per screen (no flat colours in the config).",
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8,
+      "textColourDelta": 64
+    },
+    "flats": []
+  },
+  "results": [
+    {
+      "id": "dashboard",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 92.78,
+        "firstInkMatch": 92.78,
+        "contentMatch": 92.85,
+        "rawMatch": 94.18,
+        "largestClusterPx": 24,
+        "frames": {
+          "rnElements": 50,
+          "nativeElements": 67,
+          "matched": 50,
+          "missing": 0,
+          "withinPt": 50,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-18T14:27:01.811Z"
+    },
+    {
+      "id": "day",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 97.31,
+        "firstInkMatch": 97.31,
+        "contentMatch": 97.31,
+        "rawMatch": 94.49,
+        "largestClusterPx": 74,
+        "frames": {
+          "rnElements": 11,
+          "nativeElements": 15,
+          "matched": 11,
+          "missing": 0,
+          "withinPt": 10,
+          "textBox": 0,
+          "worstDeltaPt": 2.3000000000000114
+        }
+      },
+      "at": "2026-12-18T14:27:21.047Z"
+    },
+    {
+      "id": "day-empty",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 80.23,
+        "firstInkMatch": 80.23,
+        "contentMatch": 97.63,
+        "rawMatch": 94.51,
+        "largestClusterPx": 74,
+        "frames": {
+          "rnElements": 10,
+          "nativeElements": 13,
+          "matched": 10,
+          "missing": 0,
+          "withinPt": 8,
+          "textBox": 1,
+          "worstDeltaPt": 2.3000000000000114
+        }
+      },
+      "waivers": [
+        "text-box-rule"
+      ],
+      "at": "2026-12-18T14:27:41.222Z"
+    },
+    {
+      "id": "encounter",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 98.64,
+        "firstInkMatch": 98.64,
+        "contentMatch": 98.64,
+        "rawMatch": 94.58,
+        "largestClusterPx": 74,
+        "frames": {
+          "rnElements": 15,
+          "nativeElements": 27,
+          "matched": 15,
+          "missing": 0,
+          "withinPt": 14,
+          "textBox": 0,
+          "worstDeltaPt": 2.3000000000000114
+        }
+      },
+      "at": "2026-12-18T14:28:00.248Z"
+    },
+    {
+      "id": "directory",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 94.88,
+        "firstInkMatch": 94.88,
+        "contentMatch": 94.91,
+        "rawMatch": 94.5,
+        "largestClusterPx": 72,
+        "frames": {
+          "rnElements": 16,
+          "nativeElements": 25,
+          "matched": 16,
+          "missing": 0,
+          "withinPt": 15,
+          "textBox": 0,
+          "worstDeltaPt": 2.6999999999999886
+        }
+      },
+      "at": "2026-12-18T14:28:20.501Z"
+    },
+    {
+      "id": "overview",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 98.2,
+        "firstInkMatch": 98.2,
+        "contentMatch": 98.2,
+        "rawMatch": 94.57,
+        "largestClusterPx": 6,
+        "frames": {
+          "rnElements": 22,
+          "nativeElements": 34,
+          "matched": 22,
+          "missing": 0,
+          "withinPt": 18,
+          "textBox": 2,
+          "worstDeltaPt": 2.7000000000000455
+        }
+      },
+      "waivers": [
+        "text-box-rule"
+      ],
+      "at": "2026-12-18T14:28:40.501Z"
+    },
+    {
+      "id": "tips",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 98.3,
+        "firstInkMatch": 98.3,
+        "contentMatch": 98.31,
+        "rawMatch": 94.63,
+        "largestClusterPx": 36,
+        "frames": {
+          "rnElements": 15,
+          "nativeElements": 28,
+          "matched": 15,
+          "missing": 0,
+          "withinPt": 15,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-18T14:29:00.970Z"
+    },
+    {
+      "id": "menu",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 96.66,
+        "firstInkMatch": 96.66,
+        "contentMatch": 96.68,
+        "rawMatch": 94.61,
+        "largestClusterPx": 1,
+        "frames": {
+          "rnElements": 13,
+          "nativeElements": 22,
+          "matched": 13,
+          "missing": 0,
+          "withinPt": 12,
+          "textBox": 1,
+          "worstDeltaPt": 0
+        }
+      },
+      "waivers": [
+        "text-box-rule"
+      ],
+      "at": "2026-12-18T14:29:21.034Z"
+    },
+    {
+      "id": "settings",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 93.51,
+        "firstInkMatch": 93.51,
+        "contentMatch": 93.56,
+        "rawMatch": 94.37,
+        "largestClusterPx": 72,
+        "frames": {
+          "rnElements": 11,
+          "nativeElements": 11,
+          "matched": 11,
+          "missing": 0,
+          "withinPt": 11,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-18T14:29:40.074Z"
+    },
+    {
+      "id": "legal",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 71.57,
+        "firstInkMatch": 71.57,
+        "contentMatch": 71.9,
+        "rawMatch": 90.64,
+        "largestClusterPx": 99,
+        "frames": {
+          "rnElements": 10,
+          "nativeElements": 13,
+          "matched": 10,
+          "missing": 0,
+          "withinPt": 10,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-18T14:30:00.046Z"
+    },
+    {
+      "id": "export",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.28,
+        "firstInkMatch": 99.28,
+        "contentMatch": 98.36,
+        "rawMatch": 94.66,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 6,
+          "nativeElements": 7,
+          "matched": 6,
+          "missing": 0,
+          "withinPt": 6,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-18T14:30:20.087Z"
+    },
+    {
+      "id": "ventilation",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 98.6,
+        "firstInkMatch": 98.6,
+        "contentMatch": 98.6,
+        "rawMatch": 94.63,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 8,
+          "nativeElements": 10,
+          "matched": 7,
+          "missing": 1,
+          "withinPt": 7,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-18T14:30:39.930Z"
+    },
+    {
+      "id": "tip-not-feeling-well",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 98.2,
+        "firstInkMatch": 98.2,
+        "contentMatch": 98.2,
+        "rawMatch": 94.63,
+        "largestClusterPx": 36,
+        "frames": {
+          "rnElements": 13,
+          "nativeElements": 14,
+          "matched": 13,
+          "missing": 0,
+          "withinPt": 13,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-18T14:30:59.942Z"
+    }
+  ],
+  "summary": {
+    "total": 13,
+    "pass": 1,
+    "candidate": 0,
+    "close": 7,
+    "fail": 5,
+    "verdict": "fail"
+  },
+  "waivers": [
+    {
+      "id": "text-box-rule",
+      "scope": "all",
+      "rule": "An element passes when its origin (or centre or trailing edge) and height match.",
+      "reason": "React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox."
+    }
+  ],
+  "environment": {
+    "device": "emulator-5554",
+    "appearance": "light",
+    "tools": {
+      "runner": "ubuntu-latest",
+      "emulator": "api34-google_apis-x86_64",
+      "profile": "pixel_6",
+      "appearance": "light"
+    }
+  },
+  "flows": {
+    "schema": "rewrite-anything/flows@0",
+    "comparator": {
+      "id": "flow",
+      "description": "The same Maestro flow on original and port; screen and element tree compared at every checkpoint."
+    },
+    "summary": {
+      "flows": 3,
+      "pass": 0,
+      "fail": 3,
+      "invalid": 0,
+      "checkpoints": 13,
+      "checkpointsPass": 0,
+      "flowsMatched": "0/3",
+      "verdict": "fail"
+    },
+    "results": [
+      {
+        "id": "add-encounter",
+        "verdict": "fail",
+        "checkpoints": [
+          {
+            "name": "01-form",
+            "status": "close",
+            "inkMatch": 98.64,
+            "largestClusterPx": 74,
+            "fired": [
+              "frames-off"
+            ],
+            "reasons": [
+              "1 element(s) more than 2 pt off: \"add encounter\" d=2.3000000000000114"
+            ]
+          },
+          {
+            "name": "02-select-location",
+            "status": "fail",
+            "inkMatch": 96.13,
+            "largestClusterPx": 81,
+            "fired": [
+              "ink"
+            ],
+            "reasons": [
+              "ink match 96.13% < 98.5%"
+            ]
+          },
+          {
+            "name": "03-location-picked",
+            "status": "close",
+            "inkMatch": 98.45,
+            "largestClusterPx": 74,
+            "fired": [
+              "ink",
+              "frames-off"
+            ],
+            "reasons": [
+              "ink match 98.45% < 98.5%",
+              "1 element(s) more than 2 pt off: \"add encounter\" d=2.3000000000000114"
+            ]
+          },
+          {
+            "name": "04-outside",
+            "status": "close",
+            "inkMatch": 98.46,
+            "largestClusterPx": 74,
+            "fired": [
+              "ink",
+              "frames-off"
+            ],
+            "reasons": [
+              "ink match 98.46% < 98.5%",
+              "1 element(s) more than 2 pt off: \"add encounter\" d=2.3000000000000114"
+            ]
+          },
+          {
+            "name": "05-after-save",
+            "status": "fail",
+            "inkMatch": 92.77,
+            "largestClusterPx": 24,
+            "fired": [
+              "ink"
+            ],
+            "reasons": [
+              "ink match 92.77% < 98.5%"
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "01-form",
+            "message": "At checkpoint 01-form the port screen differs from the original: 1 element(s) more than 2 pt off: \"add encounter\" d=2.3000000000000114 (ink 98.64%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "02-select-location",
+            "message": "At checkpoint 02-select-location the port screen differs from the original: ink match 96.13% < 98.5% (ink 96.13%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "03-location-picked",
+            "message": "At checkpoint 03-location-picked the port screen differs from the original: ink match 98.45% < 98.5%; 1 element(s) more than 2 pt off: \"add encounter\" d=2.3000000000000114 (ink 98.45%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "04-outside",
+            "message": "At checkpoint 04-outside the port screen differs from the original: ink match 98.46% < 98.5%; 1 element(s) more than 2 pt off: \"add encounter\" d=2.3000000000000114 (ink 98.46%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "05-after-save",
+            "message": "At checkpoint 05-after-save the port screen differs from the original: ink match 92.77% < 98.5% (ink 92.77%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          }
+        ],
+        "steps": {
+          "original": {
+            "ok": true
+          },
+          "native": {
+            "ok": true
+          }
+        }
+      },
+      {
+        "id": "new-person",
+        "verdict": "fail",
+        "checkpoints": [
+          {
+            "name": "01-directory",
+            "status": "fail",
+            "inkMatch": 94.88,
+            "largestClusterPx": 72,
+            "fired": [
+              "ink",
+              "frames-off"
+            ],
+            "reasons": [
+              "ink match 94.88% < 98.5%",
+              "1 element(s) more than 2 pt off: \"manage directory\" d=2.6999999999999886"
+            ]
+          },
+          {
+            "name": "02-new-person",
+            "status": "fail",
+            "inkMatch": 94.57,
+            "largestClusterPx": 72,
+            "fired": [
+              "ink"
+            ],
+            "reasons": [
+              "ink match 94.57% < 98.5%"
+            ]
+          },
+          {
+            "name": "03-name-typed",
+            "status": "fail",
+            "inkMatch": 45.78,
+            "largestClusterPx": 64503,
+            "fired": [
+              "ink",
+              "cluster",
+              "surface",
+              "frames-off",
+              "colour"
+            ],
+            "reasons": [
+              "ink match 45.78% < 98.5%",
+              "largest diff cluster 64503 px² > 150 px² at [1,1071 1078x74] px",
+              "flat surface in the wrong colour: 59436 px² of background or card fill differ from the original by more than the flat-colour tolerance",
+              "6 element(s) more than 2 pt off: \"new person\" d=24, \"Ada Novak\" d=24, \"phone\" d=24, \"e-mail\" d=24",
+              "ink colour differs in 5 element(s) by more than 64 levels: \"new person\" #000000 in the original, not found in the port (background there: moved, changed or gone); \"The telephone number serves as an import…\" #000000 in the original, not found in the port (background there: moved, changed or gone); \"Ada Novak\" #000000 in the original, not found in the port (background there: moved, changed or gone); \"phone\" #B0B0B1 in the original, not found in the port (background there: moved, changed or gone) and 1 more"
+            ]
+          },
+          {
+            "name": "04-list",
+            "status": "fail",
+            "inkMatch": 94.99,
+            "largestClusterPx": 72,
+            "fired": [
+              "ink",
+              "frames-off"
+            ],
+            "reasons": [
+              "ink match 94.99% < 98.5%",
+              "1 element(s) more than 2 pt off: \"manage directory\" d=2.6999999999999886"
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "01-directory",
+            "message": "At checkpoint 01-directory the port screen differs from the original: ink match 94.88% < 98.5%; 1 element(s) more than 2 pt off: \"manage directory\" d=2.6999999999999886 (ink 94.88%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "02-new-person",
+            "message": "At checkpoint 02-new-person the port screen differs from the original: ink match 94.57% < 98.5% (ink 94.57%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "03-name-typed",
+            "message": "At checkpoint 03-name-typed the port screen differs from the original: ink match 45.78% < 98.5%; largest diff cluster 64503 px² > 150 px² at [1,1071 1078x74] px; flat surface in the wrong colour: 59436 px² of background or card fill differ from the original by more than the flat-colour tolerance; 6 element(s) more than 2 pt off: \"new person\" d=24, \"Ada Novak\" d=24, \"phone\" d=24, \"e-mail\" d=24; ink colour differs in 5 element(s) by more than 64 levels: \"new person\" #000000 in the original, not found in the port (background there: moved, changed or gone); \"The telephone number serves as an import…\" #000000 in the original, not found in the port (background there: moved, changed or gone); \"Ada Novak\" #000000 in the original, not found in the port (background there: moved, changed or gone); \"phone\" #B0B0B1 in the original, not found in the port (background there: moved, changed or gone) and 1 more (ink 45.78%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "04-list",
+            "message": "At checkpoint 04-list the port screen differs from the original: ink match 94.99% < 98.5%; 1 element(s) more than 2 pt off: \"manage directory\" d=2.6999999999999886 (ink 94.99%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          }
+        ],
+        "steps": {
+          "original": {
+            "ok": true
+          },
+          "native": {
+            "ok": true
+          }
+        }
+      },
+      {
+        "id": "open-day",
+        "verdict": "fail",
+        "checkpoints": [
+          {
+            "name": "01-dashboard",
+            "status": "fail",
+            "inkMatch": 92.78,
+            "largestClusterPx": 24,
+            "fired": [
+              "ink"
+            ],
+            "reasons": [
+              "ink match 92.78% < 98.5%"
+            ]
+          },
+          {
+            "name": "02-day",
+            "status": "close",
+            "inkMatch": 97.31,
+            "largestClusterPx": 74,
+            "fired": [
+              "ink",
+              "frames-off"
+            ],
+            "reasons": [
+              "ink match 97.31% < 98.5%",
+              "1 element(s) more than 2 pt off: \"daily overview\" d=2.3000000000000114"
+            ]
+          },
+          {
+            "name": "03-encounter-edit",
+            "status": "close",
+            "inkMatch": 98.55,
+            "largestClusterPx": 74,
+            "fired": [
+              "frames-off"
+            ],
+            "reasons": [
+              "1 element(s) more than 2 pt off: \"edit encounter\" d=2.3000000000000114"
+            ]
+          },
+          {
+            "name": "04-day-again",
+            "status": "close",
+            "inkMatch": 97.31,
+            "largestClusterPx": 74,
+            "fired": [
+              "ink",
+              "frames-off"
+            ],
+            "reasons": [
+              "ink match 97.31% < 98.5%",
+              "1 element(s) more than 2 pt off: \"daily overview\" d=2.3000000000000114"
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "01-dashboard",
+            "message": "At checkpoint 01-dashboard the port screen differs from the original: ink match 92.78% < 98.5% (ink 92.78%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "02-day",
+            "message": "At checkpoint 02-day the port screen differs from the original: ink match 97.31% < 98.5%; 1 element(s) more than 2 pt off: \"daily overview\" d=2.3000000000000114 (ink 97.31%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "03-encounter-edit",
+            "message": "At checkpoint 03-encounter-edit the port screen differs from the original: 1 element(s) more than 2 pt off: \"edit encounter\" d=2.3000000000000114 (ink 98.55%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          },
+          {
+            "rule": "checkpoint-differs",
+            "severity": "error",
+            "where": "04-day-again",
+            "message": "At checkpoint 04-day-again the port screen differs from the original: ink match 97.31% < 98.5%; 1 element(s) more than 2 pt off: \"daily overview\" d=2.3000000000000114 (ink 97.31%).",
+            "hint": "Open the original and port captures of this checkpoint side by side; the difference is what the user sees after these steps.",
+            "scope": "regression"
+          }
+        ],
+        "steps": {
+          "original": {
+            "ok": true
+          },
+          "native": {
+            "ok": true
+          }
+        }
+      }
+    ],
+    "note": "A flow passes only when every checkpoint passes the same judge as a screen and every step ran on both apps. A flow that fails on the original is invalid (nothing compared). Covers only what the listed flows do."
+  }
+}
