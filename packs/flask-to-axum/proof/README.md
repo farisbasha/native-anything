@@ -16,7 +16,8 @@ no noise run) gave 541 of 541 too. Planted defects: see [DEFECTS.md](DEFECTS.md)
 
 ## Not covered
 
-- The `Allow` header (not compared, as in the flask-to-fastapi proof) and CORS headers.
+- CORS requests with an `Origin` header and preflights with `Access-Control-Request-Method`: the corpus sends neither,
+  so only the no-`Origin` answer of `headers.01` is proven.
 - JSON `NaN`, `Infinity` and lone surrogate escapes in a body: Python's `json.loads` accepts them, serde_json does
   not (the port answers 400). The corpus sends none.
 - An email with a non-ASCII domain (marshmallow retries it through Python's `idna` codec; the port does not), and

@@ -2,6 +2,7 @@
 //! marshmallow 2, flask-jwt-extended 3, SQLite). Same tables, same statements, same answers, including the original's
 //! error pages and quirks. The rules it follows are in packs/flask-to-axum of the rewrite-anything repository.
 
+mod cors;
 mod db;
 mod errors;
 mod handlers;
@@ -80,14 +81,22 @@ async fn front(mut req: Request, next: Next) -> Response {
         }
     }
     let methods = allowed(req.uri().path());
+    let origin = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()).map(str::to_string);
     if req.method() == Method::OPTIONS && !methods.is_empty() {
+        let preflight = req.headers().get(header::ACCESS_CONTROL_REQUEST_METHOD).and_then(|v| v.to_str().ok()).map(str::to_uppercase);
+        let asked = req.headers().get(header::ACCESS_CONTROL_REQUEST_HEADERS).and_then(|v| v.to_str().ok()).map(str::to_string);
         let mut r = errors::empty_200();
         r.headers_mut().insert(header::ALLOW, HeaderValue::from_str(&methods.join(", ")).expect("allow"));
+        cors::apply(&mut r, origin.as_deref(), preflight.as_deref(), asked.as_deref());
         return r;
     }
     let mut r = next.run(req).await;
     if r.status() == 405 {
+        // Werkzeug raises 405 while matching, before a blueprint is chosen: no blueprint `after_request`, no CORS.
         r.headers_mut().insert(header::ALLOW, HeaderValue::from_str(&methods.join(", ")).expect("allow"));
+    } else if !methods.is_empty() {
+        // Matched a rule of the user, profile or articles blueprint: flask-cors' `after_request` runs, also on 4xx/5xx.
+        cors::apply(&mut r, origin.as_deref(), None, None);
     }
     r
 }

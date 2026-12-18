@@ -46,6 +46,12 @@ file) against the port's release build with its own SQLite file; hosted runs are
 9. **The local reset script passed `sqlite://` plus an absolute path** (three slashes), which the port read as a
    relative path and could not open. The rig passes SQLAlchemy's form (`sqlite:////data/axum.db`); the script was
    fixed. Not a rule: a mistake in my local script.
+10. **The stricter header comparison (#502) found the CORS headers missing.** The re-judge (hosted run 50185308964)
+   showed `access-control-allow-origin: http://0.0.0.0:4000` and `vary: Origin` on 504 of 541 original answers, none
+   on the port. Read in the original: `cors.init_app` on three blueprints with the eight origins of
+   `CORS_ORIGIN_WHITELIST`; read in flask-cors: `always_send` answers a request without `Origin` with the sorted
+   list, of which `set_cors_headers` keeps the first. The 37 answers without them are Werkzeug's routing 404/405
+   pages and the unknown-route probe, which no blueprint sees. Rules `headers.01`, `headers.02`.
 
 ## Turned into rules
 
@@ -56,6 +62,7 @@ file) against the port's release build with its own SQLite file; hosted runs are
 - `marsh.07`: from entry 5
 - `data.02`: from entry 6
 - `auth.06`: from entry 7
+- `headers.01`, `headers.02`: from entry 10
 
 ## Not turned into rules
 
