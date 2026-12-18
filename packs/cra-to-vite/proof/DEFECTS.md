@@ -71,3 +71,30 @@ from run 50225469244:
 The other 14 rows have the same verdicts as run 50225469244. The set now reads **4 of 10 judged defects caught**
 (camelcase-locals-missing, viewport-meta-dropped, global-css-after-modules, public-fonts-missing), 6 missed, 5 errors (the three
 API defects, relative-base, type-error); the control passes all four checks.
+
+## Re-run under the refined not-loaded rule (19 December 2026)
+
+The whole set ran again on `main` at `15391819`, after #696 (a port page that does not render while the clean control rendered the
+same states counts as caught; runners print `blank` for it): hosted workflow "Web seeded defects (hosted)", run 50400053056
+(ubuntu runner, Chrome of the image, desktop). The control passes all four checks on all 17 states. Every row, as this run
+scored it (structure, pixel, strict pixel, console):
+
+| Id | Checks | Result | Why missed |
+|---|---|---|---|
+| api-env-not-in-build | error, error, error, fail | error | The sign-in fails, so the states after it were not captured (a capture failure, not a blank page): nothing judged. |
+| api-env-old-prefix | error, error, error, fail | error | The same. |
+| process-env-shim | error, error, error, fail | error | The same. |
+| reset-url-old-prefix | pass, pass, pass, pass | missed | As before: the address only goes into the request body, which the mock does not echo and no check reads. |
+| public-url-left | pass, pass, pass, pass | missed | As pre-registered: a real host answers 400 for the literal address and the page looks the same. |
+| relative-base | pass, pass, pass, pass | missed | Expected on every nested address. Three hosted runs, three outcomes: caught (50225469244), error (50371037777, blank pages), and here every state passes, so the nested pages rendered. Not explained yet; the defect's effect on this capture is not stable, and no rule or threshold was changed for it. |
+| camelcase-locals-missing | fail, fail, fail, pass | caught | |
+| viewport-meta-dropped | fail, fail, fail, pass | caught | |
+| tilde-imports-dropped | pass, pass, pass, pass | missed | As before: sanitize.css is masked by Bootstrap's reboot. |
+| global-css-after-modules | fail, fail, fail, pass | caught | |
+| public-fonts-missing | fail, fail, fail, pass | caught | |
+| alias-missing | pass, pass, pass, pass | missed | As before: Vite 8 resolves tsconfig `paths` without the alias. |
+| type-error | build failed | error | The build failed, so no page was captured. |
+| template-title | pass, pass, pass, pass | missed | As pre-registered: the document title is not compared. |
+| strict-mode-added | pass, pass, pass, pass | missed | As pre-registered: React 16's production build ignores StrictMode. |
+
+**4 of 11 judged defects caught**, 7 missed, 4 errors. No row printed `blank`: the refined rule had nothing to count here.
