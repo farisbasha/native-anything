@@ -8,7 +8,7 @@
 import { pathToFileURL } from 'node:url';
 import { ROOT, fontUrl, readJson, tokens } from './lib.mjs';
 import { LOCKUP_VIEWBOX, MARK_D, lockupInner } from './kit.mjs';
-import { isLogo, nameOf, techSlot } from './tech.mjs';
+import { isLogo, legendsFor, nameOf, techSlot } from './tech.mjs';
 import { JARGON } from '../../scripts/old-name-scan.mjs';
 import { screen } from './illustrations.mjs';
 
@@ -55,6 +55,8 @@ h1{font-weight:600;letter-spacing:-.028em;line-height:1.04;text-wrap:balance}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;font-size:14px;line-height:1.3}
 .foot{color:var(--mute)}
 .foot .tm{text-align:right;white-space:nowrap}
+.foot:has(.lg){flex-wrap:wrap;row-gap:2px}
+.foot .lg{flex-basis:100%;text-align:right;font-size:.8em}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
 code,.mono{font-family:Dm,monospace;font-feature-settings:"liga" 0}
 /* technology slot: plate (logo or our glyph) + name */
@@ -74,8 +76,16 @@ code,.mono{font-family:Dm,monospace;font-feature-settings:"liga" 0}
 .res.none b{color:var(--mute);font-weight:560}
 `;
 
+/** Height a footer legend takes (two lines at most), for layouts that size their rows from the space left over. */
+const LEGEND_PX = 30;
+const needsLegend = (ids, text = '') => legendsFor(ids.map((id) => `<i data-tech="${id}"></i>`).join('') + esc(text)).length > 0;
+
 /** One page. `size` is the output size; the layout is 1280 wide and zoomed to fit. */
 export function page(body, { w = 1280, h = 640 } = {}) {
+  // an owner's legend (brand/tech/allowlist.json "legend") joins the trademark line on every poster that shows the mark
+  const legends = legendsFor(body);
+  if (legends.length)
+    body = body.replace(`data-box="tm">${TM_LINE}</div>`, `data-box="tm">${TM_LINE}</div>${legends.map((l) => `<div class="lg" data-box="legend">${esc(l)}</div>`).join('')}`);
   const z = w / 1280;
   const ch = Math.round(h / z);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${themeVars()}${CSS}
@@ -219,7 +229,10 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
   const plate = n >= 7 ? 30 : n >= 6 ? 34 : n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
   const name = n >= 7 ? 16 : n >= 6 ? 17 : n >= 5 ? 19 : 22;
   // six or seven rows take about the height of five, so the card still fits the launch sizes (1200 x 627)
-  const rowH = n >= 7 ? 45 : n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
+  const base = n >= 7 ? 45 : n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
+  // a footer legend (an owner's wording) takes LEGEND_PX: the rows give it up between them
+  const legend = needsLegend(k.rows.flatMap((r) => [r.from, ...r.to]), `${k.head} ${k.sub}`);
+  const rowH = legend ? base - Math.ceil(LEGEND_PX / n) : base;
   const claims = [];
   const rows = k.rows
     .map((r) => {
@@ -266,8 +279,10 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   // so a longer column shrinks every row instead of pushing the grid over the headline or the footer.
   const canvasH = Math.round(size.h / (size.w / 1280));
   const tallest = GROUPS.reduce((n, g) => n + Math.max(...g.map(([, ids]) => ids.length)), 0);
-  const CHROME = 343; // padding, lockup, headline, gaps, footer and the two columns' headings, in px
-  const rowH = Math.max(22, Math.min(28, Math.floor((canvasH - CHROME) / tallest)));
+  const legend = needsLegend(GROUPS.flat().flatMap(([, ids]) => ids.flatMap((id) => [f.packs[id]?.fromTech, f.packs[id]?.toTech].filter(Boolean))));
+  const CHROME = 343 + (legend ? LEGEND_PX : 0); // padding, lockup, headline, gaps, footer (and a legend) and the two columns' headings, in px
+  // with a footer legend the rows may go to 20 px (2 px each), so the legend's two lines fit without moving the grid
+  const rowH = Math.max(legend ? 20 : 22, Math.min(28, Math.floor((canvasH - CHROME) / tallest)));
   const plate = rowH - 4;
   const verified = Object.values(f.packs).filter((p) => p.verdict).length;
   const line = (id) => {
@@ -415,6 +430,7 @@ export function checkSpec(name, c, verified) {
   const text = visibleText(c.html);
   for (const [re, why] of BANNED) if (re.test(text)) P.push(`${name}: ${why}: "${text.match(re)[0]}"`);
   if (!text.includes(TM_LINE)) P.push(`${name}: the trademark line is missing`);
+  for (const l of legendsFor(c.html)) if (!text.includes(l)) P.push(`${name}: shows a mark whose owner asks for a legend, and the legend is missing: "${l.slice(0, 60)}…"`);
   return P;
 }
 

@@ -576,7 +576,8 @@
       "checked": "2026-12-18",
       "reason": "Text only, no logo: the logo may be used under conditions written for projects that use CodeIgniter, and a poster is not one. The name is shown as \"CodeIgniter®\" with the registration symbol, unaltered and not combined with other marks. Every poster carries the no-endorsement line.",
       "owner": "CodeIgniter Foundation",
-      "clause": "\"CodeIgniter® is a registered trademark of the CodeIgniter Foundation\"; \"Use the ® trademark registration symbol when you use the CodeIgniter registered trademark\"; \"Do not make unauthorized or confusing use of the CodeIgniter trademark ... including creating the impression that the Foundation sponsors or endorses your website, products, or services\""
+      "clause": "\"CodeIgniter® is a registered trademark of the CodeIgniter Foundation\"; \"Use the ® trademark registration symbol when you use the CodeIgniter registered trademark\"; \"Do not make unauthorized or confusing use of the CodeIgniter trademark ... including creating the impression that the Foundation sponsors or endorses your website, products, or services\"",
+      "legend": "The CodeIgniter mark is owned and may be registered by the CodeIgniter Foundation. rewrite-anything is an independent open source project and has not been authorized, sponsored, or otherwise approved by the CodeIgniter Foundation."
     }
   ]
 }

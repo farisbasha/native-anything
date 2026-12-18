@@ -55,6 +55,18 @@ trademarks of Vercel, Inc. GitHub, GitHub Actions and GitHub Copilot are tradema
 PostgreSQL are trademarks of the PostgreSQL Community Association of Canada. WordPress is a trademark of the WordPress
 Foundation. The Angular logo is by Google, used under CC BY 4.0. Rust is a trademark of the Rust Foundation. All other marks belong to their owners.
 
+## Legends
+
+Some owners ask for their own ownership or endorsement wording wherever their mark is shown. That wording goes in the mark's
+allow-list entry (`legend`). Every poster that shows the mark, as a logo or as text, adds it to its footer next to the line
+above. The list below is generated from the allow-list:
+
+<!-- brand:legends:start (generated from brand/tech/allowlist.json by `node build.mjs tech`) -->
+| Mark | Owner | Legend shown on every poster that shows the mark | Source |
+|---|---|---|---|
+| CodeIgniter | CodeIgniter Foundation | The CodeIgniter mark is owned and may be registered by the CodeIgniter Foundation. rewrite-anything is an independent open source project and has not been authorized, sponsored, or otherwise approved by the CodeIgniter Foundation. | [guideline](https://codeigniter.com/the-fine-print) |
+<!-- brand:legends:end -->
+
 ## If you are an owner and want a change
 
 Open an issue titled "trademark: <name>" and say what to remove or how you want the name shown. The maintainers

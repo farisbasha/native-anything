@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { BRAND, out, readJson, write } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
+const TRADEMARKS = path.join(BRAND, '..', 'TRADEMARKS.md');
 const si = require('simple-icons');
 export const allow = readJson(out('tech', 'allowlist.json'));
 export const entries = Object.fromEntries(allow.entries.map((e) => [e.id, e]));
@@ -83,6 +84,7 @@ export function writeTech() {
     }
   }
   write(out('THIRD-PARTY-LOGOS.md'), thirdPartyLogosMd());
+  write(TRADEMARKS, withLegends(fs.readFileSync(TRADEMARKS, 'utf8')));
   return files;
 }
 
@@ -141,5 +143,40 @@ export function checkTech() {
     } else if (fs.existsSync(out('tech', 'logos', `${e.id}.svg`))) problems.push(`${e.id}: a logo file exists but the decision is ${e.decision}`);
   }
   if (!fs.existsSync(out('THIRD-PARTY-LOGOS.md')) || fs.readFileSync(out('THIRD-PARTY-LOGOS.md'), 'utf8') !== thirdPartyLogosMd()) problems.push('brand/THIRD-PARTY-LOGOS.md is out of date (run node build.mjs tech)');
+  for (const e of allow.entries) if (e.legend !== undefined && (typeof e.legend !== 'string' || e.legend.trim().length < 20)) problems.push(`${e.id}: legend must be the owner's wording, a full sentence`);
+  const tm = fs.readFileSync(TRADEMARKS, 'utf8');
+  if (tm !== withLegends(tm)) problems.push('TRADEMARKS.md legends block is out of date (run node build.mjs tech)');
   return problems;
+}
+
+/**
+ * Legends: an allow-list entry may carry `legend`, the owner's own ownership and endorsement wording, which their guideline asks
+ * for wherever the mark is shown. Returns the legends a rendered poster needs: entries with a legend whose mark it shows, as a
+ * technology slot (`data-tech`) or by name in its text.
+ */
+export function legendsFor(html) {
+  const text = html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  return allow.entries
+    .filter((e) => e.legend)
+    .filter((e) => html.includes(`data-tech="${e.id}"`) || new RegExp(`\\b${e.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text))
+    .map((e) => e.legend);
+}
+
+/** The legends block of TRADEMARKS.md, generated from the allow-list (between the brand:legends markers). */
+export function legendsBlock() {
+  const rows = allow.entries.filter((e) => e.legend).map((e) => `| ${e.name} | ${e.owner} | ${e.legend} | [guideline](${e.guidelineUrl}) |`);
+  return [
+    '<!-- brand:legends:start (generated from brand/tech/allowlist.json by `node build.mjs tech`) -->',
+    '| Mark | Owner | Legend shown on every poster that shows the mark | Source |',
+    '|---|---|---|---|',
+    ...rows,
+    '<!-- brand:legends:end -->',
+  ].join('\n');
+}
+
+/** TRADEMARKS.md with its legends block replaced (the block must exist, between the brand:legends markers). */
+function withLegends(md) {
+  const re = /<!-- brand:legends:start[\s\S]*?<!-- brand:legends:end -->/;
+  if (!re.test(md)) throw new Error('TRADEMARKS.md has no brand:legends block');
+  return md.replace(re, legendsBlock());
 }
