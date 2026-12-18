@@ -18,6 +18,7 @@ library, the engine (`loot-core`, built by its own config) and the sync-server w
 | `seed/` | the made-up budget both sides read (committed data folder, and the script that made it) |
 | `flow.json` | 12 states at a phone and a desktop viewport |
 | `mutants.sh` | the seeded defects, judged like the proof |
+| `proof/img/` | two states of ledger run 50174439050 (budget, and reports in the Dark theme, desktop 1280), the original's and the port's capture from the run's artifact (byte-identical per state), for the proof poster `brand/posters/proof/actual-budget.png` |
 
 The manifest is [packs/react-vite-to-nextjs/examples/actual-budget/web-proof.json](../../../packs/react-vite-to-nextjs/examples/actual-budget/web-proof.json).
 
