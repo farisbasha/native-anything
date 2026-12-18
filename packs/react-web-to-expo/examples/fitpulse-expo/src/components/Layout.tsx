@@ -2,7 +2,7 @@
 // the sidebar is an off-canvas drawer opened by "Menu", the topbar is sticky (drawn outside the ScrollView, stack.08),
 // and the page scrolls under it (.content padding 16). routing.12: one header for every screen, the active item from usePathname().
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { Bell, Coffee, LogOut, Menu, Monitor, Moon, Search, Settings, Sparkles, Sun, Timer, User } from 'lucide-react-native';
 import { APP } from '../lib/config';
@@ -10,6 +10,7 @@ import { useAuth } from '../lib/auth';
 import { useStore } from '../lib/store';
 import { font, mix, useTheme, useT } from '../lib/theme';
 import { Badge, Gradient, IconButton, OverlayHost, PLACEHOLDER } from './ui';
+import { KeyboardScroll } from './KeyboardScroll';
 
 const THEME_ICON = { light: Sun, dark: Moon, midnight: Sparkles, sepia: Coffee, system: Monitor };
 
@@ -243,9 +244,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         {open ? <Sidebar onClose={() => setOpen(false)} /> : <HiddenSidebar />}
         {open ? <Pressable accessible={false} onPress={() => setOpen(false)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 35, elevation: 20, backgroundColor: 'rgba(0, 0, 0, 0.45)' }} /> : null}
         <Topbar notifications={notes} onMenu={() => setOpen(true)} headerExtra={headerExtra} />
-        <ScrollView key={path} style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        <KeyboardScroll key={path} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
           {children}
-        </ScrollView>
+        </KeyboardScroll>
       </View>
     </OverlayHost>
   );

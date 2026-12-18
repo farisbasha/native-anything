@@ -1,7 +1,7 @@
 // Port of src/pages/Auth.jsx. At the phone width the .auth grid is one column (max-width: 960px): the hero on top
 // (padding 36 24, no floating cards), then the form card (.auth-form-wrap padding 32 20, .auth-card padding 32).
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User, Zap } from 'lucide-react-native';
 import { APP } from '../lib/config';
@@ -9,11 +9,12 @@ import { passwordStrength, useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { font, mix, useT } from '../lib/theme';
 import { Btn, Card, Check, Field, Gradient, IconButton, Label, Progress } from '../components/ui';
+import { KeyboardScroll } from '../components/KeyboardScroll';
 
 function AuthShell({ children, title, subtitle }: { children: ReactNode; title: string; subtitle: string }) {
   const t = useT();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled">
+    <KeyboardScroll style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled">
       {/* .auth-hero: linear-gradient(140deg, color-mix(--accent 85%, #000), --accent-2), white text. The three blurred
           blobs (filter: blur(50px)) are not drawn: no blur mapping in the pack (PORT-LOG). */}
       <Gradient angle={140} colors={[mix(t.accent, 85, '#000000'), t.accent2]} style={{ paddingVertical: 36, paddingHorizontal: 24 }}>
@@ -50,7 +51,7 @@ function AuthShell({ children, title, subtitle }: { children: ReactNode; title: 
           {children}
         </Card>
       </View>
-    </ScrollView>
+    </KeyboardScroll>
   );
 }
 

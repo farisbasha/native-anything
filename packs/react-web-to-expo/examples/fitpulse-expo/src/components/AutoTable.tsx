@@ -8,7 +8,15 @@ import { Text, View, type TextStyle } from 'react-native';
 
 export type Cell = { text: string; style: TextStyle; render?: (width: number) => ReactNode; extra?: number };
 
-export function AutoTable({ rows, padX, padY, border, header }: { rows: Cell[][]; padX: number; padY: number; border: string; header?: number }) {
+type Props = { rows: Cell[][]; padX: number; padY: number; border: string };
+
+/** Measures again whenever a text changes (a deleted workout, another order). */
+export function AutoTable(props: Props) {
+  const sig = props.rows.map((r) => r.map((c) => c.text).join('\t')).join('\n');
+  return <Measured key={sig} {...props} />;
+}
+
+function Measured({ rows, padX, padY, border }: Props) {
   const cols = rows[0]?.length ?? 0;
   const [avail, setAvail] = useState(0);
   const [maxW, setMaxW] = useState<Record<string, number>>({});
@@ -73,7 +81,6 @@ export function AutoTable({ rows, padX, padY, border, header }: { rows: Cell[][]
             </View>
           ))
         : null}
-      {void header}
     </View>
   );
 }
