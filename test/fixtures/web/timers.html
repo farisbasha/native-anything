@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta name="viewport" content="width=device-width"><title>timers</title></head>
+<body>
+<h1>Timers</h1>
+<button id="go" onclick="flash()">Sign in</button>
+<div id="toasts"></div>
+<script>
+  // A toast that a timer removes after 1.5 s (FitPulse: 3.2 s), and a banner a 20 s timer would remove.
+  function flash() {
+    const t = document.createElement('p'); t.textContent = 'Welcome back'; document.getElementById('toasts').append(t);
+    setTimeout(() => t.remove(), 1500);
+  }
+  const b = document.createElement('p'); b.textContent = 'Long banner'; document.body.append(b);
+  setTimeout(() => b.remove(), 20000);
+  const c = document.createElement('p'); c.textContent = 'Load toast'; document.body.append(c);
+  setTimeout(() => c.remove(), 1200);
+  const k = document.createElement('p'); k.textContent = 'Cancelled'; document.body.append(k);
+  clearTimeout(setTimeout(() => k.remove(), 800));
+</script>
+</body></html>

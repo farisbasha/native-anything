@@ -104,6 +104,38 @@ describe('Android capture script', () => {
       );
   });
 
+  it('captures a state no sooner than the timer wait after its last action, and records the time in the tree', () => {
+    const { dir } = setup();
+    const out = path.join(dir, 'out');
+    fs.mkdirSync(out);
+    fs.writeFileSync(
+      path.join(dir, 'flow.json'),
+      JSON.stringify({ states: [{ name: 'home' }, { name: 'saved', actions: [{ tap: 'Save' }] }] }),
+    );
+    const r = spawnSync(process.execPath, [script, path.join(dir, 'flow.json'), out], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH}`,
+        ANDROID_SERIAL: 'fake',
+        RWA_DIST: path.join(repo, 'dist'),
+        RWA_TREE: '0',
+        RWA_TIMER_WAIT_MS: '4000',
+        RWA_APP_PACKAGE: 'dev.test',
+        RWA_APP_SCHEME: 'test',
+      },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    for (const name of ['home', 'saved']) {
+      const meta = JSON.parse(fs.readFileSync(path.join(out, `${name}.tree.json`), 'utf8')).meta;
+      assert.ok(
+        meta.sinceActionMs >= 4000,
+        `${name}: captured ${meta.sinceActionMs} ms after its last action`,
+      );
+      assert.equal(meta.timerWaitMs, 4000);
+    }
+  });
+
   it('launch only: opens every route of the flow and reaches every state, keeps screenshots and no tree', () => {
     const { dir } = setup();
     const out = path.join(dir, 'launch');

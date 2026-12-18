@@ -82,6 +82,48 @@ describe('web driver: deterministic shim', () => {
     assert.equal(win.Date.now(), new Date(DEFAULT_DETERMINISM.now).getTime());
     assert.equal(new win.Date(2020, 0, 5).getFullYear(), 2020);
   });
+  it('tracks timeouts due within 5 s, so a capture can wait for them; longer, zero and cleared ones are not waited for', () => {
+    const pending = new Map<number, () => void>();
+    let next = 1;
+    const win: Record<string, unknown> = {
+      performance: { now: () => 123 },
+      setTimeout: (fn: () => void, _ms?: number) => {
+        const id = next++;
+        pending.set(id, fn);
+        return id;
+      },
+      clearTimeout: (id: number) => pending.delete(id),
+    };
+    vm.runInNewContext(determinismScript(DEFAULT_DETERMINISM), {
+      window: win,
+      Date,
+      Math,
+      performance: win.performance,
+    });
+    const w = win as {
+      setTimeout: (f: () => void, ms?: number) => number;
+      clearTimeout: (id: number) => void;
+      __rwaTimersDue?: () => number;
+    };
+    assert.equal(typeof w.__rwaTimersDue, 'function');
+    assert.equal(w.__rwaTimersDue?.(), 0, 'nothing pending');
+    let fired = 0;
+    const toast = w.setTimeout(() => fired++, 3200);
+    w.setTimeout(() => fired++, 20000);
+    w.setTimeout(() => fired++, 0);
+    const left = w.__rwaTimersDue?.() ?? 0;
+    assert.ok(left > 3000 && left <= 3200, `a 3.2 s toast is waited for (${left} ms left)`);
+    pending.get(toast)?.();
+    assert.equal(fired, 1, 'the callback runs');
+    assert.equal(
+      w.__rwaTimersDue?.(),
+      0,
+      'a fired timeout is no longer pending; 20 s and 0 ms ones never count',
+    );
+    const gone = w.setTimeout(() => fired++, 1000);
+    w.clearTimeout(gone);
+    assert.equal(w.__rwaTimersDue?.(), 0, 'a cleared timeout is not waited for');
+  });
   it('seeds Math.random identically on every run', () => {
     const seq = () => {
       const ctx = {
@@ -340,6 +382,32 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
       'a sticky header stays where it is seen',
     );
     assert.ok(y('inner', 'Far') > 350 && y('inner', 'Far') < 450);
+  });
+
+  it('settles after the own timeouts of the page of up to 5 s: a toast gone by then is gone in the capture, a 20 s banner stays', async () => {
+    const srv = await serveStatic(fixture);
+    try {
+      const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
+      try {
+        await s.goto(`${srv.url}/timers.html`);
+        const texts = async () => (await s.tree()).items.map((i) => i.text);
+        let t = await texts();
+        assert.ok(!t.includes('Load toast'), 'a timeout set while loading has fired before the load settles');
+        assert.ok(t.includes('Long banner'), 'a 20 s timeout is not waited for');
+        assert.ok(t.includes('Cancelled'), 'a cleared timeout never fires');
+        await s.tapText('Sign in');
+        t = await texts();
+        assert.ok(
+          !t.includes('Welcome back'),
+          'the toast of the tap is gone, as on the port, which cannot capture inside its 1.5 s',
+        );
+        assert.ok(t.includes('Long banner'));
+      } finally {
+        await s.close();
+      }
+    } finally {
+      await srv.close();
+    }
   });
 
   it('captures a phone-sized page deterministically and returns an element tree', async () => {
