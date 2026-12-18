@@ -134,7 +134,7 @@ API proof `examples/api-express-to-hono`, port source `examples/api-express-to-h
 
 ## express-to-nestjs
 
-API proof `examples/api-express-to-nestjs`, port source `examples/api-express-to-nestjs/port` (digest `b3d1c76a02cb`). Clean baseline: **pass** (436/436 items pass, 0 counted finding(s)). The proof ran with its default arguments.
+API proof `examples/api-express-to-nestjs`, port source `examples/api-express-to-nestjs/port` (digest `6a6d0d428bbf`). Clean baseline: **pass** (436/436 items pass, 0 counted finding(s)). The proof ran with its default arguments.
 
 **21 of 26 mutants caught (80.8%)**, 5 missed.
 
@@ -153,14 +153,14 @@ API proof `examples/api-express-to-nestjs`, port source `examples/api-express-to
 
 | Mutant | Where | Planted | Result | Fired | Why it was missed |
 |---|---|---|---|---|---|
-| status-code-1 | `src/common/all-exceptions.filter.ts:24` | `.status(404)` to `.status(400)` | caught | response:status |  |
+| status-code-1 | `src/common/all-exceptions.filter.ts:25` | `.status(404)` to `.status(400)` | caught | response:status |  |
 | missing-field-1 | `src/legacy/helper/helpers.js:26` | `toAppend.author.dataValues.following = loggedUser ? followi…` to `` | caught | response:field-removed |  |
 | null-vs-missing-1 | `src/legacy/helper/helpers.js:35` | `? following : false;` to `? following : undefined;` | caught | response:field-removed |  |
 | pagination-off-by-one-1 | `src/articles/articles.service.ts:46` | `limit: parseInt(limit)` to `limit: parseInt(limit) - 1` | caught | response:status |  |
 | date-format-1 | `src/legacy/models/Comment.js:18` | `toJSON() { return { ...this.get(),` to `toJSON() { return { ...this.get(), createdAt: this.createdA…` | caught | response:value |  |
 | missing-auth-1 | `src/profiles/profiles.service.ts:26` | `if (!loggedUser) throw new UnauthorizedError();` to `` | caught | response:status |  |
 | error-body-1 | `src/common/all-exceptions.filter.ts:21` | `{ errors: { body: ["Not found"] } }` to `{ error: "Not found" }` | caught | response:error-shape |  |
-| dropped-header-1 | `src/common/all-exceptions.filter.ts:25` | `.type("text/html; charset=utf-8")` to `` | **missed** |  | equivalent: Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so removing the explicit .type() call gives the same header. The path is also only reached by a non-GET request to an unknown route, which the corpus does not send. |
+| dropped-header-1 | `src/common/all-exceptions.filter.ts:27` | `.type("text/html; charset=utf-8")` to `` | **missed** |  | equivalent: Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so removing the explicit .type() call gives the same header. |
 | number-as-string-1 | `src/legacy/helper/helpers.js:29` | `.dataValues.followersCount = followersCount;` to `.dataValues.followersCount = String(followersCount);` | caught | response:field-type |  |
 | sort-order-1 | `src/articles/articles.service.ts:48` | `"DESC"` to `"ASC"` | **missed** |  | corpus-gap: Article lists hold at most one article in the corpus (the original answers the plain list with 500 on both sides and the flow creates a single article), so ascending and descending order return the same rows. Probe: seed two or more articles with distinct creation times before every list request. |
 | status-code-2 | `src/users/users.controller.ts:15` | `@HttpCode(200)` to `@HttpCode(201)` | caught | response:status |  |
@@ -169,7 +169,7 @@ API proof `examples/api-express-to-nestjs`, port source `examples/api-express-to
 | pagination-off-by-one-2 | `src/articles/articles.service.ts:47` | `offset: offset * limit` to `offset: offset * limit + 1` | caught | response:field-removed |  |
 | date-format-2 | `src/legacy/models/Article.js:36` | `toJSON() { return { ...this.get(),` to `toJSON() { return { ...this.get(), createdAt: this.createdA…` | caught | response:value |  |
 | missing-auth-2 | `src/profiles/profiles.controller.ts:6` | `@UseGuards(AuthGuard)` to `` | caught | response:field-removed, response:status, response:value |  |
-| error-body-2 | `src/common/all-exceptions.filter.ts:37` | `{ errors: { body: [error.message] } }` to `{ error: error.message }` | caught | response:error-shape |  |
+| error-body-2 | `src/common/all-exceptions.filter.ts:39` | `{ errors: { body: [error.message] } }` to `{ error: error.message }` | caught | response:error-shape |  |
 | number-as-string-2 | `src/articles/articles.service.ts:71` | `articlesCount: articles.count }` to `articlesCount: String(articles.count) }` | caught | response:field-type |  |
 | sort-order-2 | `src/articles/articles.service.ts:128` | `"DESC"` to `"ASC"` | **missed** |  | corpus-gap: The feed returns a single article in the flow, so the order cannot show. Probe: seed several followed articles. |
 | status-code-3 | `src/common/all-exceptions.filter.ts:21` | `.status(404)` to `.status(400)` | caught | response:status |  |

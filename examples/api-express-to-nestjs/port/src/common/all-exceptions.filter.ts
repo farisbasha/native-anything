@@ -20,8 +20,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (error instanceof HttpException && error.getStatus() === 404 && String(error.message).startsWith("Cannot ")) {
       if (req.method === "GET") return res.status(404).json({ errors: { body: ["Not found"] } });
       const path = req.originalUrl.split("?")[0];
+      // finalhandler sends its page with these two protection headers (rule headers.01 of packs/express-to-nestjs)
       return res
         .status(404)
+        .set({ "Content-Security-Policy": "default-src 'none'", "X-Content-Type-Options": "nosniff" })
         .type("text/html; charset=utf-8")
         .send(
           `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot ${req.method} ${path}</pre>\n</body>\n</html>\n`,

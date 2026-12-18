@@ -97,7 +97,7 @@
     "dropped-header-1": {
       "file": "src/common/all-exceptions.filter.ts",
       "class": "equivalent",
-      "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so removing the explicit .type() call gives the same header. The path is also only reached by a non-GET request to an unknown route, which the corpus does not send."
+      "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so removing the explicit .type() call gives the same header."
     },
     "sort-order-1": {
       "file": "src/articles/articles.service.ts",
