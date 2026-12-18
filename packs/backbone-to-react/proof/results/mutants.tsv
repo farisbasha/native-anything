@@ -1,0 +1,18 @@
+control-unchanged	notes notes-filter note-view note-edit note-missing note-bad-action unknown-route note-create-blank note-create-enter note-create-click note-create-filtered note-edit-save notes-after-edit note-delete-list note-delete-nav	pass	pass	pass	pass
+sort-dropped	notes	fail	fail	fail	pass
+filter-case-sensitive	notes-filter	fail	fail	fail	pass
+filter-skips-new	note-create-filtered	fail	fail	fail	pass
+enter-ignored	note-create-enter	fail	fail	fail	pass
+blank-not-trimmed	note-create-blank	fail	fail	fail	pass
+input-not-cleared	note-create-click	pass	fail	fail	pass
+new-note-prepended	note-create-enter	fail	fail	fail	pass
+blur-not-saving	note-edit-save	fail	fail	fail	pass
+save-not-sent	notes-after-edit	fail	fail	fail	pass
+markdown-as-text	note-view	fail	fail	fail	pass
+nav-active-wrong	note-edit	fail	fail	fail	pass
+missing-note-shown	note-missing	fail	fail	fail	pass
+bad-action-falls-back	note-bad-action	fail	fail	fail	pass
+catch-all-list	unknown-route	fail	fail	fail	pass
+delete-row-stays	note-delete-list	fail	fail	fail	pass
+delete-stays-on-note	note-delete-nav	fail	fail	fail	pass
+textarea-rows	note-edit	fail	fail	fail	pass

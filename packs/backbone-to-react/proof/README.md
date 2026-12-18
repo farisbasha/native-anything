@@ -14,7 +14,17 @@ at 0 px and the console check. Noise floor of the original against itself: 0 px 
 Before that (kept as it was, [PORT-LOG.md](PORT-LOG.md)): the first complete run passed **0 of 25** at desktop (the page did not
 load: Showdown and the bundler, entry 2), the second 22 of 25 (the brand link did not return to the list, entry 3).
 
+Raw outputs of those two runs: [results/first-local-run-desktop.txt](results/first-local-run-desktop.txt),
+[results/second-local-run-desktop.txt](results/second-local-run-desktop.txt).
+
 The hosted proof on `main` decides; planted defects: [DEFECTS.md](DEFECTS.md).
+
+## Known issue: Showdown 0.3.1
+
+`npm audit` on the port (19 December 2026) lists three advisories for `showdown` (a ReDoS in link parsing, GHSA-rmmh-p597-ppvv, and two
+cross-site scripting reports), with "No fix available" for this major line. The port keeps 0.3.1 because the proof compares the HTML
+it writes (`view.04`); the original vendors the same file. A real migration should move to a maintained Markdown library and a
+sanitiser as a separate, checked step: its HTML differs, so that step is a known difference, not this proof.
 
 ## Not covered
 

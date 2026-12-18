@@ -1,0 +1,82 @@
+FAIL note-view  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "note-view" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+FAIL note-view-list  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "note-view-list" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+FAIL note-view-to-edit  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "note-view-to-edit" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+FAIL notes  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "notes" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+FAIL notes-after-edit  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "notes-after-edit" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+FAIL notes-empty  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "notes-empty" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+FAIL notes-filter  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "notes-filter" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+FAIL notes-filter-none  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "notes-filter-none" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+FAIL unknown-route  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "unknown-route" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+25 of 25 states fail (pixel)
+== desktop-1280 structure
+FAIL brand-to-list  not captured
+     not-captured: state "brand-to-list" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-bad-action  not captured
+     not-captured: state "note-bad-action" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-create-blank  not captured
+     not-captured: state "note-create-blank" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-create-click  not captured
+     not-captured: state "note-create-click" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-create-enter  not captured
+     not-captured: state "note-create-enter" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-create-filtered  not captured
+     not-captured: state "note-create-filtered" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-delete-list  not captured
+     not-captured: state "note-delete-list" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-delete-nav  not captured
+     not-captured: state "note-delete-nav" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-edit  not captured
+     not-captured: state "note-edit" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-edit-from-list  not captured
+     not-captured: state "note-edit-from-list" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-edit-save  not captured
+     not-captured: state "note-edit-save" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-edit-to-view  not captured
+     not-captured: state "note-edit-to-view" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-from-list  not captured
+     not-captured: state "note-from-list" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-missing  not captured
+     not-captured: state "note-missing" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-reuse-edit  not captured
+     not-captured: state "note-reuse-edit" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-switch  not captured
+     not-captured: state "note-switch" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-view  not captured
+     not-captured: state "note-view" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-view-list  not captured
+     not-captured: state "note-view-list" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-view-to-edit  not captured
+     not-captured: state "note-view-to-edit" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL notes  not captured
+     not-captured: state "notes" was not captured in the port (tmp/cap/desktop-1280/port-a): the page did not load, its capture has no visible element: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+
+[exited with code 0]

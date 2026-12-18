@@ -1,0 +1,73 @@
+capture FAIL desktop-1280 a
+capture FAIL desktop-1280 b
+== desktop-1280 pixel
+pixel budget: 0 px per state (measured noise floor of the original, 25 comparison(s))
+FAIL note-reuse-edit  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "note-reuse-edit" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+FAIL note-switch  ink match 0%  diff -1 px  largest cluster -1 px2
+     state "note-switch" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+FAIL brand-to-list  ink match 88.69%  diff 17307 px  largest cluster 62 px2
+     ink match 88.69% < 98.5%
+     flat surface in the wrong colour: 35388 px² of background or card fill differ from the original by more than the flat-colour tolerance
+3 of 25 states fail (pixel)
+== desktop-1280 structure
+FAIL note-reuse-edit  not captured
+     not-captured: state "note-reuse-edit" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL note-switch  not captured
+     not-captured: state "note-switch" was not captured in the port (tmp/cap/desktop-1280/port-a): it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL brand-to-list  [text frames: lines]  coverage 15%  matched 4/26  worst: position 56.8 dp, text size 87%, colour dE 7
+     missing: text "Meeting notes: garden club" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=133 (check it is not clipped, hidden or split differently).
+     missing: text "Groceries for the week" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=223 (check it is not clipped, hidden or split differently).
+     missing: text "Reading list" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=268 (check it is not clipped, hidden or split differently).
+     missing: textbox "Filter" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Filter" at about y=9.
+     missing: textbox "Write a new note." is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Write a new note." at about y=80.
+     missing: button "+" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "+" at about y=82.
+     missing: button "✏" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "✏" at about y=129.
+     missing: button "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=129.
+     missing: button "✏" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "✏" at about y=174.
+     missing: button "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=174.
+     missing: button "✏" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "✏" at about y=219.
+     missing: button "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=219.
+     missing: button "✏" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "✏" at about y=264.
+     missing: button "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=264.
+     missing: box is in the original but not in the port
+       fix: Add the box near (71, 121).
+     missing: box is in the original but not in the port
+       fix: Add the box near (1114, 121).
+     missing: box is in the original but not in the port
+       fix: Add the box near (71, 166).
+     missing: box is in the original but not in the port
+       fix: Add the box near (1114, 166).
+     missing: box is in the original but not in the port
+       fix: Add the box near (71, 211).
+     missing: box is in the original but not in the port
+       fix: Add the box near (1114, 211).
+     missing: box is in the original but not in the port
+       fix: Add the box near (71, 256).
+     missing: box is in the original but not in the port
+       fix: Add the box near (1114, 256).
+     extra: text "Before the ride" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Pump the tyres to 4 bar" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Oil the chain" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Check the brake pads" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Replace the pads when the groove is g..." is in the port but not in the original
