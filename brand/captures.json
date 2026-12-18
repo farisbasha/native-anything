@@ -1,5 +1,5 @@
 {
-  "note": "Real captures from our proofs, shown on the capture hero posters. Every file is committed; the licence column is the application's. Drawn applications are on the illustrated posters (src/illustrations.mjs), never here.",
+  "note": "Real captures from our proofs. `mobile` is shown on the capture hero; entries of kind \"proof\" are the proof posters (posters/proof/<id>.png), whose numbers come from their ledger entry (posters/proof-entries.json). Every file is committed; the licence column is the application's. Drawn applications are on the illustrated posters (src/illustrations.mjs), never here.",
   "mobile": {
     "pack": "expo-to-swiftui",
     "application": "driftnote",
@@ -18,5 +18,29 @@
     "licence": "MIT, examples/driftnote-swiftui/LICENSE-driftnote",
     "source": "Hosted iOS proof run 49900240589 (iPhone 16 simulator, macos-26 runner, light mode, 16 Dec 2026), committed in examples/driftnote-swiftui/trust/recorded and proof-hosted/light. The later ledger run 49932439688 for application driftnote has the same per-screen results.",
     "captureRun": "49900240589"
+  },
+  "actual-budget": {
+    "kind": "proof",
+    "pack": "react-vite-to-nextjs",
+    "application": "Actual Budget",
+    "ledgerEntry": "react-vite-to-nextjs/2026-12-17-50174439050-actual-budget",
+    "credit": "Actual by James Long and contributors, MIT (github.com/actualbudget/actual, pinned at e36b31a8); budget data made up for this proof.",
+    "licence": "MIT, github.com/actualbudget/actual at e36b31a8 (LICENSE.txt)",
+    "source": "Artifact of ledger run 50174439050 (Web proof (hosted), GitHub runner, Chrome, desktop-1280). Original and port captures are byte-identical for both states. The poster shows the top 720 px, above Actual's welcome notice.",
+    "width": 1280,
+    "height": 900,
+    "crop": 720,
+    "light": {
+      "state": "budget@desktop-1280",
+      "label": "Budget, desktop 1280",
+      "original": "examples/api-react-vite-to-nextjs/actual-budget/proof/img/budget@desktop-1280-original.png",
+      "port": "examples/api-react-vite-to-nextjs/actual-budget/proof/img/budget@desktop-1280-port.png"
+    },
+    "dark": {
+      "state": "reports-dark@desktop-1280",
+      "label": "Reports, Dark theme, desktop 1280",
+      "original": "examples/api-react-vite-to-nextjs/actual-budget/proof/img/reports-dark@desktop-1280-original.png",
+      "port": "examples/api-react-vite-to-nextjs/actual-budget/proof/img/reports-dark@desktop-1280-port.png"
+    }
   }
 }

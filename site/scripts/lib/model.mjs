@@ -225,5 +225,16 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
     trust,
     notAdopted,
     noGo: noGoGates(root),
+    proofPosters: proofPosters(root, packs),
   };
+}
+
+/** The proof posters (brand/captures.json entries of kind "proof") whose pack is verified: real captures with the run's result. */
+function proofPosters(root, packs) {
+  const f = path.join(root, 'brand/captures.json');
+  if (!exists(f)) return [];
+  return Object.entries(readJson(f))
+    .filter(([id, c]) => c && c.kind === 'proof' && exists(path.join(root, `brand/posters/proof/${id}.png`)))
+    .filter(([, c]) => packs.some((p) => p.id === c.pack && p.status !== 'experimental'))
+    .map(([id, c]) => ({ id, pack: c.pack, application: c.application, credit: c.credit }));
 }

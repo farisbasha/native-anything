@@ -34,6 +34,18 @@ deterministic judge that decides when a step is done.</p>
   <a href="LICENSE"><img src="https://img.shields.io/npm/l/rewrite-anything" alt="Licence"></a>
 </p>
 
+## Proved on a real application
+
+<p align="center">
+  <a href="examples/api-react-vite-to-nextjs/actual-budget"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/proof/actual-budget-dark.png"><img src="brand/posters/proof/actual-budget.png" alt="Actual Budget, a real open-source budgeting application, moved from React (Vite) to Next.js: a capture from the proof run, the original on the left half and the port on the right half, with that run's result from the proof ledger." width="100%"></picture></a>
+</p>
+
+[Actual Budget](https://github.com/actualbudget/actual)'s web client, ported from React (Vite) to Next.js with the
+`react-vite-to-nextjs` pack and proved state by state at a phone and a desktop viewport. The numbers on the poster are read
+from its proof ledger entry by the poster build, never typed; how it was ported and what was kept:
+[examples/api-react-vite-to-nextjs/actual-budget](examples/api-react-vite-to-nextjs/actual-budget). Actual by James Long and
+contributors, MIT (github.com/actualbudget/actual, pinned at e36b31a8); budget data made up for this proof.
+
 ## How it works
 
 <!-- rwa:how-it-works:start -->

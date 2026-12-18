@@ -18,10 +18,12 @@ const PLATE_INK = T.color.light.ink; // only for text drawn on the white technol
 export const THEME_NAMES = ['light', 'dark'];
 const THEMES = T.poster;
 let TH = THEMES.light;
+let THEME = 'light';
 /** Selects the theme for the posters composed next (the build sets it before each one). */
 export function useTheme(name) {
   if (!THEME_NAMES.includes(name)) throw new Error(`no poster theme "${name}"`);
   TH = THEMES[name];
+  THEME = name;
 }
 const themeVars = () =>
   `:root{--bg:${TH.bg};--ink:${TH.ink};--mute:${TH.mute};--line:${TH.line};--card:${TH.card};--card-line:${TH.cardLine};--plate-line:${TH.plateLine};--accent:${TH.accent};--accent-text:${TH.accentText};--frame-line:${TH.frameLine};--shadow:${TH.shadow};--bar:${TH.bar};--bar-dot:${TH.barDot};--url:${TH.url}}`;
@@ -618,4 +620,105 @@ ${lockup(LH)}
 <div class="groups" data-box="groups">${rows}</div>
 </div>${foot('Stacks with a pack in this repository. Some pairs are one-way today. Count from the proof ledger.')}`;
   return { html: page(body, { ...size }), claims: [], text: ['Rewrite any application.'] };
+}
+
+// ---------------------------------------------------------------- proof posters: a real application we proved
+// A proof poster shows a real application's screen from one proof run, split down the middle: the left half is the
+// original's capture and the right half the port's capture of the same state (both committed, listed in captures.json
+// with the application's licence). Every number on it is that ledger entry's, read from posters/proof-entries.json (the
+// snapshot `node build.mjs facts` writes from the ledger, src/proof-entry.mjs); the build and scripts/check-proofs.mjs
+// compare the snapshot with the ledger. It is not an illustration and never says so.
+
+/** The proof posters: captures.json entries of kind "proof". */
+export const PROOFS = () =>
+  Object.entries(CAPTURES())
+    .filter(([, c]) => c && typeof c === 'object' && c.kind === 'proof')
+    .map(([id, c]) => ({ id, ...c }));
+export const PROOF_ENTRIES = () => readJson(new URL('../posters/proof-entries.json', import.meta.url)).entries;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+/** "galaxy-a22-5g" -> "phone", "desktop-1280" -> "desktop"; phone first. */
+const viewportWords = (vs) => {
+  const w = [...new Set(vs.map((v) => (/^desktop/.test(v) ? 'desktop' : /^tablet/.test(v) ? 'tablet' : 'phone')))];
+  const order = ['phone', 'tablet', 'desktop'];
+  return w.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+};
+
+/** What a proof poster prints from its ledger entry, in words. Exported for the checks. */
+export function proofNumbers(e) {
+  const vw = viewportWords(e.viewports);
+  const budget = e.pixelBudgetSource === 'noise-floor' ? e.pixelBudgetPx : e.noiseFloorPx;
+  return {
+    verdict: `${fmt(e.pass)} of ${fmt(e.total)} states match.`,
+    stats: [
+      [`${e.states} × ${e.viewports.length}`, `states × ${vw.join(' and ')}`],
+      [`${e.structurePct}%`, 'structure the same'],
+      [`${fmt(e.diffPxMax)} px`, `different, against a ${fmt(budget)} px noise floor`],
+      [e.consoleClean ? 'clean' : 'errors', 'console, every state'],
+    ],
+    run: `Ledger run ${e.run.id}, ${e.provenance === 'attested' ? 'attested, ' : ''}${day(e.run.date)}.`,
+  };
+}
+
+const proofCss = `
+.pf{display:flex;gap:36px;flex:1;min-height:0}
+.pf-l{width:404px;flex:none;display:flex;flex-direction:column}
+.pf-l .kind{margin-top:26px;color:var(--accent-text);font-size:17px;font-weight:600}
+.pf-l h1{font-size:38px;margin-top:8px}
+.pf-l h1 .vd{display:block;color:var(--accent-text);margin-top:4px}
+.pst{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-top:20px}
+.pst div{border-top:2px solid var(--accent);padding-top:8px}
+.pst b{display:block;font-size:25px;font-weight:620;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pst span{display:block;font-size:14px;line-height:1.3;color:var(--mute);margin-top:3px}
+.pf-l .sub{font-size:15.5px;margin-top:auto;padding-bottom:2px}
+.pf-r{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.fig{position:relative;display:flex;flex-direction:column;align-items:center}
+.win{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--frame-line),var(--shadow)}
+.win .bar{height:26px;background:var(--bar);display:flex;align-items:center;gap:6px;padding:0 10px}
+.win .bar i{width:9px;height:9px;border-radius:50%;background:var(--bar-dot);display:block;flex:none}
+.win .bar .url{margin-left:12px;background:var(--url);border-radius:5px;height:17px;display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:var(--mute);width:300px;white-space:nowrap}
+.win .bar .real{margin-left:auto;font-size:11.5px;font-weight:600;color:#fff;background:var(--accent);border-radius:4px;padding:2px 7px;white-space:nowrap}
+.shot{position:relative;overflow:hidden}
+.shot img{position:absolute;left:0;top:0;display:block}
+.shot img.port{clip-path:inset(0 0 0 50%)}
+.seam{position:absolute;top:-6px;width:2px;background:var(--accent);left:calc(50% - 1px);box-shadow:0 0 0 1px var(--bg)}
+.sides{display:flex;width:100%;margin-top:12px}
+.sides>div{flex:1;display:flex;align-items:center;gap:9px;color:var(--ink);font-size:15px;white-space:nowrap}
+.sides>div:first-child{justify-content:flex-end;padding-right:16px}
+.sides>div:last-child{padding-left:16px}
+.sides .slot{gap:8px}
+.sides .plate{border:0;border-radius:8px}
+.sides .tn{font-size:15px;font-weight:620;color:var(--ink)}
+.sides span.r{color:var(--mute);font-weight:400}
+.cv>.foot{margin-top:14px}
+`;
+
+/** A proof poster (see PROOFS): the light theme shows `light`'s capture, the dark theme `dark`'s. */
+export function proofPoster(id, f, size = { w: 1280, h: 640 }, entries = PROOF_ENTRIES()) {
+  const c = PROOFS().find((x) => x.id === id);
+  if (!c) throw new Error(`no proof poster "${id}"`);
+  const shot = c[THEME] ?? c.light;
+  const e = entries[c.ledgerEntry];
+  const p = f.packs[c.pack];
+  // a verdict only while the pack is verified and this entry passed every state
+  const claim = !!(p?.verdict && e && e.pack === c.pack && e.result === 'pass' && e.verdict === 'pass' && e.pass === e.total);
+  const n = e ? proofNumbers(e) : null;
+  const W = 690;
+  const H = Math.round((W * c.crop) / c.width);
+  const fullH = Math.round((W * c.height) / c.width);
+  const side = (tech, label, role) => `${slot(tech, 28, label)}<span class="r">${role}</span>`;
+  const head = claim ? `${c.application}, moved to ${p.to}. ${n.verdict}` : `${c.application}, moved to ${p?.to ?? c.pack}.`;
+  const stats = claim ? `<div class="pst" data-box="stats">${n.stats.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : '';
+  const sub = claim ? `${n.run} ${p.from} original on the left, ${p.to} port on the right.` : 'Not verified in the proof ledger, so no result is shown.';
+  const body = `<style>${proofCss}</style>
+<div class="pf">
+<div class="pf-l">${lockup()}<p class="kind" data-box="kind">Proved on a real application</p><h1 data-box="head">${claim ? `${esc(`${c.application}, moved to ${p.to}.`)}<span class="vd">${esc(n.verdict)}</span>` : esc(head)}</h1>
+${stats}
+<p class="sub" data-box="sub">${esc(sub)}</p></div>
+<div class="pf-r"><div class="fig" data-box="figure"><div class="win"><div class="bar"><i></i><i></i><i></i><span class="url">${esc(shot.label)}</span><span class="real" data-box="real">Real capture</span></div>
+<div class="shot" style="width:${W}px;height:${H}px"><img src="${capUrl(shot.original)}" width="${W}" height="${fullH}" alt=""><img class="port" src="${capUrl(shot.port)}" width="${W}" height="${fullH}" alt=""></div></div>
+<div class="seam" style="height:${H + 26 + 50}px"></div>
+<div class="sides"><div data-box="side-old">${side(p?.fromTech ?? 'meta', p?.from, 'original')}</div><div data-box="side-new">${side(p?.toTech ?? 'meta', p?.to, 'port')}</div></div>
+</div></div></div>${foot(esc(c.credit))}`;
+  return { html: page(body, { ...size }), claims: [{ pack: c.pack, claim }], text: [head, sub], numbers: claim ? n : null, entry: e ?? null };
 }

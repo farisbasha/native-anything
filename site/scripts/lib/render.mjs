@@ -249,6 +249,12 @@ export function verifiedPage(model) {
   }
   L.push('');
   L.push(`"Planted defects caught" counts mistakes put into that port on purpose, written down before the run, and how many the proof flagged: from the pack's \`DEFECTS.md\` (in \`proof/\` or its first application's folder), else the committed seeded-defect run of its API rig. Where no scored list is committed, the column says so instead of guessing.`, '');
+  for (const x of model.proofPosters ?? []) {
+    const p = verified.find((v) => v.id === x.pack);
+    L.push('## Proved on a real application', '');
+    L.push(`<img class="on-light" src="${b}/posters/proof-${x.id}.png" width="1280" height="640" alt="${esc(x.application)}, moved from ${esc(p.from)} to ${esc(p.to)}: a capture from the proof run, original on the left half and port on the right half, with that run's result from the proof ledger." loading="lazy"><img class="on-dark" src="${b}/posters/proof-${x.id}-dark.png" width="1280" height="640" alt="${esc(x.application)}, moved from ${esc(p.from)} to ${esc(p.to)}: a capture from the proof run, original on the left half and port on the right half, with that run's result from the proof ledger." loading="lazy">`, '');
+    L.push(`A real application, not a drawing: the capture is from the proof run, and every number on the poster is read from that run's ledger entry by the poster build. [${esc(p.title)}](${b}/migrations/${p.id}/). ${esc(x.credit)}`, '');
+  }
   L.push('## The judge on its own', '');
   L.push(`Separately from any one migration, \`rwa selftest\` plants known mistakes into recorded screenshots: the judge catches **${s.planted.caught} of ${s.planted.trials}** (${s.planted.catchRate}%), and raises ${s.benign.falseAlarms} false alarms in ${s.benign.trials} harmless changes. What it misses is listed on the [evidence page](${b}/evidence/).`, '');
   L.push('## Not verified yet', '');

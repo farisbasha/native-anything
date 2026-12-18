@@ -285,6 +285,8 @@ for (const t of ['', '-dark']) {
   for (const n of ['overview', 'overview-all']) cp(path.join(bp, `${n}${t}.png`), path.join(pub, 'posters', `${n}${t}.png`));
   for (const n of ['mobile', 'web', 'backend', 'fullstack', 'mobile-illustrated']) cp(path.join(bp, 'hero', `${n}${t}.png`), path.join(pub, 'posters', `hero-${n}${t}.png`));
 }
+// proof posters: a real application's capture with its run's result (brand/posters/proof/<id>.png and -dark.png)
+if (fs.existsSync(path.join(bp, 'proof'))) for (const f of fs.readdirSync(path.join(bp, 'proof'))) cp(path.join(bp, 'proof', f), path.join(pub, 'posters', `proof-${f}`));
 // social cards: brand/posters/og (brand lane); sections without one fall back to the default card; one card per pack
 const ogMap = { default: 'home', verified: 'trust', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing', migrations: 'packs', evidence: 'trust' };
 for (const [section, file] of Object.entries(ogMap)) cp(path.join(root, `brand/posters/og/${file}.png`), path.join(pub, `og/${section}.png`));
