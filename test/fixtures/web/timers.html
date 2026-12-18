@@ -3,11 +3,19 @@
 <body>
 <h1>Timers</h1>
 <button id="go" onclick="flash()">Sign in</button>
+<button id="late" onclick="later()">Save</button>
 <div id="toasts"></div>
 <script>
   // A toast that a timer removes after 1.5 s (FitPulse: 3.2 s), and a banner a 20 s timer would remove.
   function flash() {
     const t = document.createElement('p'); t.textContent = 'Welcome back'; document.getElementById('toasts').append(t);
+    setTimeout(() => t.remove(), 1500);
+  }
+  // A toast whose timeout is set after an await and a frame (a store update, then the toast): not yet set when the action returns.
+  async function later() {
+    // about 20 frames (a fetch or a store write would do the same): nothing the driver tracks
+    for (let i = 0; i < 20; i++) await new Promise((r) => requestAnimationFrame(r));
+    const t = document.createElement('p'); t.textContent = 'Saved'; document.getElementById('toasts').append(t);
     setTimeout(() => t.remove(), 1500);
   }
   const b = document.createElement('p'); b.textContent = 'Long banner'; document.body.append(b);

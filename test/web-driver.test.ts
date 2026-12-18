@@ -417,6 +417,15 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
           'the toast of the tap is gone, as on the port, which cannot capture inside its 1.5 s',
         );
         assert.ok(t.includes('Long banner'));
+        await s.tapText('Save');
+        // Its timeout is set after the action returned (after an await and frames): the capture must come after it has run, so
+        // nothing is still due and the toast never shows up later.
+        await new Promise((r) => setTimeout(r, 400));
+        t = await texts();
+        assert.ok(
+          !t.includes('Saved'),
+          'a toast that appears after the capture means the capture came too early',
+        );
       } finally {
         await s.close();
       }
