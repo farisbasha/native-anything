@@ -28,7 +28,7 @@ The hosted proof on `main` decides; planted defects: [DEFECTS.md](DEFECTS.md).
 ReDoS in link parsing (GHSA-rmmh-p597-ppvv) and two cross-site scripting reports (GHSA-cr32-g25g-vxjj, GHSA-22g5-r2x5-97cx), all
 medium, every version up to the newest (2.1.0) affected, no fix available. The port keeps 0.3.1, the version the original vendors,
 because the proof compares the HTML it writes (`view.04`), and passes that HTML through DOMPurify before rendering (`sync.09`), which
-closes the cross-site scripting path. The ReDoS stays: a very long crafted link can slow the page. Moving to a maintained Markdown
+closes the cross-site scripting path; the hosted proof with the sanitiser (run 50399043686) still passes 50 of 50. The ReDoS stays: a very long crafted link can slow the page. Moving to a maintained Markdown
 library is a separate, judged change.
 
 ## Not covered

@@ -32,7 +32,9 @@ so a "caught" is the defect and not the build: control `control-unchanged` gave 
 **17 of 17 caught.** `input-not-cleared` passes the structure check (the element tree does not hold an input's typed value) and is
 caught by both pixel checks. The console check catches none: no defect throws or logs an error.
 
-How it ran: [web-mutants.yml run 50379097329](https://github.com/farisbasha/rewrite-anything/actions/runs/50379097329) on a GitHub-hosted
-ubuntu runner (Chrome of the image, node 22), desktop viewport 1280 only, branch `backbone-react/port` at the port's first commit, 19
-December 2026. The original was built and captured by the same script on the runner. Reproduce:
-`RWA=dist/src/cli.js CHROME_BIN=... bash packs/backbone-to-react/examples/notes/mutants.sh <workdir>`.
+How it ran: [web-mutants.yml run 50401488804](https://github.com/farisbasha/rewrite-anything/actions/runs/50401488804) on a GitHub-hosted
+ubuntu runner (Chrome of the image, node 22), desktop viewport 1280 only, on the final port (with the DOMPurify sanitiser, branch
+`backbone-react/showdown-audit`), 19 December 2026; the original was built and captured by the same script on the runner. The first
+run, on the port before the sanitiser ([run 50379097329](https://github.com/farisbasha/rewrite-anything/actions/runs/50379097329)), gave
+the same verdict in every cell. The `markdown-as-text` anchor was moved to the sanitised line before the second run; no defect,
+threshold or tolerance changed. Reproduce: `RWA=dist/src/cli.js CHROME_BIN=... bash packs/backbone-to-react/examples/notes/mutants.sh <workdir>`.
