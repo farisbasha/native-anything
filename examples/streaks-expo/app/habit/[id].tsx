@@ -72,7 +72,9 @@ export default function HabitDetailScreen() {
           </View>
         </View>
         <View style={{ height: 20 }} />
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        {/* Flutter's Row keeps its default crossAxisAlignment.center: a tile shorter than the tallest (a one-line label next to a
+            wrapped one) is centred vertically, not stretched (habit_detail_screen.dart). */}
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <StatTile c={c} value={`${store.streak(habit)}`} label="Current streak" icon="local_fire_department_rounded" color={habit.color} />
           <StatTile c={c} value={`${defect('d8-best-streak') ? store.streak(habit) : store.bestStreak(habit)}`} label="Best streak" icon="emoji_events_rounded" color={habit.color} />
           <StatTile c={c} value={`${Math.round(store.rate(habit) * 100)}%`} label="Last 30 days" icon="percent_rounded" color={habit.color} />

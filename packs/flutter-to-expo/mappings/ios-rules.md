@@ -18,8 +18,17 @@ Android-only and iOS has none. Building and capturing the original on iOS: [ios-
 - React Native turns any `letterSpacing` into `NSKernAttributeName` (`RCTAttributedTextUtils.mm`). Measured with CoreText on macOS's
   SF: a non-zero kern ADDS to the tracking (width grows by exactly kern × characters, pair kerning kept), and a kern of exactly 0 turns
   pair kerning off. **Rule:** letterSpacing = Flutter's letterSpacing − the tracking at that size (track 0 of `trak`, linear between
-  sizes, units / 2048 × size), never exactly 0 (`flutterSpacing` in `src/type.tsx`). The optical size cannot be set from React Native,
-  so glyph shapes can still differ slightly.
+  sizes, units / 2048 × size), never exactly 0 (`flutterSpacing` in `src/type.tsx`).
+- **Optical size.** Skia's copy takes the base font's optical-size attribute, or the base font's size when that attribute is not a
+  number (`SkCTFontCreateExactCopy.cpp`); the system font reports `auto`, so the Display face is drawn at opsz 29 at every size.
+  React Native 0.88 documents `fontVariationSettings` on Text ("`opsz` for optical size", reactnative.dev text-style-props) and applies
+  it on iOS as `kCTFontVariationAttribute` on the resolved font, the system font included (`RCTFontUtils.mm`). **Rule:** the Display
+  roles (headline styles and `titleLarge`) get `fontVariationSettings: "'opsz' 29"`, plus Flutter's `wght` for a non-regular weight
+  (the engine's `MatchSystemUIFont` registers w800 as 780 and w900 as 810; `displayFace` in `src/type.tsx`). Text roles need nothing:
+  they are 11 to 16 pt and SF's opsz axis starts at 17 (`fvar` of `SFUI.ttf`, iOS 26.5: opsz 17 to 96, default 28), so both sides clamp
+  to 17. Platform probe `examples/streaks-expo/probe/opsz` (CoreText on macOS's SF, the same axes): at 24 pt the variation moves React
+  Native's font to opsz 29, and with Flutter's `wght` its advances equal Skia's copy plus exactly the `trak` tracking that
+  `flutterSpacing` removes.
 
 ## 1b. Platform-adaptive widgets
 - `NavigationBar` wraps its destinations in `SafeArea`: 68 dp plus the bottom inset (on iOS, the home indicator's 34 pt).
