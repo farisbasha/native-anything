@@ -1,0 +1,11 @@
+{
+  "schema": 0,
+  "id": "gatsby-to-nextjs",
+  "title": "Lumen blog: Gatsby 5 to Next.js 16 (static export), every address",
+  "pack": "gatsby-to-nextjs",
+  "config": "../../packs/gatsby-to-nextjs/examples/lumen/lumen.api.json",
+  "newImage": "rwa-gatsby-next",
+  "portDir": "../../packs/gatsby-to-nextjs/examples/lumen/port",
+  "outDir": "results",
+  "failOn": "any"
+}

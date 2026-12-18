@@ -1,0 +1,103 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "root": ".",
+  "defects": [
+    {
+      "id": "a-feed-order",
+      "defect": "Feed items oldest first.",
+      "file": "scripts/build-content.mjs",
+      "old": "for (const n of posts.slice(0, 1000))",
+      "new": "for (const n of [...posts].reverse().slice(0, 1000))",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-feed-link-slash",
+      "defect": "Feed item links end in a slash.",
+      "file": "scripts/build-content.mjs",
+      "old": "    url: config.url + (n.frontmatter.slug || n.fields.slug),",
+      "new": "    url: `${config.url + (n.frontmatter.slug || n.fields.slug)}/`,",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-sitemap-no-tags",
+      "defect": "/tags/ is missing from the sitemap.",
+      "file": "scripts/build-content.mjs",
+      "old": "sourceData: routes.filter((r) => !/^\\/404\\/?$/.test(r.path))",
+      "new": "sourceData: routes.filter((r) => !/^\\/404\\/?$/.test(r.path) && r.path !== '/tags/')",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-sitemap-no-slash",
+      "defect": "Sitemap addresses without their trailing slash.",
+      "file": "scripts/build-content.mjs",
+      "old": "url: `${config.url}${r.path}`",
+      "new": "url: `${config.url}${r.path.replace(/\\/$/, '')}`",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-page-path",
+      "defect": "The second index page at /page/2 instead of /page/1.",
+      "file": "scripts/build-content.mjs",
+      "old": "const pagePath = (base, page) => ['/' === base ? '' : base, 'page', page].join('/');",
+      "new": "const pagePath = (base, page) => ['/' === base ? '' : base, 'page', page + 1].join('/');",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-tag-path",
+      "defect": "Tag pages at the URL-encoded tag instead of its kebab-case.",
+      "file": "scripts/build-content.mjs",
+      "old": "paginate(concat('/tag', '/', toKebabCase(t.fieldValue)), 'tag'",
+      "new": "paginate(concat('/tag', '/', encodeURIComponent(t.fieldValue)), 'tag'",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-no-description",
+      "defect": "A post without its meta description.",
+      "file": "src/templates/templates.tsx",
+      "old": "<Meta title={`${postTitle} - ${title}`} description={postDescription} image={image} />",
+      "new": "<Meta title={`${postTitle} - ${title}`} description={undefined as unknown as string} image={image} />",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-no-target",
+      "defect": "Sidebar contact links without target=\"_blank\".",
+      "file": "src/components/sidebar-contacts/sidebar-contacts.tsx",
+      "old": "                    target=\"_blank\"\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-image-relative",
+      "defect": "The social image meta of a post without the site address.",
+      "file": "src/templates/templates.tsx",
+      "old": "  const { title: postTitle, description: postDescription = description || '', socialImage } = node.frontmatter;\n  const image = socialImage?.publicURL && url.concat(socialImage.publicURL);",
+      "new": "  const { title: postTitle, description: postDescription = description || '', socialImage } = node.frontmatter;\n  const image = socialImage?.publicURL;",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-srcset-width",
+      "defect": "One width (1440) missing from the markdown images.",
+      "file": "scripts/images.mjs",
+      "old": "options.maxWidth / 2, options.maxWidth * 1.5, options.maxWidth * 2]",
+      "new": "options.maxWidth / 2, options.maxWidth * 2]",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-manifest",
+      "defect": "The manifest's short_name changed.",
+      "file": "scripts/build-content.mjs",
+      "old": "  short_name: config.title,",
+      "new": "  short_name: 'Blog',",
+      "expectedCaught": true
+    },
+    {
+      "id": "a-drafts",
+      "defect": "Drafts not filtered out (of the feed and every list).",
+      "file": "scripts/build-content.mjs",
+      "old": "const isPost = (n) => n.frontmatter.template === 'post' && n.frontmatter.draft !== true;",
+      "new": "const isPost = (n) => n.frontmatter.template === 'post';",
+      "expectedCaught": false,
+      "missReason": "The sample has no draft post (every post has draft: false), so nothing changes: the proof cannot see this defect on this content."
+    }
+  ]
+}

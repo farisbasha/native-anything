@@ -1,0 +1,8 @@
+@use "src/assets/styles/mixins";
+@use "src/assets/styles/variables";
+
+.postFooter {
+  .date {
+    font-style: italic;
+  }
+}

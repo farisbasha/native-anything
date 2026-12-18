@@ -1,0 +1,42 @@
+{
+  "schema": 0,
+  "id": "gatsby-to-nextjs-lumen",
+  "title": "Lumen blog: Gatsby 5 to Next.js 16 (static export)",
+  "pack": "gatsby-to-nextjs",
+  "from": {
+    "framework": "gatsby",
+    "version": "5.14"
+  },
+  "to": {
+    "framework": "nextjs",
+    "version": "16"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "pageChecks": {
+    "console": true
+  },
+  "stack": [
+    {
+      "id": "next",
+      "version": "16",
+      "package": "next"
+    },
+    {
+      "id": "react",
+      "version": "19",
+      "package": "react"
+    }
+  ],
+  "failOn": "any",
+  "original": {
+    "repo": "https://github.com/alxshelepenok/lumen",
+    "sha": "e112818e95f28d74846565df380381b8ea534baf"
+  }
+}
