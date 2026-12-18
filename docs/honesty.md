@@ -52,9 +52,16 @@ restored by the next passing one.
 nextjs-api-to-hono, nextjs-to-laravel and wordpress-to-nextjs. Their failing reports are the ones shown on their pages,
 with a "Known difference" note. They stay experimental until the difference is fixed, not until it is explained.
 
-**Still to do (as of 19 December 2026).** Four verified surfaces had a newest API ledger run made before #502: express-to-axum and express-to-go
-(which passed the re-judge), and the API proofs of codeigniter-to-laravel and gatsby-to-nextjs (proved the same morning,
-before the merge, and not part of the re-judge). Their next ledger runs will be judged with the stricter check.
+**The last four, run again (19 December 2026).** Four verified surfaces still had a newest API ledger run made before #502:
+express-to-axum and express-to-go (which passed the re-judge), and the API proofs of codeigniter-to-laravel and
+gatsby-to-nextjs (proved the same morning, before the merge, and not part of the re-judge). All four were proved again from
+`main` with the stricter check, and all four pass: express-to-axum 675 of 675
+([50379298518](https://github.com/farisbasha/rewrite-anything/actions/runs/50379298518)), express-to-go 593 of 593
+([50379320133](https://github.com/farisbasha/rewrite-anything/actions/runs/50379320133)), codeigniter-to-laravel 199 of 199
+([50381955732](https://github.com/farisbasha/rewrite-anything/actions/runs/50381955732)) and gatsby-to-nextjs 103 of 103
+([50381974833](https://github.com/farisbasha/rewrite-anything/actions/runs/50381974833)). The Express ports compare more items
+than before (655 and 576 then) because the corpus gained 405 and 415 probes in #503. Since then, every verified API surface's
+newest ledger run has been judged with the stricter header check.
 
 ## 3. Planted defects: a crash is not a catch
 
