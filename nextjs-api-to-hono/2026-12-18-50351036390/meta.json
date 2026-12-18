@@ -1,0 +1,49 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "nextjs-api-to-hono",
+  "original": {
+    "repo": "https://github.com/likui628/next-fullstack-realworld-app",
+    "sha": "896dad69e00c04946077bd4472c4a223dc7c0303"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T17:40:31.761Z",
+  "result": "fail",
+  "run": {
+    "id": "50351036390",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50351036390",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "43bb7d3245c8855d0ce5c6cde826f882f7dbcc22"
+  },
+  "port": {
+    "sha": "43bb7d3245c8855d0ce5c6cde826f882f7dbcc22",
+    "tree": "d5b31f34f98af4d7f19f1a22d271a0d86d032d28"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "14ae231496c7baf41b71c5fee1f1679bbf5fa506a5398cb6d673174a2d42b2c0",
+    "verdict": "fail",
+    "generated": "2026-12-18T17:39:58.644Z"
+  },
+  "stack": [
+    {
+      "id": "hono",
+      "version": "4.13.27"
+    },
+    {
+      "id": "prisma-client",
+      "version": "5.22.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:14ae231496c7baf41b71c5fee1f1679bbf5fa506a5398cb6d673174a2d42b2c0"
+  },
+  "waivers": 1
+}
