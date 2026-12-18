@@ -176,3 +176,30 @@ API (`examples/api-gatsby-to-nextjs/rig/mutants.json`, judged by `rwa prove api`
 ## Amendments
 
 <!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
+### Amendment 1, 18 December 2026: build the original with `UV_THREADPOOL_SIZE=1`
+
+**What changed.** `examples/lumen/build-original.sh` runs `gatsby build` with `UV_THREADPOOL_SIZE=1` (one libuv worker thread for file
+reads). Nothing else: states, addresses, criteria, thresholds and defects are unchanged.
+
+**Why.** The original disagrees with itself. Two posts have the same `date`
+(`2016-09-01T23:46:37.121Z`), and Gatsby's date sort leaves their order to the order in which `gatsby-source-filesystem` created
+the nodes, which follows when its parallel file reads finish. On hosted runners the order on `/` and in `rss.xml` changes from
+build to build of the pin. "Setup" above said two builds differ only in `lastBuildDate`, the `generator` and the sitemap's entry
+order: that was measured on one machine and is wrong for runners. Measured on the throwaway branch `gatsby/ties` (never merged),
+run [50218075958](https://github.com/farisbasha/rewrite-anything/actions/runs/50218075958), clean builds from one install (E = Exploring
+the Depths of Innovation first, Q = The Quantum Leap in Digital Architecture first; the sitemap hash is the SHA-256 of its `<loc>`
+sequence, first 12 characters):
+
+| Setting | Builds | Order on `/` and in `rss.xml` | Sitemap `<loc>` sequence |
+|---|---|---|---|
+| default (port job) | 5 | E E E Q Q | 5 different hashes |
+| default (judge job) | 2 | Q Q | 2 different hashes |
+| `GATSBY_CPU_COUNT=1` | 3 | Q Q E | 3 different hashes |
+| `UV_THREADPOOL_SIZE=1` | 5 | E E E E E | one hash, `92797eb5efb5`, all 5 |
+
+With one thread the reads finish in the order they were started (the sorted path order of the files), so every build is the same.
+The web run 50212608377 of the port (branch `gatsby/port-main`, 30 of 32) failed exactly here: its judge built the original Q first.
+This is a setting of the build machine, not a change to the original's code or content, and it is the only build-to-build variation
+left that a visitor can see. The three differences declared above stay declared.
+

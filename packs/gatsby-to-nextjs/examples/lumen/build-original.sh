@@ -13,7 +13,9 @@ src="$out.src"
 git -C "$src" checkout -q -f "$PIN"
 test "$(git -C "$src" rev-parse HEAD)" = "$PIN"
 [ -x "$src.bun/node_modules/.bin/bun" ] || npm install --silent --no-audit --no-fund --prefix "$src.bun" "bun@$BUN_VERSION"
-export PATH="$src.bun/node_modules/.bin:$PATH" GATSBY_TELEMETRY_DISABLED=1 CI=1
+# One libuv thread: file reads finish in the order they start, so posts with the same date keep one order on every build
+# (PREREG.md, amendment 1: with the default thread pool the order changes from build to build on hosted runners).
+export PATH="$src.bun/node_modules/.bin:$PATH" GATSBY_TELEMETRY_DISABLED=1 CI=1 UV_THREADPOOL_SIZE=1
 (
   cd "$src"
   bun install --frozen-lockfile
