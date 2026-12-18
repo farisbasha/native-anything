@@ -1,11 +1,11 @@
 # Planted defects
 
-A proof that cannot fail proves nothing. Plant small, realistic bugs in a copy of the port, one at a time, run the
-proof on each and write down what it found. Card: `harness/contrib/pack/4-prove.md`. The Result cell holds exactly `caught` or `missed`
-(put counts and finding text below the table); a missed defect needs a reason in "Why missed". Keep every row, the missed ones too.
+A proof that cannot fail proves nothing. The 18 planted defects of the ionic-conference-app proof are fixed in
+[PREREG.md](PREREG.md) and [`examples/ionic-conference-expo/defects.json`](../../../examples/ionic-conference-expo/defects.json);
+each runs once the port exists (`android-proof.yml`, input `defects`). Results go in the table below, one row per defect,
+missed ones too.
 
 | Id | Defect | Where | Expected finding | Result | Why missed |
 |---|---|---|---|---|---|
-| TODO(pack) | | | | | |
 
-How it ran: TODO(pack) the command, the date and the machine kind (for example "Linux, Docker 27").
+How it ran: not yet run (the port is the next pull request).

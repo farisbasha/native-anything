@@ -1,4 +1,3 @@
 # Snippets
 
-TODO(pack): code the agent copies into the new app (router, layout helpers, a build script). Keep
-each file small and say in `SKILL.md` when to use it. Scripts may live here and in `examples/` only.
+None yet: the snippets of this pack (the port's route hook, its build script) come with the ionic-conference-app port.
