@@ -1,11 +1,16 @@
 import * as React from 'react';
-import { Animated, BackHandler, DeviceEventEmitter, Dimensions, KeyboardAvoidingView, Modal, PanResponder, Platform, TouchableWithoutFeedback, View, } from 'react-native';
+import { Animated, BackHandler, DeviceEventEmitter, Dimensions, KeyboardAvoidingView, StyleSheet, Modal, PanResponder, Platform, TouchableWithoutFeedback, View, } from 'react-native';
 import * as animatable from 'react-native-animatable';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { buildAnimations, initializeAnimations, reversePercentage, } from './utils';
 import styles from './modal.style';
 // rewrite-anything port: React Native 0.88 removed InteractionManager (react-native/index.js: "InteractionManager has been
 // removed from react-native core"; undefined in release builds), and every react-native-modal release, 14.0.0-rc.1 included,
 // still calls it. The handle only deferred other "interactions" until the animation ended; nothing in this app waits for one.
+// rewrite-anything port (2): a React Native 0.88 Modal is edge-to-edge and covers the navigation bar; on the original
+// (targetSdk 29) the modal window ended above it and the bar stayed black. Keep the content above the bar and draw the bar
+// (system-bars.02).
+const NAVIGATION_BAR_HEIGHT = initialWindowMetrics?.insets?.bottom ?? 0;
 const InteractionManager = { createInteractionHandle: () => null, clearInteractionHandle: () => {} };
 // Override default react-native-animatable animations
 initializeAnimations();
@@ -513,6 +518,14 @@ export class ReactNativeModal extends React.Component {
             styles.content,
             style,
         ];
+        const flatStyle = StyleSheet.flatten(computedStyle) || {};
+        computedStyle.push({
+            marginBottom: (flatStyle.marginBottom ?? flatStyle.marginVertical ?? flatStyle.margin ?? 0) + NAVIGATION_BAR_HEIGHT,
+        });
+        const navigationBar = React.createElement(View, {
+            pointerEvents: 'none',
+            style: { backgroundColor: '#000000', bottom: 0, height: NAVIGATION_BAR_HEIGHT, left: 0, position: 'absolute', right: 0 },
+        });
         let panHandlers = {};
         let panPosition = {};
         if (this.state.isSwipeable) {
@@ -543,7 +556,8 @@ export class ReactNativeModal extends React.Component {
         }
         return (React.createElement(Modal, { transparent: true, animationType: 'none', visible: this.state.isVisible, onRequestClose: onBackButtonPress, ...otherProps },
             this.makeBackdrop(),
-            avoidKeyboard ? (React.createElement(KeyboardAvoidingView, { behavior: Platform.OS === 'ios' ? 'padding' : undefined, pointerEvents: "box-none", style: computedStyle.concat([{ margin: 0 }]) }, containerView)) : (containerView)));
+            avoidKeyboard ? (React.createElement(KeyboardAvoidingView, { behavior: Platform.OS === 'ios' ? 'padding' : undefined, pointerEvents: "box-none", style: computedStyle.concat([{ margin: 0 }]) }, containerView)) : (containerView),
+            navigationBar));
     }
 }
 export default ReactNativeModal;
