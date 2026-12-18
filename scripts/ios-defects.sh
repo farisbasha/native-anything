@@ -27,8 +27,12 @@ node "$GITHUB_WORKSPACE/scripts/android-defects.mjs" list "$LIST" | while IFS=$'
     if [ -z "$H" ] || [ "$H" = "$FAITHFUL" ]; then
       echo "defect $id: the bundle did not change ($H); no run kept" | tee "$D/$id/prove.txt"
     else
+      before=$(ls -1d "$OUT/runs/$screen"/*/ 2>/dev/null | sort -V | tail -1)
       $RWA prove "$screen" --no-build --config "$CI_CONFIG" > "$D/$id/prove.txt" 2>&1 || true
       last=$(ls -1d "$OUT/runs/$screen"/*/ 2>/dev/null | sort -V | tail -1)
+      # no new iteration = the proof stopped before judging (the app not running after a relaunch, an install failure): the defect
+      # has no result and scores as an error, never as the earlier (clean or other defect's) iteration's result
+      [ "$last" = "$before" ] && { echo "no new iteration for $id: $(grep -m1 '^error' "$D/$id/prove.txt")"; last=""; }
       [ -n "$last" ] && cp "$last/result.json" "$D/$id/result.json" && cp "$last"/*.png "$D/$id/" 2>/dev/null && cp "$last"/native-hierarchy.json "$last"/frames.txt "$D/$id/" 2>/dev/null
       tail -5 "$D/$id/prove.txt"
     fi
