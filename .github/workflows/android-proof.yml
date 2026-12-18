@@ -122,6 +122,8 @@ env:
   LEDGER_CORONIKA_CONFIG: examples/coronika-expo/rewrite-anything.config.json
   LEDGER_CORONIKA_REPO: https://github.com/kreativzirkel/coronika
   LEDGER_CORONIKA_SHA: 89885e8748114d802a6c0f79f465f085d1cb104c
+  # the original is built through `original_build`: only this committed command is recorded
+  LEDGER_CORONIKA_BUILD: bash examples/coronika-expo/original/build-original.sh
   # flutter-to-expo: Streaks (Flutter) ported to Expo, recorded only for its pinned source.
   LEDGER_STREAKS_CONFIG: examples/streaks-expo/rewrite-anything.config.json
   LEDGER_STREAKS_REPO: https://github.com/lenivalestevao/flutter-habit-tracker
@@ -198,7 +200,7 @@ jobs:
                 echo "LEDGER_PACK=android-views-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/minimal-todo-compose/app" >> "$GITHUB_ENV"
               else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_CORONIKA_CONFIG|react-native-expo")
-              if [ "$SOURCE_REPO" = "$LEDGER_CORONIKA_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_CORONIKA_SHA" ] && [ "$EMU_PROFILE" = "pixel_6" ]; then
+              if [ "$SOURCE_REPO" = "$LEDGER_CORONIKA_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_CORONIKA_SHA" ] && [ "$EMU_PROFILE" = "pixel_6" ] && [ "$ORIGINAL_BUILD" = "$LEDGER_CORONIKA_BUILD" ]; then
                 echo "LEDGER_PACK=react-native-to-expo" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/coronika-expo" >> "$GITHUB_ENV"
               else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_STREAKS_CONFIG|react-native-expo")
