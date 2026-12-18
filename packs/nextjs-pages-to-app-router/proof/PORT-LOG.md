@@ -126,6 +126,9 @@ found a difference, add one entry. Then turn the entries that will happen again 
   `dist/server/send-response.js` (a route handler's `Vary` is appended, never replaces it): not fixable in the port under
   `next start`. Left open, rule `api.12`. The dependency update did not cause either: the earlier 350 of 350 run (50233845231) was
   judged before #502.
+- 29. API ledger run 50258986601 (after #623): 129 of 350 still, but the charset findings fell from 201 to 12: all were the 405 of
+  a method the original's switch did not handle, which `methods()` answered before its wrapper ran. The shared 405 now carries the
+  charset itself (`api.11` covers it). The 221 `Vary` results are unchanged (`api.12`, open).
 
 ## Turned into rules
 

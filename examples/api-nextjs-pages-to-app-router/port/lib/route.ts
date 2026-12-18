@@ -91,7 +91,10 @@ export const errorAnswer = (error: any) => {
 export const methodNotAllowed = (allow: string, method: string) =>
   NextResponse.json(
     { error: { message: `Method ${method} Not Allowed` } },
-    { status: 405, headers: { Allow: allow } }
+    {
+      status: 405,
+      headers: { Allow: allow, 'Content-Type': 'application/json; charset=utf-8' },
+    }
   );
 
 // Set-Cookie headers that code deep in a handler wrote on `res` in the Pages Router (NextAuth's getServerSession refreshes the
