@@ -1,0 +1,57 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "express-to-axum",
+  "original": {
+    "repo": "https://github.com/TonyMckes/conduit-realworld-example-app",
+    "sha": "5e127d8569b300e0a21dc2c20ea680da4967b1aa"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T20:38:04.037Z",
+  "result": "pass",
+  "run": {
+    "id": "50379298518",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50379298518",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "205dcb76f4b35864c038073d305c037dd2f056a2"
+  },
+  "port": {
+    "sha": "205dcb76f4b35864c038073d305c037dd2f056a2",
+    "tree": "7519da83e5483a3edf4959e6f06b92f6ab08d563"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "ef69e35730857e551804374199f1f00174ef088309c2fec61ba0d0f2d7a6b354",
+    "verdict": "pass",
+    "generated": "2026-12-18T20:26:07.815Z"
+  },
+  "stack": [
+    {
+      "id": "rust",
+      "version": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    {
+      "id": "axum",
+      "version": "0.8.9"
+    },
+    {
+      "id": "sqlx",
+      "version": "0.8.x"
+    },
+    {
+      "id": "tokio",
+      "version": "1.54.2"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:ef69e35730857e551804374199f1f00174ef088309c2fec61ba0d0f2d7a6b354"
+  },
+  "waivers": 1
+}
