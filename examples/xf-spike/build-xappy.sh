@@ -49,7 +49,9 @@ if ! ls /usr/lib/x86_64-linux-gnu/libzip.so* >/dev/null 2>&1; then
   apt-get -o Acquire::Check-Valid-Until=false update 2>&1 | tail -3
   apt-get install -y libzip4 2>&1 | tail -3
 fi
-ls -la /usr/lib/x86_64-linux-gnu/ | grep -i zip
+# SkiaSharp (Resizetizer.NT, a build-time image resizer) dlopens "libdl.so" (only in libc6-dev) and needs fontconfig
+apt-get install -y libc6-dev libfontconfig1 2>&1 | tail -2
+ls -la /usr/lib/x86_64-linux-gnu/ | grep -iE "zip|libdl"
 Z=$(ls /usr/lib/x86_64-linux-gnu/libzip.so.* | head -1); ln -sf "$Z" "$XA/xbuild/Xamarin/Android/libzip.so"
 mkdir -p /usr/lib/mono/xbuild/Xamarin /usr/lib/mono/xbuild-frameworks
 ln -sfn "$XA/xbuild/Xamarin/Android" /usr/lib/mono/xbuild/Xamarin/Android
