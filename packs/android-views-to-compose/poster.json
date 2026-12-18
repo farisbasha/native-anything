@@ -1,0 +1,7 @@
+{
+  "title": "Android Views to Jetpack Compose",
+  "subtitle": "Classic XML layouts, Activities and Fragments, checked screen by screen against the original on an Android emulator",
+  "from": { "label": "Android Views" },
+  "to": { "label": "Jetpack Compose" },
+  "example": "Minimal-Todo (Java, Support Library 23)"
+}

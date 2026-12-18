@@ -172,6 +172,22 @@
     {
       "report": "examples/streakly-swiftui/proof-hosted/dark-49833826615/proof-report.v0.json",
       "reason": "Superseded and kept only as the evidence of docs/trust/ink-consistency.md: ios-proof run 49833826615 judged dark captures with the LIGHT config's flats, so its recorded 5 of 5 is wrong (with its own dark flats Settings fails at 95.51). Not re-judged here: the flats guard fails every screen of it with a config error. The dark set is streakly-swiftui-hosted-dark."
+    },
+    {
+      "report": "packs/android-views-to-compose/proof/proof-report.v0.json",
+      "reason": "Branch run report of the Minimal-Todo port (hosted android-proof run 50120196169, iteration 13, light); the ledger run on main replaces it. Its captures were not committed, so it is shown as recorded and not re-judged here."
+    },
+    {
+      "report": "plugins/rewrite-anything/skills/rewrite-anything-android-views-to-compose/proof/proof-report.v0.json",
+      "reason": "Branch run report of the Minimal-Todo port (hosted android-proof run 50120196169, iteration 13, light); the ledger run on main replaces it. Its captures were not committed, so it is shown as recorded and not re-judged here. (plugin copy of packs/android-views-to-compose/proof/proof-report.v0.json)"
+    },
+    {
+      "report": "packs/android-views-to-compose/proof/proof-report.dark.v0.json",
+      "reason": "Branch run report of the Minimal-Todo port (hosted android-proof run 50120366998, iteration 13, dark); the ledger run on main replaces it. Its captures were not committed, so it is shown as recorded and not re-judged here."
+    },
+    {
+      "report": "plugins/rewrite-anything/skills/rewrite-anything-android-views-to-compose/proof/proof-report.dark.v0.json",
+      "reason": "Branch run report of the Minimal-Todo port (hosted android-proof run 50120366998, iteration 13, dark); the ledger run on main replaces it. Its captures were not committed, so it is shown as recorded and not re-judged here. (plugin copy of packs/android-views-to-compose/proof/proof-report.dark.v0.json)"
     }
   ]
 }
