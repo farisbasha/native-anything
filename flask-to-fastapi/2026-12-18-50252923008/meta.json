@@ -1,0 +1,53 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "flask-to-fastapi",
+  "original": {
+    "repo": "https://github.com/gothinkster/flask-realworld-example-app",
+    "sha": "4b95fb2227dfeb5dd1a45d89b2bf48630b93fd28"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T08:04:43.383Z",
+  "result": "pass",
+  "run": {
+    "id": "50252923008",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50252923008",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "e5f7ee71aeed66917ab72d80737f5a9acbbd75e9"
+  },
+  "port": {
+    "sha": "e5f7ee71aeed66917ab72d80737f5a9acbbd75e9",
+    "tree": "b1011e9ac9d3db4438c5c337259a25f7b40607b3"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "4163abf071f560e104687f4d4b2091783d518440059d5a95c5193f69ceba2d50",
+    "verdict": "pass",
+    "generated": "2026-12-18T08:04:01.522Z"
+  },
+  "stack": [
+    {
+      "id": "python",
+      "version": "3.12.16"
+    },
+    {
+      "id": "fastapi",
+      "version": "0.168.3"
+    },
+    {
+      "id": "sqlalchemy",
+      "version": "2.1.10"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:4163abf071f560e104687f4d4b2091783d518440059d5a95c5193f69ceba2d50"
+  },
+  "waivers": 1
+}
