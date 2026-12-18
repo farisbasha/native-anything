@@ -7,8 +7,8 @@ description: Move a Create React App application (react-scripts, CRACO or react-
 
 Same capture and compare loop as `packs/vue-to-react/SKILL.md`; this file keeps what is specific to Create React App and Vite.
 
-Status: one application pre-registered, Koa-React-Notes (MIT), in `proof/PREREG.md`. The pack's status comes from the proof ledger
-(`rwa ledger show cra-to-vite`), not from this file.
+Status: one application ported, Koa-React-Notes (MIT), pre-registered in `proof/PREREG.md`. Its local runs and planted defects are
+in `proof/README.md`. The pack's status comes from the proof ledger (`rwa ledger show cra-to-vite`), not from this file.
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the original's own build tools. Run `npx rewrite-anything doctor`.
 
@@ -32,7 +32,9 @@ If your `rwa` has the `next` command, run `rwa next`: it names the step and prin
 5. Scaffold Vite in place of react-scripts: `index.html` at the root (`html.*`), `vite.config.ts` with every alias and CSS option
    the wrapper had (`build.*`), renamed variables in code, `.env*` files and the build environment (`env.*`).
 6. Move the tests to Vitest (`test.*`) and run the original's test files.
-7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
+7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors. When the
+   original used node-sass, diff the compiled CSS of both builds first: libsass and Dart Sass differ in ways no build error shows
+   (`build.13`: on the first application every form label changed colour).
 8. Seed defects of this migration (a variable renamed in code but not in the build, a missing CSS Modules convention, a relative
    `base`), and confirm each check fails them. Write down what is not covered.
 
@@ -47,7 +49,7 @@ Ids are short; the full id is `cra-to-vite/<id>`. Cite them in your mapping rows
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
 | [mappings/env-and-html.md](mappings/env-and-html.md) | scaffold, port, fix | config | `env.*` (5), `html.*` (4) |
-| [mappings/build.md](mappings/build.md) | scaffold, port, fix | build | `build.*` (8) |
+| [mappings/build.md](mappings/build.md) | scaffold, port, fix | build | `build.*` (13) |
 | [mappings/tests.md](mappings/tests.md) | scaffold, port, fix | tests | `test.*` (5) |
 | [mappings/not-exercised.md](mappings/not-exercised.md) | plan, port | all | `docs.*` (3), docs only |
 

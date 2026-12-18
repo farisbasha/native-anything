@@ -109,7 +109,7 @@ mutate api-env-old-prefix "$API_STATES" - \
   src/common/axios.ts 'import.meta.env.VITE_API_URL' 'import.meta.env.REACT_APP_API_URL'
 mutate process-env-shim "$API_STATES" - \
   src/common/axios.ts 'import.meta.env.VITE_API_URL' 'process.env.REACT_APP_API_URL' \
-  vite.config.ts '  plugins: [react({ jsxRuntime: "classic" })],' '  plugins: [react({ jsxRuntime: "classic" })],
+  vite.config.mts '  plugins: [react({ jsxRuntime: "classic" })],' '  plugins: [react({ jsxRuntime: "classic" })],
   define: { "process.env": {} },'
 mutate reset-url-old-prefix "forgot forgot-sent" - \
   src/components/user/forms/ForgotForm.tsx 'import.meta.env.VITE_URL' 'import.meta.env.REACT_APP_URL'
@@ -118,10 +118,10 @@ mutate public-url-left "home login-ok" - \
   index.html 'href="/koa-react-notes-icon.png"' 'href="%PUBLIC_URL%/koa-react-notes-icon.png"' \
   index.html 'href="/manifest.json"' 'href="%PUBLIC_URL%/manifest.json"'
 mutate relative-base "home $DEEP_STATES" - \
-  vite.config.ts '  plugins: [react({ jsxRuntime: "classic" })],' '  plugins: [react({ jsxRuntime: "classic" })],
+  vite.config.mts '  plugins: [react({ jsxRuntime: "classic" })],' '  plugins: [react({ jsxRuntime: "classic" })],
   base: "./",'
 mutate camelcase-locals-missing "home not-found maintenance" - \
-  vite.config.ts '    modules: { localsConvention: "camelCase" },' ''
+  vite.config.mts '    modules: { localsConvention: "camelCase" },' ''
 mutate viewport-meta-dropped "home login login-ok" - \
   index.html '    <meta name="viewport" content="width=device-width, initial-scale=1" />
 ' ''
@@ -137,7 +137,7 @@ import "@/assets/css/app.scss";'
 mutate public-fonts-missing "home login login-ok" - \
   - rm public/fonts
 mutate alias-missing "home" - \
-  vite.config.ts '      { find: "@", replacement: src },
+  vite.config.mts '      { find: "@", replacement: src },
 ' ''
 mutate type-error "home" - \
   src/common/truncate.ts 'export const truncate' 'export const typeCheckDefect: number = "1";
