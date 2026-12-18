@@ -2,7 +2,6 @@
   "name": "koa-react-notes-web",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
   "engines": {
     "node": ">=10.0.0",
     "npm": ">=6.0.0"
