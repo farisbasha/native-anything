@@ -2,6 +2,7 @@
 //! with the mail and webhook side effects of the proof's fixture patch. The rules it follows are in
 //! packs/laravel-to-axum of the rewrite-anything repository.
 
+mod cors;
 mod db;
 mod effects;
 mod errors;
@@ -81,25 +82,29 @@ async fn front(mut req: Request, next: Next) -> Response {
     }
     let p = req.uri().path().to_string();
     let methods = methods_for(&p);
+    let cors_path = cors::matches(&p);
+    let origin = req.headers().get(header::ORIGIN).cloned();
     if req.method() == Method::OPTIONS {
-        let preflight = req.headers().contains_key("origin") && req.headers().contains_key("access-control-request-method");
-        if preflight && p.starts_with("/api/") {
+        if cors_path && req.headers().contains_key(header::ACCESS_CONTROL_REQUEST_METHOD) {
+            let asked = req.headers().get(header::ACCESS_CONTROL_REQUEST_METHOD).cloned();
             let mut r = errors::raw(204, "text/html; charset=UTF-8", Vec::new());
-            let h = r.headers_mut();
-            if let Some(o) = req.headers().get("origin") {
-                h.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, o.clone());
-            }
-            if let Some(m) = req.headers().get("access-control-request-method") {
-                h.insert(header::ACCESS_CONTROL_ALLOW_METHODS, m.clone());
-            }
+            r.headers_mut().remove(header::CONTENT_TYPE); // a bare Symfony `new Response()` with 204 has none
+            cors::preflight(&mut r, origin.as_ref(), asked.as_ref());
+            cors::symfony_cache_control(&mut r);
             return r;
         }
         if !methods.is_empty() {
             let mut r = errors::raw(200, "text/html; charset=UTF-8", Vec::new());
             r.headers_mut().insert(header::ALLOW, HeaderValue::from_str(&methods.join(",")).expect("allow"));
+            if cors_path {
+                cors::vary(r.headers_mut(), "Access-Control-Request-Method");
+                cors::actual(&mut r, origin.as_ref());
+            }
+            cors::symfony_cache_control(&mut r);
             return r;
         }
     }
+    let is_options = req.method() == Method::OPTIONS;
     let method = req.method().as_str().to_string();
     let mut r = next.run(req).await;
     if r.status() == 405 {
@@ -110,6 +115,14 @@ async fn front(mut req: Request, next: Next) -> Response {
         );
         r.headers_mut().insert(header::ALLOW, HeaderValue::from_str(&others.join(", ")).expect("allow"));
     }
+    // HandleCors is global middleware: it also wraps the 404, 405 and rendered-exception answers of a matching path.
+    if cors_path {
+        if is_options {
+            cors::vary(r.headers_mut(), "Access-Control-Request-Method");
+        }
+        cors::actual(&mut r, origin.as_ref());
+    }
+    cors::symfony_cache_control(&mut r);
     r
 }
 
