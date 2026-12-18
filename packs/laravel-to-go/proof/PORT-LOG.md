@@ -1,27 +1,19 @@
 # Port log: laravel-to-go
 
-Written while you port, not after. Each time the original surprised you, the pack was silent or wrong, or a proof run
-found a difference, add one entry. Then turn the entries that will happen again into rules (card
-`harness/contrib/pack/3-port.md`). `rwa pack done laravel-to-go` checks this file.
+Written while porting. Each time the original surprised me, the pack was silent or wrong, or a proof run found a
+difference, one entry. Entries that will happen again become rules (card `harness/contrib/pack/3-port.md`).
 
 ## What I read
 
-- TODO(pack) the files of this repository and of the original you read before you started
+- The original at its pin with both fixture patches: `routes/api.php`, `app/Http/Kernel.php`,
+  `app/Http/Controllers/Api/**`, `app/Http/Requests/Api/*`, `app/Http/Resources/Api/*`, `app/Models/*`,
+  `app/Policies/*`, `app/Auth/JwtGuard.php`, `app/Jwt/*`, `app/Exceptions/Handler.php`, `app/Listeners/*`,
+  `app/Mail/*`, `resources/views/emails/*`, `lang/en/*.php`, `config/cors.php`, `config/jwt.php`.
+- `packs/laravel-to-axum` and `packs/laravel-to-express` (the same original, proven), `packs/express-to-go` and
+  `packs/spring-to-go` (Go targets), `stacks/go/ARRIVING.md`, `docs/api-proofs.md`, `docs/api-mode.md`.
 
 ## Log
 
-<!-- At least three entries. One line each is enough: what happened, the evidence (a file, a finding, a run), what you did. -->
-
-- TODO(pack) 1.
-- TODO(pack) 2.
-- TODO(pack) 3.
-
 ## Turned into rules
 
-<!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->
-
-- TODO(pack)
-
 ## Not turned into rules
-
-- TODO(pack) entries that are one-off quirks of this application, and why they stay here

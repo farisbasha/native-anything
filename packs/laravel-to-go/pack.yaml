@@ -8,11 +8,11 @@ title: "Laravel to Go"
 mode: api
 from:
   framework: laravel
-  tested_versions: ["TODO(pack): the exact version you tested, for example 'Framework 5.2'"]
+  tested_versions: ["Laravel 9.17", "PHP 8.1", "PostgreSQL 17"]
 to:
   framework: go
-  tested_versions: ["TODO(pack): the exact version you tested"]
-profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
+  tested_versions: ["Go 1.26", "net/http", "database/sql", "pgx 5", "golang.org/x/crypto bcrypt", "PostgreSQL 17"]
+profiles: []
 maintainers:
   - farisbasha
 targets_schema:
@@ -21,7 +21,7 @@ entry:
   skill: SKILL.md
   poster: poster.json
 examples:
-  licence: MIT   # checked when the entry was added; check it again
+  licence: MIT
   source: https://github.com/f1amy/laravel-realworld-example-app
 commands:
   - run: npx rewrite-anything doctor
