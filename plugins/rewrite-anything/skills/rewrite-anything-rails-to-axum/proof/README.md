@@ -11,7 +11,14 @@ Status comes from the proof ledger, not from this file. See
 
 ## Result
 
-Ledger run 50177817842 from `main` (entry `rails-to-axum/2026-12-17-50177817842`), and the branch run 50104492232 before it: 925 of 925 (818 requests, 99 access rows, 8 database tables), noise floor 0 of 818, no
+Under the stricter header comparison (#502): ledger run 50300018451 from `main` (entry `rails-to-axum/2026-12-18-50300018451`),
+905 of 925, **fail**, and the committed report is now a copy of it. The re-judge of #502 (hosted run 50185308964) had failed the
+port on 818 items; the port now sends the headers of [mappings/headers.md](../mappings/headers.md). The 20 findings left are one
+judge issue, #612: Puma sends no `Date`, so the cookie comparison reads the original's `_homeland_session` `Expires` as presence
+only and the port's (hyper always sends `Date`) as a lifetime of 90 days, the same lifetime as the original's `expire_after`.
+The port keeps hyper's `Date`. Until the judge compares the two alike, this pack is `experimental`.
+
+Before that change: Ledger run 50177817842 from `main` (entry `rails-to-axum/2026-12-17-50177817842`), and the branch run 50104492232 before it: 925 of 925 (818 requests, 99 access rows, 8 database tables), noise floor 0 of 818, no
 waiver. The local runs on a Mac used the proven Express port as a stand-in for Ruby China (384 of 384 without probes,
 925 of 925 with them); they are not evidence on their own. Planted defects: see [DEFECTS.md](DEFECTS.md).
 
