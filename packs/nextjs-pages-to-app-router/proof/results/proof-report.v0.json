@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T03:47:22.680Z",
+  "generated": "2026-12-18T06:12:31.403Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.9"
+    "version": "0.4.0-alpha.10"
   },
   "title": "saas-starter-kit: Next.js 15 Pages Router to App Router (pages)",
   "mode": "app",
@@ -667,7 +667,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 41,
+          "matched": 40,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -986,7 +986,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 47,
+          "matched": 46,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1012,7 +1012,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 78,
+          "matched": 82,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1038,7 +1038,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 75,
+          "matched": 74,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1090,7 +1090,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 41,
+          "matched": 40,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1594,7 +1594,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 39,
+          "matched": 38,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1620,7 +1620,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 62,
+          "matched": 64,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1646,7 +1646,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 59,
+          "matched": 58,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1781,7 +1781,7 @@
       "chrome": "Google Chrome 159.0.8154.58",
       "node": "v22.24.0",
       "runner": "ubuntu26 20261214.36.1",
-      "rewrite-anything": "0.4.0-alpha.9"
+      "rewrite-anything": "0.4.0-alpha.10"
     }
   }
 }

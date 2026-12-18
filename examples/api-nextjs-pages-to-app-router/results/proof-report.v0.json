@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T03:38:31.283Z",
+  "generated": "2026-12-18T06:01:46.203Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.9"
+    "version": "0.4.0-alpha.10"
   },
   "title": "saas-starter-kit: Next.js Pages Router to App Router (route handlers and middleware)",
   "mode": "api",
@@ -19,7 +19,7 @@
     "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
     "covers": [
       "Status code, content type and these headers: content-type, www-authenticate, allow, location",
-      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 1 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
       "71 corpus request(s) and 235 generated edge probe(s), replayed on both sides from a clean reset",
       "Database state after the run, through the logical mapping: tables users, teams, team_members, invitations, api_keys, password_resets, accounts",
       "Outbound side effects per request: email (SMTP sink); 0 captured on pages-router, 0 on app-router",
@@ -1719,8 +1719,8 @@
     "method": "pages-router was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
     "runs": 2,
     "total": 306,
-    "differing": 2,
-    "note": "2 request(s) differ between runs of the original; findings there are marked noise and not counted: api-keys/create, probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer"
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
   },
   "comparator": {
     "id": "api-differential",
@@ -1989,8 +1989,8 @@
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "oldStatus": 500,
-        "newStatus": 500,
+        "oldStatus": 200,
+        "newStatus": 200,
         "findings": []
       }
     },
@@ -2249,8 +2249,8 @@
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "oldStatus": 500,
-        "newStatus": 500,
+        "oldStatus": 200,
+        "newStatus": 200,
         "findings": []
       }
     },
@@ -2286,24 +2286,13 @@
     },
     {
       "id": "api-keys/create",
-      "status": "candidate",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 201,
         "newStatus": 201,
-        "findings": [
-          {
-            "id": "response:api-keys/create:value",
-            "severity": "medium",
-            "category": "value",
-            "summary": "POST /api/teams/acme/api-keys: value of `data.apiKey` differs",
-            "noise": true
-          }
-        ]
-      },
-      "reasons": [
-        "Not counted: this also differs between two runs of pages-router (noise). POST /api/teams/acme/api-keys: value of `data.apiKey` differs"
-      ]
+        "findings": []
+      }
     },
     {
       "id": "api-keys/delete",
@@ -2370,8 +2359,8 @@
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "oldStatus": 500,
-        "newStatus": 500,
+        "oldStatus": 201,
+        "newStatus": 201,
         "findings": []
       }
     },
@@ -4297,24 +4286,13 @@
     },
     {
       "id": "probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
-      "status": "candidate",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 201,
         "newStatus": 201,
-        "findings": [
-          {
-            "id": "response:probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer:value",
-            "severity": "medium",
-            "category": "value",
-            "summary": "POST /api/teams/acme/api-keys (Cookie uses the scheme Bearer): value of `data.apiKey` differs",
-            "noise": true
-          }
-        ]
-      },
-      "reasons": [
-        "Not counted: this also differs between two runs of pages-router (noise). POST /api/teams/acme/api-keys (Cookie uses the scheme Bearer): value of `data.apiKey` differs"
-      ]
+        "findings": []
+      }
     },
     {
       "id": "probe/api-keys-create/body-empty-object-body-is",
@@ -5373,20 +5351,20 @@
             "new": 307
           },
           "ada": {
-            "old": 500,
-            "new": 500
+            "old": 200,
+            "new": 200
           },
           "bob": {
-            "old": 500,
-            "new": 500
+            "old": 200,
+            "new": 200
           },
           "cara": {
-            "old": 500,
-            "new": 500
+            "old": 200,
+            "new": 200
           },
           "as-written": {
-            "old": 500,
-            "new": 500
+            "old": 200,
+            "new": 200
           }
         },
         "findings": []
@@ -5523,8 +5501,8 @@
             "new": 307
           },
           "ada": {
-            "old": 500,
-            "new": 500
+            "old": 200,
+            "new": 200
           },
           "bob": {
             "old": 403,
@@ -5763,8 +5741,8 @@
             "new": 307
           },
           "ada": {
-            "old": 500,
-            "new": 500
+            "old": 200,
+            "new": 200
           },
           "bob": {
             "old": 400,
@@ -5775,8 +5753,8 @@
             "new": 500
           },
           "as-written": {
-            "old": 500,
-            "new": 500
+            "old": 200,
+            "new": 200
           }
         },
         "findings": []
@@ -5969,24 +5947,24 @@
       "metrics": {
         "cells": {
           "anon": {
-            "old": 500,
-            "new": 500
+            "old": 201,
+            "new": 201
           },
           "ada": {
-            "old": 500,
-            "new": 500
+            "old": 201,
+            "new": 201
           },
           "bob": {
-            "old": 500,
-            "new": 500
+            "old": 201,
+            "new": 201
           },
           "cara": {
-            "old": 500,
-            "new": 500
+            "old": 201,
+            "new": 201
           },
           "as-written": {
-            "old": 500,
-            "new": 500
+            "old": 201,
+            "new": 201
           }
         },
         "findings": []
@@ -6055,17 +6033,17 @@
   ],
   "summary": {
     "total": 350,
-    "pass": 348,
-    "candidate": 2,
+    "pass": 350,
+    "candidate": 0,
     "close": 0,
     "fail": 0,
-    "verdict": "fail"
+    "verdict": "pass"
   },
   "waivers": [],
   "environment": {
     "tools": {
-      "node": "v22.23.5",
-      "rewrite-anything": "0.4.0-alpha.9",
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.10",
       "old": "pages-router (http://127.0.0.1:18301)",
       "new": "app-router (http://127.0.0.1:18302)"
     }

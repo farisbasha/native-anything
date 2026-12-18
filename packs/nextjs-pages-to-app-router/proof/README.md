@@ -8,7 +8,7 @@ port), with three dated amendments, all to the setup of both sides. The status c
 
 ## Hosted runs
 
-Every hosted run, in order, numbers as they came. All of these ran from the branch (previews); only a run from `main` can enter the
+Every hosted run, in order, numbers as they came. The first five ran from the branch (previews); only a run from `main` enters the
 ledger.
 
 | Run | Proof | Result | What it found |
@@ -19,7 +19,11 @@ ledger.
 | 50215519307 | web | **45 of 46**, noise floor 0 px ([results](results)) | `dashboard-redirect` on the phone: the route announcer (port log 24, `check.01`), left open |
 | 50219293228 | API defects | 6 of 10 caught, baseline clean; A3 and A6 did not build, A2 missed for a setup reason | port log 25: Svix configured with the key "undefined", every team creation failed on both sides; fixed by amendment 3 |
 
-The committed reports are those of runs 50215515481 and 50215519307, from before amendments 2 and 3.
+| 50233845231 | API, **ledger** (`main`, after #561) | **350 of 350 items**, noise 0 of 306: attested pass ([results](../../../examples/api-nextjs-pages-to-app-router/results)) | |
+| 50233848812 | web, **ledger** (`main`, after #561) | **45 of 46**, noise floor 0 px: attested fail ([results](results)) | the same open state: `dashboard-redirect` on the phone (route announcer, `check.01`) |
+
+The ledger holds the API pass and the web failure; the pack needs both surfaces, so it stays `experimental`. The committed reports are
+those of the two ledger runs.
 
 ## Planted defects
 
