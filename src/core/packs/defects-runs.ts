@@ -59,10 +59,16 @@ function scoredTable(lines: string[]): boolean {
   return false;
 }
 
-const cites = (s: string) => RUN_ID.test(s) || s.toLowerCase().includes(NO_RUN_CITED);
-
-/** The scored sections of a DEFECTS.md that cite no hosted run and are not marked "no run cited". */
-export function uncitedDefectSections(text: string): UncitedSection[] {
+/**
+ * The scored sections of a DEFECTS.md that cite no hosted run. `allowUncitedMarker` (the proof check of packs already on main)
+ * accepts an old section marked "no run cited"; `rwa pack done` (a new pack) does not: a new table cites its run.
+ */
+export function uncitedDefectSections(
+  text: string,
+  o: { allowUncitedMarker?: boolean } = {},
+): UncitedSection[] {
+  const cites = (s: string) =>
+    RUN_ID.test(s) || (!!o.allowUncitedMarker && s.toLowerCase().includes(NO_RUN_CITED));
   const secs = splitSections(text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, '')));
   const out: UncitedSection[] = [];
   secs.forEach((s, i) => {

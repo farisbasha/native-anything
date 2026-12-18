@@ -46,12 +46,18 @@ describe('DEFECTS.md: a scored section cites its hosted run (#651)', () => {
 
   it('accepts an old section marked "no run cited", and checks each section on its own', () => {
     const text = `# Planted defects\n\n## First run (local, no run cited)\n\n${table()}\n## Second run\n\n${table('error')}`;
-    assert.deepEqual(uncitedDefectSections(text), [{ heading: 'Second run', line: 10 }]);
+    assert.deepEqual(uncitedDefectSections(text, { allowUncitedMarker: true }), [
+      { heading: 'Second run', line: 10 },
+    ]);
+    // a new pack (rwa pack done) cannot use the marker
+    assert.equal(uncitedDefectSections(text).length, 2);
   });
 
   it("does not let an old section's marker cover a newer table under it", () => {
     const text = `# Planted defects\n\nA local run, no run cited.\n\n${table()}\n## Hosted re-run\n\n${table()}`;
-    assert.deepEqual(uncitedDefectSections(text), [{ heading: 'Hosted re-run', line: 10 }]);
+    assert.deepEqual(uncitedDefectSections(text, { allowUncitedMarker: true }), [
+      { heading: 'Hosted re-run', line: 10 },
+    ]);
     // nor a newer section's run id cover the old table above it
     const later = `# Planted defects\n\n${table()}\n## Hosted re-run\n\nRun 50225469244.\n\n${table()}`;
     assert.deepEqual(uncitedDefectSections(later), [{ heading: 'Planted defects', line: 1 }]);

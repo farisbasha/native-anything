@@ -90,7 +90,7 @@ for (const id of packs) {
     if (v.status !== 0) disagree('attestation', id, `ledger verify --attest\n${v.stdout}${v.stderr}`);
   }
   for (const f of notePaths(root, id, 'DEFECTS.md'))
-    for (const u of uncitedDefectSections(fs.readFileSync(path.join(root, f), 'utf8')))
+    for (const u of uncitedDefectSections(fs.readFileSync(path.join(root, f), 'utf8'), { allowUncitedMarker: true }))
       fail(id, `${f}: "${u.heading}" (line ${u.line}) scores planted defects but cites no hosted run: add the run id, or "no run cited" for an old section`);
   const res = checkPack(dir, { ledger });
   if (res.effective && res.effective !== 'experimental') {
