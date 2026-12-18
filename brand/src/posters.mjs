@@ -198,6 +198,7 @@ export const KINDS = [
       { from: 'android', fromLabel: 'Android Views', to: ['jetpack-compose'], packs: ['android-views-to-compose'] },
       { from: 'expo', to: ['flutter'], packs: ['expo-to-flutter'] },
       { from: 'flutter', to: ['expo'], packs: ['flutter-to-expo'] },
+      { from: 'react-native', fromLabel: 'React Native (bare)', to: ['expo'], packs: ['react-native-to-expo'] },
     ],
   },
   {
