@@ -9,7 +9,8 @@ any capture of the port.
 - This repository: LANE-RULES, harness/contrib (pack, pack steps 1 to 6, pack-web, pull-request), docs/web-proofs.md,
   docs/packs/WRITING-A-PACK.md, packs/angularjs-to-react (PREREG, mappings, checklists, PORT-LOG, DEFECTS, the conduit rig and
   `mutants.sh`; its React port only for what it learned about the original's DOM: `Buttons.tsx`, `ArticleActions.tsx`,
-  `ListErrors.tsx`, `ArticleList.tsx`, `format.ts`), src/modes/app/drivers/web/capture.ts (settle, keys) and page-script.ts
+  `ListErrors.tsx`, `ArticleList.tsx`, `format.ts`, `Link.tsx`; the port's `forms.ts` follows `format.ts`: the same
+  e-mail check of angular.js 1.5.11 and the same marked renderer), src/modes/app/drivers/web/capture.ts (settle, keys) and page-script.ts
   (what the element tree holds).
 - The original at 08755ca5: every file under `src/` (65 files) and `package.json`.
 - Angular 22.3.4 packages, in `node_modules` of the port: `@angular/compiler` (the `preserveWhitespaces` default, `WS_CHARS`),
@@ -57,6 +58,18 @@ any capture of the port.
 17. Defect `plain-field-not-signal` was caught: the tags stayed undrawn with two plain fields. `state.01` holds; its wording now
     says the field is drawn only if something else schedules change detection later, which is luck, not a design.
 
+18. Checking every rule's "why" against the installed sources before the merge: Angular 22 makes components OnPush unless they
+    ask for `Eager` (`getJitChangeDetectionDefaultForVersion` in `@angular/compiler`, `onPush: changeDetection !== Eager` in
+    `@angular/core`). So the favourite and follow buttons' mutation plus `markForCheck` (entry 7) would not redraw the article
+    page's other `<article-actions>`: a behaviour bug the flow cannot see (no state toggles a favourite signed in). Fixed in the
+    port: `article` and `user` are `model()`s up to a `linkedSignal` owned by the page. `components.04` and `state.01` rewritten.
+    The proof and the defects ran again on the fixed port (entry 20).
+19. `[src]` with `undefined` writes `src=""`, not `src="undefined"` (`ɵɵsanitizeUrl` and `renderStringify` in `@angular/core`):
+    `components.21` said otherwise and is corrected; what an empty `src` draws was not compared.
+20. Timeline: the port and its first run (entry 14) and the defect run were made while the pre-registration pull request (#539)
+    was open; its PREREG.md commit comes before every port file and did not change. After entry 18 the hosted proof and the
+    defects were run again on the fixed port; their numbers are in proof/README.md and DEFECTS.md.
+
 ## Turned into rules
 
 - pre-port.05: from entry 2
@@ -74,7 +87,9 @@ any capture of the port.
 - forms.08: from entry 11
 - check.01: from entry 15 (corrected)
 - check.02: from entry 16 (corrected)
-- state.01: from entry 17
+- state.01: from entries 17 and 18
+- components.04: from entry 18 (corrected)
+- components.21: from entry 19 (corrected)
 
 ## Not turned into rules
 

@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ArticleActions } from '../components/article-actions';
@@ -21,7 +21,9 @@ import { UserService } from '../services/user.service';
   imports: [FormsModule, RouterLink, ArticleActions, CommentCard, ListErrors, ShowAuthed],
 })
 export class ArticlePage {
-  readonly article = input.required<Article>();
+  readonly resolved = input.required<Article>({ alias: 'article' });
+  /** The page owns the article the two `<article-actions>` share (the original's one object behind both `=` bindings). */
+  protected article = linkedSignal(() => this.resolved());
   private commentsService = inject(CommentsService);
   protected currentUser = inject(UserService).current();
   protected body = '';

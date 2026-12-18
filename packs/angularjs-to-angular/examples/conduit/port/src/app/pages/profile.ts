@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FollowBtn } from '../components/buttons';
 import type { ListConfig, Profile } from '../services/models';
@@ -12,7 +12,9 @@ import { ArticleList } from '../components/article-list';
   imports: [RouterLink, RouterLinkActive, RouterOutlet, FollowBtn],
 })
 export class ProfilePage {
-  readonly profile = input.required<Profile>();
+  readonly resolved = input.required<Profile>({ alias: 'profile' });
+  /** The follow button's new object lands here (`=` binding in the original). */
+  protected profile = linkedSignal(() => this.resolved());
   private user = inject(UserService);
   protected isUser = false;
 

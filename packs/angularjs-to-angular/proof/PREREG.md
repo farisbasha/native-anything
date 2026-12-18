@@ -145,3 +145,11 @@ valid article, sign-out, the 401 reload of the interceptor, the real API, other 
 application like the original), Angular versions other than 22.
 
 ## Amendments
+
+### 18 December 2026: the React port was read beyond its DOM notes
+
+"Setup" says the `angularjs-to-react` port is read only for what it learned about the original's rendered DOM. Its source files
+were read too (`Buttons.tsx`, `ArticleActions.tsx`, `ListErrors.tsx`, `ArticleList.tsx`, `Link.tsx`, `format.ts`), and the
+Angular port's `forms.ts` follows `format.ts` (the e-mail check of angular.js 1.5.11, `ng-trim`, the marked renderer). The
+templates and components were ported from the original's files. No state, criterion, defect or exclusion changes. Written after the
+first run; nothing in it was chosen from a result.

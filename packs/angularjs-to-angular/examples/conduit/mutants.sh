@@ -139,10 +139,10 @@ judge
 mutant resolver-to-fetch article
 patch $A/routes.ts "title: 'Article', resolve: { article: articleResolver } }" "title: 'Article' }"
 patch $A/pages/article.ts "import { CommentsService } from '../services/api.service';" "import { ArticlesService, CommentsService } from '../services/api.service';"
-patch $A/pages/article.ts 'readonly article = input.required<Article>();' 'readonly slug = input.required<string>();
+patch $A/pages/article.ts "readonly resolved = input.required<Article>({ alias: 'article' });" 'readonly slug = input.required<string>();
   protected loaded = signal<Article | undefined>(undefined);
-  readonly article = () => this.loaded() as Article;
   private articlesService = inject(ArticlesService);'
+patch $A/pages/article.ts 'protected article = linkedSignal(() => this.resolved());' 'protected article = linkedSignal(() => this.loaded() as Article);'
 patch $A/pages/article.ts '  ngOnInit() {
     this.body' '  async ngOnInit() {
     this.loaded.set(await this.articlesService.get(this.slug()));

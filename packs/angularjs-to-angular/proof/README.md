@@ -17,8 +17,10 @@ pull request branch, so not a ledger entry). The pack stays experimental until t
 | Fixes after the first run | none |
 | Planted defects | see [DEFECTS.md](DEFECTS.md) |
 
-The port was written whole from the original's source and the rules of this pack before any capture of it; the first run is the
-result of the rules alone (PORT-LOG entries 4 to 11 are the ones that mattered).
+The port was written whole from the original's source and the rules of this pack before any capture of it, with the
+`angularjs-to-react` port read for the original's DOM quirks and its form helpers (PREREG amendment of 18 December); the first run
+measures that, not the rules alone. After it, one behaviour bug the flow cannot see was fixed (PORT-LOG entry 18: favourites and
+follows as `model()`s) and both runs were made again.
 
 ## Not covered
 

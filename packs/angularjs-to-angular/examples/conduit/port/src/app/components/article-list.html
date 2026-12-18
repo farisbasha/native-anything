@@ -1,5 +1,5 @@
 @for (article of list(); track $index) {<article-preview
-  [article]="article">
+  [article]="article" (articleChange)="replace($index, $event)">
 </article-preview>}
 
 <div class="article-preview"

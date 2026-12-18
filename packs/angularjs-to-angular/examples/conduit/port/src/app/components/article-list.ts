@@ -62,6 +62,11 @@ export class ArticleList {
     });
   }
 
+  /** A preview's favourite button changed its article: the list holds the new object. */
+  replace(index: number, article: Article) {
+    this.list.update((l) => l.map((a, i) => (i === index ? article : a)));
+  }
+
   /** `ng-hide="totalPages <= 1"`: while the total is unknown, `undefined <= 1` is false and the empty pagination shows. */
   protected hidePagination(): boolean {
     const t = this.totalPages();
