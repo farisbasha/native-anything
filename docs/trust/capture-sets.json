@@ -188,6 +188,14 @@
     {
       "report": "plugins/rewrite-anything/skills/rewrite-anything-android-views-to-compose/proof/proof-report.dark.v0.json",
       "reason": "Branch run report of the Minimal-Todo port (hosted android-proof run 50120366998, iteration 13, dark); the ledger run on main replaces it. Its captures were not committed, so it is shown as recorded and not re-judged here. (plugin copy of packs/android-views-to-compose/proof/proof-report.dark.v0.json)"
+    },
+    {
+      "report": "packs/react-native-to-expo/proof/proof-report.v0.json",
+      "reason": "Branch run report of the coronika Expo port (hosted android-proof run 50310693731, light, red: 1 of 13 screens pass, text width open, issue #639); the ledger run on main replaces it. Its captures were not committed, so it is shown as recorded and not re-judged here."
+    },
+    {
+      "report": "plugins/rewrite-anything/skills/rewrite-anything-react-native-to-expo/proof/proof-report.v0.json",
+      "reason": "Branch run report of the coronika Expo port (hosted android-proof run 50310693731, light, red: 1 of 13 screens pass, text width open, issue #639); the ledger run on main replaces it. Its captures were not committed, so it is shown as recorded and not re-judged here."
     }
   ]
 }
