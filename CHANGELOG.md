@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.11 (2026-12-18)
+
+### Added
+
+- `cra-to-vite` pack (experimental): the Vite port of Koa-React-Notes (60 of 60 states locally, 10 of 15 planted defects caught), with rules from its port log: Sass `~` imports, libsass colour keywords, the classic JSX runtime for React 16, CommonJS packages under Vite 8.
+- flutter-to-expo on iOS: the "iOS proof" workflow can now build a Flutter original for the simulator (`original_build`, `from_framework: flutter`), run planted defects for an Expo port, and build and capture a platform probe app (`platform_probe`). The pack gains iOS rules taken from the Flutter, Skia and React Native sources, plus one measured with a probe (elevation shadows). The Streaks port's iOS proof is not passing yet; see the pack's proof README.
+- Pack `nextjs-pages-to-app-router`: the App Router port of boxyhq/saas-starter-kit with an API proof (route handlers, NextAuth, the middleware) and a web proof (23 states, two viewports) from the same port, and the rules the port turned up (body parser and 405s in route handlers, the refreshed session cookie, React 18 runtimes in libraries, the locale prefix).
+- `gatsby-to-nextjs`: the Next.js port of the lumen blog (Gatsby 5.14 to a static Next.js 16 export) with its web and API proofs and planted defects, and rules for the data layer, `createPages`, the `gatsby-ssr`/`gatsby-browser` APIs and Gatsby's image addresses.
+
+### Fixed
+
+- `scripts/changelog.mjs check`: accept changelog fragments whose slug starts with `readme` (such as `changes/readme-anything.md`) while still skipping `changes/README.md`.
+- django-to-axum: the port adds the headers Django's middleware adds (security headers, `Vary: origin`, `Vary: Cookie` on the article list), so its proof passes the stricter header comparison; new rules `headers.01` to `headers.03`.
+
+### Changed
+
+- `rwa prove api` compares every response header a client acts on, not only four: CORS, `accept` and `allow`, caching
+  (`cache-control`, `expires`, `vary`, `pragma`), browser protections (HSTS, CSP, `x-content-type-options`, ...),
+  `content-type` parameters, `content-disposition`, `retry-after`; Set-Cookie comparison is on by default and compares
+  cookie lifetimes. `normalise.headers` now adds names to that list instead of replacing it. Proofs that passed may now
+  report header findings: read them as real differences.
+- `cra-to-vite`: the proof port of Koa-React-Notes moves to patched dependencies (axios 1.22, uuid 14, lodash 4.18, moment 2.31, path-to-regexp 1.9); the original stays at its pin.
+
+### Docs
+
+- Web to Expo, tenth sample: the registered install command is `npm install` (the original has no lockfile); the first dispatch stopped there before anything was compared. Disclosed in the pre-registration.
+- react-web-to-expo: the tenth sample's registered run (FitPulse): NO-GO, 0 of 13 states.
+
 ## 0.4.0-alpha.10 (2026-12-18)
 
 ### Added
