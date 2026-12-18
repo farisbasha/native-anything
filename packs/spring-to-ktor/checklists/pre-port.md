@@ -2,11 +2,11 @@
 when: phase=plan|scaffold, mode=api
 level: should
 check: review
-evidence: TODO(pack) a repository path or URL: your proof run or the sample the checks come from
+evidence: packs/spring-to-ktor/proof/PREREG.md
 ---
 # Before the port
 
 - pre-port.01 The original builds and runs on this machine.
 - pre-port.02 Tests of the original pass, or the failing ones are listed.
 - pre-port.03 The same seed data is available to both sides.
-- TODO(pack): add the checks that matter for Spring Boot and Kotlin Ktor, each line starting with the next id (`pre-port.04`).
+- pre-port.04 Read `WebSecurityConfig` and every filter before the first endpoint: list the `permitAll` matchers, the CORS configuration and the exception handlers (`mappings/original.md`).

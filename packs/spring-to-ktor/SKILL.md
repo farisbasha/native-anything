@@ -5,34 +5,40 @@ description: Port a Spring Boot backend to Kotlin Ktor one endpoint at a time an
 
 # Spring Boot to Kotlin Ktor
 
-TODO(pack): one paragraph in the imperative. Say what you port, what checks it, and when an endpoint
-is done. Copy the shape of `packs/express-to-fastify/SKILL.md`, the gold pack for backends.
+Port a Spring Boot service to Kotlin on Ktor controller by controller, keeping the status codes, the JSON, the
+headers and the database rows the same, and prove it with `rwa prove api`. This pack is pre-registered on the
+RealWorld Spring Boot original (Spring Boot 2.6, Spring Security, MyBatis, SQLite) and its port has not started: it
+lists what the original does before and around its controllers that a Ktor port must keep; the Ktor rules come from
+the port log.
 
 ## Guardrails
 
-- Do not change the original service. It is the reference.
-- An endpoint is done only when the same request returns the same response from both services.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
-- TODO(pack): add the guardrails that are specific to Spring Boot and Kotlin Ktor (database, auth, queues).
+- Do not change the original. It is the reference, mistakes included.
+- An endpoint is done only when the same request returns the same status, body, headers and rows from both sides.
+- Keep a `MAPPING.md` next to the port: every original file, the new file, every rule used.
+- Write the requests down before the port (`proof/PREREG.md`), and do not change them after it starts.
+- Keep the original's database schema: the port reads and writes the same tables.
 
 ## Method
 
-1. **Inventory.** TODO(pack): how to list routes, models and background jobs of a Spring Boot service.
-2. **Run the original once.** TODO(pack): the exact commands, and the traps you hit.
-3. **Scaffold the Kotlin Ktor service.** TODO(pack): what to create first.
-4. **Port one endpoint.** TODO(pack): read the original handler and everything it calls, then use `mappings/`.
-5. **Compare.** TODO(pack): how to send the same request to both and diff the responses and side effects.
-6. **Report.** Keep the comparison output with the port.
+1. **Inventory.** List the controllers (`@RestController`, `@RequestMapping`), Spring Security's configuration
+   (`WebSecurityConfig`: `permitAll` matchers, filters, CORS source), the exception handlers
+   (`@RestControllerAdvice`) and the mapper SQL (`src/main/resources/mapper/*.xml`).
+2. **Run the original once.** Build it from its pinned commit in Docker (`rig/Dockerfile.old` of the proof folder).
+3. **Port the layers in front of the controllers first** (`mappings/original.md`): what Spring answers before a
+   controller runs is most of what an unknown request sees.
+4. **Port one endpoint.** Read the controller and everything it calls, then use `mappings/`.
+5. **Compare.** Run `rwa prove api`; fix the port, never the original.
+6. **Report.** Keep the reports and the port log with the port.
 
 ## Rules in this pack
 
-Ids are short; the full id is `spring-to-ktor/<id>`. Cite them in your mapping rows. Every file below starts with front matter
-(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
-TODO(pack): keep this table in step with the files: the counts, and one row for each file you add.
+Ids are short; the full id is `spring-to-ktor/<id>`. Cite them in your mapping rows. Every file below starts with front
+matter (`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
-| [mappings/concepts.md](mappings/concepts.md) | port, fix | all | `routing.*` (1) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (4) |
+| [mappings/original.md](mappings/original.md) | plan, port, fix | routing, auth, errors, data | `keep.*` (10) |
