@@ -178,6 +178,10 @@ func encode(b *strings.Builder, v any, slashes bool, indent int) {
 			encodeString(b, *x, slashes)
 		}
 	case []any:
+		if x == nil {
+			b.WriteString("null") // like encoding/json: a list the original answers as [] starts as []any{}
+			return
+		}
 		if len(x) == 0 {
 			b.WriteString("[]")
 			return
