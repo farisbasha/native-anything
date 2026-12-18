@@ -1,5 +1,8 @@
 # Planted defects
 
+**No run cited.** The table below comes from a local run (see "How it ran"), which nobody else can open. It is kept as it was;
+a hosted re-run of the same defects goes in its own section (#651).
+
 Each defect was fixed in [PREREG.md](PREREG.md) before the port was written. Each went into a fresh copy of the final port, one at
 a time; the copy was built like `build-port.sh` builds the port, the states it touches were captured with the proof's own flow
 steps (console recorded), then judged four ways against the original captured twice by `gate.sh`: structure, default pixel,

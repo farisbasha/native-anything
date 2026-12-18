@@ -18,7 +18,7 @@ Why:   a maintainer reruns exactly this; the numbers in your README come only fr
 - level: must
 - check: rwa pack done <id>
 
-Plant at least three small, realistic bugs, one at a time: a missing owner check, a wrong status, a dropped field, a hard delete. Run the proof on each. Fill `proof/DEFECTS.md`: result `caught` or `missed`, and why for each miss. Name the hosted run each table was scored from (its run id, in the table's section): `rwa pack done` and the proof check fail a scored table that cites no run.
+Plant at least three small, realistic bugs, one at a time: a missing owner check, a wrong status, a dropped field, a hard delete. Run the proof on each. Fill `proof/DEFECTS.md`: result `caught` or `missed`, and why for each miss. Name the hosted run each table was scored from (its run id, in the table's section): the definition-of-done check and the proof check fail a scored table that cites no run.
 Do:    keep the missed rows and say what masked them.
 Don't: plant only defects you know it catches.
 Why:   a proof that cannot fail proves nothing.

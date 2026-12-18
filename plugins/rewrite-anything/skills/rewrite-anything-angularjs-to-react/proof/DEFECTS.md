@@ -1,5 +1,8 @@
 # Planted defects
 
+**No run cited.** The table below comes from a local run (see "How it ran"), which nobody else can open. It is kept as it was;
+a hosted re-run of the same defects goes in its own section (#651).
+
 Each defect went into a fresh copy of the React port, one at a time; the copy was built, the states it touches were captured with
 the proof's own flow steps, and the result was judged against the AngularJS original captured twice. "Caught" = at least one of the
 proof's checks fails the state (structure, default pixel or strict pixel at the noise floor); the three verdicts of every row are in

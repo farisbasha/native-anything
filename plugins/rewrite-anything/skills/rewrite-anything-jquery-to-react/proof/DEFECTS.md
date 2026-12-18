@@ -1,5 +1,8 @@
 # Planted defects
 
+**No run cited.** The table below comes from a local run (see "How it ran"), which nobody else can open. It is kept as it was;
+a hosted re-run of the same defects goes in its own section (#651).
+
 Each defect went into a fresh copy of the React port, one at a time; the copy was built like the port, the states it touches were
 captured with the proof's own flow steps (the mock reset before each run, and the writing states that come before a state in the flow
 replayed first, in flow order), then judged against the jQuery original captured twice. "Caught" = at least one of the proof's checks

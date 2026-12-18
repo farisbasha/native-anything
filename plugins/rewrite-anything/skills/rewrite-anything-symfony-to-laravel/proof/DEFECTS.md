@@ -25,6 +25,9 @@ restarted for each. The unmodified port first: no finding. Table: [rig/mutants.j
 
 ## All planted defects
 
+Runs: the web rows are from the local run described above, no run cited (nothing anyone else can open); the API rows are from
+hosted run 50037989662.
+
 | Proof | Id | Defect | Where | Expected finding | Result | Why missed | What it found |
 |---|---|---|---|---|---|---|---|
 | web | date-format | forms/i18n: post dates in the medium format instead of long | `resources/views/blog/_post.blade.php` | any check | caught |  | replica: 7 state(s), structure: 7 state(s) |
