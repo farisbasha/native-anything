@@ -1551,7 +1551,7 @@ entries:
     difficulty_why: "Ionic components and Angular services are rebuilt as React Native views and hooks."
     why: "Native views instead of a WebView for the same screens."
     sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
-    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original. Scouted 18 Dec, not started: ionic-conference-app at d79ae17f7b3f5c272b3d446e04066cc88a774fc2 (MIT, licence read) is Ionic Angular 9 + Capacitor 8.7 (not Cordova). Screens: tutorial, schedule, schedule filter, session detail, speakers, speaker detail, about and its popover, login, signup, support, account (behind login). It follows the system theme, so the emulator's light and dark drive it; state is in Capacitor Preferences (ion_did_tutorial, hasLoggedIn). The map loads OpenStreetMap tiles and unpkg markers over the network: leave it out and list it under Not covered. It has no deep-link entry: pre-register a small build-time patch that opens a route on start, as the Minimal-Todo proof did."
   - id: ionic-to-flutter
     category: mobile
     from: {framework: ionic, name: Ionic (Angular)}
