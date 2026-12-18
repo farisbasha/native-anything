@@ -1,0 +1,22 @@
+# The port (Kotlin, Ktor on Netty, Exposed over sqlite-jdbc), built with Gradle. Context: port/. This Dockerfile always
+# comes from the judge checkout.
+FROM gradle:9.9.4-jdk25-noble AS build
+WORKDIR /src
+# The build script first, in its own layer: resolving the dependencies does not depend on the sources. The cache
+# mount keeps Gradle's caches across rebuilds on one machine (the seeded-defect runner rebuilds once per defect).
+COPY settings.gradle.kts build.gradle.kts ./
+RUN --mount=type=cache,target=/home/gradle/.gradle gradle --no-daemon -q dependencies > /dev/null
+COPY src ./src
+RUN --mount=type=cache,target=/home/gradle/.gradle gradle --no-daemon -q installDist \
+ && mkdir -p build/install/realworld/versions \
+ && cd build/install/realworld \
+ && ls lib | sed -n 's/^kotlin-stdlib-\([0-9.]*\)\.jar$/\1/p' > versions/kotlin \
+ && ls lib | sed -n 's/^ktor-server-core-jvm-\([0-9.]*\)\.jar$/\1/p;s/^ktor-server-core-\([0-9.]*\)\.jar$/\1/p' | head -n 1 > versions/ktor \
+ && ls lib | sed -n 's/^exposed-core-\([0-9.]*\)\.jar$/\1/p' > versions/exposed
+
+FROM eclipse-temurin:25-jre-noble
+COPY --from=build /src/build/install/realworld /app
+# the SQLite file lives in the mounted data dir, as the original's does; sqlite-jdbc unpacks its library to /tmp
+WORKDIR /data
+ENV DB_PATH=/data/dev.db PORT=8080
+CMD ["/app/bin/realworld"]

@@ -1,0 +1,33 @@
+{
+  "schema": 0,
+  "id": "spring-to-ktor",
+  "title": "RealWorld (Conduit): Spring Boot 2.6 to Ktor 3.6 (Kotlin)",
+  "pack": "spring-to-ktor",
+  "config": "spring-vs-ktor.api.json",
+  "newImage": "rwa-sk-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "kotlin",
+      "version": "2.5",
+      "probe": "cat /app/versions/kotlin"
+    },
+    {
+      "id": "ktor",
+      "version": "3.6.x",
+      "probe": "cat /app/versions/ktor"
+    },
+    {
+      "id": "exposed",
+      "version": "1.6.x",
+      "probe": "cat /app/versions/exposed"
+    },
+    {
+      "id": "jdk",
+      "version": "25",
+      "probe": "java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.runtime.version = //p'"
+    }
+  ]
+}
