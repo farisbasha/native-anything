@@ -29,7 +29,9 @@ base="$work/mutants/base"
 if [ ! -d "$base/node_modules" ]; then
   rm -rf "$base" && mkdir -p "$base"
   (cd "$here/port" && tar c --exclude=node_modules --exclude=dist .) | tar x -C "$base"
-  (cd "$base" && npm ci --silent && node scripts/copy-assets.mjs 2>/dev/null || cp "$here/assets/main.css" public/main.css)
+  # the port's copy-assets.mjs reads ../../assets/main.css (checked by its sha256): the same layout next to the copy
+  mkdir -p "$work/mutants/assets" && cp "$here/assets/main.css" "$work/mutants/assets/main.css"
+  (cd "$base" && npm ci --silent && node scripts/copy-assets.mjs)
 fi
 
 verdict() {
