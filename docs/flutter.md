@@ -85,7 +85,7 @@ Flutter and a native port both use the system font (SF) on iOS, but they do not 
   pack's rule).
 - **Optical size.** Skia makes every size from one copy of the font with a fixed optical size: the 29 pt display face for headlines,
   the default text face for body styles. Native text gets the optical size of its own point size. A React Native port can ask for
-  Flutter's optical size with the documented `fontVariationSettings` style (`'opsz' 29`, React Native 0.88 and later; the
+  Flutter's optical size with the documented `fontVariationSettings` style (`'opsz' 29`; tested with React Native 0.88; the
   flutter-to-expo pack's rule). Text styles below 17 pt need nothing, because SF's optical-size axis starts at 17 on both sides.
 - **Rendering.** Skia and CoreText rasterise the same outlines slightly differently.
 

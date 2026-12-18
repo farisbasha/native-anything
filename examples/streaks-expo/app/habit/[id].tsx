@@ -82,6 +82,7 @@ export default function HabitDetailScreen() {
         <View style={{ height: 14 }} />
         <SectionCard
           c={c}
+          keepActions
           title={`This week: ${store.doneThisWeek(habit)} of ${habit.goalDays}`}
           label={`This week: ${store.doneThisWeek(habit)} of ${habit.goalDays}\n${Array.from({ length: 7 }, (_, i) => weekdayLetter(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))).join('\n')}`}
         >
@@ -115,7 +116,7 @@ function WeekRow({ c, habit, start }: { c: Colors; habit: Habit; start: Date }) 
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
         return (
           <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-            <Txt v="labelMedium" color={c.onSurfaceVariant}>
+            <Txt v="labelMedium" color={c.onSurfaceVariant} accessible={false}>
               {weekdayLetter(d)}
             </Txt>
             <CheckCircle c={c} checked={store.isDone(habit, d)} color={habit.color} enabled={!store.isFuture(d)} onPress={() => store.toggle(habit, d)} />

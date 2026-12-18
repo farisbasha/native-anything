@@ -36,6 +36,18 @@ Android-only and iOS has none. Building and capturing the original on iOS: [ios-
 - `showModalBottomSheet(useSafeArea: true, isScrollControlled: true)`: the sheet stays below the top safe area. A padding of
   `20 + viewInsets.bottom` puts the sheet's own colour behind the keyboard, and the form scrolls inside what is left.
 
+## 1c. Semantics that the frame check reads
+
+- A checked or toggled node outside a mutually exclusive group is a `FlutterSwitchSemanticsObject` on iOS (`accessibility_bridge.mm`,
+  `SemanticsObject.mm`): a `UISwitch`'s traits, and the value `1` or `0`. So `Semantics(checked: ...)` (the Streaks `CheckCircle`)
+  ports to `role="switch"` with `accessibilityState={{ checked, disabled }}`, which React Native 0.88 reports with the same traits
+  and value (`RCTViewComponentView.mm`, `accessibilityValue`). Android keeps its own mapping.
+- A node with children is a container on iOS: its first element is the node itself (its label, at its frame), then each child
+  (`SemanticsObjectContainer`, `accessibilityElementAtIndex`). A Flutter `Card` or `InkWell` whose merged label holds text AND an
+  actionable child (the week's check circles, a habit tile's `CheckCircle`) therefore exposes both. An `accessible` React Native view
+  hides its children, so the port keeps the container not accessible, puts the label on a first element that fills it (`A11yLabel`,
+  with the button role and the tap for an `InkWell`), and marks the merged texts `accessible={false}`.
+
 ## 2. Strikethrough
 
 SkParagraph draws `TextDecoration.lineThrough` as a bar whose TOP edge is `baseline - yStrikeoutPosition` and whose height is
@@ -64,5 +76,8 @@ Ported from the widget source instead of a capture (the earlier Android numbers 
   and checkmark sit under the selection scrim `Color(0x60191919)` (`chip.dart`).
 - `SegmentedButton`: all segments as wide as the widest (`_calculateHorizontalChildSize`), 12 dp padding each side, the outer border
   inside, each divider a 1 dp line centred on the boundary (`strokeAlign: 0`).
+- `Row` keeps `crossAxisAlignment: center` unless the source says otherwise: children shorter than the tallest are centred
+  vertically, not stretched. In React Native the row needs `alignItems: 'center'` (the default there is `stretch`). Streaks: the
+  three `StatTile`s on the habit screen, where one label wraps on iOS.
 - React Native makes a text view whole pixels wider than its text (Yoga ceils a text node's width; iOS rounds a measured block up);
   where Flutter sizes a box by the exact text width, take the width from `onTextLayout` and give the surplus back.
