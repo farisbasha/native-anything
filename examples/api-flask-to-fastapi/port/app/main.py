@@ -8,7 +8,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 from starlette.routing import Match
 
-from . import articles, db, profiles, users
+from . import articles, cors, db, profiles, users
 from .errors import HtmlError, InvalidUsage, JwtError, html_page
 from .marsh import Invalid
 
@@ -37,11 +37,19 @@ async def flask_like_routing(request: Request, call_next):
     path = scope["path"]
     if len(path) > 1 and path.endswith("/"):  # url_map.strict_slashes = False
         scope["path"] = path.rstrip("/") if not path.endswith("//") else path
-    if request.method == "OPTIONS":
-        methods = allowed_methods(request)
-        if methods:
-            return Response(b"", status_code=200, headers={"Allow": ", ".join(methods)}, media_type="text/html")
-    return await call_next(request)
+    methods = allowed_methods(request)
+    if request.method == "OPTIONS" and methods:
+        answer = Response(b"", status_code=200, headers={"Allow": ", ".join(methods)}, media_type="text/html")
+        return cors.apply(answer, request.headers, preflight=True)
+    try:
+        response = await call_next(request)
+    except Exception:  # the 500 page, here so that it gets the blueprint's CORS headers like the original's
+        response = html_page(500)
+    # Werkzeug's routing 404/405 never reach a blueprint, so flask-cors' after_request does not run for them;
+    # every answer of a matched rule (also 401/404/422/500 pages) gets its headers. Rule headers.02.
+    if methods and response.status_code != 405:
+        cors.apply(response, request.headers)
+    return response
 
 
 @app.exception_handler(HtmlError)
