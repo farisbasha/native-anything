@@ -121,6 +121,8 @@ env:
   LEDGER_STREAKS_CONFIG: examples/streaks-expo/rewrite-anything.config.json
   LEDGER_STREAKS_REPO: https://github.com/lenivalestevao/flutter-habit-tracker
   LEDGER_STREAKS_SHA: 1a7bcfa0fa31cff26c418ca500bbabf6fb692652
+  # The ledger records only when the original is built by the committed script, never by a free-form command.
+  LEDGER_STREAKS_BUILD: bash examples/streaks-expo/original/build-original.sh "$ORIG_OUT"
   API_LEVEL: '34'
   EMU_TARGET: google_apis
   EMU_PROFILE: ${{ inputs.emu_profile || 'pixel_6' }}
@@ -191,7 +193,7 @@ jobs:
                 echo "LEDGER_PACK=android-views-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/minimal-todo-compose/app" >> "$GITHUB_ENV"
               else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_STREAKS_CONFIG|react-native-expo")
-              if [ "$SOURCE_REPO" = "$LEDGER_STREAKS_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_STREAKS_SHA" ]; then
+              if [ "$SOURCE_REPO" = "$LEDGER_STREAKS_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_STREAKS_SHA" ] && [ "$ORIGINAL_BUILD" = "$LEDGER_STREAKS_BUILD" ]; then
                 echo "LEDGER_PACK=flutter-to-expo" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streaks-expo" >> "$GITHUB_ENV"
               else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_FLUTTER_CONFIG|flutter") echo "LEDGER_PACK=expo-to-flutter" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-flutter" >> "$GITHUB_ENV" ;;
