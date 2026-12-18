@@ -145,6 +145,13 @@ found a difference, add one entry. Then turn the entries that will happen again 
   no behaviour changes on an App Router page, where they are never null. Planted defect PW6's search text follows the new line.
 - pages-api 4. The web defect PW4 is judged on `team-settings` only: `dashboard-redirect`, also named in the pre-registration,
   fails on the phone for the unchanged port (`check.01`), so the mutants script uses no row with it, as for the first path.
+- pages-api 5. After the merge (#697), Dependabot flagged the variant's lockfile (#712 to #717, closed): `undici`, `basic-ftp` and
+  `semver` under `release-it`, plus `nodemailer` and `i18next`. `release-it` (the original's release script, a dev tool never
+  built or loaded by the application) 20.0.1 to 21.3.0, which brings `undici` 7.30.2 and `basic-ftp` 6.2.6; `semver` 7.7.4 to
+  7.8.6 within its major (`npm update --package-lock-only`). Packages the application loads that changed: `semver` 7.8.6,
+  `log-symbols` 7.0.1, `tinyglobby` 0.2.17. Left, with the first path's reasons (entry 27): `nodemailer` (fixed only in a new major
+  whose messages the API proof compares; the original pins 7.x) and `i18next` (25 to 27 is two majors of the translation runtime
+  the pages use). The API and web ledger runs are repeated on the updated lockfile.
 
 ## Turned into rules
 
