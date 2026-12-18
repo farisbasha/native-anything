@@ -1,19 +1,17 @@
 # Proof
 
-TODO(pack): link the proof report that backs this pack (schema v0, check it with
-`rwa report validate <file>`) and say where and when it was produced.
+The proof of this pack is pre-registered in [PREREG.md](PREREG.md): the coronika application (bare React Native 0.63.4,
+MIT) against its Expo SDK 58 port on the hosted Android emulator. No report yet: the port is the next pull request.
 
 Status: experimental until the report is reproduced in this project's CI. See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md) for what each status needs.
 
 ## Result
 
-TODO(pack) the numbers of your local run, copied from the report: items that pass, findings, noise floor, planted
-defects caught (see DEFECTS.md). Say where and when it ran.
+None yet. The original against itself on the hosted emulator (runs 50240544477 light, 50240549480 dark): 13 of 13
+registered screens at 100 % ink, 0 px, 0 dp in both appearances.
 
 ## Not covered
 
-<!-- What this proof does not show. `rwa pack done` needs at least one line. -->
-
-- TODO(pack) for example: behaviour after the first paint, dark mode, uploads, concurrency, other versions
-
+- Everything listed under "Not compared" in PREREG.md: the About and Welcome screens, scrolling, contacts import, the
+  export files and share sheet, notifications, other languages, RTL, font scale, rotation, iOS, a physical phone.

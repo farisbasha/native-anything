@@ -1,7 +1,7 @@
 {
   "title": "bare React Native to Expo",
-  "subtitle": "TODO(pack): one line, what this pack proves",
+  "subtitle": "An old React Native CLI application moved to Expo modules and config plugins, checked screen by screen",
   "from": { "label": "bare React Native" },
   "to": { "label": "Expo" },
-  "example": "TODO(pack): name of the sample the proof ran on"
+  "example": "coronika"
 }

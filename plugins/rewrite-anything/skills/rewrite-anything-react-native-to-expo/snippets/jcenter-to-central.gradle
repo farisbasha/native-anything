@@ -1,0 +1,15 @@
+// Gradle init script for the original's build only (build-original.sh). JCenter is read-only and now redirects every
+// request to repo1.maven.org, which answers hosted runners with 429 Too Many Requests. Point every JCenter repository
+// (build script and projects) at Maven Central directly. Same artifacts, no app code changed.
+def central = 'https://repo.maven.apache.org/maven2/'
+def redirect = { RepositoryHandler repos ->
+    repos.all { r ->
+        if (r instanceof MavenArtifactRepository && r.url.toString().contains('jcenter')) {
+            r.url = central
+        }
+    }
+}
+allprojects {
+    redirect(buildscript.repositories)
+    redirect(repositories)
+}

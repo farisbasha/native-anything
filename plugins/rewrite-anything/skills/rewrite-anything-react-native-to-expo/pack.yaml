@@ -1,18 +1,22 @@
 # From the wanted catalogue (packs/wanted.yaml, entry react-native-to-expo): Expo is the framework the React Native docs recommend for new projects.
 # Proof: app. Difficulty S: Native modules need Expo config plugins; JavaScript screens usually stay as they are.
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
-# Run `rwa pack check packs/react-native-to-expo` after every change. Each unfinished marker is a warning until you remove it.
+# Run `rwa pack check packs/react-native-to-expo` after every change.
 schema_version: 0
 id: react-native-to-expo
 title: "bare React Native to Expo"
 mode: app
 from:
   framework: react-native
-  tested_versions: ["TODO(pack): the exact version you tested, for example 'Framework 5.2'"]
+  tested_versions: ["React Native 0.63.4 (coronika original, JSC, React Navigation 5; built on the hosted runner with its 2020 toolchain)"]
 to:
   framework: expo
-  tested_versions: ["TODO(pack): the exact version you tested"]
-profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
+  platform: android
+  tested_versions: ["Expo SDK 58 (React Native 0.88.2, Hermes, New Architecture, React Navigation 7): port not written yet"]
+driver: android
+platforms: [android]
+comparator: replica
+profiles: []
 maintainers:
   - farisbasha
 targets_schema:
@@ -21,10 +25,10 @@ entry:
   skill: SKILL.md
   poster: poster.json
 examples:
-  licence: NOASSERTION   # TODO(pack): SPDX id of the sample (MIT, Apache-2.0 ...). No copyleft.
-  source: TODO(pack) URL of the sample, or "this repository"
+  licence: MIT
+  source: https://github.com/kreativzirkel/coronika (pinned in proof/PREREG.md; build and seed in examples/coronika-expo)
 commands:
-  - run: npx rewrite-anything doctor
-    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything doctor --platform android
+    purpose: Check adb and that a device or emulator is online before the first port.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}   # TODO(pack): optional: report: proof/proof-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
+proof: {}
