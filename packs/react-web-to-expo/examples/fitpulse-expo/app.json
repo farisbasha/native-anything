@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "FitPulse",
+    "slug": "fitpulse-expo",
+    "version": "1.0.0",
+    "scheme": "fitpulse-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router", "expo-font"],
+    "android": {
+      "package": "dev.rewriteanything.fitpulse",
+      "predictiveBackGestureEnabled": false
+    },
+    "ios": {
+      "bundleIdentifier": "dev.rewriteanything.fitpulse"
+    }
+  }
+}
