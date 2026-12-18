@@ -1,0 +1,37 @@
+# From the wanted catalogue (packs/wanted.yaml, entry spring-to-ktor): Ktor is a small Kotlin-first server with coroutines and no annotation scanning.
+# Proof: api. Difficulty M: Same JVM; DI, validation and JSON configuration become explicit Ktor plugins.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready spring-to-ktor` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: spring-to-ktor
+title: "Spring Boot to Kotlin Ktor"
+mode: api
+from:
+  framework: spring
+  tested_versions: ["Spring Boot 2.6.3", "Spring Security 5.6", "MyBatis 3", "SQLite (sqlite-jdbc 3.36)", "Java 11"]
+to:
+  framework: ktor
+  tested_versions: ["Kotlin 2.5.0", "Ktor 3.6.3 (Netty)", "Exposed 1.6.2", "sqlite-jdbc 3.55", "Jackson 2.23", "JDK 25"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/gothinkster/spring-boot-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-spring-to-ktor/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-spring-to-ktor/results/proof-report.v0.json
+#   board: ../../examples/api-spring-to-ktor/results/report.html
+proof: {}

@@ -1,0 +1,7 @@
+{
+  "title": "Spring Boot to Kotlin Ktor",
+  "subtitle": "A Spring Boot backend rewritten in Kotlin on Ktor: every answer, row and permission checked against the original",
+  "from": { "label": "Spring Boot" },
+  "to": { "label": "Kotlin Ktor" },
+  "status": "experimental"
+}
