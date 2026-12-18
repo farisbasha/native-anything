@@ -25,7 +25,9 @@
 </template>
 
 <script setup>
-// Nuxt 3 answers a failed `validate` with statusCode 404 and "Page Not Found: <path>"; Nuxt 2 said "This page could not be found".
+// Nuxt 3 answers a failed `validate` with statusCode 404 and "Page Not Found: <path>". Nuxt 2's text for a 404 is the
+// `messages.error_404` default of @nuxt/config 2.15.6 (dist/config.js: 'This page could not be found'), and the link text is
+// `messages.back_to_home` ('Back to the home page').
 const props = defineProps({
   error: {
     type: Object,

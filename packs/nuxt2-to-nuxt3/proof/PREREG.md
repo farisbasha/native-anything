@@ -172,3 +172,15 @@ cache headers, the SPA build (`build-spa`), the real Hacker News API, other brow
 ## Amendments
 
 <!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
+- 19 December 2026, after the port began. **What the original shows in three states.** Its captures (local, macOS) show that
+  `news-prev` (`/news/3`, then "< prev") and `news-out-of-range` (`/news/11`, replaced by `/news/1`) end on the page navigation and
+  the spinner with no story, like `show-empty`: the original's page watch only prefetches the next page and never loads the one it
+  moved to (port log, entry 13). The rows stay as they are and are compared as they are; "previous page" in their "Why it matters"
+  means the address and the navigation, not a list of stories. They are listed as weak states in `proof/README.md`.
+- 19 December 2026, after the port began. **The methods group.** It has 6 requests: `POST` on a feed and on a user, `PUT` on an
+  item, `DELETE` on a user, `PATCH` on a feed without `page`, and `HEAD` on a feed page (the table above names POST, PUT and DELETE
+  only). The count, 40 requests, is unchanged.
+- 19 December 2026, after the port began. **`methods-get-only`.** The port's server routes are one Nitro middleware that mounts the
+  original's h3 app logic at `/api/hn` (mapping `server.02`), not files per method, so the defect is planted as "the middleware
+  answers only `GET` and lets every other method fall through to the page renderer". Same expected request group (methods).

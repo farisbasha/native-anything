@@ -19,5 +19,12 @@
   },
   "devDependencies": {
     "stylus": "^0.64.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "glob": "^15.0.8",
+    "minimatch": "^11.0.18",
+    "readdir-glob": "^4.0.0",
+    "tar": "^8.1.10"
   }
 }
