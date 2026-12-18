@@ -193,3 +193,22 @@ other browsers, viewports between 384 and 1280 px, load and concurrency, the `/5
 ## Amendments
 
 <!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
+- 18 December 2026, after the first hosted web run (50207086453): the outside hosts that are sent nowhere now also include Svix's
+  API hosts (`api.svix.com`, `api.eu.svix.com`, `api.us.svix.com`, `api.in.svix.com`), and "nowhere" is `127.0.0.1` inside the
+  containers instead of `192.0.2.1`. Why: with `SVIX_API_KEY` unset the original's `lib/env.ts` passes the string "undefined" to Svix,
+  so inviting a member called Svix's live API (both sides showed its 401 in a toast); and `192.0.2.1` made the logo request hang, so
+  whether a capture showed the broken logo depended on timing. Both changes are to the setup of both sides; no state, request,
+  threshold or defect changed.
+- 18 December 2026, after the second hosted API run (50215515481, 348 of 350, no finding counted): the body normaliser masks
+  `data.apiKey`, the secret that `POST /api/teams/[slug]/api-keys` returns once. It is 64 random hex characters
+  (`generateToken`, `lib/server-common.ts`), so it differs between two runs of the original itself (the noise run listed both
+  items); the default token masks do not recognise it. Fixed in the setup like a random id, the value only: the field must still
+  be present, a string, in the same place. No threshold, waiver, state or defect changed.
+- 18 December 2026, after the first hosted defect run (50219293228): both sides start with `FEATURE_TEAM_WEBHOOK=false`. Why: with
+  `SVIX_API_KEY` unset, the original's `lib/env.ts` gives Svix the string "undefined", so Svix counts as configured and every team
+  creation (`POST /api/teams`, `POST /api/auth/join`) failed on both sides with a 500 "fetch failed" before its answer; planted
+  defect A2 (201 instead of 200) could not be seen. The switch is the original's own (`lib/svix.ts`: Svix is off when webhooks are);
+  the setup now matches what "no Svix keys" above meant. The Webhooks tab and page are off on both sides; no state, request,
+  threshold or defect changed.
+

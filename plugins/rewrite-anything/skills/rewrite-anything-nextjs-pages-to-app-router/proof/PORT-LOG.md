@@ -28,13 +28,103 @@ found a difference, add one entry. Then turn the entries that will happen again 
   original's Pages Router runs on; the move upgrades React too; every other library keeps its version. Written into the pass
   criteria (PREREG.md) and the guardrails of `SKILL.md`; it becomes a rule once the port shows what the upgrade touched.
 
+- 4. Dependencies: `@boxyhq/react-ui` 3.5.3 lists `react`/`react-dom` ^18 as *dependencies*, so `npm install` with React 19 at
+  the root nested a React 18 copy under it (`npm install --package-lock-only`, 18 Dec). `overrides` in `package.json` point it at the
+  root copy; the lock has no nested React. Rule: `deps.01`.
+- 5. The original, built and run on the Linux box (Docker, 18 Dec): an anonymous `GET /api/teams` answers 307 with
+  `Location: /auth/login?callbackUrl=http%3A%2F%2Flocalhost%3A4002%2Fapi%2Fteams`: a relative target whose `callbackUrl` names the
+  server's own host and port, not the request's. Both containers listen on 4002, so both write the same address. Rule: `pre-port.06`.
+- 6. Same run: `/en/auth/login` and `/en` answer 200 with the page; `/en/teams` (anonymous) redirects with `callbackUrl=.../teams`, the
+  locale taken off. The port's middleware strips `/en`, guards the rest and rewrites; `callbackUrl` is built from the stripped URL.
+  Rule: `i18n.02`.
+- 7. Same run: `PATCH /api/teams` with the body `{bad` and a session answers `400`, status text and body `Invalid JSON`, no
+  Content-Type: Next.js' body parser runs before the method switch. `lib/route.ts` parses first and answers bytes (a string body
+  would get `text/plain`). Rules: `api.05`, `api.06`.
+- 8. Same run: `OPTIONS` and `HEAD /api/teams` answer the JSON 405 with `Allow: GET, POST`; `/api/hello` (no switch) answers 200 to
+  `OPTIONS`. Every route handler exports all seven methods. Rule: `api.04`.
+- 9. Same run: credentials sign-in with `json=true` answers 200 `{"url":"http://localhost:4002"}` with
+  `Set-Cookie: next-auth.session-token=...; Path=/; Expires=...; HttpOnly; SameSite=Lax`; a wrong password 401 with
+  `.../api/auth/error?error=invalid-credentials`. The corpus signs in this way (CSRF cookie captured from `/api/auth/csrf`).
+- 10. Reading NextAuth's `getServerSession` for the port: with `(req, res, options)` it writes the refreshed session cookie on
+  `res`; the App Router form `(options)` has nowhere to write it. `lib/session.ts` collects it and `lib/route.ts` adds it to the
+  Response. Rule: `auth.02`.
+- 11. `styles/globals.css` gives `#__next` `h-full`, and the auth layout's `min-h-full` depends on it; the App Router has no
+  `#__next`. The root layout keeps `<div id="__next">`. Rule: `layout.09`.
+- 12. First `next build` of the port (Linux box): lint failed on handler arguments the port no longer used and on the landing
+  page's literal "BoxyHQ", which the original's ESLint config exempted for `pages/index.tsx` only; the exemption now names
+  `app/home-page.tsx`. Not a rule: a config path.
+- 13. Type check: `import i18next from 'i18next'` resolved to the original's `i18next.d.ts` at the root (`baseUrl: "."`), moved
+  under `types/`. Rule: `i18n.04`.
+- 14. Second build: "Failed to collect page data for /api/teams/[slug]/payments/create-checkout-session": `new Stripe('')` at
+  module scope throws without a key, and the App Router loads route handler modules while building. The client is created on
+  first use. Rule: `api.10`.
+- 15. Third build: prerendering every page failed with "Cannot read properties of undefined (reading 'ReactCurrentOwner')":
+  `@boxyhq/react-ui` (3.5.3, and 3.6.0, the newest) inlines React 18's jsx-runtime. A webpack loader points the bundle's runtime
+  binding at React 19's `react/jsx-runtime` and fails the build if the pattern changes. `@retracedhq/logs-viewer` inlines the same
+  runtime; it is loaded only for a user allowed to read the audit log with Retraced configured, which the proof does not reach.
+  Rule: `deps.02`.
+- 16. Fourth build: an `app/500` route made `next build` fail (`rename .next/export/500.html`). Server errors go to `app/error.tsx`
+  with the 500 markup; `/500` is no longer a page of its own. Rule: `layout.10`.
+- 17. `/teams` and `/auth/idp-login` were `getStaticProps` pages that read the query; `useSearchParams` in a prerendered page must sit
+  in `<Suspense>` or the build fails. Rule: `layout.11`.
+- 18. Not ported exactly (page agent's report, checked in the code): the invitation page's title (built from data fetched in the
+  browser) is the root title; `/teams/switch` no longer deletes the `pending-invite` cookie while rendering (a server component
+  cannot set cookies, and nothing in the application sets that cookie).
+- 19. First complete hosted API run (50207081851, branch `npa/port`, preview): **343 of 350 items**, noise 2 of 306 (the random
+  `apiKey` of a new key, not counted). Four findings: `DELETE` on NextAuth routes (`/api/auth/csrf`, `/providers`, `/session`,
+  `/callback/credentials`) answered 400 with `text/plain;charset=UTF-8` on the port and no Content-Type on the original (NextAuth's
+  route handler returns a string Response). The `[...nextauth]` route now sends such bodies as bytes. Rule: `auth.01`.
+- 20. Same run: `POST /api/auth/join` with a null JSON body, both 500, message "Cannot destructure property 'name' of 'a.body'"
+  (original) against "... of 'b'" (port): the text of a TypeError carries the minified names of the handler's code. The handler now
+  destructures `req.body` from its first argument, as the original did. One-off.
+- 21. First complete hosted web run (50207086453, preview): **40 of 46**, noise floor 0 px. `landing` failed at both viewports:
+  the port sent `/` to the sign-in page. With the `i18n` config the original's middleware matcher only ever saw locale-prefixed paths,
+  and `/` (`/en`) never matched it, so the landing page was open; the port's middleware lets `/` through. Rule: `i18n.05`.
+- 22. Same run: `login-en-prefix` (both viewports), `team-invite-sent` (desktop) and `dashboard-redirect` (phone) differed only in
+  the shell logo: a broken image with its alt text on one side, nothing yet on the other. The logo host was routed to `192.0.2.1`,
+  where the image optimizer's request hangs, so the result depended on timing; now `127.0.0.1` (refused at once). The same run
+  showed the invitation toast "HTTP-Code: 401" on both sides: the original calls Svix's live API with the key "undefined". Svix's
+  hosts are now routed to `127.0.0.1` too. PREREG amendment of 18 Dec. Not a rule of the pair: setup (`pre-port.05` covers it).
+- 23. Second hosted API run (50215515481): **348 of 350, 0 findings counted**, noise 2 of 306: the two items left are the random
+  `data.apiKey` of a newly created key, which differs between two runs of the original. Masked in the config (PREREG amendment of
+  18 Dec). Not a rule: a property of this application's API.
+- 24. Second hosted web run (50215519307): **45 of 46**, noise floor 0 px. `landing` passes at both viewports with the check without
+  JavaScript. The one failure: `dashboard-redirect` on the phone, "accessibility label BoxyHQ (visually hidden in the original) is
+  not in the port": the Pages Router's route announcer `<p aria-live>` holds the title after `router.push`; the App Router's announcer
+  lives in a shadow root the capture does not read. Hypotheses tried: none changed in the port (adding a fake announcer would only
+  copy the answer). Left open. Rule: `check.01`.
+- 25. First hosted defect run (50219293228, `--noise-runs 0`, probes and matrix on): baseline clean; A1, A4, A5, A7, A8, A9
+  caught; A10 missed as predicted; **A2 missed**: `POST /api/teams` answered 500 `{"error":{"message":"fetch failed"}}` on both
+  sides before the status line the defect changes. Cause: Svix configured with the key "undefined" (entry 22). Fixed in the setup
+  (`FEATURE_TEAM_WEBHOOK=false`, PREREG amendment). A3 and A6 did not build: their patches left an import unused and the port's
+  lint failed the build; the patches now keep the import referenced. Not rules: the defect table and the setup.
+
 ## Turned into rules
 
 <!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->
 
 - pre-port.04: from entry 1
 - pre-port.05: from entry 2
+- deps.01: from entry 4
+- pre-port.06: from entry 5
+- i18n.02: from entry 6
+- api.05: from entry 7
+- api.06: from entry 7
+- api.04: from entry 8
+- auth.02: from entry 10
+- layout.09: from entry 11
+- i18n.04: from entry 13
+- api.10: from entry 14
+- deps.02: from entry 15
+- layout.10: from entry 16
+- layout.11: from entry 17
+- auth.01: from entry 19
+- i18n.05: from entry 21
+- check.01: from entry 24
 
 ## Not turned into rules
 
-- None yet.
+- Entry 12: a path in the original's ESLint config, specific to this application.
+- Entry 18: the two places where this port differs from the original, kept here and in `proof/README.md`.
+- Entry 20: a TypeError's text depends on how the minifier names variables; the rule would be "keep the handler's shape", which `api.07` already implies.
+- Entry 9: how NextAuth answers a credentials sign-in; it shaped the corpus, not the port.

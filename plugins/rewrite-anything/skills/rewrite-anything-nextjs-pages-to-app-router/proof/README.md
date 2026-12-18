@@ -1,14 +1,39 @@
-# Proof
+# Proof: saas-starter-kit, Next.js Pages Router to App Router
 
-Not run yet: this pack is pre-registered ([PREREG.md](PREREG.md)); the port and both proofs (web and API) come in the next pull
-request. Status: experimental until a hosted run from `main` passes on both surfaces.
+Experimental. One application: [boxyhq/saas-starter-kit](https://github.com/boxyhq/saas-starter-kit) at `abc9b686` (Apache-2.0), built
+unchanged from its pin, moved to the App Router in
+[examples/api-nextjs-pages-to-app-router/port](../../../examples/api-nextjs-pages-to-app-router/port) (Next.js 15.5.14, React 19, route
+handlers, layouts, server pages, i18next without next-i18next). Pre-registered in [PREREG.md](PREREG.md) (merged in #525, before the
+port), with three dated amendments, all to the setup of both sides. The status comes from the proof ledger and needs both surfaces.
 
-## Result
+## Hosted runs
 
-No run yet.
+Every hosted run, in order, numbers as they came. All of these ran from the branch (previews); only a run from `main` can enter the
+ledger.
+
+| Run | Proof | Result | What it found |
+|---|---|---|---|
+| 50207081851 | API | 343 of 350 items, noise 2 of 306 | NextAuth's plain-text errors got a Content-Type on the port (4 probes); a TypeError's text (port log 19, 20) |
+| 50207086453 | web | **40 of 46**, noise floor 0 px | `/` sent to sign-in by the port's middleware (port log 21); the logo host hung, so timing decided 3 states (22) |
+| 50215515481 | API | **348 of 350, 0 findings counted**, noise 2 of 306 ([results](../../../examples/api-nextjs-pages-to-app-router/results)) | the 2 items are the random `apiKey` secret, which differs between two runs of the original; masked since (amendment 2) |
+| 50215519307 | web | **45 of 46**, noise floor 0 px ([results](results)) | `dashboard-redirect` on the phone: the route announcer (port log 24, `check.01`), left open |
+| 50219293228 | API defects | 6 of 10 caught, baseline clean; A3 and A6 did not build, A2 missed for a setup reason | port log 25: Svix configured with the key "undefined", every team creation failed on both sides; fixed by amendment 3 |
+
+The committed reports are those of runs 50215515481 and 50215519307, from before amendments 2 and 3.
+
+## Planted defects
+
+See [DEFECTS.md](DEFECTS.md).
 
 ## Not covered
 
-- Everything listed under "Not compared" in [PREREG.md](PREREG.md): OAuth, magic link, SAML SSO, directory sync, SCIM, Stripe,
-  Svix, Retraced for an allowed user, the `database` session strategy, dark mode, response headers and CSP, below the first
-  screen, hover, focus, animation, other browsers and viewports, load.
+- Everything listed under "Not compared" in [PREREG.md](PREREG.md): OAuth, magic link, email verification, SAML SSO, directory sync,
+  SCIM, the OAuth/OIDC endpoints of the embedded Jackson, Stripe, Svix webhooks (switched off on both sides, amendment 3), Retraced for
+  an allowed user, Slack, Mixpanel, reCAPTCHA, Sentry, the `database` session strategy, dark mode, `HIDE_LANDING_PAGE=true`, response
+  headers and the CSP, the server HTML of pages other than `landing`, below the first screen, hover, focus, animation, other browsers,
+  viewports between 384 and 1280 px, load and concurrency, the document title.
+- Learned while proving: the route announcer after a client navigation is compared only where it sits in the light DOM (`check.01`);
+  the session expiry date (A10); the `apiKey` secret's value (masked; its presence and type are compared); the `/500` path (the App
+  Router keeps it for its own error page, `layout.10`); `@retracedhq/logs-viewer`, which also inlines React 18's runtime, is never
+  rendered by the proof.
+- Not ported exactly (port log 18): the invitation page's title, and `/teams/switch` no longer deleting the `pending-invite` cookie.
