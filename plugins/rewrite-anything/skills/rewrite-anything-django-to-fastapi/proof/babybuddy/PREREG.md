@@ -143,3 +143,26 @@ ORM with migrations (SQLAlchemy 2.0 and Alembic) on the port side.
   tag colours: Python's random generator is seeded once per process and the second run continued the sequence. The
   rig now restarts a side's process whenever a new pass of that side begins, so each pass draws from the seed again.
   No criterion changed.
+- 18 Dec 2026, after the port's first hosted run (50126061060), which the hosted job's 45 minute limit stopped during
+  the noise pass: each pass spent 13 to 15 minutes in the access matrix's 156 isolated write trials, because each
+  trial replays the corpus up to its endpoint's first request (22,416 replayed requests a pass). The corpus is
+  reordered, nothing removed and no request changed in what it sends: the caregiver, app-data, webhook-endpoint,
+  error and sign-out sections come right after the children; the first request of each write endpoint is moved up to
+  just after the request that captures what it needs (`hoist_first_writes` in `corpus/make_config.py`); three
+  literal slugs became captured slugs. 8,220 replayed requests a pass. One webhook endpoint now stays active from
+  there to the end, so every later write also queues its event (more of R11, not less). The run had compared the
+  first two passes; no result of it is used.
+- 18 Dec 2026, correcting the amendment above: the reorder also added one request (243 in all):
+  `webhook-endpoints/create-temporary`, an endpoint made only to be deleted, so `hook_1` can stay active; the delete
+  request now targets it. Children and tags are addressed by captured slugs (five requests). A replay of the original
+  in the old and the new order (local) gives the same status for every request but two: `head-circumference/patch`
+  (404 before, because its capture name had a `-` and was never substituted; 200 now) and the new request. The
+  duplicate-tag request names a tag that still exists at that point (`Doctor visit`), so it still answers 400.
+- 18 Dec 2026, stricter, after a review of the first full local proof: the comparison now also covers every header
+  Baby Buddy's middleware adds (`Vary`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`,
+  `Cross-Origin-Opener-Policy`, `Content-Language`, `Cache-Control`, `Expires`), in `normalise.headers`. Before, only
+  `Content-Type`, `WWW-Authenticate`, `Allow` and `Location` were compared; the port did not send the others.
+- 18 Dec 2026, correcting the wording of the first two entries and of this file's header: "before any port file"
+  means before any port file was committed or run. Port files existed uncommitted on the lane's disk while the rig
+  and the corpus were written; none was run against the original before the pre-registration was merged, and the
+  first commit with a port file came after it (`rwa pack done` checks the order in git).

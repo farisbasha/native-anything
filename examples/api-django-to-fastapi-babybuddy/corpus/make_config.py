@@ -125,7 +125,7 @@ req(
     "/api/children/",
     json_body={"first_name": "Ada", "last_name": "Lovelace", "birth_date": "2026-01-10", "birth_time": "08:15:00"},
     headers=cookie("admin"),
-    captures={"child_ada": "body.id"},
+    captures={"child_ada": "body.id", "slug_ada": "body.slug"},
 )
 req(
     "children/create-unicode",
@@ -141,7 +141,7 @@ req(
     "/api/children/",
     tok="tok_admin",
     json_body={"first_name": "Temp", "birth_date": "2026-03-01"},
-    captures={"child_temp": "body.id"},
+    captures={"child_temp": "body.id", "slug_temp": "body.slug"},
 )
 req(
     "children/create-duplicate",
@@ -171,10 +171,134 @@ req("children/filter-first-name", "GET", "/api/children/?first_name=Ada", tok="t
 req("children/filter-bad-date", "GET", "/api/children/?birth_date=yesterday", tok="tok_admin")
 req("children/order-first-name", "GET", "/api/children/?ordering=first_name", tok="tok_admin")
 req("children/order-unknown-field", "GET", "/api/children/?ordering=picture", tok="tok_admin")
-req("children/patch", "PATCH", "/api/children/ada-lovelace/", tok="tok_admin", json_body={"due_date": "2026-01-20"})
-req("children/patch-as-carer", "PATCH", "/api/children/ada-lovelace/", tok="tok_carer", json_body={"due_date": "2026-01-21"})
-req("children/put", "PUT", "/api/children/ada-lovelace/", tok="tok_admin", json_body={"first_name": "Ada", "birth_date": "2026-01-10"})
-req("children/delete-as-carer", "DELETE", "/api/children/temp/", tok="tok_carer")
+req("children/patch", "PATCH", "/api/children/{{slug_ada}}/", tok="tok_admin", json_body={"due_date": "2026-01-20"})
+req("children/patch-as-carer", "PATCH", "/api/children/{{slug_ada}}/", tok="tok_carer", json_body={"due_date": "2026-01-21"})
+req("children/put", "PUT", "/api/children/{{slug_ada}}/", tok="tok_admin", json_body={"first_name": "Ada", "birth_date": "2026-01-10"})
+req("children/delete-as-carer", "DELETE", "/api/children/{{slug_temp}}/", tok="tok_carer")
+
+# Placed early on purpose: an isolated write trial replays the corpus up to the endpoint's first request, so these
+# sections come right after the children they need. From here on `hook_1` stays active: every later write queues an event.
+# R8: caregivers, app-data, webhook endpoints ----------------------------------------------------------------------
+req(
+    "caregivers/create",
+    "POST",
+    "/api/caregivers/",
+    tok="tok_admin",
+    json_body={"username": "nanny", "first_name": "Nan", "email": "nanny@example.test"},
+    captures={"cg_nanny": "body.id", "tok_nanny": "body.api_key"},
+)
+req(
+    "caregivers/create-expired",
+    "POST",
+    "/api/caregivers/",
+    tok="tok_admin",
+    json_body={"username": "oldsitter", "access_expires": "2026-06-01T00:00:00Z"},
+    captures={"cg_old": "body.id", "tok_old": "body.api_key"},
+)
+req("caregivers/create-duplicate", "POST", "/api/caregivers/", tok="tok_admin", json_body={"username": "nanny"})
+req("caregivers/create-bad", "POST", "/api/caregivers/", tok="tok_admin", json_body={"username": "bad name!", "email": "nope"})
+req("caregivers/create-as-carer", "POST", "/api/caregivers/", tok="tok_carer", json_body={"username": "sneaky"})
+req("caregivers/list", "GET", "/api/caregivers/", tok="tok_admin")
+req("caregivers/list-active", "GET", "/api/caregivers/?is_active=true", tok="tok_admin")
+req("caregivers/get", "GET", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin")
+req("caregivers/get-admin", "GET", "/api/caregivers/1/", tok="tok_admin")
+req("caregivers/new-key-works", "GET", "/api/children/", tok="tok_nanny")
+req("caregivers/expired-key", "GET", "/api/children/", tok="tok_old")
+req("caregivers/patch-expiry", "PATCH", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin", json_body={"access_expires": "2026-07-01T00:00:00Z", "last_name": "Poppins"})
+req("caregivers/deactivate", "PATCH", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin", json_body={"is_active": False})
+req("caregivers/inactive-key", "GET", "/api/children/", tok="tok_nanny")
+req("caregivers/delete", "DELETE", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin")
+
+req(
+    "app-data/create",
+    "POST",
+    "/api/app-data/",
+    tok="tok_admin",
+    json_body={"child": "{{child_ada}}", "app": "my-app", "key": "schedule", "value": {"wake": "07:00", "naps": [1, 2]}},
+    captures={"appdata_1": "body.id"},
+)
+req(
+    "app-data/create-duplicate",
+    "POST",
+    "/api/app-data/",
+    tok="tok_admin",
+    json_body={"child": "{{child_ada}}", "app": "my-app", "key": "schedule", "value": 1},
+)
+req("app-data/create-null", "POST", "/api/app-data/", tok="tok_admin", json_body={"child": "{{child_ada}}", "app": "my-app", "key": "x", "value": None})
+req("app-data/create-bad-slug", "POST", "/api/app-data/", tok="tok_admin", json_body={"child": "{{child_ada}}", "app": "my app", "key": "x/y", "value": "s"})
+req("app-data/create-list", "POST", "/api/app-data/", tok="tok_admin", json_body={"child": "{{child_zoe}}", "app": "other", "key": "list", "value": []})
+req("app-data/patch", "PATCH", "/api/app-data/{{appdata_1}}/", tok="tok_admin", json_body={"value": "plain text"})
+req("app-data/list", "GET", "/api/app-data/", tok="tok_admin")
+req("app-data/list-app", "GET", "/api/app-data/?app=other", tok="tok_admin")
+req("app-data/as-carer", "GET", "/api/app-data/", tok="tok_carer")
+
+req(
+    "webhook-endpoints/create",
+    "POST",
+    "/api/webhook-endpoints/",
+    tok="tok_admin",
+    json_body={"name": "Home hub", "url": "http://127.0.0.1:9/hook"},
+    captures={"hook_1": "body.id", "hook_secret": "body.secret"},
+)
+req(
+    "webhook-endpoints/create-own-secret",
+    "POST",
+    "/api/webhook-endpoints/",
+    tok="tok_admin",
+    json_body={"name": "Another", "url": "https://hooks.example.test/in?x=1", "secret": "a-secret-of-20-chars"},
+    captures={"hook_2": "body.id"},  # its secret was sent, so it is not in the answer
+)
+req(
+    "webhook-endpoints/create-bad",
+    "POST",
+    "/api/webhook-endpoints/",
+    tok="tok_admin",
+    json_body={"name": "", "url": "ftp://example.test/x", "secret": "short"},
+)
+req("webhook-endpoints/list", "GET", "/api/webhook-endpoints/", tok="tok_admin")
+req("webhook-endpoints/get", "GET", "/api/webhook-endpoints/{{hook_1}}/", tok="tok_admin")
+req("webhook-endpoints/as-carer", "GET", "/api/webhook-endpoints/", tok="tok_carer")
+req(
+    "webhook-endpoints/event-source",
+    "POST",
+    "/api/notes/",
+    tok="tok_admin",
+    json_body={"child": "{{child_zoe}}", "note": "Queued for both endpoints", "time": "2026-06-14T16:00:00Z"},
+    captures={"note_hooked": "body.id"},
+)
+req("webhook-endpoints/deactivate", "PATCH", "/api/webhook-endpoints/{{hook_2}}/", tok="tok_admin", json_body={"active": False})
+req("webhook-endpoints/event-after-deactivate", "PATCH", "/api/notes/{{note_hooked}}/", tok="tok_admin", json_body={"note": "Only one endpoint now"})
+req("webhook-endpoints/event-on-delete", "DELETE", "/api/notes/{{note_hooked}}/", tok="tok_admin")
+req("webhook-endpoints/list-active", "GET", "/api/webhook-endpoints/?active=false", tok="tok_admin")
+req(
+    "webhook-endpoints/create-temporary",
+    "POST",
+    "/api/webhook-endpoints/",
+    tok="tok_admin",
+    json_body={"name": "Temporary", "url": "http://127.0.0.1:9/tmp"},
+    captures={"hook_tmp": "body.id", "hook_tmp_secret": "body.secret"},
+)
+req("webhook-endpoints/delete", "DELETE", "/api/webhook-endpoints/{{hook_tmp}}/", tok="tok_admin")
+
+# R3 end, R10: deletes and errors ----------------------------------------------------------------------------------
+req("children/delete", "DELETE", "/api/children/{{slug_temp}}/", tok="tok_admin")
+req("children/delete-again", "DELETE", "/api/children/{{slug_temp}}/", tok="tok_admin")
+req("errors/unknown-route", "GET", "/api/nothing-here/", tok="tok_admin")
+req("errors/unknown-route-anonymous", "GET", "/api/children/a/b/")
+req("errors/missing-slash", "GET", "/api/children?limit=1", tok="tok_admin")
+req("errors/profile-with-slash", "GET", "/api/profile/", tok="tok_admin")
+req("errors/wrong-method-on-list", "DELETE", "/api/feedings/", tok="tok_admin")
+req("errors/patch-on-list", "PATCH", "/api/children/", tok="tok_admin", json_body={})
+req("errors/caregiver-delete-method", "DELETE", "/api/caregivers/{{cg_old}}/", tok="tok_admin")
+req("errors/profile-post", "POST", "/api/profile", tok="tok_admin", json_body={})
+req("errors/text-body", "POST", "/api/notes/", tok="tok_admin", body="note=plain", content_type="text/plain")
+req("errors/form-body", "POST", "/api/notes/", tok="tok_admin", body="child={{child_ada}}&note=From+a+form&time=2026-06-14T17:00:00Z", content_type=FORM)
+
+# R1 end: sign out (the reader's session is not used after this) -------------------------------------------------------------------------------------------------
+req("auth/sign-out", "POST", "/api/auth/logout/", headers=cookie("reader"))
+req("auth/after-sign-out", "GET", "/api/profile", headers={"Cookie": "sessionid={{sess_reader}}"})
+
+
 
 # R7: timers -------------------------------------------------------------------------------------------------------
 req("timers/create-empty", "POST", "/api/timers/", tok="tok_admin", json_body={}, captures={"timer_plain": "body.id"})
@@ -593,7 +717,7 @@ for kind, field, value in (
         f"/api/{kind}/",
         tok="tok_admin",
         json_body={"child": "{{child_ada}}", field: value, "date": "2026-06-01", "notes": "clinic"},
-        captures={f"{kind}_1": "body.id"},
+        captures={f"{kind.replace('-', '_')}_1": "body.id"},
     )
     req(f"{kind}/create-no-date", "POST", f"/api/{kind}/", tok="tok_admin", json_body={"child": "{{child_zoe}}", field: str(value)})
     req(
@@ -606,16 +730,18 @@ for kind, field, value in (
     req(f"{kind}/create-as-carer", "POST", f"/api/{kind}/", tok="tok_carer", json_body={"child": "{{child_ada}}", field: value, "date": "2026-05-01"})
     req(f"{kind}/list", "GET", f"/api/{kind}/", tok="tok_admin")
     req(f"{kind}/list-date", "GET", f"/api/{kind}/?date=2026-06-01", tok="tok_admin")
-    req(f"{kind}/patch", "PATCH", "/api/%s/{{%s_1}}/" % (kind, kind), tok="tok_admin", json_body={field: value + 1, "tags": ["growth"]})
+    req(f"{kind}/patch", "PATCH", "/api/%s/{{%s_1}}/" % (kind, kind.replace("-", "_")), tok="tok_admin", json_body={field: value + 1, "tags": ["growth"]})
 
 # R6: tags ---------------------------------------------------------------------------------------------------------
 req("tags/list", "GET", "/api/tags/", tok="tok_admin")
 req("tags/get", "GET", "/api/tags/morning/", tok="tok_admin")
-req("tags/create", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Doctor visit", "color": "#12aB34"})
-req("tags/create-default-color", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Bath time"})
+req("tags/create", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Doctor visit", "color": "#12aB34"},
+    captures={"tag_doctor": "body.slug"})
+req("tags/create-default-color", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Bath time"},
+    captures={"tag_bath": "body.slug"})
 req("tags/create-bad-color", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Red", "color": "red"})
-req("tags/create-duplicate", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Bath time"})
-req("tags/patch-color", "PATCH", "/api/tags/doctor-visit/", tok="tok_admin", json_body={"color": "#000000"})
+req("tags/create-duplicate", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Doctor visit"})
+req("tags/patch-color", "PATCH", "/api/tags/{{tag_doctor}}/", tok="tok_admin", json_body={"color": "#000000"})
 req("tags/list-ordered", "GET", "/api/tags/?ordering=-name", tok="tok_admin")
 req(
     "tags/carer-new-tag",
@@ -625,119 +751,48 @@ req(
     json_body={"child": "{{child_ada}}", "note": "Tagged by a caregiver", "time": "2026-06-14T11:30:00Z", "tags": ["brand-new"]},
 )
 req("tags/reader-create-tag", "POST", "/api/tags/", tok="tok_reader", json_body={"name": "Reader tag"})
-req("tags/delete", "DELETE", "/api/tags/bath-time/", tok="tok_admin")
+req("tags/delete", "DELETE", "/api/tags/{{tag_bath}}/", tok="tok_admin")
 
-# R8: caregivers, app-data, webhook endpoints ----------------------------------------------------------------------
-req(
-    "caregivers/create",
-    "POST",
-    "/api/caregivers/",
-    tok="tok_admin",
-    json_body={"username": "nanny", "first_name": "Nan", "email": "nanny@example.test"},
-    captures={"cg_nanny": "body.id", "tok_nanny": "body.api_key"},
-)
-req(
-    "caregivers/create-expired",
-    "POST",
-    "/api/caregivers/",
-    tok="tok_admin",
-    json_body={"username": "oldsitter", "access_expires": "2026-06-01T00:00:00Z"},
-    captures={"cg_old": "body.id", "tok_old": "body.api_key"},
-)
-req("caregivers/create-duplicate", "POST", "/api/caregivers/", tok="tok_admin", json_body={"username": "nanny"})
-req("caregivers/create-bad", "POST", "/api/caregivers/", tok="tok_admin", json_body={"username": "bad name!", "email": "nope"})
-req("caregivers/create-as-carer", "POST", "/api/caregivers/", tok="tok_carer", json_body={"username": "sneaky"})
-req("caregivers/list", "GET", "/api/caregivers/", tok="tok_admin")
-req("caregivers/list-active", "GET", "/api/caregivers/?is_active=true", tok="tok_admin")
-req("caregivers/get", "GET", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin")
-req("caregivers/get-admin", "GET", "/api/caregivers/1/", tok="tok_admin")
-req("caregivers/new-key-works", "GET", "/api/children/", tok="tok_nanny")
-req("caregivers/expired-key", "GET", "/api/children/", tok="tok_old")
-req("caregivers/patch-expiry", "PATCH", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin", json_body={"access_expires": "2026-07-01T00:00:00Z", "last_name": "Poppins"})
-req("caregivers/deactivate", "PATCH", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin", json_body={"is_active": False})
-req("caregivers/inactive-key", "GET", "/api/children/", tok="tok_nanny")
-req("caregivers/delete", "DELETE", "/api/caregivers/{{cg_nanny}}/", tok="tok_admin")
+def hoist_first_writes(reqs):
+    """Move the first request of each write endpoint (method and path template, the key the access matrix uses) up to
+    just after the request that captures the last variable it needs. The isolated write trials of the access matrix
+    replay the corpus up to that request once per role, so this keeps a proof run inside the hosted job's time limit.
+    A request whose path names no captured variable stays where it is (it may depend on state, not on a variable), and
+    so does every request that is not the first of its endpoint."""
+    import re as _re
 
-req(
-    "app-data/create",
-    "POST",
-    "/api/app-data/",
-    tok="tok_admin",
-    json_body={"child": "{{child_ada}}", "app": "my-app", "key": "schedule", "value": {"wake": "07:00", "naps": [1, 2]}},
-    captures={"appdata_1": "body.id"},
-)
-req(
-    "app-data/create-duplicate",
-    "POST",
-    "/api/app-data/",
-    tok="tok_admin",
-    json_body={"child": "{{child_ada}}", "app": "my-app", "key": "schedule", "value": 1},
-)
-req("app-data/create-null", "POST", "/api/app-data/", tok="tok_admin", json_body={"child": "{{child_ada}}", "app": "my-app", "key": "x", "value": None})
-req("app-data/create-bad-slug", "POST", "/api/app-data/", tok="tok_admin", json_body={"child": "{{child_ada}}", "app": "my app", "key": "x/y", "value": "s"})
-req("app-data/create-list", "POST", "/api/app-data/", tok="tok_admin", json_body={"child": "{{child_zoe}}", "app": "other", "key": "list", "value": []})
-req("app-data/patch", "PATCH", "/api/app-data/{{appdata_1}}/", tok="tok_admin", json_body={"value": "plain text"})
-req("app-data/list", "GET", "/api/app-data/", tok="tok_admin")
-req("app-data/list-app", "GET", "/api/app-data/?app=other", tok="tok_admin")
-req("app-data/as-carer", "GET", "/api/app-data/", tok="tok_carer")
+    captured_at = {}
+    for i, r in enumerate(reqs):
+        for c in r.get("captures", []):
+            captured_at.setdefault(c["var"], i)
+    seen, out = set(), []
+    moves = {}
+    for i, r in enumerate(reqs):
+        key = r["method"] + " " + r["path"].split("?")[0]
+        if r["method"] in ("POST", "PUT", "PATCH", "DELETE") and key not in seen:
+            seen.add(key)
+            path_vars = _re.findall(r"\{\{(\w+)\}\}", r["path"])
+            all_vars = _re.findall(r"\{\{(\w+)\}\}", json.dumps(r))
+            # a create (POST) depends on its variables only; a change or delete of a literal path may depend on state
+            # variables nobody captures are the config's own (`chain.vars`, `uid`): always there
+            if (path_vars or r["method"] == "POST") and all(captured_at.get(v, -1) < i for v in all_vars):
+                deps = [captured_at[v] for v in all_vars if v in captured_at]
+                dep = max(deps) if deps else -1
+                if deps and dep + 1 < i:
+                    moves[i] = dep
+    def emit(i):
+        out.append(reqs[i])
+        for j in sorted(k for k, d in moves.items() if d == i):
+            emit(j)
 
-req(
-    "webhook-endpoints/create",
-    "POST",
-    "/api/webhook-endpoints/",
-    tok="tok_admin",
-    json_body={"name": "Home hub", "url": "http://127.0.0.1:9/hook"},
-    captures={"hook_1": "body.id", "hook_secret": "body.secret"},
-)
-req(
-    "webhook-endpoints/create-own-secret",
-    "POST",
-    "/api/webhook-endpoints/",
-    tok="tok_admin",
-    json_body={"name": "Another", "url": "https://hooks.example.test/in?x=1", "secret": "a-secret-of-20-chars"},
-    captures={"hook_2": "body.id"},
-)
-req(
-    "webhook-endpoints/create-bad",
-    "POST",
-    "/api/webhook-endpoints/",
-    tok="tok_admin",
-    json_body={"name": "", "url": "ftp://example.test/x", "secret": "short"},
-)
-req("webhook-endpoints/list", "GET", "/api/webhook-endpoints/", tok="tok_admin")
-req("webhook-endpoints/get", "GET", "/api/webhook-endpoints/{{hook_1}}/", tok="tok_admin")
-req("webhook-endpoints/as-carer", "GET", "/api/webhook-endpoints/", tok="tok_carer")
-req(
-    "webhook-endpoints/event-source",
-    "POST",
-    "/api/notes/",
-    tok="tok_admin",
-    json_body={"child": "{{child_zoe}}", "note": "Queued for both endpoints", "time": "2026-06-14T16:00:00Z"},
-    captures={"note_hooked": "body.id"},
-)
-req("webhook-endpoints/deactivate", "PATCH", "/api/webhook-endpoints/{{hook_2}}/", tok="tok_admin", json_body={"active": False})
-req("webhook-endpoints/event-after-deactivate", "PATCH", "/api/notes/{{note_hooked}}/", tok="tok_admin", json_body={"note": "Only one endpoint now"})
-req("webhook-endpoints/event-on-delete", "DELETE", "/api/notes/{{note_hooked}}/", tok="tok_admin")
-req("webhook-endpoints/list-active", "GET", "/api/webhook-endpoints/?active=false", tok="tok_admin")
-req("webhook-endpoints/delete", "DELETE", "/api/webhook-endpoints/{{hook_1}}/", tok="tok_admin")
+    for i in range(len(reqs)):
+        if i not in moves:
+            emit(i)
+    assert len(out) == len(reqs)
+    return out
 
-# R3 end, R10: deletes and errors ----------------------------------------------------------------------------------
-req("children/delete", "DELETE", "/api/children/temp/", tok="tok_admin")
-req("children/delete-again", "DELETE", "/api/children/temp/", tok="tok_admin")
-req("errors/unknown-route", "GET", "/api/nothing-here/", tok="tok_admin")
-req("errors/unknown-route-anonymous", "GET", "/api/children/a/b/")
-req("errors/missing-slash", "GET", "/api/children?limit=1", tok="tok_admin")
-req("errors/profile-with-slash", "GET", "/api/profile/", tok="tok_admin")
-req("errors/wrong-method-on-list", "DELETE", "/api/feedings/", tok="tok_admin")
-req("errors/patch-on-list", "PATCH", "/api/children/", tok="tok_admin", json_body={})
-req("errors/caregiver-delete-method", "DELETE", "/api/caregivers/{{cg_old}}/", tok="tok_admin")
-req("errors/profile-post", "POST", "/api/profile", tok="tok_admin", json_body={})
-req("errors/text-body", "POST", "/api/notes/", tok="tok_admin", body="note=plain", content_type="text/plain")
-req("errors/form-body", "POST", "/api/notes/", tok="tok_admin", body="child={{child_ada}}&note=From+a+form&time=2026-06-14T17:00:00Z", content_type=FORM)
 
-# R1 end: sign out -------------------------------------------------------------------------------------------------
-req("auth/sign-out", "POST", "/api/auth/logout/", headers=cookie("reader"))
-req("auth/after-sign-out", "GET", "/api/profile", headers={"Cookie": "sessionid={{sess_reader}}"})
+REQ[:] = hoist_first_writes(REQ)
 
 
 def role(name, key):
@@ -790,7 +845,15 @@ config = {
     "roles": [role("reader", READER_KEY), role("carer", CARER_KEY)],
     "matrix": {"isolatedWrites": True},
     "waivers": [],
-    "normalise": {"headers": ["content-type", "www-authenticate", "allow", "location"], "cookies": True},
+    # every header Baby Buddy's middleware adds, besides the defaults (PREREG amendment of 18 Dec)
+    "normalise": {
+        "headers": [
+            "content-type", "www-authenticate", "allow", "location", "vary", "x-frame-options",
+            "x-content-type-options", "referrer-policy", "cross-origin-opener-policy", "content-language",
+            "cache-control", "expires",
+        ],
+        "cookies": True,
+    },
 }
 d = db()
 if d:

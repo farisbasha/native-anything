@@ -57,6 +57,18 @@
           ]
         },
         {
+          "id": "auth/cookie-post-without-csrf",
+          "method": "POST",
+          "path": "/api/children/",
+          "headers": {
+            "Cookie": "sessionid={{sess_admin}}; csrftoken={{csrf_admin}}"
+          },
+          "json": {
+            "first_name": "Nocsrf",
+            "birth_date": "2026-01-02"
+          }
+        },
+        {
           "id": "auth/admin-profile-by-cookie",
           "method": "GET",
           "path": "/api/profile",
@@ -69,6 +81,143 @@
               "from": "body.api_key"
             }
           ]
+        },
+        {
+          "id": "caregivers/create",
+          "method": "POST",
+          "path": "/api/caregivers/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "username": "nanny",
+            "first_name": "Nan",
+            "email": "nanny@example.test"
+          },
+          "captures": [
+            {
+              "var": "cg_nanny",
+              "from": "body.id"
+            },
+            {
+              "var": "tok_nanny",
+              "from": "body.api_key"
+            }
+          ]
+        },
+        {
+          "id": "caregivers/patch-expiry",
+          "method": "PATCH",
+          "path": "/api/caregivers/{{cg_nanny}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "access_expires": "2026-07-01T00:00:00Z",
+            "last_name": "Poppins"
+          }
+        },
+        {
+          "id": "caregivers/delete",
+          "method": "DELETE",
+          "path": "/api/caregivers/{{cg_nanny}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "webhook-endpoints/create",
+          "method": "POST",
+          "path": "/api/webhook-endpoints/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "name": "Home hub",
+            "url": "http://127.0.0.1:9/hook"
+          },
+          "captures": [
+            {
+              "var": "hook_1",
+              "from": "body.id"
+            },
+            {
+              "var": "hook_secret",
+              "from": "body.secret"
+            }
+          ]
+        },
+        {
+          "id": "errors/profile-post",
+          "method": "POST",
+          "path": "/api/profile",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "timers/create-empty",
+          "method": "POST",
+          "path": "/api/timers/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {},
+          "captures": [
+            {
+              "var": "timer_plain",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "timers/patch-name",
+          "method": "PATCH",
+          "path": "/api/timers/{{timer_plain}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "name": "Nap"
+          }
+        },
+        {
+          "id": "timers/restart",
+          "method": "PATCH",
+          "path": "/api/timers/{{timer_plain}}/restart/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "tags/create",
+          "method": "POST",
+          "path": "/api/tags/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "name": "Doctor visit",
+            "color": "#12aB34"
+          },
+          "captures": [
+            {
+              "var": "tag_doctor",
+              "from": "body.slug"
+            }
+          ]
+        },
+        {
+          "id": "tags/patch-color",
+          "method": "PATCH",
+          "path": "/api/tags/{{tag_doctor}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "color": "#000000"
+          }
         },
         {
           "id": "auth/reader-sign-in",
@@ -89,6 +238,15 @@
               "from": "cookie.csrftoken"
             }
           ]
+        },
+        {
+          "id": "auth/sign-out",
+          "method": "POST",
+          "path": "/api/auth/logout/",
+          "headers": {
+            "Cookie": "sessionid={{sess_reader}}; csrftoken={{csrf_reader}}",
+            "X-CSRFToken": "{{csrf_reader}}"
+          }
         },
         {
           "id": "auth/carer-sign-in",
@@ -206,18 +364,6 @@
           }
         },
         {
-          "id": "auth/cookie-post-without-csrf",
-          "method": "POST",
-          "path": "/api/children/",
-          "headers": {
-            "Cookie": "sessionid={{sess_admin}}; csrftoken={{csrf_admin}}"
-          },
-          "json": {
-            "first_name": "Nocsrf",
-            "birth_date": "2026-01-02"
-          }
-        },
-        {
           "id": "auth/cookie-post-wrong-csrf",
           "method": "POST",
           "path": "/api/children/",
@@ -248,8 +394,402 @@
             {
               "var": "child_ada",
               "from": "body.id"
+            },
+            {
+              "var": "slug_ada",
+              "from": "body.slug"
             }
           ]
+        },
+        {
+          "id": "children/patch",
+          "method": "PATCH",
+          "path": "/api/children/{{slug_ada}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "due_date": "2026-01-20"
+          }
+        },
+        {
+          "id": "children/put",
+          "method": "PUT",
+          "path": "/api/children/{{slug_ada}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "first_name": "Ada",
+            "birth_date": "2026-01-10"
+          }
+        },
+        {
+          "id": "app-data/create",
+          "method": "POST",
+          "path": "/api/app-data/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "app": "my-app",
+            "key": "schedule",
+            "value": {
+              "wake": "07:00",
+              "naps": [
+                1,
+                2
+              ]
+            }
+          },
+          "captures": [
+            {
+              "var": "appdata_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "app-data/patch",
+          "method": "PATCH",
+          "path": "/api/app-data/{{appdata_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "value": "plain text"
+          }
+        },
+        {
+          "id": "feedings/create",
+          "method": "POST",
+          "path": "/api/feedings/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "start": "2026-06-14T06:00:00Z",
+            "end": "2026-06-14T06:25:30Z",
+            "type": "breast milk",
+            "method": "left breast",
+            "notes": "calm",
+            "tags": [
+              "morning",
+              "calm"
+            ]
+          },
+          "captures": [
+            {
+              "var": "feeding_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "feedings/patch-amount",
+          "method": "PATCH",
+          "path": "/api/feedings/{{feeding_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "amount": 30
+          }
+        },
+        {
+          "id": "feedings/put",
+          "method": "PUT",
+          "path": "/api/feedings/{{feeding_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "amount": 1
+          }
+        },
+        {
+          "id": "sleep/create",
+          "method": "POST",
+          "path": "/api/sleep/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "start": "2026-06-14T13:00:00Z",
+            "end": "2026-06-14T14:30:00Z",
+            "nap": true
+          },
+          "captures": [
+            {
+              "var": "sleep_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "sleep/patch-nap",
+          "method": "PATCH",
+          "path": "/api/sleep/{{sleep_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "nap": false
+          }
+        },
+        {
+          "id": "pumping/create",
+          "method": "POST",
+          "path": "/api/pumping/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "amount": 80,
+            "start": "2026-06-14T15:00:00Z",
+            "end": "2026-06-14T15:20:00Z"
+          },
+          "captures": [
+            {
+              "var": "pumping_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "changes/create",
+          "method": "POST",
+          "path": "/api/changes/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "time": "2026-06-14T07:00:00Z",
+            "wet": true,
+            "solid": false,
+            "color": "",
+            "amount": 1.25
+          },
+          "captures": [
+            {
+              "var": "change_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "changes/patch",
+          "method": "PATCH",
+          "path": "/api/changes/{{change_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          },
+          "json": {
+            "solid": true,
+            "color": "green"
+          }
+        },
+        {
+          "id": "changes/delete-as-carer",
+          "method": "DELETE",
+          "path": "/api/changes/{{change_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          }
+        },
+        {
+          "id": "temperature/create",
+          "method": "POST",
+          "path": "/api/temperature/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "temperature": 37.4,
+            "time": "2026-06-14T12:00:00Z"
+          },
+          "captures": [
+            {
+              "var": "temp_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "medication/create",
+          "method": "POST",
+          "path": "/api/medication/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "name": "Vitamin D",
+            "dosage": 0.5,
+            "dosage_unit": "ml",
+            "time": "2026-06-14T08:30:00Z",
+            "next_dose_interval": "1 00:00:00"
+          },
+          "captures": [
+            {
+              "var": "med_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "medication/patch",
+          "method": "PATCH",
+          "path": "/api/medication/{{med_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "dosage": "5.0",
+            "notes": "Updated dosage"
+          }
+        },
+        {
+          "id": "weight/create",
+          "method": "POST",
+          "path": "/api/weight/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "weight": 4.2,
+            "date": "2026-06-01",
+            "notes": "clinic"
+          },
+          "captures": [
+            {
+              "var": "weight_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "weight/patch",
+          "method": "PATCH",
+          "path": "/api/weight/{{weight_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "weight": 5.2,
+            "tags": [
+              "growth"
+            ]
+          }
+        },
+        {
+          "id": "height/create",
+          "method": "POST",
+          "path": "/api/height/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "height": 54.5,
+            "date": "2026-06-01",
+            "notes": "clinic"
+          },
+          "captures": [
+            {
+              "var": "height_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "height/patch",
+          "method": "PATCH",
+          "path": "/api/height/{{height_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "height": 55.5,
+            "tags": [
+              "growth"
+            ]
+          }
+        },
+        {
+          "id": "head-circumference/create",
+          "method": "POST",
+          "path": "/api/head-circumference/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "head_circumference": 37.25,
+            "date": "2026-06-01",
+            "notes": "clinic"
+          },
+          "captures": [
+            {
+              "var": "head_circumference_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "head-circumference/patch",
+          "method": "PATCH",
+          "path": "/api/head-circumference/{{head_circumference_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "head_circumference": 38.25,
+            "tags": [
+              "growth"
+            ]
+          }
+        },
+        {
+          "id": "bmi/create",
+          "method": "POST",
+          "path": "/api/bmi/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "bmi": 14.1,
+            "date": "2026-06-01",
+            "notes": "clinic"
+          },
+          "captures": [
+            {
+              "var": "bmi_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "bmi/patch",
+          "method": "PATCH",
+          "path": "/api/bmi/{{bmi_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "bmi": 15.1,
+            "tags": [
+              "growth"
+            ]
+          }
         },
         {
           "id": "children/create-unicode",
@@ -276,6 +816,72 @@
           ]
         },
         {
+          "id": "webhook-endpoints/event-source",
+          "method": "POST",
+          "path": "/api/notes/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_zoe}}",
+            "note": "Queued for both endpoints",
+            "time": "2026-06-14T16:00:00Z"
+          },
+          "captures": [
+            {
+              "var": "note_hooked",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "webhook-endpoints/event-after-deactivate",
+          "method": "PATCH",
+          "path": "/api/notes/{{note_hooked}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "note": "Only one endpoint now"
+          }
+        },
+        {
+          "id": "webhook-endpoints/event-on-delete",
+          "method": "DELETE",
+          "path": "/api/notes/{{note_hooked}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "tummy-times/create",
+          "method": "POST",
+          "path": "/api/tummy-times/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          },
+          "json": {
+            "child": "{{child_zoe}}",
+            "start": "2026-06-14T10:00:00Z",
+            "end": "2026-06-14T10:05:00Z",
+            "milestone": "Rolled over"
+          },
+          "captures": [
+            {
+              "var": "tummy_1",
+              "from": "body.id"
+            }
+          ]
+        },
+        {
+          "id": "tummy-times/delete-as-carer",
+          "method": "DELETE",
+          "path": "/api/tummy-times/{{tummy_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          }
+        },
+        {
           "id": "children/create-temp",
           "method": "POST",
           "path": "/api/children/",
@@ -290,8 +896,20 @@
             {
               "var": "child_temp",
               "from": "body.id"
+            },
+            {
+              "var": "slug_temp",
+              "from": "body.slug"
             }
           ]
+        },
+        {
+          "id": "children/delete-as-carer",
+          "method": "DELETE",
+          "path": "/api/children/{{slug_temp}}/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          }
         },
         {
           "id": "children/create-duplicate",
@@ -444,20 +1062,9 @@
           }
         },
         {
-          "id": "children/patch",
-          "method": "PATCH",
-          "path": "/api/children/ada-lovelace/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "due_date": "2026-01-20"
-          }
-        },
-        {
           "id": "children/patch-as-carer",
           "method": "PATCH",
-          "path": "/api/children/ada-lovelace/",
+          "path": "/api/children/{{slug_ada}}/",
           "headers": {
             "Authorization": "Token {{tok_carer}}"
           },
@@ -466,39 +1073,410 @@
           }
         },
         {
-          "id": "children/put",
-          "method": "PUT",
-          "path": "/api/children/ada-lovelace/",
+          "id": "caregivers/create-expired",
+          "method": "POST",
+          "path": "/api/caregivers/",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           },
           "json": {
-            "first_name": "Ada",
-            "birth_date": "2026-01-10"
+            "username": "oldsitter",
+            "access_expires": "2026-06-01T00:00:00Z"
+          },
+          "captures": [
+            {
+              "var": "cg_old",
+              "from": "body.id"
+            },
+            {
+              "var": "tok_old",
+              "from": "body.api_key"
+            }
+          ]
+        },
+        {
+          "id": "errors/caregiver-delete-method",
+          "method": "DELETE",
+          "path": "/api/caregivers/{{cg_old}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
           }
         },
         {
-          "id": "children/delete-as-carer",
-          "method": "DELETE",
-          "path": "/api/children/temp/",
+          "id": "caregivers/create-duplicate",
+          "method": "POST",
+          "path": "/api/caregivers/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "username": "nanny"
+          }
+        },
+        {
+          "id": "caregivers/create-bad",
+          "method": "POST",
+          "path": "/api/caregivers/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "username": "bad name!",
+            "email": "nope"
+          }
+        },
+        {
+          "id": "caregivers/create-as-carer",
+          "method": "POST",
+          "path": "/api/caregivers/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          },
+          "json": {
+            "username": "sneaky"
+          }
+        },
+        {
+          "id": "caregivers/list",
+          "method": "GET",
+          "path": "/api/caregivers/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "caregivers/list-active",
+          "method": "GET",
+          "path": "/api/caregivers/?is_active=true",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "caregivers/get",
+          "method": "GET",
+          "path": "/api/caregivers/{{cg_nanny}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "caregivers/get-admin",
+          "method": "GET",
+          "path": "/api/caregivers/1/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "caregivers/new-key-works",
+          "method": "GET",
+          "path": "/api/children/",
+          "headers": {
+            "Authorization": "Token {{tok_nanny}}"
+          }
+        },
+        {
+          "id": "caregivers/expired-key",
+          "method": "GET",
+          "path": "/api/children/",
+          "headers": {
+            "Authorization": "Token {{tok_old}}"
+          }
+        },
+        {
+          "id": "caregivers/deactivate",
+          "method": "PATCH",
+          "path": "/api/caregivers/{{cg_nanny}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "is_active": false
+          }
+        },
+        {
+          "id": "caregivers/inactive-key",
+          "method": "GET",
+          "path": "/api/children/",
+          "headers": {
+            "Authorization": "Token {{tok_nanny}}"
+          }
+        },
+        {
+          "id": "app-data/create-duplicate",
+          "method": "POST",
+          "path": "/api/app-data/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "app": "my-app",
+            "key": "schedule",
+            "value": 1
+          }
+        },
+        {
+          "id": "app-data/create-null",
+          "method": "POST",
+          "path": "/api/app-data/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "app": "my-app",
+            "key": "x",
+            "value": null
+          }
+        },
+        {
+          "id": "app-data/create-bad-slug",
+          "method": "POST",
+          "path": "/api/app-data/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_ada}}",
+            "app": "my app",
+            "key": "x/y",
+            "value": "s"
+          }
+        },
+        {
+          "id": "app-data/create-list",
+          "method": "POST",
+          "path": "/api/app-data/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "child": "{{child_zoe}}",
+            "app": "other",
+            "key": "list",
+            "value": []
+          }
+        },
+        {
+          "id": "app-data/list",
+          "method": "GET",
+          "path": "/api/app-data/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "app-data/list-app",
+          "method": "GET",
+          "path": "/api/app-data/?app=other",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "app-data/as-carer",
+          "method": "GET",
+          "path": "/api/app-data/",
           "headers": {
             "Authorization": "Token {{tok_carer}}"
           }
         },
         {
-          "id": "timers/create-empty",
+          "id": "webhook-endpoints/create-own-secret",
           "method": "POST",
-          "path": "/api/timers/",
+          "path": "/api/webhook-endpoints/",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           },
-          "json": {},
+          "json": {
+            "name": "Another",
+            "url": "https://hooks.example.test/in?x=1",
+            "secret": "a-secret-of-20-chars"
+          },
           "captures": [
             {
-              "var": "timer_plain",
+              "var": "hook_2",
               "from": "body.id"
             }
           ]
+        },
+        {
+          "id": "webhook-endpoints/deactivate",
+          "method": "PATCH",
+          "path": "/api/webhook-endpoints/{{hook_2}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "active": false
+          }
+        },
+        {
+          "id": "webhook-endpoints/create-bad",
+          "method": "POST",
+          "path": "/api/webhook-endpoints/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "name": "",
+            "url": "ftp://example.test/x",
+            "secret": "short"
+          }
+        },
+        {
+          "id": "webhook-endpoints/list",
+          "method": "GET",
+          "path": "/api/webhook-endpoints/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "webhook-endpoints/get",
+          "method": "GET",
+          "path": "/api/webhook-endpoints/{{hook_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "webhook-endpoints/as-carer",
+          "method": "GET",
+          "path": "/api/webhook-endpoints/",
+          "headers": {
+            "Authorization": "Token {{tok_carer}}"
+          }
+        },
+        {
+          "id": "webhook-endpoints/list-active",
+          "method": "GET",
+          "path": "/api/webhook-endpoints/?active=false",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "webhook-endpoints/create-temporary",
+          "method": "POST",
+          "path": "/api/webhook-endpoints/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "name": "Temporary",
+            "url": "http://127.0.0.1:9/tmp"
+          },
+          "captures": [
+            {
+              "var": "hook_tmp",
+              "from": "body.id"
+            },
+            {
+              "var": "hook_tmp_secret",
+              "from": "body.secret"
+            }
+          ]
+        },
+        {
+          "id": "webhook-endpoints/delete",
+          "method": "DELETE",
+          "path": "/api/webhook-endpoints/{{hook_tmp}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "children/delete",
+          "method": "DELETE",
+          "path": "/api/children/{{slug_temp}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "children/delete-again",
+          "method": "DELETE",
+          "path": "/api/children/{{slug_temp}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "errors/unknown-route",
+          "method": "GET",
+          "path": "/api/nothing-here/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "errors/unknown-route-anonymous",
+          "method": "GET",
+          "path": "/api/children/a/b/"
+        },
+        {
+          "id": "errors/missing-slash",
+          "method": "GET",
+          "path": "/api/children?limit=1",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "errors/profile-with-slash",
+          "method": "GET",
+          "path": "/api/profile/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "errors/wrong-method-on-list",
+          "method": "DELETE",
+          "path": "/api/feedings/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
+        },
+        {
+          "id": "errors/patch-on-list",
+          "method": "PATCH",
+          "path": "/api/children/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "errors/text-body",
+          "method": "POST",
+          "path": "/api/notes/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "body": "note=plain",
+          "contentType": "text/plain"
+        },
+        {
+          "id": "errors/form-body",
+          "method": "POST",
+          "path": "/api/notes/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "body": "child={{child_ada}}&note=From+a+form&time=2026-06-14T17:00:00Z",
+          "contentType": "application/x-www-form-urlencoded"
+        },
+        {
+          "id": "auth/after-sign-out",
+          "method": "GET",
+          "path": "/api/profile",
+          "headers": {
+            "Cookie": "sessionid={{sess_reader}}"
+          }
         },
         {
           "id": "timers/create-for-child",
@@ -584,17 +1562,6 @@
           }
         },
         {
-          "id": "timers/patch-name",
-          "method": "PATCH",
-          "path": "/api/timers/{{timer_plain}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "name": "Nap"
-          }
-        },
-        {
           "id": "timers/patch-empty-name",
           "method": "PATCH",
           "path": "/api/timers/{{timer_plain}}/",
@@ -617,14 +1584,6 @@
           }
         },
         {
-          "id": "timers/restart",
-          "method": "PATCH",
-          "path": "/api/timers/{{timer_plain}}/restart/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
           "id": "timers/restart-get",
           "method": "GET",
           "path": "/api/timers/{{timer_plain}}/restart/",
@@ -639,32 +1598,6 @@
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "feedings/create",
-          "method": "POST",
-          "path": "/api/feedings/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "start": "2026-06-14T06:00:00Z",
-            "end": "2026-06-14T06:25:30Z",
-            "type": "breast milk",
-            "method": "left breast",
-            "notes": "calm",
-            "tags": [
-              "morning",
-              "calm"
-            ]
-          },
-          "captures": [
-            {
-              "var": "feeding_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "feedings/create-bottle",
@@ -687,6 +1620,14 @@
               "from": "body.id"
             }
           ]
+        },
+        {
+          "id": "feedings/delete",
+          "method": "DELETE",
+          "path": "/api/feedings/{{feeding_2}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          }
         },
         {
           "id": "feedings/create-overlap",
@@ -1002,17 +1943,6 @@
           }
         },
         {
-          "id": "feedings/patch-amount",
-          "method": "PATCH",
-          "path": "/api/feedings/{{feeding_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "amount": 30
-          }
-        },
-        {
           "id": "feedings/patch-end-before-start",
           "method": "PATCH",
           "path": "/api/feedings/{{feeding_1}}/",
@@ -1049,51 +1979,12 @@
           }
         },
         {
-          "id": "feedings/put",
-          "method": "PUT",
-          "path": "/api/feedings/{{feeding_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "amount": 1
-          }
-        },
-        {
-          "id": "feedings/delete",
-          "method": "DELETE",
-          "path": "/api/feedings/{{feeding_2}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
           "id": "feedings/delete-again",
           "method": "DELETE",
           "path": "/api/feedings/{{feeding_2}}/",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "sleep/create",
-          "method": "POST",
-          "path": "/api/sleep/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "start": "2026-06-14T13:00:00Z",
-            "end": "2026-06-14T14:30:00Z",
-            "nap": true
-          },
-          "captures": [
-            {
-              "var": "sleep_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "sleep/create-night",
@@ -1174,17 +2065,6 @@
           }
         },
         {
-          "id": "sleep/patch-nap",
-          "method": "PATCH",
-          "path": "/api/sleep/{{sleep_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "nap": false
-          }
-        },
-        {
           "id": "sleep/patch-into-overlap",
           "method": "PATCH",
           "path": "/api/sleep/{{sleep_1}}/",
@@ -1194,26 +2074,6 @@
           "json": {
             "start": "2026-06-14T04:00:00Z"
           }
-        },
-        {
-          "id": "tummy-times/create",
-          "method": "POST",
-          "path": "/api/tummy-times/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          },
-          "json": {
-            "child": "{{child_zoe}}",
-            "start": "2026-06-14T10:00:00Z",
-            "end": "2026-06-14T10:05:00Z",
-            "milestone": "Rolled over"
-          },
-          "captures": [
-            {
-              "var": "tummy_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "tummy-times/create-with-timer-and-child",
@@ -1243,34 +2103,6 @@
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "tummy-times/delete-as-carer",
-          "method": "DELETE",
-          "path": "/api/tummy-times/{{tummy_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          }
-        },
-        {
-          "id": "pumping/create",
-          "method": "POST",
-          "path": "/api/pumping/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "amount": 80,
-            "start": "2026-06-14T15:00:00Z",
-            "end": "2026-06-14T15:20:00Z"
-          },
-          "captures": [
-            {
-              "var": "pumping_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "pumping/create-as-carer",
@@ -1314,28 +2146,6 @@
           "headers": {
             "Authorization": "Token {{tok_carer}}"
           }
-        },
-        {
-          "id": "changes/create",
-          "method": "POST",
-          "path": "/api/changes/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "time": "2026-06-14T07:00:00Z",
-            "wet": true,
-            "solid": false,
-            "color": "",
-            "amount": 1.25
-          },
-          "captures": [
-            {
-              "var": "change_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "changes/create-solid",
@@ -1458,26 +2268,6 @@
           }
         },
         {
-          "id": "changes/patch",
-          "method": "PATCH",
-          "path": "/api/changes/{{change_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          },
-          "json": {
-            "solid": true,
-            "color": "green"
-          }
-        },
-        {
-          "id": "changes/delete-as-carer",
-          "method": "DELETE",
-          "path": "/api/changes/{{change_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          }
-        },
-        {
           "id": "notes/create",
           "method": "POST",
           "path": "/api/notes/",
@@ -1495,6 +2285,19 @@
               "from": "body.id"
             }
           ]
+        },
+        {
+          "id": "notes/tag-as-admin",
+          "method": "PATCH",
+          "path": "/api/notes/{{note_1}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
+          },
+          "json": {
+            "tags": [
+              "milestone"
+            ]
+          }
         },
         {
           "id": "notes/create-no-time",
@@ -1534,19 +2337,6 @@
           "path": "/api/notes/?tags=milestone",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "notes/tag-as-admin",
-          "method": "PATCH",
-          "path": "/api/notes/{{note_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "tags": [
-              "milestone"
-            ]
           }
         },
         {
@@ -1592,25 +2382,6 @@
           }
         },
         {
-          "id": "temperature/create",
-          "method": "POST",
-          "path": "/api/temperature/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "temperature": 37.4,
-            "time": "2026-06-14T12:00:00Z"
-          },
-          "captures": [
-            {
-              "var": "temp_1",
-              "from": "body.id"
-            }
-          ]
-        },
-        {
           "id": "temperature/create-text",
           "method": "POST",
           "path": "/api/temperature/",
@@ -1637,28 +2408,6 @@
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "medication/create",
-          "method": "POST",
-          "path": "/api/medication/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "name": "Vitamin D",
-            "dosage": 0.5,
-            "dosage_unit": "ml",
-            "time": "2026-06-14T08:30:00Z",
-            "next_dose_interval": "1 00:00:00"
-          },
-          "captures": [
-            {
-              "var": "med_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "medication/create-bad-unit",
@@ -1704,44 +2453,12 @@
           }
         },
         {
-          "id": "medication/patch",
-          "method": "PATCH",
-          "path": "/api/medication/{{med_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "dosage": "5.0",
-            "notes": "Updated dosage"
-          }
-        },
-        {
           "id": "weight/list-empty",
           "method": "GET",
           "path": "/api/weight/",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "weight/create",
-          "method": "POST",
-          "path": "/api/weight/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "weight": 4.2,
-            "date": "2026-06-01",
-            "notes": "clinic"
-          },
-          "captures": [
-            {
-              "var": "weight_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "weight/create-no-date",
@@ -1798,46 +2515,12 @@
           }
         },
         {
-          "id": "weight/patch",
-          "method": "PATCH",
-          "path": "/api/weight/{{weight_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "weight": 5.2,
-            "tags": [
-              "growth"
-            ]
-          }
-        },
-        {
           "id": "height/list-empty",
           "method": "GET",
           "path": "/api/height/",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "height/create",
-          "method": "POST",
-          "path": "/api/height/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "height": 54.5,
-            "date": "2026-06-01",
-            "notes": "clinic"
-          },
-          "captures": [
-            {
-              "var": "height_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "height/create-no-date",
@@ -1894,46 +2577,12 @@
           }
         },
         {
-          "id": "height/patch",
-          "method": "PATCH",
-          "path": "/api/height/{{height_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "height": 55.5,
-            "tags": [
-              "growth"
-            ]
-          }
-        },
-        {
           "id": "head-circumference/list-empty",
           "method": "GET",
           "path": "/api/head-circumference/",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "head-circumference/create",
-          "method": "POST",
-          "path": "/api/head-circumference/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "head_circumference": 37.25,
-            "date": "2026-06-01",
-            "notes": "clinic"
-          },
-          "captures": [
-            {
-              "var": "head-circumference_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "head-circumference/create-no-date",
@@ -1990,46 +2639,12 @@
           }
         },
         {
-          "id": "head-circumference/patch",
-          "method": "PATCH",
-          "path": "/api/head-circumference/{{head-circumference_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "head_circumference": 38.25,
-            "tags": [
-              "growth"
-            ]
-          }
-        },
-        {
           "id": "bmi/list-empty",
           "method": "GET",
           "path": "/api/bmi/",
           "headers": {
             "Authorization": "Token {{tok_admin}}"
           }
-        },
-        {
-          "id": "bmi/create",
-          "method": "POST",
-          "path": "/api/bmi/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "bmi": 14.1,
-            "date": "2026-06-01",
-            "notes": "clinic"
-          },
-          "captures": [
-            {
-              "var": "bmi_1",
-              "from": "body.id"
-            }
-          ]
         },
         {
           "id": "bmi/create-no-date",
@@ -2086,20 +2701,6 @@
           }
         },
         {
-          "id": "bmi/patch",
-          "method": "PATCH",
-          "path": "/api/bmi/{{bmi_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "bmi": 15.1,
-            "tags": [
-              "growth"
-            ]
-          }
-        },
-        {
           "id": "tags/list",
           "method": "GET",
           "path": "/api/tags/",
@@ -2116,18 +2717,6 @@
           }
         },
         {
-          "id": "tags/create",
-          "method": "POST",
-          "path": "/api/tags/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "name": "Doctor visit",
-            "color": "#12aB34"
-          }
-        },
-        {
           "id": "tags/create-default-color",
           "method": "POST",
           "path": "/api/tags/",
@@ -2136,6 +2725,20 @@
           },
           "json": {
             "name": "Bath time"
+          },
+          "captures": [
+            {
+              "var": "tag_bath",
+              "from": "body.slug"
+            }
+          ]
+        },
+        {
+          "id": "tags/delete",
+          "method": "DELETE",
+          "path": "/api/tags/{{tag_bath}}/",
+          "headers": {
+            "Authorization": "Token {{tok_admin}}"
           }
         },
         {
@@ -2158,18 +2761,7 @@
             "Authorization": "Token {{tok_admin}}"
           },
           "json": {
-            "name": "Bath time"
-          }
-        },
-        {
-          "id": "tags/patch-color",
-          "method": "PATCH",
-          "path": "/api/tags/doctor-visit/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "color": "#000000"
+            "name": "Doctor visit"
           }
         },
         {
@@ -2205,556 +2797,6 @@
           },
           "json": {
             "name": "Reader tag"
-          }
-        },
-        {
-          "id": "tags/delete",
-          "method": "DELETE",
-          "path": "/api/tags/bath-time/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "caregivers/create",
-          "method": "POST",
-          "path": "/api/caregivers/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "username": "nanny",
-            "first_name": "Nan",
-            "email": "nanny@example.test"
-          },
-          "captures": [
-            {
-              "var": "cg_nanny",
-              "from": "body.id"
-            },
-            {
-              "var": "tok_nanny",
-              "from": "body.api_key"
-            }
-          ]
-        },
-        {
-          "id": "caregivers/create-expired",
-          "method": "POST",
-          "path": "/api/caregivers/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "username": "oldsitter",
-            "access_expires": "2026-06-01T00:00:00Z"
-          },
-          "captures": [
-            {
-              "var": "cg_old",
-              "from": "body.id"
-            },
-            {
-              "var": "tok_old",
-              "from": "body.api_key"
-            }
-          ]
-        },
-        {
-          "id": "caregivers/create-duplicate",
-          "method": "POST",
-          "path": "/api/caregivers/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "username": "nanny"
-          }
-        },
-        {
-          "id": "caregivers/create-bad",
-          "method": "POST",
-          "path": "/api/caregivers/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "username": "bad name!",
-            "email": "nope"
-          }
-        },
-        {
-          "id": "caregivers/create-as-carer",
-          "method": "POST",
-          "path": "/api/caregivers/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          },
-          "json": {
-            "username": "sneaky"
-          }
-        },
-        {
-          "id": "caregivers/list",
-          "method": "GET",
-          "path": "/api/caregivers/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "caregivers/list-active",
-          "method": "GET",
-          "path": "/api/caregivers/?is_active=true",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "caregivers/get",
-          "method": "GET",
-          "path": "/api/caregivers/{{cg_nanny}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "caregivers/get-admin",
-          "method": "GET",
-          "path": "/api/caregivers/1/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "caregivers/new-key-works",
-          "method": "GET",
-          "path": "/api/children/",
-          "headers": {
-            "Authorization": "Token {{tok_nanny}}"
-          }
-        },
-        {
-          "id": "caregivers/expired-key",
-          "method": "GET",
-          "path": "/api/children/",
-          "headers": {
-            "Authorization": "Token {{tok_old}}"
-          }
-        },
-        {
-          "id": "caregivers/patch-expiry",
-          "method": "PATCH",
-          "path": "/api/caregivers/{{cg_nanny}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "access_expires": "2026-07-01T00:00:00Z",
-            "last_name": "Poppins"
-          }
-        },
-        {
-          "id": "caregivers/deactivate",
-          "method": "PATCH",
-          "path": "/api/caregivers/{{cg_nanny}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "is_active": false
-          }
-        },
-        {
-          "id": "caregivers/inactive-key",
-          "method": "GET",
-          "path": "/api/children/",
-          "headers": {
-            "Authorization": "Token {{tok_nanny}}"
-          }
-        },
-        {
-          "id": "caregivers/delete",
-          "method": "DELETE",
-          "path": "/api/caregivers/{{cg_nanny}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "app-data/create",
-          "method": "POST",
-          "path": "/api/app-data/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "app": "my-app",
-            "key": "schedule",
-            "value": {
-              "wake": "07:00",
-              "naps": [
-                1,
-                2
-              ]
-            }
-          },
-          "captures": [
-            {
-              "var": "appdata_1",
-              "from": "body.id"
-            }
-          ]
-        },
-        {
-          "id": "app-data/create-duplicate",
-          "method": "POST",
-          "path": "/api/app-data/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "app": "my-app",
-            "key": "schedule",
-            "value": 1
-          }
-        },
-        {
-          "id": "app-data/create-null",
-          "method": "POST",
-          "path": "/api/app-data/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "app": "my-app",
-            "key": "x",
-            "value": null
-          }
-        },
-        {
-          "id": "app-data/create-bad-slug",
-          "method": "POST",
-          "path": "/api/app-data/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_ada}}",
-            "app": "my app",
-            "key": "x/y",
-            "value": "s"
-          }
-        },
-        {
-          "id": "app-data/create-list",
-          "method": "POST",
-          "path": "/api/app-data/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_zoe}}",
-            "app": "other",
-            "key": "list",
-            "value": []
-          }
-        },
-        {
-          "id": "app-data/patch",
-          "method": "PATCH",
-          "path": "/api/app-data/{{appdata_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "value": "plain text"
-          }
-        },
-        {
-          "id": "app-data/list",
-          "method": "GET",
-          "path": "/api/app-data/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "app-data/list-app",
-          "method": "GET",
-          "path": "/api/app-data/?app=other",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "app-data/as-carer",
-          "method": "GET",
-          "path": "/api/app-data/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          }
-        },
-        {
-          "id": "webhook-endpoints/create",
-          "method": "POST",
-          "path": "/api/webhook-endpoints/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "name": "Home hub",
-            "url": "http://127.0.0.1:9/hook"
-          },
-          "captures": [
-            {
-              "var": "hook_1",
-              "from": "body.id"
-            },
-            {
-              "var": "hook_secret",
-              "from": "body.secret"
-            }
-          ]
-        },
-        {
-          "id": "webhook-endpoints/create-own-secret",
-          "method": "POST",
-          "path": "/api/webhook-endpoints/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "name": "Another",
-            "url": "https://hooks.example.test/in?x=1",
-            "secret": "a-secret-of-20-chars"
-          },
-          "captures": [
-            {
-              "var": "hook_2",
-              "from": "body.id"
-            }
-          ]
-        },
-        {
-          "id": "webhook-endpoints/create-bad",
-          "method": "POST",
-          "path": "/api/webhook-endpoints/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "name": "",
-            "url": "ftp://example.test/x",
-            "secret": "short"
-          }
-        },
-        {
-          "id": "webhook-endpoints/list",
-          "method": "GET",
-          "path": "/api/webhook-endpoints/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "webhook-endpoints/get",
-          "method": "GET",
-          "path": "/api/webhook-endpoints/{{hook_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "webhook-endpoints/as-carer",
-          "method": "GET",
-          "path": "/api/webhook-endpoints/",
-          "headers": {
-            "Authorization": "Token {{tok_carer}}"
-          }
-        },
-        {
-          "id": "webhook-endpoints/event-source",
-          "method": "POST",
-          "path": "/api/notes/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "child": "{{child_zoe}}",
-            "note": "Queued for both endpoints",
-            "time": "2026-06-14T16:00:00Z"
-          },
-          "captures": [
-            {
-              "var": "note_hooked",
-              "from": "body.id"
-            }
-          ]
-        },
-        {
-          "id": "webhook-endpoints/deactivate",
-          "method": "PATCH",
-          "path": "/api/webhook-endpoints/{{hook_2}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "active": false
-          }
-        },
-        {
-          "id": "webhook-endpoints/event-after-deactivate",
-          "method": "PATCH",
-          "path": "/api/notes/{{note_hooked}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {
-            "note": "Only one endpoint now"
-          }
-        },
-        {
-          "id": "webhook-endpoints/event-on-delete",
-          "method": "DELETE",
-          "path": "/api/notes/{{note_hooked}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "webhook-endpoints/list-active",
-          "method": "GET",
-          "path": "/api/webhook-endpoints/?active=false",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "webhook-endpoints/delete",
-          "method": "DELETE",
-          "path": "/api/webhook-endpoints/{{hook_1}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "children/delete",
-          "method": "DELETE",
-          "path": "/api/children/temp/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "children/delete-again",
-          "method": "DELETE",
-          "path": "/api/children/temp/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "errors/unknown-route",
-          "method": "GET",
-          "path": "/api/nothing-here/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "errors/unknown-route-anonymous",
-          "method": "GET",
-          "path": "/api/children/a/b/"
-        },
-        {
-          "id": "errors/missing-slash",
-          "method": "GET",
-          "path": "/api/children?limit=1",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "errors/profile-with-slash",
-          "method": "GET",
-          "path": "/api/profile/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "errors/wrong-method-on-list",
-          "method": "DELETE",
-          "path": "/api/feedings/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "errors/patch-on-list",
-          "method": "PATCH",
-          "path": "/api/children/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {}
-        },
-        {
-          "id": "errors/caregiver-delete-method",
-          "method": "DELETE",
-          "path": "/api/caregivers/{{cg_old}}/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          }
-        },
-        {
-          "id": "errors/profile-post",
-          "method": "POST",
-          "path": "/api/profile",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "json": {}
-        },
-        {
-          "id": "errors/text-body",
-          "method": "POST",
-          "path": "/api/notes/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "body": "note=plain",
-          "contentType": "text/plain"
-        },
-        {
-          "id": "errors/form-body",
-          "method": "POST",
-          "path": "/api/notes/",
-          "headers": {
-            "Authorization": "Token {{tok_admin}}"
-          },
-          "body": "child={{child_ada}}&note=From+a+form&time=2026-06-14T17:00:00Z",
-          "contentType": "application/x-www-form-urlencoded"
-        },
-        {
-          "id": "auth/sign-out",
-          "method": "POST",
-          "path": "/api/auth/logout/",
-          "headers": {
-            "Cookie": "sessionid={{sess_reader}}; csrftoken={{csrf_reader}}",
-            "X-CSRFToken": "{{csrf_reader}}"
-          }
-        },
-        {
-          "id": "auth/after-sign-out",
-          "method": "GET",
-          "path": "/api/profile",
-          "headers": {
-            "Cookie": "sessionid={{sess_reader}}"
           }
         }
       ]
@@ -2797,7 +2839,15 @@
       "content-type",
       "www-authenticate",
       "allow",
-      "location"
+      "location",
+      "vary",
+      "x-frame-options",
+      "x-content-type-options",
+      "referrer-policy",
+      "cross-origin-opener-policy",
+      "content-language",
+      "cache-control",
+      "expires"
     ],
     "cookies": true
   },
@@ -3002,7 +3052,7 @@
         "command": "${PAIR_DIR}/rig/sqlq-pg.sh old"
       },
       "tables": {
-        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, coalesce(picture, '') as picture from core_child",
+        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, picture from core_child",
         "feedings": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"type\" as \"type\", x.\"method\" as \"method\", x.\"amount\" as \"amount\", x.\"notes\" as \"notes\" from core_feeding x",
         "sleep": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"nap\" as \"nap\", x.\"notes\" as \"notes\" from core_sleep x",
         "tummy_times": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"milestone\" as \"milestone\", x.\"notes\" as \"notes\" from core_tummytime x",
@@ -3046,7 +3096,7 @@
         "command": "${PAIR_DIR}/rig/sqlq-pg.sh new"
       },
       "tables": {
-        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, coalesce(picture, '') as picture from core_child",
+        "children": "select slug, first_name, last_name, birth_date::text as birth_date, birth_time::text as birth_time, due_date::text as due_date, picture from core_child",
         "feedings": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"type\" as \"type\", x.\"method\" as \"method\", x.\"amount\" as \"amount\", x.\"notes\" as \"notes\" from core_feeding x",
         "sleep": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"nap\" as \"nap\", x.\"notes\" as \"notes\" from core_sleep x",
         "tummy_times": "select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x.\"start\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as start, to_char(x.\"end\" at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US') as \"end\", x.\"duration\"::text as duration, x.\"milestone\" as \"milestone\", x.\"notes\" as \"notes\" from core_tummytime x",

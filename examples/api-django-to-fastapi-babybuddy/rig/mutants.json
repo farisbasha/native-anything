@@ -1,0 +1,146 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "django->fastapi (babybuddy)",
+  "root": ".",
+  "note": "One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. The 17 defects pre-registered in packs/django-to-fastapi/proof/babybuddy/PREREG.md, written before any defect run, with the predictions registered there.",
+  "defects": [
+    {
+      "id": "caregiver-deletes-child",
+      "defect": "the port's data migration also gives the caregiver group core.delete_child",
+      "file": "migrations/data/auth.json",
+      "old": "   \"id\": 48,\n   \"group_id\": 2,\n   \"permission_id\": 78\n  }\n ],",
+      "new": "   \"id\": 48,\n   \"group_id\": 2,\n   \"permission_id\": 78\n  },\n  {\n   \"id\": 49,\n   \"group_id\": 2,\n   \"permission_id\": 8\n  }\n ],",
+      "expectedCaught": true
+    },
+    {
+      "id": "read-only-writes",
+      "defect": "the port's data migration also gives the read_only group core.add_feeding",
+      "file": "migrations/data/auth.json",
+      "old": "   \"id\": 1,\n   \"group_id\": 1,",
+      "new": "   \"id\": 49,\n   \"group_id\": 1,\n   \"permission_id\": 14\n  },\n  {\n   \"id\": 1,\n   \"group_id\": 1,",
+      "expectedCaught": true
+    },
+    {
+      "id": "overlap-allowed",
+      "defect": "a sleep entry that overlaps another one of the same child is accepted",
+      "file": "app/core.py",
+      "old": "    if not (start and end):\n        return\n    q = select(model)",
+      "new": "    if not (start and end) or url_name == \"sleep\":\n        return\n    q = select(model)",
+      "expectedCaught": true
+    },
+    {
+      "id": "duration-not-stored",
+      "defect": "a feeding is stored without its duration",
+      "file": "app/resources.py",
+      "old": "    def before_save(self, db, values, instance):\n        if values.get(\"start\") and values.get(\"end\"):\n            values[\"duration\"] = core.duration_of(values[\"start\"], values[\"end\"])",
+      "new": "    def before_save(self, db, values, instance):\n        if values.get(\"start\") and values.get(\"end\") and self.prefix != \"feedings\":\n            values[\"duration\"] = core.duration_of(values[\"start\"], values[\"end\"])",
+      "expectedCaught": true
+    },
+    {
+      "id": "timer-kept",
+      "defect": "a timer used for an entry is kept instead of deleted",
+      "file": "app/main.py",
+      "old": "    if timer is not None:\n        _delete_timer(db, timer)\n    return row",
+      "new": "    return row",
+      "expectedCaught": true
+    },
+    {
+      "id": "tag-last-used-kept",
+      "defect": "tagging an entry does not update the tag's last_used",
+      "file": "app/core.py",
+      "old": "            tag.last_used = now()  # core.Tagged.save_base saves the tag first\n",
+      "new": "",
+      "expectedCaught": false,
+      "missReason": "the clock is frozen on both sides, so a tag's creation time and the time it is used are the same instant (pre-registered as missed)"
+    },
+    {
+      "id": "page-size-50",
+      "defect": "lists default to 50 items instead of 100",
+      "file": "app/settings.py",
+      "old": "PAGE_SIZE = 100",
+      "new": "PAGE_SIZE = 50",
+      "expectedCaught": false,
+      "missReason": "no list in the corpus holds more than 50 rows (pre-registered as missed)"
+    },
+    {
+      "id": "ordering-ignored",
+      "defect": "?ordering= is ignored on feedings",
+      "file": "app/resources.py",
+      "old": "    ordering_fields = (\"amount\", \"duration\", \"end\", \"start\")\n    url_name, label = \"feedings\", \"Feeding\"",
+      "new": "    ordering_fields = ()\n    url_name, label = \"feedings\", \"Feeding\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "child-filter-ignored",
+      "defect": "?child= is ignored on diaper changes",
+      "file": "app/resources.py",
+      "old": "        return time_filters() + (\n            TAGS_FILTER,\n            Filter(\"amount\", \"number\"),",
+      "new": "        return time_filters()[1:] + (\n            TAGS_FILTER,\n            Filter(\"amount\", \"number\"),",
+      "expectedCaught": true
+    },
+    {
+      "id": "no-event-on-delete",
+      "defect": "deleting an entry queues no webhook event",
+      "file": "app/main.py",
+      "old": "    db.delete(row)\n    db.flush()\n    if resource.event_name:\n        core.record_event(db, resource.event_name, oid, \"deleted\")",
+      "new": "    db.delete(row)\n    db.flush()",
+      "expectedCaught": true
+    },
+    {
+      "id": "webhook-secret-read",
+      "defect": "a webhook endpoint's secret is shown when it is read back",
+      "file": "app/resources.py",
+      "old": "            \"url\": row.url,\n            \"active\": row.active,",
+      "new": "            \"url\": row.url,\n            \"secret\": row.secret,\n            \"active\": row.active,",
+      "expectedCaught": true
+    },
+    {
+      "id": "csrf-not-checked",
+      "defect": "a cookie-authenticated POST without the CSRF header is accepted",
+      "file": "app/auth.py",
+      "old": "        reason = csrf_reason(req, form)",
+      "new": "        reason = None",
+      "expectedCaught": true
+    },
+    {
+      "id": "expired-access-accepted",
+      "defect": "a caregiver whose access expired can still use their key",
+      "file": "app/auth.py",
+      "old": "    if access_expired(db, user):\n        raise AuthenticationFailed(\"Your access has expired.\")\n    return user, \"token\"",
+      "new": "    return user, \"token\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "feeding-index-missing",
+      "defect": "the port's migration leaves out the index on feeding (child, start)",
+      "file": "migrations/versions/0001_schema.py",
+      "old": "    op.create_index('core_feedin_child_i_ae9867_idx', 'core_feeding', ['child_id', 'start'], unique=False)\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "session-cookie-scripts",
+      "defect": "the session cookie is set without HttpOnly",
+      "file": "app/main.py",
+      "old": "            cookies.append(_cookie_header(\"sessionid\", s.key, SESSION_COOKIE_AGE))",
+      "new": "            cookies.append(_cookie_header(\"sessionid\", s.key, SESSION_COOKIE_AGE, http_only=False))",
+      "expectedCaught": true
+    },
+    {
+      "id": "future-weight-allowed",
+      "defect": "a weight dated in the future is accepted",
+      "file": "app/resources.py",
+      "old": "    def clean(self, db, values, instance):\n        core.validate_date(values.get(\"date\"), \"date\")",
+      "new": "    def clean(self, db, values, instance):\n        if self.value != \"weight\":\n            core.validate_date(values.get(\"date\"), \"date\")",
+      "expectedCaught": true
+    },
+    {
+      "id": "slug-ascii-only",
+      "defect": "child slugs drop non-ASCII letters",
+      "file": "app/resources.py",
+      "old": "        values[\"slug\"] = compat.slugify(name, allow_unicode=True)",
+      "new": "        values[\"slug\"] = compat.slugify(name, allow_unicode=False)",
+      "expectedCaught": true
+    }
+  ]
+}
