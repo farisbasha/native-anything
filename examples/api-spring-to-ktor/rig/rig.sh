@@ -55,7 +55,7 @@ case "${1:-}" in
     find "$RIG_DIR/bruno" -name '*.bru' -exec sed -i.bak 's#{{host}}/api/#{{host}}/#g' {} +
     find "$RIG_DIR/bruno" -name '*.bak' -delete ;;
   build-old) docker build -q -t $OLD_IMAGE -f "$HERE/Dockerfile.old" "$RIG_DIR/src/old" ;;
-  build-new) docker buildx build ${DOCKER_BUILD_FLAGS:-} --load -q -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
+  build-new) docker buildx build ${DOCKER_BUILD_FLAGS:-} --load --progress=plain -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
   up)
     for s in old new; do stop_side $s; mkdir -p "$DATA/$s"; wipe_data $s; start_side $s; done
     wait_ready old; wait_ready new ;;
