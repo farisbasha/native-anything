@@ -1,0 +1,261 @@
+{
+ "users": [
+  {
+   "id": 1,
+   "token": "Rq4mZ7k",
+   "username": "demousername",
+   "email": "demo.user@example.org",
+   "isAdmin": 0,
+   "firstName": "Demo",
+   "lastName": "User",
+   "password": "demopassword"
+  },
+  {
+   "id": 2,
+   "token": "Hc2pW9x",
+   "username": "secondusername",
+   "email": "second.user@example.org",
+   "isAdmin": 0,
+   "firstName": "Second",
+   "lastName": "User",
+   "password": "secondpassword"
+  }
+ ],
+ "notes": [
+  {
+   "id": 1,
+   "userId": 1,
+   "title": "Groceries for the week",
+   "content": "Oats, apples, rice, tomatoes, coffee beans, washing-up liquid and bread flour.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-01T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 2,
+   "userId": 1,
+   "title": "Bike service checklist",
+   "content": "Check brake pads, oil the chain, pump the tyres to 4.5 bar and adjust the saddle height.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-02T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 3,
+   "userId": 1,
+   "title": "Ideas for the garden",
+   "content": "Raised bed by the fence, a small pond, and a bench under the pear tree.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-03T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 4,
+   "userId": 1,
+   "title": "Book club: next three picks",
+   "content": "A novel set at sea, a short history of maps, and something funny for the summer.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-04T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 5,
+   "userId": 1,
+   "title": "Kitchen shelf measurements",
+   "content": "Left alcove 84 cm wide, right alcove 79 cm, ceiling height 240 cm.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-05T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 6,
+   "userId": 1,
+   "title": "Packing list for the coast",
+   "content": "Rain jacket, two jumpers, walking boots, sun cream, a flask and the paper map.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-06T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 7,
+   "userId": 1,
+   "title": "Questions for the landlord",
+   "content": "Ask about the boiler service date, the broken window latch and the parking permit.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-07T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 8,
+   "userId": 1,
+   "title": "Bread starter feeding times",
+   "content": "Feed at 8 in the morning and 8 in the evening: equal weights of flour and water.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-08T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 9,
+   "userId": 1,
+   "title": "Running plan, weeks 1 to 4",
+   "content": "Three short runs a week, one longer run on Sunday, rest on Mondays.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-09T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 10,
+   "userId": 1,
+   "title": "Gift ideas",
+   "content": "A notebook, a jigsaw, good socks and a voucher for the cinema.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-10T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 11,
+   "userId": 1,
+   "title": "Things to fix in the hallway",
+   "content": "Squeaky door, loose skirting board, and the light switch that sticks.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-11T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 12,
+   "userId": 1,
+   "title": "Recipe: lentil soup",
+   "content": "Fry onion and carrot, add red lentils, stock, cumin and lemon; simmer 25 minutes.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-12T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 13,
+   "userId": 1,
+   "title": "Plant watering rota",
+   "content": "Ferns on Monday, cactus every second Friday, basil whenever the soil is dry.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-13T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 14,
+   "userId": 1,
+   "title": "Notes from the planning call",
+   "content": "Agreed to move the launch by one week; next call on Thursday at ten.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-14T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 15,
+   "userId": 1,
+   "title": "Board game night",
+   "content": "Bring the card game, snacks for six, and the spare folding chairs.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-15T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 16,
+   "userId": 1,
+   "title": "Winter tyres",
+   "content": "Book the fitting before the first frost and keep the summer set in the shed.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-16T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 17,
+   "userId": 1,
+   "title": "Library returns",
+   "content": "Three books due on the 12th; renew the atlas online.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-17T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 18,
+   "userId": 1,
+   "title": "Paint colours for the study",
+   "content": "Warm grey for the walls, white for the ceiling, deep green for the door.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-18T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 19,
+   "userId": 1,
+   "title": "Weekend market stalls",
+   "content": "Honey, cheese, second-hand records and the stall with the good bread.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-19T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 20,
+   "userId": 1,
+   "title": "Birthday party plan",
+   "content": "Twelve guests, a cake with lemon icing, and games in the park if it is dry.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-20T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 21,
+   "userId": 1,
+   "title": "Camera settings for night shots",
+   "content": "Tripod, ISO 800, aperture f/2.8, shutter 10 seconds, manual focus at infinity.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-21T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 22,
+   "userId": 1,
+   "title": "Herbs to sow in spring",
+   "content": "Parsley, coriander, dill and chives in the long trough by the kitchen window.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-22T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 23,
+   "userId": 1,
+   "title": "Car insurance renewal",
+   "content": "Compare three quotes before the end of the month and check the no-claims years.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-23T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 24,
+   "userId": 1,
+   "title": "Allotment waiting list",
+   "content": "Call the council office on Tuesday morning to ask where we are on the list.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-24T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 25,
+   "userId": 1,
+   "title": "Tea blends to try",
+   "content": "Mint and liquorice, rooibos with vanilla, and a smoky black tea for winter.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-25T09:00:00.000Z",
+   "updatedAt": null
+  },
+  {
+   "id": 26,
+   "userId": 2,
+   "title": "Someone else's note",
+   "content": "This note belongs to the second user.",
+   "ipAddress": "127.0.0.1",
+   "createdAt": "2026-01-26T09:00:00.000Z",
+   "updatedAt": null
+  }
+ ],
+ "passwordResetToken": "offlineResetToken_0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ"
+}

@@ -1,0 +1,39 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/cra-to-vite` after every change.
+schema_version: 0
+id: cra-to-vite
+title: "Create React App to Vite"
+mode: app
+from:
+  framework: cra
+  tested_versions: ["react-scripts 3.4.1 with CRACO 5.6.4, webpack 4, node-sass 4.14.1, TypeScript 3.8, React 16.13 on node 14.21.3", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
+to:
+  framework: vite
+  platform: web
+  tested_versions: ["filled in with the port", "headless Chrome (same build as the original)"]
+profiles: []
+driver: web
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/johndatserakis/koa-react-notes-web
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device desktop-1280 --console --out out/desktop/cra
+    purpose: Capture the Create React App original in headless Chrome at desktop size, one screenshot, one element tree and one console log per state.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device galaxy-a22-5g --console --out out/phone/cra
+    purpose: Capture the original at phone size (384 x 762 dp, touch emulation).
+  - run: npx rewrite-anything web compare out/desktop/cra out/desktop/vite --pixel --device desktop-1280 --flow flow.json --noise out/desktop/cra,out/desktop/cra-b --diff-dir out/desktop/diff
+    purpose: Replica check, same browser on both sides, with the budget measured from the original against itself (0 px when clean).
+  - run: npx rewrite-anything web compare out/desktop/cra out/desktop/vite --flow flow.json --noise out/desktop/cra,out/desktop/cra-b
+    purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}
