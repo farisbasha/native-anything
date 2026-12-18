@@ -10,13 +10,18 @@ Status: experimental until a run from `main` is on the proof ledger. See
 
 ## Result
 
+Re-proven after the stricter header comparison (#502): the re-judge of that change (hosted run 50185308964)
+failed this port on response headers (53 of 454 items passed); with the headers of
+[mappings/headers.md](../mappings/headers.md), ledger run 50247712538 from `main` (entry `django-to-axum/2026-12-18-50247712538`): 454 of 454.
+
 Hosted run 50033763689: 454 of 454, noise floor 0 of 401, 12 mails and 16 webhook calls on each side, the same. The
 local run (a Mac, the original on Python 3.12 from `uv`, the port's release build) gave the same. Planted defects: see
 [DEFECTS.md](DEFECTS.md).
 
 ## Not covered
 
-- The Django admin, `/docs`, `/openapi.json`, the `/auth/*` session endpoints and CORS.
+- The Django admin, `/docs`, `/openapi.json` and the `/auth/*` session endpoints. CORS requests with an `Origin`: the
+  corpus sends none, so only `Vary: origin` of the CORS middleware is proven.
 - pydantic's union errors for a wrong-typed field in `PUT /api/user`, and JSON `NaN` or `Infinity` in a body: the
   corpus sends neither.
 - Favoriting an article twice: no request does it, so the original's 500 there is not compared (seeded defect

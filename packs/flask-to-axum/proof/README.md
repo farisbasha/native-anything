@@ -10,6 +10,10 @@ Status comes from the proof ledger, not from this file. See
 
 ## Result
 
+Re-proven after the stricter header comparison (#502): the re-judge of that change (hosted run 50185308964)
+failed this port on response headers (37 of 541 items passed); with the headers of
+[mappings/headers.md](../mappings/headers.md), ledger run 50249676662 from `main` (entry `flask-to-axum/2026-12-18-50249676662`): 541 of 541.
+
 Ledger run 50100142201 from `main` (entry `flask-to-axum/2026-12-17-50100142201`), and the branch run 50094434029 before it: 541 of 541, noise floor 0 of 518, the one waiver inherited from the flask-to-fastapi config
 (`corpus-cascade-both-sides`). The local run (a Mac, the original on Python 3.12 from `uv`, the port's release build,
 no noise run) gave 541 of 541 too. Planted defects: see [DEFECTS.md](DEFECTS.md).
