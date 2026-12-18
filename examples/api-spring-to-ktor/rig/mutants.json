@@ -22,10 +22,10 @@
     },
     {
       "id": "bad-token-401",
-      "defect": "a bad or expired token is an authentication error (401), as Ktor's jwt provider challenges, instead of an anonymous request",
+      "defect": "a bad or expired token is challenged with a 401, as Ktor's jwt provider does, instead of being read as an anonymous request",
       "file": "src/main/kotlin/realworld/Auth.kt",
       "old": "            val id = subjectOf(token) ?: return@authenticate\n",
-      "new": "            val id = subjectOf(token) ?: return@authenticate ctx.error(\"spring\", io.ktor.server.auth.AuthenticationFailedCause.InvalidCredentials)\n",
+      "new": "            val id = subjectOf(token) ?: return@authenticate ctx.challenge(\"spring\", io.ktor.server.auth.AuthenticationFailedCause.InvalidCredentials) { ch, _ -> ch.complete() }\n",
       "expectedCaught": true
     },
     {

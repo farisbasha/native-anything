@@ -23,7 +23,7 @@ fun toSlug(title: String): String = title.lowercase().replace(slugSeparators, "-
 /**
  * Spring's String to int conversion for `@RequestParam int` (StringToNumberConverterFactory, NumberUtils.parseNumber):
  * every whitespace character removed, `0x`, `0X` and `#` hex through Integer.decode, the rest through
- * Integer.valueOf. null where Spring answers 400 (rule java.05).
+ * Integer.valueOf. null where Spring answers 400 (rule java.04).
  */
 fun parseSpringInt(text: String): Int? {
     val t = text.filterNot { Character.isWhitespace(it) }

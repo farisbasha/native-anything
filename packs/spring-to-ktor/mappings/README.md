@@ -1,8 +1,14 @@
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a proof run, a sample port, or an upstream doc.
-A mapping without evidence is a guess and does not belong here.
+Every mapping in this pack points at evidence: a proof run, the sample port, or an upstream source file.
 
 | Mapping | What it covers | Evidence |
 |---|---|---|
-| [original.md](original.md) | what the original does before and around its controllers that a port must keep | [the original at its pin](https://github.com/gothinkster/spring-boot-realworld-example-app/tree/ee17e31aafe733d98c4853c8b9a74d7f2f6c924a), [PREREG.md](../proof/PREREG.md), [the axum proof](../../../examples/api-spring-to-axum/README.md) |
+| [routing.md](routing.md) | Spring's filter chain and MVC in Ktor's pipeline: phase order, trailing slash, catch-all route, HEAD, error page | [port Main.kt](../../../examples/api-spring-to-ktor/port/src/main/kotlin/realworld/Main.kt), [PORT-LOG](../proof/PORT-LOG.md) entries 1 and 5, [DEFECTS](../proof/DEFECTS.md) |
+| [auth.md](auth.md) | the token filter as a Ktor authentication provider, the security rules on AuthenticationChecked, JWT and bcrypt | [port Auth.kt](../../../examples/api-spring-to-ktor/port/src/main/kotlin/realworld/Auth.kt), [Ktor 3.6.3 AuthenticationPlan.kt](https://github.com/ktorio/ktor/blob/3.6.3/ktor-server/ktor-server-plugins/ktor-server-auth/common/src/io/ktor/server/auth/AuthenticationPlan.kt), [DEFECTS](../proof/DEFECTS.md) |
+| [headers.md](headers.md) | Spring Security's headers with DefaultHeaders, CorsFilter as a plugin of the port, Tomcat's page | [port Spring.kt](../../../examples/api-spring-to-ktor/port/src/main/kotlin/realworld/Spring.kt), [Ktor 3.6.3 DefaultHeaders.kt](https://github.com/ktorio/ktor/blob/3.6.3/ktor-server/ktor-server-plugins/ktor-server-default-headers/common/src/io/ktor/server/plugins/defaultheaders/DefaultHeaders.kt), [Ktor 3.6.3 CORS.kt](https://github.com/ktorio/ktor/blob/3.6.3/ktor-server/ktor-server-plugins/ktor-server-cors/common/src/io/ktor/server/plugins/cors/CORS.kt), [PORT-LOG](../proof/PORT-LOG.md) entry 1 |
+| [json.md](json.md) | Jackson as Spring Boot configures it, body reading, 400 and 415, getters, validation messages | [port Spring.kt](../../../examples/api-spring-to-ktor/port/src/main/kotlin/realworld/Spring.kt), [PORT-LOG](../proof/PORT-LOG.md) entry 5 |
+| [java.md](java.md) | the original's JDK classes on the same JVM, Java's trim, int conversion, paging | [port Java.kt](../../../examples/api-spring-to-ktor/port/src/main/kotlin/realworld/Java.kt), [PORT-LOG](../proof/PORT-LOG.md) entry 5 |
+| [data.md](data.md) | the Flyway schema, MyBatis SQL in Exposed's DSL, empty `in` lists, `<where>`, `<set>`, timestamps, transactions | [port Store.kt](../../../examples/api-spring-to-ktor/port/src/main/kotlin/realworld/Store.kt), [Exposed 1.6.2 InListOps.kt](https://github.com/JetBrains/Exposed/blob/1.6.2/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ops/InListOps.kt), [PORT-LOG](../proof/PORT-LOG.md) entry 2 |
+| [build.md](build.md) | Gradle, the Docker images, Ktor 3 imports, the data dir | [Dockerfile](../../../examples/api-spring-to-ktor/rig/Dockerfile.new), [PORT-LOG](../proof/PORT-LOG.md) entries 3 and 4 |
+| [original.md](original.md) | what the original does before and around its controllers that a port must keep (written before the port) | [the original at its pin](https://github.com/gothinkster/spring-boot-realworld-example-app/tree/ee17e31aafe733d98c4853c8b9a74d7f2f6c924a), [PREREG.md](../proof/PREREG.md) |

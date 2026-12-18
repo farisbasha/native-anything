@@ -142,7 +142,7 @@ val SpringCors = createRouteScopedPlugin("SpringCors") {
     }
 }
 
-// ---- the security rules of WebSecurityConfig (rule auth.02) ----
+// ---- the security rules of WebSecurityConfig (rule auth.03) ----
 
 private fun rootOrBelow(p: String, path: String) = path == p || path.startsWith("$p/")
 
@@ -169,7 +169,7 @@ val SpringSecurityGate = createRouteScopedPlugin("SpringSecurityGate") {
     }
 }
 
-// ---- what MVC and Spring Boot answer (rules errors.*) ----
+// ---- what MVC and Spring Boot answer (rule routing.05) ----
 
 /** A stop the original answers itself: a status, headers, and a body or Spring Boot's error page. */
 class SpringFail(
@@ -220,7 +220,7 @@ class FieldErrors {
     fun fail() = SpringFail(HttpStatusCode.UnprocessableEntity, mapOf("errors" to map))
 }
 
-// ---- @RequestBody (rules json.02 to json.04) ----
+// ---- @RequestBody (rules json.02, json.03) ----
 
 private val mediaType = Regex("^\\s*([^/\\s;,]+)/([^/\\s;,]+)\\s*(;.*)?$")
 
