@@ -1,0 +1,57 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "django-to-axum",
+  "original": {
+    "repo": "https://github.com/c4ffein/realworld-django-ninja",
+    "sha": "33b88f12b9d1b67bf26c330d5d293478fc97d797"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T07:50:19.581Z",
+  "result": "pass",
+  "run": {
+    "id": "50247712538",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50247712538",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "7bbf36aa805518a90fb0b56530192d1854642ac3"
+  },
+  "port": {
+    "sha": "7bbf36aa805518a90fb0b56530192d1854642ac3",
+    "tree": "11914e3486df3eaf78864766adffa1c2e36c9068"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "1b970433ec7b31c098da01ccd63fe2cd5d71c3703f0072f793f26c1ea32c36cb",
+    "verdict": "pass",
+    "generated": "2026-12-18T07:49:27.616Z"
+  },
+  "stack": [
+    {
+      "id": "rust",
+      "version": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    {
+      "id": "axum",
+      "version": "0.8.9"
+    },
+    {
+      "id": "sqlx-postgres",
+      "version": "0.8.6"
+    },
+    {
+      "id": "tokio",
+      "version": "1.54.2"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:1b970433ec7b31c098da01ccd63fe2cd5d71c3703f0072f793f26c1ea32c36cb"
+  },
+  "waivers": 0
+}
