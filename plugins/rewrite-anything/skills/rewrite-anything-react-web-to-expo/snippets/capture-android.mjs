@@ -52,6 +52,9 @@ const adb = (...a) => execFileSync('adb', ['-s', SERIAL, ...a], { maxBuffer: 64 
 const adbs = (...a) => adb(...a).toString();
 const PORT = process.env.RWA_METRO_PORT ?? (SCHEME ? '8081' : '8091');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// The web capture waits for the page's own timeouts of up to 5 s (TIMER_WAIT_MS in the web driver). Here the app's timers cannot be seen,
+// so a state is captured no sooner than this after its last action or its launch: 5 s plus the time the app takes to answer.
+const TIMER_WAIT_MS = Number(process.env.RWA_TIMER_WAIT_MS ?? '6500');
 
 // web CSS selector of a field -> accessible name of the same field in the port
 const FIELD_NAMES = JSON.parse(process.env.RWA_FIELD_NAMES ?? '{}');
@@ -276,8 +279,10 @@ async function captureState(state, dir = outDir) {
   // port, so a launch that never comes up is tried once more. It is recorded in the tree (`launches`). A port that never loads still fails.
   let tree;
   let launches = 0;
+  let actedAt = Date.now();
   for (;;) {
     launches++;
+    actedAt = Date.now();
     await launch(state.start ?? '/');
     try {
       tree = await settle(`${state.name}:load`, 90000);
@@ -288,6 +293,7 @@ async function captureState(state, dir = outDir) {
     }
   }
   for (const a of state.actions ?? []) {
+    actedAt = Date.now();
     if (a.tap) {
       await tapName(a.tap, a.nth ?? 0);
       await sleep(600);
@@ -302,12 +308,18 @@ async function captureState(state, dir = outDir) {
     } else if (a.wait) await sleep(a.wait);
     else throw new Error(`unknown action ${JSON.stringify(a)}`);
   }
+  const left = actedAt + TIMER_WAIT_MS - Date.now();
+  if (left > 0) {
+    await sleep(left);
+    tree = await settle(`${state.name}:after-timers`);
+  }
   await hideKeyboard();
   await sleep(500);
   const base = path.join(dir, state.name);
+  const timing = { sinceActionMs: Date.now() - actedAt, timerWaitMs: TIMER_WAIT_MS };
   fs.writeFileSync(`${base}.png`, adb('exec-out', 'screencap', '-p'));
   tree = treeNow();
-  tree.meta = { device: SERIAL, variant, flowState: state.name, launches };
+  tree.meta = { device: SERIAL, variant, flowState: state.name, launches, ...timing };
   if (collector) {
     fs.writeFileSync(`${base}.uia.tree.json`, JSON.stringify(tree, null, 2) + '\n');
     const uia = tree;
@@ -316,7 +328,7 @@ async function captureState(state, dir = outDir) {
     fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
     tree = rnTreeToTree(d, { ...opts, origin });
     fieldTexts(tree, uia);
-    tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples, launches };
+    tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples, launches, ...timing };
   }
   fs.writeFileSync(`${base}.tree.json`, JSON.stringify(tree, null, 2) + '\n');
   fs.writeFileSync(`${base}.ui.xml`, dump());

@@ -66,6 +66,13 @@ export const DEFAULT_DETERMINISM: Determinism = {
 const FREEZE_CSS =
   '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}';
 
+/**
+ * The longest timeout a capture waits for after a load or an action (web: the timeouts the page set; Android: the time since the action).
+ * The native capture needs several seconds to settle, so a shorter-lived toast or flash message is on the web capture only unless the web
+ * side waits too. What lives shorter than this after an action is therefore not compared.
+ */
+export const TIMER_WAIT_MS = 5000;
+
 /** The page-side shim: frozen Date and a seeded Math.random. Exported so ports can mirror it. */
 export const determinismScript = (d: Determinism): string => `(() => {
   const base = new Date(${JSON.stringify(d.now)}).getTime();
@@ -79,6 +86,22 @@ export const determinismScript = (d: Determinism): string => `(() => {
   }
   window.Date = FixedDate;
   if (window.performance && !running) { const t0 = performance.now(); performance.now = () => t0; }
+  // Timeouts of up to TIMER_WAIT_MS that the page sets (a toast removed after 3.2 s) are tracked, so \`settle\` waits for them: a native
+  // capture cannot be taken inside such a timer, so both sides are captured after it. setInterval and longer timeouts are not waited for.
+  const realSet = window.setTimeout, realClear = window.clearTimeout;
+  if (typeof realSet === 'function') {
+    const due = new Map();
+    window.setTimeout = function (fn, ms, ...args) {
+      const delay = Number(ms) || 0;
+      if (typeof fn !== 'function' || delay <= 0 || delay > ${TIMER_WAIT_MS}) return realSet.call(window, fn, ms, ...args);
+      const id = realSet.call(window, function () { due.delete(id); return fn.apply(this, arguments); }, ms, ...args);
+      due.set(id, RealDate.now() + delay);
+      return id;
+    };
+    window.clearTimeout = function (id) { due.delete(id); return realClear.call(window, id); };
+    window.__rwaTimersDue = () => { let last = 0; for (const t of due.values()) last = Math.max(last, t); return last ? Math.max(0, last - RealDate.now()) : 0; };
+    window.__rwaSleep = (ms) => new Promise((r) => realSet.call(window, r, ms));
+  }
   const seed0 = ${d.seed >>> 0};
   let s = seed0;
   window.__rwaReseed = () => { s = seed0; };
@@ -340,10 +363,18 @@ export class WebSession {
     return r.result.value as T;
   }
 
-  /** Fonts ready, two animation frames, and a short quiet period. */
+  /** Fonts ready, the page's own timeouts of up to `TIMER_WAIT_MS`, two animation frames, and a short quiet period. */
   async settle(): Promise<void> {
     await this.eval(`(async () => {
       await document.fonts.ready;
+      // The page's own timeouts of up to TIMER_WAIT_MS (the shim tracks them); bounded, so a page that keeps setting them still settles.
+      for (let waited = 0; window.__rwaTimersDue && waited < ${TIMER_WAIT_MS + 500}; ) {
+        const left = window.__rwaTimersDue();
+        if (!left) break;
+        const step = Math.min(left + 30, ${TIMER_WAIT_MS + 500} - waited);
+        await window.__rwaSleep(step);
+        waited += step;
+      }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       await new Promise((r) => setTimeout(r, 120));
     })()`);
