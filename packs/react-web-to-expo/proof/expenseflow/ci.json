@@ -1,0 +1,11 @@
+{
+  "web": { "repo": "https://github.com/nehal13-p/ExpenseFlow", "sha": "edec098155ce58861dd574dae979face64678761",
+           "install": "npm ci --ignore-scripts --no-audit --no-fund", "build": "npx vite build", "dist": "dist", "device": "android-emulator-34" },
+  "flow": "packs/react-web-to-expo/proof/expenseflow/flow.json",
+  "port": "packs/react-web-to-expo/examples/expenseflow-expo",
+  "androidPackage": "dev.rewriteanything.expenseflow", "scheme": "expenseflow-expo",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": {
+    "input[placeholder='Search transactions...']": "Search transactions..."
+  }
+}
