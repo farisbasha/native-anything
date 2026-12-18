@@ -7,6 +7,8 @@
 //        [--artifact <dir> --scale s --top pt --bottom pt]...      a downloaded android-proof / ios-proof artifact: the clean
 //                                                                  iteration 0001 of each screen and every planted defect
 //        [--aa <artifact A> <artifact B> --scale s --top pt --bottom pt]  the original of each screen in two runs (A/A)
+//        [--noise <artifact> --scale s --top pt --bottom pt]       A/A inside one run: every pair of the noise-floor captures of the
+//                                                                  original (`rwa prove --noise-floor`, noise/<mode>/<screen>/NN)
 import fs from 'node:fs';
 import path from 'node:path';
 import { elementColours } from '../../dist/src/modes/app/comparators/colour.js';
@@ -63,7 +65,7 @@ for (const app of fs.readdirSync(path.join(root, 'examples'))) {
 
 /** Geometry flags of the `--artifact` / `--aa` group starting at `i` (up to the next group). */
 const geoAt = (i) => {
-  const end = args.findIndex((a, j) => j > i && (a === '--artifact' || a === '--aa'));
+  const end = args.findIndex((a, j) => j > i && (a === '--artifact' || a === '--aa' || a === '--noise'));
   const group = args.slice(i, end < 0 ? args.length : end);
   const o = (k, d) => (group.includes(k) ? Number(group[group.indexOf(k) + 1]) : d);
   return { scale: o('--scale', 2.625), top: o('--top', 48), bottom: o('--bottom', 0) };
@@ -72,7 +74,7 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--artifact') {
     const art = path.resolve(args[i + 1]);
     const geo = geoAt(i);
-    const tag = path.basename(art).startsWith('cs-') || path.basename(art).startsWith('r5') ? path.basename(art) : path.basename(path.dirname(art));
+    const tag = ['android-proof', 'ios-proof-board'].includes(path.basename(art)) ? path.basename(path.dirname(art)) : path.basename(art);
     for (const s of fs.readdirSync(path.join(art, 'runs'))) {
       const d = path.join(art, 'runs', s, '0001');
       const rec = read(path.join(d, 'result.json'));
@@ -86,6 +88,27 @@ for (let i = 0; i < args.length; i++) {
       const rec = read(path.join(d, 'result.json'));
       const a = path.join(d, 'original.png');
       measure('planted', `${tag} ${id}`, a, path.join(d, 'native.png'), elementsOf(path.join(art, 'ref', rec.screen), readPng(a), geo), geo, rec.pixel.flats, rec.status);
+    }
+  }
+  if (args[i] === '--noise') {
+    const art = path.resolve(args[i + 1]);
+    const geo = geoAt(i);
+    const tag = path.basename(art);
+    const base = path.join(art, 'noise');
+    for (const mode of fs.existsSync(base) ? fs.readdirSync(base) : []) {
+      const md = path.join(base, mode);
+      if (!fs.statSync(md).isDirectory()) continue;
+      for (const s of fs.readdirSync(md)) {
+        const sd = path.join(md, s);
+        if (!fs.statSync(sd).isDirectory()) continue;
+        const caps = fs.readdirSync(sd).filter((n) => fs.existsSync(path.join(sd, n, 'original.png'))).sort();
+        for (let x = 0; x < caps.length; x++)
+          for (let y = x + 1; y < caps.length; y++) {
+            const a = path.join(sd, caps[x], 'original.png');
+            const els = elementsOf(path.join(sd, caps[x]), readPng(a), geo);
+            measure('A/A', `${tag} ${mode} ${s} ${caps[x]}/${caps[y]}`, a, path.join(sd, caps[y], 'original.png'), els, geo, 'auto');
+          }
+      }
     }
   }
   if (args[i] === '--aa') {
