@@ -84,7 +84,12 @@ from the ledger, so a new ledger run can make main red. `.github/workflows/ledge
 
 - **Triggers:** after every successful `Proof ledger (publish)` run, daily at 06:23 UTC, and by hand (`workflow_dispatch`; input
   `dry_run` regenerates and checks but pushes nothing).
-- **What it does:** pulls the ledger, runs `node build.mjs facts` in `brand/` and `node scripts/readme-facts.mjs --packs --write`.
+- **What it does:** pulls the ledger, refreshes every committed showcase report the ledger contradicts
+  (`node scripts/refresh-showcase.mjs --write`: the report becomes the ledger entry's own `report.json`, byte for byte, and the
+  `findings.json` / `report.html` / board beside it come from that run's artifact, matched by the report's sha256; a pack whose
+  `proof/README.md` names `Showcase run: <id>` is left alone, and a pack whose artifact cannot be matched stays as it is and is
+  still reported), syncs the plugin copies (`rwa agents sync`), then runs `node build.mjs facts` in `brand/` and
+  `node scripts/readme-facts.mjs --packs --write`.
   Nothing changed: it stops (and closes its pull request if one is open). Something changed: it renders the posters in Chrome,
   then runs the checks (`build.mjs --check`, `readme-facts`, `check-proofs.mjs` in the strict main mode) and only then pushes ONE
   branch, `bot/ledger-facts`, rebuilt from main each time (force-pushed: do not commit to it), and opens or updates ONE pull

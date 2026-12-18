@@ -63,6 +63,12 @@ jobs:
       - run: npm ci --ignore-scripts && npm run build
       - name: Pull the proof ledger (without it there is nothing to regenerate from, so this must work)
         run: node dist/src/cli.js ledger pull
+      - name: Refresh the committed showcase reports the ledger contradicts (from the ledger entry and its run's artifact)
+        # The new report is the ledger entry's report.json byte for byte; a pack whose proof/README.md names "Showcase run:" is
+        # left alone, and a pack whose artifact cannot be matched stays as it is (the check below then still reports it).
+        run: |
+          node scripts/refresh-showcase.mjs --write || echo "::warning::some showcase reports could not be refreshed (see above)"
+          node dist/src/cli.js agents sync
       - name: Regenerate the numbers (README pack table, badge, facts, pack status)
         run: |
           (cd brand && npm ci --ignore-scripts && node build.mjs facts)
@@ -75,7 +81,7 @@ jobs:
       - name: Only generated files may differ
         if: env.changed == 'true'
         run: |
-          bad=$(git status --porcelain --untracked-files=all | cut -c4- | grep -Ev '^(README\.md|brand/posters/|docs/badges/|\.github/assets/|site/src/assets/|launch/|brand/logo/|brand/tech/)' || true)
+          bad=$(git status --porcelain --untracked-files=all | cut -c4- | grep -Ev '^(README\.md|brand/posters/|docs/badges/|\.github/assets/|site/src/assets/|launch/|brand/logo/|brand/tech/|llms-full\.txt$|packs/[^/]+/proof/(proof-report\.v0\.json|findings\.json|report\.html)$|examples/[^/]+/(results|proof)/(.+/)?(proof-report\.v0\.json|findings\.json|report\.html)$|plugins/rewrite-anything/skills/[^/]+/proof/(proof-report\.v0\.json|findings\.json|report\.html)$)' || true)
           [ -z "$bad" ] || { echo "::error::unexpected files changed by the regeneration:"; echo "$bad"; exit 1; }
           git status --short | tee "$RUNNER_TEMP/changed.txt"
       - name: The same checks the drift check and CI run, on the regenerated files
@@ -105,7 +111,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$BRANCH"
           git add -A
-          git commit -q -m "facts: regenerate README table, badge and posters from the proof ledger"
+          git commit -q -m "facts: regenerate showcase reports, README table, badge and posters from the proof ledger"
           # the branch is this workflow's own: it is rebuilt from the default branch every time
           git push --force origin "HEAD:refs/heads/$BRANCH"
           {
@@ -115,7 +121,7 @@ jobs:
             sed 's/^/    /' "$RUNNER_TEMP/changed.txt"
             echo
             if [ "$remaining" = 0 ]; then echo "Checked before pushing: brand check, readme-facts, and check-proofs in the strict (main) mode all pass."
-            else echo "**$remaining disagreement(s) are left that regeneration cannot fix** (for example a committed showcase report); see the ledger-drift issue. This pull request does not turn CI green on its own."; fi
+            else echo "**$remaining disagreement(s) are left that regeneration cannot fix** (for example a showcase report whose artifact could not be matched); see the ledger-drift issue. This pull request does not turn CI green on its own."; fi
             echo
             echo "A pull request opened by the default token does not start CI itself, so this run started CI on the branch (workflow_dispatch): its \`ci-ok\` shows on the latest commit. Merge when it is green. A newer ledger run rebuilds this branch from main."
             echo

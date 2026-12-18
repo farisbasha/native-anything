@@ -49,3 +49,36 @@ test('the drift issue and its failing step point at the bot pull request', () =>
     /label%3Aledger-facts/,
   );
 });
+
+test('it refreshes contradicted showcase reports before the checks, and may change only those report files beside its own', () => {
+  const text = read('ledger-facts.yml');
+  assert.ok(
+    text.indexOf('ledger pull') < text.indexOf('refresh-showcase.mjs --write'),
+    'after the ledger is pulled',
+  );
+  assert.ok(
+    text.indexOf('refresh-showcase.mjs --write') < text.indexOf('check-proofs.mjs'),
+    'before the checks',
+  );
+  assert.match(
+    text,
+    /refresh-showcase\.mjs --write[^\n]*\n\s*node dist\/src\/cli\.js agents sync/,
+    'the plugin copies follow',
+  );
+  const allow = /grep -Ev '([^']+)'/.exec(text)?.[1] ?? '';
+  const ok = new RegExp(allow);
+  for (const f of [
+    'packs/nextjs-api-to-hono/proof/proof-report.v0.json',
+    'packs/nextjs-api-to-hono/proof/findings.json',
+    'examples/api-express-to-axum/results/report.html',
+    'plugins/rewrite-anything/skills/rewrite-anything-nextjs-api-to-hono/proof/proof-report.v0.json',
+  ])
+    assert.ok(ok.test(f), f);
+  for (const f of [
+    'packs/nextjs-api-to-hono/pack.yaml',
+    'packs/x/proof/DEFECTS.md',
+    'src/cli.ts',
+    'examples/api-x/port/app.ts',
+  ])
+    assert.ok(!ok.test(f), f);
+});
