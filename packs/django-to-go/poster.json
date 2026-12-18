@@ -1,0 +1,7 @@
+{
+  "title": "Django to Go",
+  "subtitle": "A Django backend rewritten in Go on net/http and pgx: every answer, row, mail and permission checked against the original",
+  "from": { "label": "Django" },
+  "to": { "label": "Go" },
+  "status": "experimental"
+}

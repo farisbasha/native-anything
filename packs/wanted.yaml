@@ -842,7 +842,7 @@ entries:
   - id: django-to-go
     category: backend
     from: {framework: django, name: Django}
-    to: {framework: gin, name: Go (Gin)}
+    to: {framework: go, name: Go}
     proof: api
     difficulty: L
     difficulty_why: "The ORM, Django REST framework serializers and auth all need hand-written replacements."

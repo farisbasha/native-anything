@@ -1,0 +1,37 @@
+# From the wanted catalogue (packs/wanted.yaml, entry django-to-go): Moves a Python API to one static binary with lower memory per request.
+# Proof: api. Difficulty L: The ORM, Django REST framework serializers and auth all need hand-written replacements.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready django-to-go` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: django-to-go
+title: "Django to Go"
+mode: api
+from:
+  framework: django
+  tested_versions: ["Django 5.2.1", "django-ninja 1.4.1", "pydantic 2", "jwtninja 1.1.0", "django-cors-headers 4.3.1", "Python 3.12", "PostgreSQL 17"]
+to:
+  framework: go
+  tested_versions: ["Go 1.26", "net/http ServeMux", "pgx 5.13", "golang-jwt 5.4", "PostgreSQL 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/c4ffein/realworld-django-ninja
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows, side effects and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-django-to-go/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-django-to-go/results/proof-report.v0.json
+#   board: ../../examples/api-django-to-go/results/report.html
+proof: {}
