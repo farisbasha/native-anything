@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@boxyhq/metrics": "0.2.12",
-    "@boxyhq/react-ui": "3.5.3",
+    "@boxyhq/react-ui": "3.6.0",
     "@boxyhq/saml-jackson": "26.2.0",
     "@heroicons/react": "2.2.0",
     "@next-auth/prisma-adapter": "1.0.7",
@@ -37,19 +37,19 @@
     "@react-email/render": "2.0.8",
     "@retracedhq/logs-viewer": "2.10.1",
     "@retracedhq/retraced": "0.7.23",
-    "@sentry/nextjs": "10.52.0",
+    "@sentry/nextjs": "10.78.2",
     "@tailwindcss/typography": "0.5.19",
     "bcryptjs": "3.0.3",
     "classnames": "2.5.1",
     "cookies-next": "6.1.1",
     "currency-symbol-map": "5.1.0",
     "formik": "2.4.9",
-    "i18next": "25.10.9",
+    "i18next": "25.10.10",
     "micromatch": "4.0.8",
     "mixpanel-browser": "2.76.0",
-    "next": "15.5.14",
-    "next-auth": "4.24.13",
-    "nodemailer": "7.0.11",
+    "next": "15.5.31",
+    "next-auth": "4.24.15",
+    "nodemailer": "7.0.13",
     "react": "19.2.9",
     "react-daisyui": "5.0.5",
     "react-dom": "19.2.9",
@@ -57,13 +57,13 @@
     "react-google-recaptcha": "3.1.0",
     "react-hot-toast": "2.6.0",
     "react-i18next": "15.5.3",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "slack-notify": "2.0.7",
     "stripe": "17.7.0",
-    "svix": "1.89.0",
+    "svix": "1.99.1",
     "swr": "2.4.1",
     "yup": "1.7.1",
-    "zod": "3.25.64"
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@faker-js/faker": "10.4.0",
@@ -81,12 +81,12 @@
     "autoprefixer": "10.4.27",
     "daisyui": "4.12.24",
     "eslint": "9.39.2",
-    "eslint-config-next": "15.5.14",
+    "eslint-config-next": "15.5.31",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-i18next": "6.1.4",
     "jest": "30.3.0",
     "jest-environment-jsdom": "30.3.0",
-    "postcss": "8.5.8",
+    "postcss": "8.5.35",
     "prettier": "3.8.1",
     "prettier-plugin-tailwindcss": "0.7.2",
     "prisma": "6.10.0",
@@ -96,9 +96,7 @@
     "typescript": "5.9.3"
   },
   "overrides": {
-    "typeorm": {
-      "mssql": ">=11.0.0"
-    },
+    "typeorm": "0.3.31",
     "react-email": {
       "esbuild": ">=0.25.0",
       "next": ">=15.2.3"
@@ -109,6 +107,22 @@
     "@boxyhq/react-ui": {
       "react": "$react",
       "react-dom": "$react-dom"
+    },
+    "brace-expansion@2": "2.1.8",
+    "ip-address": "10.7.7",
+    "mysql2": "3.27.0",
+    "react-router": "7.18.8",
+    "react-router-dom": "7.18.8",
+    "minimatch@9": "9.0.9",
+    "protobufjs@8": "8.8.1",
+    "axios": "1.22.0",
+    "lodash": "4.18.1",
+    "node-forge": "1.4.5",
+    "@xmldom/xmldom@0.9": "0.9.12",
+    "@grpc/grpc-js": "1.14.7",
+    "mongodb@7": "7.10.1",
+    "next": {
+      "postcss": "$postcss"
     }
   }
 }

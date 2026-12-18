@@ -104,6 +104,20 @@ found a difference, add one entry. Then turn the entries that will happen again 
   `@aws-sdk/client-sesv2`, pulled in by the embedded SAML Jackson) 5.5.8 to none: the newer `@aws-sdk/xml-builder` 3.972.45 no longer
   depends on it; `semver` 6.3.1 to 6.3.2 (Babel and ESLint plugins, build only); `engine.io` 6.6.4 to 6.6.13 (with `ws` 8.23.3);
   `terser` 5.47.1 to 5.51.4 (build only). None is loaded by a page or route the proofs compare; both proofs run again on `main`.
+- 27. Dependabot then flagged 13 more packages of the port (next and sharp, undici, qs, fast-uri, lodash-es, source-map-js, nodemailer,
+  i18next, zod, @azure/msal-node, @sentry/nextjs through @opentelemetry, basic-ftp and release-it). Updated within each package's
+  major: `next` and `eslint-config-next` 15.5.14 to 15.5.31, `sharp` 0.34.5 to 0.35.6 (in `next`'s own range), `next-auth` 4.24.15,
+  `@sentry/nextjs` 10.78.2, `svix` 1.99.1, `@boxyhq/react-ui` 3.6.0 (the React 18 runtime loader, `deps.02`, still matches it),
+  `nodemailer` 7.0.13, `zod` 3.25.76, `i18next` 25.10.10, `postcss` 8.5.35 (also for `next`, which pinned 8.4.31); `npm audit fix`
+  for the rest, and `overrides` within the same major for packages deeper in the tree (`axios`, `lodash`, `node-forge`,
+  `@xmldom/xmldom` 0.9, `@grpc/grpc-js`, `mongodb` 7 under SAML Jackson, `typeorm` 0.3.31, `mysql2`, `ip-address`,
+  `brace-expansion` 2, `minimatch` 9, `protobufjs` 8, `react-router`/`react-router-dom` 7.18.8). `npm audit --omit=dev`: 77
+  findings (6 critical, 34 high) down to 32 (3 critical, 6 high). Left, with reasons: `zod` (fixed only in 4.x, whose validation
+  messages differ, and the API proof compares them: the original's `Validation Error: ...` texts); `nodemailer`, and through it
+  `next-auth` and `@next-auth/prisma-adapter` (fixed only from 8.0.9, a new major of the mail library whose messages the API proof
+  compares; the original pins 7.x); `tedious`/`mssql` and `typeorm` through `mongodb` 6 (inside `@boxyhq/saml-jackson` 26.2.0, the
+  newest release: the fixes need `tedious` 21 and `mongodb` 7, majors that library does not accept; the proof runs on PostgreSQL and
+  none of these drivers is loaded). No pattern for other ports beyond `pre-port.07`; not a rule.
 
 ## Turned into rules
 
