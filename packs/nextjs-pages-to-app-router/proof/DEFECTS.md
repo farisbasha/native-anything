@@ -16,6 +16,14 @@ Two hosted runs, both counted as they came:
   `api.12`, open) and, in this run, on the charset of 12 405 answers (fixed later in #626). The runner therefore marks every defect
   caught; a defect counts below only when the run names a finding that the defect itself causes.
 
+## Pages
+
+Hosted run **50279223706** ("Web seeded defects (hosted)", `main`, 18 Dec 2026). The control (the unchanged port over the eight
+states the defects touch, `dashboard-redirect` left out because it fails for the unchanged port, `check.01`) passes. An earlier run
+(50220571718) is not counted: its control included `dashboard-redirect` and its state column read the wrong field.
+
+## Results
+
 | Id | Defect | Where | Expected finding | Result | Why missed |
 |---|---|---|---|---|---|
 | A1 | members route without `POST`: Next's own empty 405 | app/api/teams/[slug]/members/route.ts | 405 body and content type | caught | |
@@ -28,17 +36,6 @@ Two hosted runs, both counted as they came:
 | A8 | guard redirects with 308 | middleware.ts | guard status | caught | |
 | A9 | broken JSON escapes the handler | lib/route.ts | `body-bad-json` probes: 500 against 400 | caught | |
 | A10 | session lasts one day | lib/nextAuth.ts | none (predicted) | missed | Run 50219293228: missed as pre-registered (the cookie comparison reads whether `Expires` is present, not its date). Run 50258991795 names a session-cookie attribute difference, which the baseline may share; not attributable. |
-
-8 of 10 caught with defect-specific evidence (A4 from the clean-baseline run), A3 and A10 counted as missed.
-
-## Pages
-
-Hosted run **50279223706** ("Web seeded defects (hosted)", `main`, 18 Dec 2026). The control (the unchanged port over the eight
-states the defects touch, `dashboard-redirect` left out because it fails for the unchanged port, `check.01`) passes. An earlier run
-(50220571718) is not counted: its control included `dashboard-redirect` and its state column read the wrong field.
-
-| Id | Defect | Where | Expected finding | Result | Why missed |
-|---|---|---|---|---|---|
 | W1 | landing rendered only after mount | app/home-page.tsx | `landing` without JavaScript | caught | |
 | W2 | `data-theme="boxyhq"` dropped from `<html>` | app/layout.tsx | every state | missed | `tailwind.config.js` defines the daisyUI themes `corporate` and `black` only, so `boxyhq` selects no theme on either side: the attribute changes nothing that is drawn, and the element tree does not record attributes of `<html>`. |
 | W3 | `h-full` dropped from `<html>` and `<body>` | app/layout.tsx | shell and auth layout states | caught | Only `team-members` on the phone. |
@@ -52,6 +49,7 @@ states the defects touch, `dashboard-redirect` left out because it fails for the
 | W11 | login stops reading `?error=` | app/auth/login/login-page.tsx | none (predicted) | missed | No state opens the page with `?error=`, as pre-registered. |
 | W12 | login page title is the landing page's | app/auth/login/page.tsx | none (predicted) | missed | The document title is not drawn and not compared, as pre-registered. |
 
-8 of 12 caught; 2 of the 4 misses were predicted.
+Endpoints: 8 of 10 caught with defect-specific evidence (A4 from the clean-baseline run), A3 and A10 counted as missed.
+Pages: 8 of 12 caught; 2 of the 4 misses were predicted.
 
 How it ran: GitHub-hosted ubuntu runners (Docker, Chrome of the image), 18 Dec 2026; endpoints with `--noise-runs 0`.
