@@ -1,0 +1,168 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "redirect-302",
+      "defect": "keep.01: a redirect after a POST answers 302 instead of 303",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /index.php/clients/form returns 302 on port; original returns 303",
+      "findings": 16,
+      "top": [
+        "POST /index.php/clients/form returns 302 on port; original returns 303",
+        "POST /index.php/clients/form returns 302 on port; original returns 303",
+        "POST /index.php/clients/form returns 302 on port; original returns 303",
+        "POST /index.php/clients/form/4 returns 302 on port; original returns 303"
+      ]
+    },
+    {
+      "id": "csrf-unchecked",
+      "defect": "keep.02, ci.02: a POST without the CSRF field is accepted",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /index.php/clients/ajax/load_client_notes anonymously: original denied (403), port allowed (303) - NEW OPENED A DOOR",
+      "findings": 27,
+      "top": [
+        "POST /index.php/clients/ajax/load_client_notes anonymously: original denied (403), port allowed (303) - NEW OPENED A DOOR",
+        "POST /index.php/clients/ajax/save_client_note anonymously: original denied (403), port allowed (303) - NEW OPENED A DOOR",
+        "POST /index.php/clients/delete/5 as admin: original denied (403), port allowed (303) - NEW OPENED A DOOR",
+        "POST /index.php/clients/delete/5 anonymously: original denied (403), port allowed (303) - NEW OPENED A DOOR"
+      ]
+    },
+    {
+      "id": "csrf-cookie-lax",
+      "defect": "ci.01: the CSRF cookie with SameSite=Lax instead of Strict",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /index.php/clients/status/active: cookie ip_csrf_cookie attributes differ: port [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires], original [HttpOnly; SameSite=strict; Path=/; Max-Age; Expires]",
+      "findings": 114,
+      "top": [
+        "GET /index.php/clients/status/active: cookie ip_csrf_cookie attributes differ: port [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires], original [HttpOnly; SameSite=strict; Path=/; Max-Age; Expires]",
+        "GET /index.php/clients/view/1: cookie ip_csrf_cookie attributes differ: port [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires], original [HttpOnly; SameSite=strict; Path=/; Max-Age; Expires]",
+        "GET /index.php/dashboard: cookie ip_csrf_cookie attributes differ: port [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires], original [HttpOnly; SameSite=strict; Path=/; Max-Age; Expires]",
+        "GET /index.php/invoices/status/all: cookie ip_csrf_cookie attributes differ: port [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires], original [HttpOnly; SameSite=strict; Path=/; Max-Age; Expires]"
+      ]
+    },
+    {
+      "id": "overpayment-allowed",
+      "defect": "payments: a payment over the invoice balance is accepted (validate_payment_amount)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "payments: 1 row(s) stored by port that original does not store",
+      "findings": 17,
+      "top": [
+        "payments: 1 row(s) stored by port that original does not store",
+        "POST /index.php/payments/form returns 303 on port; original returns 200",
+        "invoices.invoice_balance: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"0.00\" vs \"-1800.01\"",
+        "invoices.invoice_paid: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"1800.00\" vs \"3600.01\""
+      ]
+    },
+    {
+      "id": "paid-status-not-set",
+      "defect": "payments: an invoice paid in full stays sent (Mdl_payments::save)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "invoices.is_read_only: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"1\" vs null",
+      "findings": 4,
+      "top": [
+        "invoices.is_read_only: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"1\" vs null",
+        "GET /index.php/dashboard: body text differs (\"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\" vs \"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\")",
+        "GET /index.php/invoices/view/2: body text differs (\"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\" vs \"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\")",
+        "GET /index.php/invoices/status/paid: body text differs (\"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\" vs \"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\")"
+      ]
+    },
+    {
+      "id": "paid-from-last-payment",
+      "defect": "payments: the invoice's paid amount is its newest payment, not the sum (Mdl_invoice_amounts::calculate)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "invoices.invoice_balance: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"0.00\" vs \"600.00\"",
+      "findings": 7,
+      "top": [
+        "invoices.invoice_balance: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"0.00\" vs \"600.00\"",
+        "invoices.invoice_paid: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"1800.00\" vs \"1200.00\"",
+        "invoices.is_read_only: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"1\" vs null",
+        "invoices.status: stored value differs for 1 row(s), e.g. {invoice_number=2}: \"4\" vs \"2\""
+      ]
+    },
+    {
+      "id": "duplicate-flash-lost",
+      "defect": "keep.04: a taken client name redirects without its message",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /index.php/clients/form: body text differs (\"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\" vs \"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\")",
+      "findings": 1,
+      "top": [
+        "GET /index.php/clients/form: body text differs (\"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\" vs \"<!DOCTYPE html>\n\n<!--[if lt IE 7]>\n<html class=\"no-js ie6 ol...\")"
+      ]
+    },
+    {
+      "id": "login-log-missing",
+      "defect": "keep.03: a failed sign-in writes no row to ip_login_log",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "login_log: 2 row(s) stored by original are not stored by port after the same requests",
+      "findings": 1,
+      "top": [
+        "login_log: 2 row(s) stored by original are not stored by port after the same requests"
+      ]
+    },
+    {
+      "id": "guest-as-admin",
+      "defect": "keep.05: the administrator guard also lets a guest in",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /index.php/clients/status/active: port does not set cookie ip_session, original sets it [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires] then [HttpOnly; SameSite=lax; Path=/; Max-Age=0; Expires=epoch]",
+      "findings": 36,
+      "top": [
+        "GET /index.php/clients/status/active: port does not set cookie ip_session, original sets it [HttpOnly; SameSite=lax; Path=/; Max-Age; Expires] then [HttpOnly; SameSite=lax; Path=/; Max-Age=0; Expires=epoch]",
+        "GET /index.php/clients/status/active returns 200 on port; original returns 307",
+        "GET /index.php/dashboard: port does not set cookie ip_session, original sets it [HttpOnly; SameSite=lax; Path=/; Max-Age=0; Expires=epoch]",
+        "GET /index.php/dashboard returns 200 on port; original returns 307"
+      ]
+    },
+    {
+      "id": "overdue-today",
+      "defect": "dashboard and lists: an invoice due today counts as overdue (is_overdue)",
+      "expectedCaught": true,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "schema-default-lost",
+      "defect": "ci.06, ci.07: ip_clients.client_active loses its default",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "schema.dflt: stored value differs for 1 row(s), e.g. {tbl=ip_clients, col=client_active}: \"1\" vs \"\"",
+      "findings": 1,
+      "top": [
+        "schema.dflt: stored value differs for 1 row(s), e.g. {tbl=ip_clients, col=client_active}: \"1\" vs \"\""
+      ]
+    },
+    {
+      "id": "admin-headers-dropped",
+      "defect": "ci.01: the administrator pages lose X-Frame-Options",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /index.php/clients/view/1/invoices: header x-frame-options is \"(absent)\" on port, \"SAMEORIGIN\" on original",
+      "findings": 63,
+      "top": [
+        "GET /index.php/clients/view/1/invoices: header x-frame-options is \"(absent)\" on port, \"SAMEORIGIN\" on original",
+        "GET /index.php/clients/view/1/payments: header x-frame-options is \"(absent)\" on port, \"SAMEORIGIN\" on original",
+        "GET /index.php/clients/view/1/quotes: header x-frame-options is \"(absent)\" on port, \"SAMEORIGIN\" on original",
+        "GET /index.php/clients/view/1: header x-frame-options is \"(absent)\" on port, \"SAMEORIGIN\" on original"
+      ]
+    }
+  ]
+}
