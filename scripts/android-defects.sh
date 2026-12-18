@@ -14,8 +14,12 @@ node "$GITHUB_WORKSPACE/scripts/android-defects.mjs" list "$LIST" | while IFS=$'
   echo "::group::defect $id ($screen)"
   mkdir -p "$D/$id"
   if RWA_DEFECT="$id" sh -c "$BUILD" > "$D/$id/build.log" 2>&1; then
+    before=$(ls -1d "$RWA_OUT/runs/$screen"/*/ 2>/dev/null | sort -V | tail -1)
     $RWA prove "$screen" --no-build --frames --config "$CI_CONFIG" > "$D/$id/prove.txt" 2>&1 || true
     last=$(ls -1d "$RWA_OUT/runs/$screen"/*/ 2>/dev/null | sort -V | tail -1)
+    # no new iteration = the proof stopped before judging (an install failure, a crash): the defect has no result and is
+    # scored as an error, never as the earlier (clean) iteration's result
+    [ "$last" = "$before" ] && { echo "no new iteration for $id: $(grep -m1 '^error' "$D/$id/prove.txt")"; last=""; }
     [ -n "$last" ] && cp "$last/result.json" "$D/$id/result.json" && cp "$last"/*.png "$D/$id/" 2>/dev/null && cp "$last"/native-elements.json "$last"/frames.txt "$D/$id/" 2>/dev/null
     tail -5 "$D/$id/prove.txt"
   else
