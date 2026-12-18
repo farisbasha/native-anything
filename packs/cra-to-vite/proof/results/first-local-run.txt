@@ -1,0 +1,68 @@
+
+desktop-1280
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+create-note | FAIL | FAIL | 99.46% | 277 | 0 | FAIL | PASS
+create-note-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-note-required | FAIL | FAIL | 99.47% | 277 | 0 | FAIL | PASS
+dashboard-load-more | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-reload | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note | FAIL | FAIL | 99.66% | 277 | 0 | FAIL | PASS
+edit-note-delete | FAIL | FAIL | 99.66% | 277 | 0 | FAIL | PASS
+edit-note-missing | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-save | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+forgot | FAIL | FAIL | 99.69% | 146 | 5 | FAIL | PASS
+forgot-sent | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | FAIL | FAIL | 99.05% | 472 | 0 | FAIL | PASS
+login-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-required | FAIL | FAIL | 99.09% | 472 | 0 | FAIL | PASS
+login-short-password | FAIL | FAIL | 99.1% | 472 | 0 | FAIL | PASS
+login-wrong-password | FAIL | FAIL | 99.32% | 472 | 0 | FAIL | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+maintenance | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+not-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset | FAIL | FAIL | 98.73% | 627 | 0 | FAIL | PASS
+reset-mismatch | FAIL | FAIL | 98.77% | 627 | 0 | FAIL | PASS
+reset-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup | FAIL | FAIL | 95.84% | 1498 | 5 | FAIL | PASS
+signup-duplicate | FAIL | FAIL | 97.35% | 1498 | 5 | FAIL | PASS
+signup-invalid | FAIL | FAIL | 95.64% | 1498 | 5 | FAIL | PASS
+signup-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+user-menu | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+galaxy-a22-5g
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+create-note | FAIL | FAIL | 98.76% | 3214 | 168 | FAIL | PASS
+create-note-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-note-required | FAIL | FAIL | 98.75% | 3214 | 168 | FAIL | PASS
+dashboard-load-more | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-reload | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note | FAIL | FAIL | 99.16% | 3214 | 168 | FAIL | PASS
+edit-note-delete | FAIL | FAIL | 99.16% | 3214 | 168 | FAIL | PASS
+edit-note-missing | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-save | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+forgot | FAIL | FAIL | 99.24% | 1521 | 235 | FAIL | PASS
+forgot-sent | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | FAIL | FAIL | 97.7% | 5156 | 205 | FAIL | PASS
+login-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-required | FAIL | FAIL | 97.66% | 5156 | 205 | FAIL | PASS
+login-short-password | FAIL | FAIL | 97.68% | 5156 | 205 | FAIL | PASS
+login-wrong-password | FAIL | FAIL | 98.73% | 5156 | 205 | FAIL | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+maintenance | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+not-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset | FAIL | FAIL | 96.83% | 7008 | 222 | FAIL | PASS
+reset-mismatch | FAIL | FAIL | 96.95% | 7008 | 222 | FAIL | PASS
+reset-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup | FAIL | FAIL | 90.35% | 12105 | 235 | FAIL | PASS
+signup-duplicate | FAIL | FAIL | 97.98% | 8529 | 235 | FAIL | PASS
+signup-invalid | FAIL | FAIL | 96.53% | 8529 | 235 | FAIL | PASS
+signup-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+user-menu | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+28 failing state(s)

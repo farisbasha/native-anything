@@ -1,0 +1,68 @@
+
+desktop-1280
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+create-note | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-note-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-note-required | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-load-more | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-reload | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-delete | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-missing | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-save | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+forgot | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+forgot-sent | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-required | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-short-password | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-wrong-password | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+maintenance | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+not-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset-mismatch | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-duplicate | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+user-menu | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+galaxy-a22-5g
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+create-note | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-note-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+create-note-required | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-load-more | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-reload | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+dashboard-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-delete | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-missing | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-note-save | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+forgot | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+forgot-sent | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-required | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-short-password | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-wrong-password | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+maintenance | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+not-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset-mismatch | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+reset-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-duplicate | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+signup-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+user-menu | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+0 failing state(s)

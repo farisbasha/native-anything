@@ -1,4 +1,20 @@
+// node-sass (libsass) prints a colour keyword in its shortest form: `black` as `#000`, `white` as `#fff`, `yellow` as `#ff0`, while
+// `red`, `blue`, `green` stay names. So `colors(black)` compiled to `var(--#000)`: a custom property that cannot exist, the
+// declaration is invalid at computed-value time and acts as `unset` (the colour is inherited). Dart Sass keeps `var(--black)`, a
+// different colour. The port keeps what the original's CSS does (packs/cra-to-vite, rule build.13).
+@function -libsass-shortens($color) {
+  @each $channel in (red($color), green($color), blue($color)) {
+    @if $channel % 17 != 0 {
+      @return false; // no 3-digit hex: libsass would need 7 characters, never shorter than a keyword
+    }
+  }
+  @return str-length("#{$color}") > 4;
+}
+
 @function colors($color-name) {
+  @if type-of($color-name) == color and -libsass-shortens($color-name) {
+    @return unset;
+  }
   @return var(--#{$color-name});
 }
 
