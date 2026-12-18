@@ -19,14 +19,30 @@ pub struct Out {
     pub status: u16,
     pub headers: Vec<(&'static str, String)>,
     pub body: Value,
+    /// TokensController `render`s the answer (`Vary: Accept`); an error raised before a grant strategy exists is
+    /// written with `response_body =` instead.
+    pub rendered: bool,
+    /// the password grant ran `resource_owner_from_credentials` (`warden.logout`): the session cookie is written
+    pub session_reset: bool,
 }
 
+/// Doorkeeper::OAuth::ErrorResponse: `Cache-Control: no-store` and `WWW-Authenticate` (headers.04).
 fn error(status: u16, error: &str, description: &str) -> Out {
     Out {
         status,
-        headers: vec![("www-authenticate", format!("Bearer realm=\"{REALM}\", error=\"{error}\", error_description=\"{description}\""))],
+        headers: vec![
+            ("cache-control", "no-store".into()),
+            ("www-authenticate", format!("Bearer realm=\"{REALM}\", error=\"{error}\", error_description=\"{description}\"")),
+        ],
         body: json!({ "error": error, "error_description": description }),
+        rendered: true,
+        session_reset: false,
     }
+}
+
+/// `handle_token_exception`: no `render`, so no `Vary: Accept`.
+fn raised(status: u16, e: &str, description: &str) -> Out {
+    Out { rendered: false, ..error(status, e, description) }
 }
 
 fn random_token(n: usize) -> String {
@@ -104,18 +120,24 @@ pub async fn token(c: &mut Conn, authorization: Option<&str>, params: &Row) -> R
         other => other.to_string(),
     };
     if grant_s.is_empty() {
-        return Ok(error(400, "invalid_request", "Missing required parameter: grant_type."));
+        return Ok(raised(400, "invalid_request", "Missing required parameter: grant_type."));
     }
     if !["password", "client_credentials", "refresh_token", "authorization_code"].contains(&grant_s.as_str()) {
-        return Ok(error(400, "unsupported_grant_type", UNSUPPORTED));
+        return Ok(raised(400, "unsupported_grant_type", UNSUPPORTED));
     }
+    let out = granted(c, authorization, params, &grant_s).await?;
+    // Doorkeeper builds the password request (and runs Devise, after `warden.logout`) before anything else answers
+    Ok(Out { session_reset: grant_s == "password", ..out })
+}
+
+async fn granted(c: &mut Conn, authorization: Option<&str>, params: &Row, grant_s: &str) -> R<Out> {
     // Doorkeeper builds the password request (and runs Devise) before it validates the client.
     let user = if grant_s == "password" { authenticate_user(c, params).await? } else { None };
     let Some(app) = authenticate_client(c, authorization, params).await? else { return Ok(error(401, "invalid_client", INVALID_CLIENT)) };
     let t = now();
     let mut owner: Option<i64> = None;
     let mut refresh: Option<String> = None;
-    match grant_s.as_str() {
+    match grant_s {
         "password" => {
             let Some(u) = user else { return Ok(error(400, "invalid_grant", INVALID_GRANT)) };
             owner = gi(&u, "id");
@@ -147,5 +169,11 @@ pub async fn token(c: &mut Conn, authorization: Option<&str>, params: &Row) -> R
     }
     body.insert("scope".into(), json!("all"));
     body.insert("created_at".into(), json!(t.and_utc().timestamp()));
-    Ok(Out { status: 200, headers: vec![("pragma", "no-cache".into()), ("cache-control", "no-store".into())], body: Value::Object(body) })
+    Ok(Out {
+        status: 200,
+        headers: vec![("pragma", "no-cache".into()), ("cache-control", "no-store".into())],
+        body: Value::Object(body),
+        rendered: true,
+        session_reset: false,
+    })
 }
