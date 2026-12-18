@@ -139,7 +139,8 @@ proof on each and write down what it found. Card: `harness/contrib/pack/4-prove.
 |---|---|---|---|---|---|
 | TODO(pack) | | | | | |
 
-How it ran: TODO(pack) the command, the date and the machine kind (for example "Linux, Docker 27").
+How it ran: TODO(pack) the hosted run id this table was scored from (a web-mutants or API seeded-defects run; `rwa pack done`
+fails a scored table that cites no run), the command and the date.
 
 ===== proof/PORT-LOG.md =====
 # Port log: alpha-to-beta

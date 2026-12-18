@@ -10,6 +10,7 @@
 //    deciding entry (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
 //    `Showcase run: <run id>` in the pack's proof README (and then matches that entry)
 //  - the README's table of verified packs lists no pack the ledger does not back
+//  - every scored section of a pack's DEFECTS.md names the hosted run(s) it was scored from, or says "no run cited" (#651)
 // The ledger is the `proofs` branch (rwa ledger pull). Without it the ledger checks are skipped with a warning.
 // Usage: node scripts/check-proofs.mjs [--attest] [--pr] [--json <file>] [pack-id ...]   (default: every pack)
 //   --pr     in a pull request's CI job: the ledger moves without a pull request, so a disagreement between the ledger and
@@ -43,6 +44,8 @@ const packs = fs
   .filter((d) => only.length === 0 || only.includes(d));
 const { loadLedgerFor, decidingEntries, entryApp, entrySurface, PRIMARY_APP } = await import(path.join(code, 'dist/src/core/ledger/ledger.js'));
 const { checkPack } = await import(path.join(code, 'dist/src/core/packs/check.js'));
+const { notePaths } = await import(path.join(code, 'dist/src/core/packs/done.js'));
+const { uncitedDefectSections } = await import(path.join(code, 'dist/src/core/packs/defects-runs.js'));
 const REPO = 'farisbasha/rewrite-anything';
 /** Every problem found. `about` is missing for a problem of the repository alone; those always fail. */
 const findings = [];
@@ -86,6 +89,9 @@ for (const id of packs) {
     const v = rwa('ledger', 'verify', '--ledger', ledger.root, '--attest');
     if (v.status !== 0) disagree('attestation', id, `ledger verify --attest\n${v.stdout}${v.stderr}`);
   }
+  for (const f of notePaths(root, id, 'DEFECTS.md'))
+    for (const u of uncitedDefectSections(fs.readFileSync(path.join(root, f), 'utf8')))
+      fail(id, `${f}: "${u.heading}" (line ${u.line}) scores planted defects but cites no hosted run: add the run id, or "no run cited" for an old section`);
   const res = checkPack(dir, { ledger });
   if (res.effective && res.effective !== 'experimental') {
     const r = rwa('pack', 'check', dir, '--strict', '--ledger', ledger.root);

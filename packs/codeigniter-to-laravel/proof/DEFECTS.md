@@ -25,6 +25,8 @@ frozen date.
 
 ## All planted defects
 
+Runs: the web rows are from hosted run 50176897577, the API rows from hosted run 50182225189 (both described above).
+
 | Proof | Id | Defect | Where | Expected finding | Result | Why missed | What it found |
 |---|---|---|---|---|---|---|---|
 | web | currency-no-separator | format_currency(): amounts without the thousands separator | `app/helpers.php` | any check | caught |  | structure: fail, replica: fail |

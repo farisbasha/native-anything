@@ -65,6 +65,8 @@ const DEFECTS = `# Planted defects
 | d1 | no owner check | routes | access | caught | |
 | d2 | wrong status | routes | status | caught | |
 | d3 | ms dropped | json | body | missed | timestamps are normalised |
+
+How it ran: the hosted workflow, run 50225469244.
 `;
 
 function git(dir: string, ...args: string[]): string {
