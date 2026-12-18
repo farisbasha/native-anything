@@ -1,6 +1,5 @@
 # Licence of the sample
 
-TODO(pack): name the sample, its author and its licence, and link the licence text. The sample must
-be this project's own reference or third-party code under a permissive licence (MIT, Apache-2.0,
-BSD, ISC, CC0, CC-BY). No copyleft. Read the licence of fonts, images and brand terms separately.
-Then set `examples.licence` and `examples.source` in `pack.yaml` to match.
+The sample is lumen by Alex Shelepenok, MIT licence (`LICENSE` at commit e112818e95f28d74846565df380381b8ea534baf of
+https://github.com/alxshelepenok/lumen). It is fetched at that commit by the proof's scripts and never copied into this
+repository. The port in `lumen/port/` keeps its markup and styles, so it carries the same MIT licence and notice.

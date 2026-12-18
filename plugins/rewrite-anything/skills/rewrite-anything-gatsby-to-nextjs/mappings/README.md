@@ -1,10 +1,8 @@
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a proof run, a sample port, or an upstream doc.
-A mapping without evidence is a guess and does not belong here. List each mapping file below with its
-evidence. `rwa pack check` warns about a file with no evidence link, and the pack cannot be
-`verified` until every file has one.
-
 | Mapping | What it covers | Evidence |
 |---|---|---|
-| [concepts.md](concepts.md) | TODO(pack): what the file covers | TODO(pack): link a proof run, a sample port or an upstream doc |
+| [original-behaviour.md](original-behaviour.md) | addresses, image files, icons, feed and sitemap that a Gatsby build writes and a port keeps | [PREREG.md](../proof/PREREG.md) (two builds of the sample); the published sources of gatsby-plugin-sharp 5.14.0, gatsby-remark-images 7.14.0, gatsby-plugin-manifest 5.14.0, gatsby-plugin-feed 5.14.0 (`npm pack <name>@<version>`) |
+
+The port's rules (GraphQL data layer, `createPages`, `gatsby-browser`/`gatsby-ssr` APIs, images in Next.js) come from the port log
+once the port exists.

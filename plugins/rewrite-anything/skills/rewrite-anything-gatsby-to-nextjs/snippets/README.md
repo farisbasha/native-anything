@@ -1,4 +1,4 @@
 # Snippets
 
-TODO(pack): code the agent copies into the new app (router, layout helpers, a build script). Keep
-each file small and say in `SKILL.md` when to use it. Scripts may live here and in `examples/` only.
+None yet. The port's helpers (the image pipeline, the feed and the sitemap) are added here from the port log once they have run in
+a proof.
