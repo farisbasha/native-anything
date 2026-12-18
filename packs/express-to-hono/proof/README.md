@@ -16,3 +16,9 @@ corpus does not request (path case, streaming, uploads, load).
 
 A pack is `verified` only when the proof report is a pass and a CI run of this repository reproduced it. See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
+
+## Re-proven under the stricter header comparison
+
+The re-judge of #502 (hosted run 50185308964) failed this port on response headers (39 of 436 items passed). With
+the headers of [mappings/headers.md](../mappings/headers.md), ledger run 50261207963 from `main` (entry `express-to-hono/2026-12-18-50261207963`): 436 of 436.
+

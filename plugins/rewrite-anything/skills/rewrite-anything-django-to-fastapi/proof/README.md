@@ -18,3 +18,9 @@ an anonymous and a second-user role with isolated write trials.
 
 Status comes from the proof ledger, not from this file: `rwa ledger pull`, then `rwa pack check packs/django-to-fastapi`.
 See [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
+
+## Re-proven under the stricter header comparison
+
+The re-judge of #502 (hosted run 50185308964) failed this port on response headers (53 of 454 items passed). With
+the headers of [mappings/headers.md](../mappings/headers.md), ledger run 50268514928 from `main` (entry `django-to-fastapi/2026-12-18-50268514928`): 454 of 454.
+

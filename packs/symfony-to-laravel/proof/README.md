@@ -41,3 +41,9 @@ records, users table), run locally on the maintainer's Mac with PHP 8.3.
 - Locales other than the 30 enabled ones; translations are the original's own catalogues, not re-checked word by word beyond
   the pages and requests of the proofs.
 - Other databases than SQLite; other PHP and ICU versions than the shared image (PHP 8.3, Debian bookworm's ICU).
+
+## Re-proven under the stricter header comparison
+
+The re-judge of #502 (hosted run 50185308964) failed this port on response headers (104 of 227 items passed). With
+the `Expires` rule `http.08` of [mappings/http.md](../mappings/http.md), ledger run 50285875753 from `main` (entry `symfony-to-laravel/2026-12-18-50285875753`): 227 of 227.
+

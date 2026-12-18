@@ -15,5 +15,11 @@ anonymous and a second-user role with isolated write trials.
   one request that depends on a slug the app never creates (it answers 422 to the duplicate-title request on both sides).
 - An earlier local run of the same port showed 451 of 455 with four uncounted candidates. It is superseded and no longer committed.
 
-Status comes from the proof ledger, not from this file: the latest entry is the hosted run [49806347284](https://github.com/farisbasha/rewrite-anything/actions/runs/49806347284) (`rwa ledger pull`, then `rwa pack check packs/laravel-to-express`). See
+Status comes from the proof ledger, not from this file: the latest entry is the ledger run [50272014341](https://github.com/farisbasha/rewrite-anything/actions/runs/50272014341) (`rwa ledger pull`, then `rwa pack check packs/laravel-to-express`). See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
+
+## Re-proven under the stricter header comparison
+
+The re-judge of #502 (hosted run 50185308964) failed this port on response headers (55 of 455 items passed). With
+the headers of [mappings/headers.md](../mappings/headers.md), ledger run 50272014341 from `main` (entry `laravel-to-express/2026-12-18-50272014341`): 455 of 455.
+

@@ -12,3 +12,9 @@ cover: anything the corpus does not request, load, streaming, uploads.
 
 Status: see `pack.yaml`. A pack is `verified` only when the proof report is a pass and a CI run of this repository
 reproduced it. See [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
+
+## Re-proven under the stricter header comparison
+
+The re-judge of #502 (hosted run 50185308964) failed this port on response headers (432 of 436 items passed). With
+the headers of [mappings/headers.md](../mappings/headers.md), ledger run 50280421666 from `main` (entry `express-to-fastify/2026-12-18-50280421666`): 436 of 436.
+

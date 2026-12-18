@@ -16,5 +16,11 @@ webhook sinks, an anonymous and a second-user role with isolated write trials.
 - The planted defects are caught: see [the planted-defect board](../../../examples/api-django-express/results/planted-bugs/report.html).
 - One corpus, one pair, JSON only. The limits are written in the example README.
 
-Status comes from the proof ledger, not from this file: the latest entry is the hosted run [49806353356](https://github.com/farisbasha/rewrite-anything/actions/runs/49806353356) (`rwa ledger pull`, then `rwa pack check packs/django-to-express`). See
+Status comes from the proof ledger, not from this file: the latest entry is the ledger run [50296066386](https://github.com/farisbasha/rewrite-anything/actions/runs/50296066386) (`rwa ledger pull`, then `rwa pack check packs/django-to-express`). See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
+
+## Re-proven under the stricter header comparison
+
+The re-judge of #502 (hosted run 50185308964) failed this port on response headers (53 of 454 items passed). With
+the headers of [mappings/headers.md](../mappings/headers.md), ledger run 50296066386 from `main` (entry `django-to-express/2026-12-18-50296066386`): 454 of 454.
+
