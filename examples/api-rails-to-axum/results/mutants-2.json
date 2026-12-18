@@ -1,0 +1,116 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "rails->axum",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "ban-without-ability",
+      "defect": "any signed in user can ban a topic",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/v3/topics/{{t_bob}}/ban with the credentials the corpus uses: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+      "findings": 11,
+      "top": [
+        "POST /api/v3/topics/{{t_bob}}/ban with the credentials the corpus uses: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "POST /api/v3/topics/{{t_bob}}/ban as other-user: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "POST /api/v3/topics/{{t_carol}}/ban as other-user: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "POST /api/v3/topics/{{t_bob}}/ban returns 200 on axum; rails returns 403"
+      ]
+    },
+    {
+      "id": "reply-update-without-ability",
+      "defect": "any signed in user can edit any reply",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/v3/replies/{{r_carol}} as other-user: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+      "findings": 2,
+      "top": [
+        "POST /api/v3/replies/{{r_carol}} as other-user: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "POST /api/v3/replies/{{r_bob}} returns 200 on axum; rails returns 403"
+      ]
+    },
+    {
+      "id": "offset-off-by-one",
+      "defect": "the topic list skips its first row",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/topics: axum omits field(s) `topics[9]` that rails returns",
+      "findings": 47,
+      "top": [
+        "GET /api/v3/topics: axum omits field(s) `topics[9]` that rails returns",
+        "GET /api/v3/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[3].user.name`, `topics[4].user.name`, `topics[5].last_reply_user_id` (+6) differs",
+        "GET /api/v3/topics: value of `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].abilities.close`, `topics[2].abilities.destroy`, `topics[2].abilities.open` (+32) differs",
+        "GET /api/v3/topics: axum omits field(s) `topics[7]` that rails returns"
+      ]
+    },
+    {
+      "id": "ban-error-text",
+      "defect": "the ban refusal message reads differently",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/v3/topics/{{t_bob}}/ban: error body wording differs (status 403)",
+      "findings": 1,
+      "top": [
+        "POST /api/v3/topics/{{t_bob}}/ban: error body wording differs (status 403)"
+      ]
+    },
+    {
+      "id": "replies-count-as-string",
+      "defect": "topic replies_count is a string",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/notifications: type of `notifications[0].topic.replies_count`, `notifications[1].topic.replies_count`, `notifications[2].topic.replies_count`, `notifications[3].topic.replies_count`, `notifications[5].mention.replies_count`, `notifications[5].topic.replies_count` (+1) differs",
+      "findings": 60,
+      "top": [
+        "GET /api/v3/notifications: type of `notifications[0].topic.replies_count`, `notifications[1].topic.replies_count`, `notifications[2].topic.replies_count`, `notifications[3].topic.replies_count`, `notifications[5].mention.replies_count`, `notifications[5].topic.replies_count` (+1) differs",
+        "GET /api/v3/notifications: type of `notifications[0].topic.replies_count` differs",
+        "GET /api/v3/notifications: type of `notifications[0].topic.replies_count`, `notifications[1].topic.replies_count` differs",
+        "GET /api/v3/notifications: type of `notifications[0].topic.replies_count`, `notifications[1].topic.replies_count`, `notifications[2].topic.replies_count`, `notifications[3].mention.replies_count`, `notifications[3].topic.replies_count`, `notifications[4].topic.replies_count` (+2) differs"
+      ]
+    },
+    {
+      "id": "popular-includes-five-likes",
+      "defect": "type=popular lists topics with exactly 5 likes",
+      "expectedCaught": false,
+      "missReason": "the corpus has no topic with exactly five likes, so the boundary between more than five and five or more is never reached (missed the same way in rails-to-express)",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "email-always-visible",
+      "defect": "every user's email is shown, not only to the owner or when public",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/users/erin: value of `user.email` differs",
+      "findings": 4,
+      "top": [
+        "GET /api/v3/users/erin: value of `user.email` differs",
+        "GET /api/v3/users/dave: value of `user.email` differs",
+        "GET /api/v3/users/frank: value of `user.email` differs",
+        "GET /api/v3/users/erin: value of `user.email` differs"
+      ]
+    },
+    {
+      "id": "block-list-of-others",
+      "defect": "a user can read another user's block list (the original answers 403)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/users/alice/blocked as other-user: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+      "findings": 2,
+      "top": [
+        "GET /api/v3/users/alice/blocked as other-user: rails denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "GET /api/v3/users/alice/blocked returns 200 on axum; rails returns 403"
+      ]
+    }
+  ]
+}

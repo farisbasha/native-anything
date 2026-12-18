@@ -1,0 +1,53 @@
+{
+  "schema": 0,
+  "id": "react-vite-to-nextjs-actual-budget",
+  "app": "actual-budget",
+  "title": "Actual Budget's web client: React 19 + Vite 8 + react-router to Next.js 16 (entry, routing and build ported; components kept)",
+  "pack": "react-vite-to-nextjs",
+  "from": {
+    "framework": "react-vite",
+    "version": "19"
+  },
+  "to": {
+    "framework": "nextjs",
+    "version": "16"
+  },
+  "flow": "../../../../examples/api-react-vite-to-nextjs/actual-budget/flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "../../../../examples/api-react-vite-to-nextjs/actual-budget/port",
+  "buildOriginal": "../../../../examples/api-react-vite-to-nextjs/actual-budget/build-original.sh",
+  "buildPort": "../../../../examples/api-react-vite-to-nextjs/actual-budget/build-port.sh",
+  "originalServer": {
+    "script": "../../../../examples/api-react-vite-to-nextjs/actual-budget/start-original.sh",
+    "port": 18097,
+    "startSeconds": 120
+  },
+  "portServer": {
+    "script": "../../../../examples/api-react-vite-to-nextjs/actual-budget/start-port.sh",
+    "port": 18097,
+    "startSeconds": 120
+  },
+  "pageChecks": {
+    "console": true
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19",
+      "package": "react"
+    },
+    {
+      "id": "next",
+      "version": "16",
+      "package": "next"
+    }
+  ],
+  "failOn": "any",
+  "original": {
+    "repo": "https://github.com/actualbudget/actual",
+    "sha": "e36b31a8112dd71a4a4f184c46db2e0331ca1220"
+  }
+}

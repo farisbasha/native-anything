@@ -175,6 +175,11 @@ first, as the web driver scrolls before it clicks. After typing (key events) the
 touch mode before the next launch: out of touch mode, Android gives the first focusable view the focus, and a horizontal table took it and
 scrolled the page (eighth sample, diagnostic run 50095674841).
 
+**The porter's launch step** (`.github/workflows/port-launch.yml`, `scripts/expo-dev-proof.sh launch`): the port only, built and installed as in a
+run, every route of the flow opened and every state reached by its flow, screenshots plus `opens.md` / `opens.json` / `states.json`
+(`RWA_LAUNCH_ONLY=1` of the capture script). The original is never built and nothing is compared. A port is launched this way before its
+registered run, and the table goes into the sample's `LAUNCH.md` (`contrib.pack-app.05`).
+
 Both sides are captured in the light colour scheme. Every state starts the app with empty storage (`pm clear`), in UTC, and Metro runs with the clock and the random seed of the web driver
 (`EXPO_PUBLIC_RWA_NOW`, `EXPO_PUBLIC_RWA_SEED`; the port installs `snippets/determinism.ts`). A flow can `scroll` to an offset and `blur` a field; both
 are done inside the app by the tree source. A state that cannot be reached leaves `<state>.failed.json`, does not stop the others, and fails the comparison.

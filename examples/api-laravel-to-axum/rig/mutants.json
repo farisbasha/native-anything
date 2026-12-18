@@ -1,0 +1,135 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "laravel->axum",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. Each is a mistake a Rust port of a Laravel service makes: a missing policy, a missing or extra side effect, a hard delete, a different status or message, a weaker setting.",
+  "defects": [
+    {
+      "id": "comment-hard-delete",
+      "defect": "a deleted comment is removed from the table instead of soft-deleted (the original stamps deleted_at)",
+      "file": "handlers.rs",
+      "old": "query(r#\"update \"comments\" set \"deleted_at\" = $1, \"updated_at\" = $2 where \"id\" = $3\"#).bind(now).bind(now).bind(c.id)",
+      "new": "query(r#\"delete from \"comments\" where \"id\" = $3 and $1::timestamp is not null and $2::timestamp is not null\"#).bind(now).bind(now).bind(c.id)",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any signed-in user can delete any comment (CommentPolicy only lets its author)",
+      "file": "handlers.rs",
+      "old": "    if c.author_id != u.id {\n        return forbidden();\n    }\n    let now = db::now();",
+      "new": "    let now = db::now();",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-delete-without-owner-check",
+      "defect": "any signed-in user can delete any article (ArticlePolicy only lets its author)",
+      "file": "handlers.rs",
+      "old": "    if a.author_id != u.id {\n        return forbidden();\n    }\n    // comments, tag links",
+      "new": "    // comments, tag links",
+      "expectedCaught": true
+    },
+    {
+      "id": "mail-to-own-comment",
+      "defect": "the author is mailed about their own comment",
+      "file": "handlers.rs",
+      "old": "    if a.author_id != u.id {\n        let Some(owner)",
+      "new": "    if a.author_id != u.id || true {\n        let Some(owner)",
+      "expectedCaught": true
+    },
+    {
+      "id": "no-mail-on-follow",
+      "defect": "following someone sends no mail",
+      "file": "handlers.rs",
+      "old": "        effect(effects::author_followed(&p.email, &p.username, &u.username).await)?;\n",
+      "new": "\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "follow-mail-every-time",
+      "defect": "a follow that already exists sends the mail again (the original only on a new attachment)",
+      "file": "handlers.rs",
+      "old": "    if !attached {\n        query(r#\"insert into \"author_follower\" (\"author_id\", \"follower_id\") values ($1, $2)\"#).bind(u.id).bind(p.id).execute(&st.db).await?;\n        effect(effects::author_followed(&p.email, &p.username, &u.username).await)?;\n    }",
+      "new": "    if !attached {\n        query(r#\"insert into \"author_follower\" (\"author_id\", \"follower_id\") values ($1, $2)\"#).bind(u.id).bind(p.id).execute(&st.db).await?;\n    }\n    effect(effects::author_followed(&p.email, &p.username, &u.username).await)?;",
+      "expectedCaught": true
+    },
+    {
+      "id": "webhook-drops-slug",
+      "defect": "the article webhook is posted without the slug",
+      "file": "effects.rs",
+      "old": "\"event\": \"article.published\", \"slug\": slug,",
+      "new": "\"event\": \"article.published\",",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorited-for-anonymous",
+      "defect": "`favorited` is answered to anonymous readers too (the resource adds it only for a signed-in user)",
+      "file": "db.rs",
+      "old": "    if let Some(v) = viewer {\n        let fav: bool",
+      "new": "    out[\"favorited\"] = Value::Bool(false);\n    if let Some(v) = viewer {\n        let fav: bool",
+      "expectedCaught": true
+    },
+    {
+      "id": "following-for-anonymous",
+      "defect": "`following` is answered to anonymous readers too",
+      "file": "db.rs",
+      "old": "    let mut p = json!({ \"username\": u.username, \"bio\": u.bio, \"image\": u.image });",
+      "new": "    let mut p = json!({ \"username\": u.username, \"bio\": u.bio, \"image\": u.image, \"following\": false });",
+      "expectedCaught": true
+    },
+    {
+      "id": "validation-message-without-count",
+      "defect": "the 422 message drops \"(and N more errors)\"",
+      "file": "errors.rs",
+      "old": "        1 => format!(\"{first} (and 1 more error)\"),\n        n => format!(\"{first} (and {n} more errors)\"),",
+      "new": "        _ => first,",
+      "expectedCaught": true
+    },
+    {
+      "id": "register-200",
+      "defect": "register answers 200 instead of 201",
+      "file": "handlers.rs",
+      "old": "Ok(json(201, &db::user_json(&u)))",
+      "new": "Ok(json(200, &db::user_json(&u)))",
+      "expectedCaught": true
+    },
+    {
+      "id": "bcrypt-cost-12",
+      "defect": "passwords are hashed with cost 12 instead of Laravel's BCRYPT_ROUNDS 10",
+      "file": "main.rs",
+      "old": ".unwrap_or(10)\n}",
+      "new": ".unwrap_or(12)\n}",
+      "expectedCaught": true
+    },
+    {
+      "id": "login-failure-401",
+      "defect": "wrong credentials answer 401 instead of the original's 422",
+      "file": "handlers.rs",
+      "old": "Err(Fail(json(422, &json!({ \"message\": \"The given data was invalid.\", \"errors\": { \"user\": [\"These credentials do not match our records.\"] } }))))",
+      "new": "Err(Fail(json(401, &json!({ \"message\": \"The given data was invalid.\", \"errors\": { \"user\": [\"These credentials do not match our records.\"] } }))))",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-by-name",
+      "defect": "GET /api/tags lists tags by name instead of the table's order",
+      "file": "handlers.rs",
+      "old": "query(r#\"select * from \"tags\"\"#)",
+      "new": "query(r#\"select * from \"tags\" order by \"name\"\"#)",
+      "expectedCaught": true
+    },
+    {
+      "id": "negative-limit-accepted",
+      "defect": "`limit` and `offset` lose `min:0`, so a negative value is no longer a 422",
+      "file": "handlers.rs",
+      "old": "vec![(\"limit\", vec![Rule::Sometimes, Rule::Integer, Rule::Min(0.0)]), (\"offset\", vec![Rule::Sometimes, Rule::Integer, Rule::Min(0.0)])]",
+      "new": "vec![(\"limit\", vec![Rule::Sometimes, Rule::Integer]), (\"offset\", vec![Rule::Sometimes, Rule::Integer])]",
+      "expectedCaught": true
+    },
+    {
+      "id": "not-found-message",
+      "defect": "a missing record answers `Not found.` instead of `Resource not found.`",
+      "file": "errors.rs",
+      "old": "\"message\": \"Resource not found.\"",
+      "new": "\"message\": \"Not found.\"",
+      "expectedCaught": true
+    }
+  ]
+}

@@ -11,21 +11,21 @@
 deterministic judge that decides when a step is done.</p>
 
 <p align="center">
-  <a href="#verified-packs"><img src="brand/posters/overview.png" alt="Rewrite any application: Vue, Angular and React to React and Next.js; Express, Spring Boot, Django, Flask, Laravel and Rails to Fastify, Hono, NestJS, FastAPI, Go and Rust; Expo and Flutter to SwiftUI, Compose, Flutter and Expo; WordPress, Symfony and Next.js to Next.js and Laravel (in progress). Verified migrations, every one proved." width="100%"></a>
+  <a href="#verified-packs"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-dark.png"><img src="brand/posters/overview.png" alt="Rewrite any application: Vue, Angular and React to React and Next.js; Express, Spring Boot, Django, Flask, Laravel and Rails to Fastify, Hono, NestJS, FastAPI, Go and Rust; Expo and Flutter to SwiftUI, Compose, Flutter and Expo; WordPress, Symfony and Next.js to Next.js and Laravel (in progress). Verified migrations, every one proved." width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <img src="brand/posters/hero/web.png" alt="Illustration: an invented finance console split down the middle, the left half labelled Angular original and the right half React rewrite. Your web application, on a new framework." width="100%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/web-dark.png"><img src="brand/posters/hero/web.png" alt="Illustration: an invented finance console split down the middle, the left half labelled Angular original and the right half React rewrite. Your web application, on a new framework." width="100%"></picture>
 </p>
 
 <p align="center">
-  <img src="brand/posters/hero/backend.png" alt="Illustration: an invented API console, Spring Boot original and Rust (Axum) rewrite. Your API, rewritten in Rust or Go." width="32%">
-  <img src="brand/posters/hero/fullstack.png" alt="Illustration: an invented shop admin, Next.js original and Laravel rewrite. Your shop or CMS, moved to a new stack." width="32%">
-  <img src="brand/posters/hero/mobile-illustrated.png" alt="Illustration: an invented banking application on three phones, Expo original and Flutter rewrite. Your mobile application, on a new platform." width="32%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/backend-dark.png"><img src="brand/posters/hero/backend.png" alt="Illustration: an invented API console, Spring Boot original and Rust (Axum) rewrite. Your API, rewritten in Rust or Go." width="32%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/fullstack-dark.png"><img src="brand/posters/hero/fullstack.png" alt="Illustration: an invented shop admin, Next.js original and Laravel rewrite. Your shop or CMS, moved to a new stack." width="32%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/mobile-illustrated-dark.png"><img src="brand/posters/hero/mobile-illustrated.png" alt="Illustration: an invented banking application on three phones, Expo original and Flutter rewrite. Your mobile application, on a new platform." width="32%"></picture>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.7`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.9`).
 
 <p align="center">
   <a href="#verified-packs"><img src="docs/badges/verified-packs.svg" alt="Packs the proof ledger counts as verified"></a>
@@ -182,7 +182,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49912878709) | Web ✓ |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.7`). Experimental packs (web to Expo, Next.js to Expo and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.9`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ### Pick a migration to build
@@ -198,25 +198,25 @@ or with `rwa wanted`; `rwa new pack <id>` starts a pack from its entry. None of 
 Every number is read from the proof ledger (`brand/posters/facts.json`, checked against the ledger in CI), not typed.
 
 <p align="center">
-  <a href="examples/driftnote-swiftui"><img src="brand/posters/hero/mobile.png" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen. 7 of 7 screens match." width="100%"></a>
+  <a href="examples/driftnote-swiftui"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/mobile-dark.png"><img src="brand/posters/hero/mobile.png" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen. 7 of 7 screens match." width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <img src="brand/posters/overview-all.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS packs in progress" width="100%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-all-dark.png"><img src="brand/posters/overview-all.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS packs in progress" width="100%"></picture>
 </p>
 
 <table>
 <tr>
-<td width="50%"><a href="packs/vue-to-react"><img src="brand/posters/kinds/web-frontend.png" alt="Web frontend: Vue.js, Angular and React (Vite) ports to React and Next.js, each page state compared in the same browser"></a></td>
-<td width="50%"><a href="packs/express-to-fastify"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono"></a></td>
+<td width="50%"><a href="packs/vue-to-react"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/web-frontend-dark.png"><img src="brand/posters/kinds/web-frontend.png" alt="Web frontend: Vue.js, Angular and React (Vite) ports to React and Next.js, each page state compared in the same browser"></picture></a></td>
+<td width="50%"><a href="packs/express-to-fastify"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-node-dark.png"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono"></picture></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="packs/django-to-fastapi"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></a></td>
-<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></a></td>
+<td width="50%"><a href="packs/django-to-fastapi"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-languages-dark.png"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></picture></a></td>
+<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/mobile-dark.png"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></picture></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="packs/express-to-axum"><img src="brand/posters/kinds/backend-rust-go.png" alt="Backend and API to Rust and Go: Express to Axum (Rust) and Spring Boot to Go, every request replayed on both"></a></td>
-<td width="50%"><a href="packs/wanted.yaml"><img src="brand/posters/kinds/fullstack-cms.png" alt="Full-stack and CMS: Next.js to Laravel and WordPress to Next.js, packs in progress with no proof yet"></a></td>
+<td width="50%"><a href="packs/express-to-axum"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-rust-go-dark.png"><img src="brand/posters/kinds/backend-rust-go.png" alt="Backend and API to Rust and Go: Express to Axum (Rust) and Spring Boot to Go, every request replayed on both"></picture></a></td>
+<td width="50%"><a href="packs/wanted.yaml"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/fullstack-cms-dark.png"><img src="brand/posters/kinds/fullstack-cms.png" alt="Full-stack and CMS: Next.js to Laravel and WordPress to Next.js, packs in progress with no proof yet"></picture></a></td>
 </tr>
 </table>
 
@@ -253,7 +253,7 @@ needed to reproduce it). Numbers below are generated from the committed result; 
 [docs/trust.md](docs/trust.md).
 
 <!-- trust:summary:start -->
-**82 of 115 planted defects caught (71.3%)** across 27 defect types (15 types caught on every screen they apply to).
+**84 of 115 planted defects caught (73%)** across 27 defect types (17 types caught on every screen they apply to).
 
 False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
 
@@ -261,7 +261,7 @@ Earlier real defects of the Streakly port flagged: 6 of 6.
 
 **Noise floor: measured** on macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything)): each original state captured 3 times (5 screens), worst run-to-run ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt.
 
-Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-red`, `text-colour-subtle`, `opacity-50`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
+Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-subtle`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
 <!-- trust:summary:end -->
 
 [![Trust card](docs/trust/trust-card.svg)](docs/trust.md)

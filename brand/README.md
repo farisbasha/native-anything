@@ -12,6 +12,9 @@ node build.mjs facts        # refresh posters/facts.json from the proof ledger (
 npm run check               # no Chrome, no ledger: kit, logos, posters current and honest
 ```
 
+Rendering (`node build.mjs`, `rwa poster`) needs Node 22 or later: it drives Chrome over Node's global WebSocket. On Node 20 it
+stops with that message before Chrome starts. `npm run check` runs on Node 20.
+
 - `logo/src/mark.svg` and `logo/src/lockup.svg` are the two logo sources; `src/kit.mjs` derives every other logo file and
   copies the ones the docs site and the README use.
 - `src/facts.mjs` reads the proof ledger through the docs site's data layer (`site/scripts/lib/model.mjs`) and writes

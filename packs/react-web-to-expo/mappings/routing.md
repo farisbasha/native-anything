@@ -8,7 +8,7 @@ evidence: packs/react-web-to-expo/examples/notes-expo/app
 
 Evidence: second sample, [notes-expo](../examples/notes-expo) (a port of a Vite + React 19 + react-router-dom 7 notes app with
 five routes), seven states captured and compared on a phone. See [proof/README.md](../proof/README.md).
-`routing.10` to `routing.12`: the [Expo Router navigation](https://docs.expo.dev/router/basics/navigation/) reference, the sixth sample's [log](../examples/guarita-log-expo/PORT-LOG.md) point 9 and the fifth sample's [header](../examples/gymlog-expo/src/header.tsx). Navigation itself is **not measured**: every state so far started from a deep link.
+`routing.13`: the ninth sample's [run](../proof/admincore/run/README.md). `routing.10` to `routing.12`: the [Expo Router navigation](https://docs.expo.dev/router/basics/navigation/) reference, the sixth sample's [log](../examples/guarita-log-expo/PORT-LOG.md) point 9 and the fifth sample's [header](../examples/gymlog-expo/src/header.tsx). Navigation itself is **not measured**: every state so far started from a deep link.
 
 | id | react-router (web) | Expo Router (port) | Why |
 |---|---|---|---|
@@ -23,6 +23,7 @@ five routes), seven states captured and compared on a phone. See [proof/README.m
 | routing.09 | `BrowserRouter` and page transitions | `Stack` with `headerShown: false`; `animation: 'none'` in test builds | The web driver turns animations off; slide transitions would otherwise be captured half way. |
 | routing.10 | `navigate('/new')`, `<Link to="/new">` (forward) | `router.push('/new')`, with a leading slash | `push` adds a screen, so the system back button returns, as the browser's does. |
 | routing.11 | A "back" or "home" button that calls `navigate('/')` | `router.navigate('/')` or `router.dismissTo('/')` | `push` would stack a second copy of the same screen, with fresh state. A button that calls `navigate(-1)` is `router.back()`. |
+| routing.13 | A web source tree with `src/app/` (helpers, context, guards) | Keep the routes in `app/` and put the helpers anywhere else (`src/lib/`, `src/state/`); never create a folder named `src/app` in an Expo Router port, and before you finish check that `app/index.tsx` (or a group's `index.tsx`) is the route for `/` | Expo Router takes `src/app` as the routes folder when it exists, so `app/` is ignored and the first screen is "Unmatched Route". `tsc` and `expo export` do not see it. Ninth sample (run 50148417059): every launch of the port opened "Unmatched Route"; Metro's log listed each helper as a route without a default export. |
 | routing.12 | A layout with a header or tab bar around `<Outlet/>` | The header in `app/_layout.tsx` around `<Stack/>` or `<Slot/>`, the active item from `usePathname()` | One header for all screens, as on the web. Compare `pathname` with the same rule the web's `NavLink` uses (`end` is an exact match). |
 
 ## What the compare showed

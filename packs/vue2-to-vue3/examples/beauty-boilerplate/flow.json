@@ -1,5 +1,6 @@
 {
   "start": "/",
+  "clock": "running",
   "states": [
     {
       "name": "home",

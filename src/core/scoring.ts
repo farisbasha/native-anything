@@ -1,4 +1,4 @@
-import type { FrameResult, PixelResult } from './types.js';
+import type { ColourChange, DiffSpot, DiffWhere, FrameResult, PixelResult } from './types.js';
 
 /**
  * Match thresholds. Defaults come from the step-0 gate (docs/GATE-NOTES.md): a rule-only port
@@ -16,6 +16,11 @@ export interface Thresholds {
   closeInkMatch: number;
   /** Share of RN elements that must be found within `framePt` for "close". */
   closeFrameShare: number;
+  /**
+   * Largest difference (levels, 0-255, on any channel) between the ink colour of a labelled element in the original and in
+   * the port (src/modes/app/comparators/colour.ts). Measured floor in docs/trust/text-colour.md.
+   */
+  textColourDelta: number;
 }
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
@@ -24,6 +29,7 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   maxClusterPx: 150,
   closeInkMatch: 96.5,
   closeFrameShare: 0.8,
+  textColourDelta: 64,
 };
 
 export type Status = 'pass' | 'candidate' | 'close' | 'fail';
@@ -56,7 +62,32 @@ export function missingReason(frames: Pick<FrameResult, 'missing' | 'rows' | 'ex
   return reason;
 }
 
-export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresholds): Verdict {
+/**
+ * The tail of a pixel reason that names where the counted pixels are: `, mostly in "Today" (71 %)`. Reporting only.
+ * An empty list (the check failed, no labelled element holds 10 % of its pixels) says so.
+ */
+export function whereText(spots: DiffSpot[] | undefined): string {
+  if (spots === undefined) return '';
+  if (spots.length === 0) return ', no labelled element holds 10 % of it';
+  const one = (s: DiffSpot) => {
+    const note =
+      s.side === 'port' ? ', only in the port' : s.port ? `, the port has ${quote(s.port)} there` : '';
+    return `${quote(s.label)} (${s.share} %${note})`;
+  };
+  return `, mostly in ${spots.map(one).join(', ')}`;
+}
+
+/**
+ * `where` (optional) names the elements that hold the counted pixels of each failed pixel check; it only adds words to
+ * the reason lines. The status never depends on it.
+ */
+export function judge(
+  pixel: PixelResult,
+  frames: FrameResult | null,
+  t: Thresholds,
+  where?: DiffWhere,
+  colours?: ColourChange[],
+): Verdict {
   const reasons: string[] = [];
   if (pixel.flatsMismatch) {
     const dom = pixel.dominantColors ?? [];
@@ -78,17 +109,17 @@ export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresho
   // Records written before the surface check have no value: treated as 0.
   const surfacePx = pixel.surfaceClusterPx ?? 0;
   const surfaceOk = surfacePx <= t.maxClusterPx;
-  if (!inkOk) reasons.push(`ink match ${pixel.inkMatch}% < ${t.inkMatch}%`);
+  if (!inkOk) reasons.push(`ink match ${pixel.inkMatch}% < ${t.inkMatch}%${whereText(where?.ink)}`);
   if (!clusterOk) {
     const c = pixel.clusters[0];
     reasons.push(
       `largest diff cluster ${pixel.largestClusterPx} px² > ${t.maxClusterPx} px² at ` +
-        `[${c.x},${c.y} ${c.w}x${c.h}] px`,
+        `[${c.x},${c.y} ${c.w}x${c.h}] px${whereText(where?.cluster)}`,
     );
   }
   if (!surfaceOk)
     reasons.push(
-      `flat surface in the wrong colour: ${surfacePx} px² of background or card fill differ from the original by more than the flat-colour tolerance`,
+      `flat surface in the wrong colour: ${surfacePx} px² of background or card fill differ from the original by more than the flat-colour tolerance${whereText(where?.surface)}`,
     );
   let framesOk: boolean | null = null;
   let frameShare = 1;
@@ -109,8 +140,24 @@ export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresho
     }
   }
 
-  if (inkOk && clusterOk && surfaceOk && framesOk === true) return { status: 'pass', reasons };
-  if (inkOk && clusterOk && surfaceOk && framesOk === null) {
+  // elements whose ink colour differs (absent or empty: nothing to report, records judged before the check read the same)
+  const colourOk = !colours || colours.length === 0;
+  if (!colourOk) {
+    const list = colours
+      .slice(0, 4)
+      .map((c) =>
+        c.inkGone
+          ? `${quote(c.label)} ${c.original} in the original, not found in the port (background there: moved, changed or gone)`
+          : `${quote(c.label)} ${c.original} in the original, ${c.port} in the port`,
+      )
+      .join('; ');
+    reasons.push(
+      `ink colour differs in ${colours.length} element(s) by more than ${t.textColourDelta} levels: ${list}${colours.length > 4 ? ` and ${colours.length - 4} more` : ''}`,
+    );
+  }
+
+  if (inkOk && clusterOk && surfaceOk && colourOk && framesOk === true) return { status: 'pass', reasons };
+  if (inkOk && clusterOk && surfaceOk && colourOk && framesOk === null) {
     return {
       status: 'candidate',
       reasons: ['pixels pass; element frames not checked yet (run with --frames)'],

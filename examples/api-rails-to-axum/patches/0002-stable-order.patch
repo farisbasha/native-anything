@@ -1,0 +1,36 @@
+diff --git a/app/models/topic.rb b/app/models/topic.rb
+index 7a282ec..0357501 100644
+--- a/app/models/topic.rb
++++ b/app/models/topic.rb
+@@ -35,7 +35,7 @@ class Topic < ApplicationRecord
+   delegate :name, to: :node, prefix: true, allow_nil: true
+ 
+   # scopes
+-  scope :last_actived, -> { order(last_active_mark: :desc) }
++  scope :last_actived, -> { order(last_active_mark: :desc).order(id: :desc) }
+   scope :suggest, -> { where("suggested_at IS NOT NULL").order(suggested_at: :desc) }
+   scope :without_suggest, -> { where(suggested_at: nil) }
+   scope :high_likes, -> { order(likes_count: :desc).order(id: :desc) }
+@@ -56,7 +56,12 @@ class Topic < ApplicationRecord
+     exclude_column_ids("node_id", ids)
+   }
+ 
+-  before_create { self.last_active_mark = Time.now.to_i }
++  before_create { self.last_active_mark = Topic.next_active_mark }
++
++  # Time.now.to_i, but never equal to an existing mark: the list order must not depend on how many requests fit in a second
++  def self.next_active_mark
++    [Time.now.to_i, (Topic.unscoped.maximum(:last_active_mark) || 0) + 1].max
++  end
+ 
+   def self.fields_for_list
+     columns = %w[body who_deleted]
+@@ -83,7 +88,7 @@ class Topic < ApplicationRecord
+   def update_last_reply(reply, force: false)
+     return false if reply.blank? && !force
+ 
+-    self.last_active_mark = Time.now.to_i if created_at > 1.month.ago
++    self.last_active_mark = Topic.next_active_mark if created_at > 1.month.ago
+     self.replied_at = reply.try(:created_at)
+     self.replies_count = replies.without_system.count
+     self.last_reply_id = reply.try(:id)

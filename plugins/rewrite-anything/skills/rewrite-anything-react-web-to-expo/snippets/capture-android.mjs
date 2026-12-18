@@ -37,6 +37,9 @@ const { rnTreeToTree, calibrateOrigin } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/structural/adapters/rn-tree.js')).href
 );
 const { planTap } = await import(pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/flow-target.js')).href);
+const { launchRoutes, opensVerdict } = await import(
+  pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/launch-check.js')).href
+);
 const { startCollector } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/rn-tree-collector.js')).href
 );
@@ -258,7 +261,7 @@ function fieldTexts(tree, uia) {
   }
 }
 
-async function captureState(state) {
+async function captureState(state, dir = outDir) {
   adbs('logcat', '-c');
   // A cold launch right after `pm clear` sometimes stays on the splash screen and drops the deep link: that is the launcher, not the
   // port, so a launch that never comes up is tried once more. It is recorded in the tree (`launches`). A port that never loads still fails.
@@ -292,7 +295,7 @@ async function captureState(state) {
   }
   await hideKeyboard();
   await sleep(500);
-  const base = path.join(outDir, state.name);
+  const base = path.join(dir, state.name);
   fs.writeFileSync(`${base}.png`, adb('exec-out', 'screencap', '-p'));
   tree = treeNow();
   tree.meta = { device: SERIAL, variant, flowState: state.name, launches };
@@ -323,6 +326,60 @@ if (SCHEME && collector) {
       console.error(`warm-up ${i}: ${e.message}`);
     }
   }
+}
+
+// The porter's launch step (RWA_LAUNCH_ONLY=1): open every route the flow starts from, take a screenshot, say whether it opened. No
+// action, no tree file, nothing to compare: what the porter sees is its own port.
+if (process.env.RWA_LAUNCH_ONLY === '1') {
+  const rows = [];
+  for (const route of launchRoutes(flow)) {
+    const slug = route.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'root';
+    adbs('logcat', '-c');
+    let settled = false;
+    let texts = [];
+    for (let i = 0; i < 2 && !settled; i++) {
+      await launch(route);
+      try {
+        const t = await settle(`launch ${route}`, 90000);
+        settled = true;
+        texts = t.items.map((x) => x.text || x.name).filter(Boolean);
+      } catch {}
+    }
+    fs.writeFileSync(path.join(outDir, `${slug}.png`), adb('exec-out', 'screencap', '-p'));
+    const log = adbs('logcat', '-d', '-t', '400', '*:E');
+    const v = opensVerdict({ settled, texts, log });
+    rows.push({ route, screenshot: `${slug}.png`, ...v });
+    console.log(`${route}: opens ${v.opens ? 'yes' : `no (${v.reason})`}`);
+  }
+  // then every registered state, reached by its actions: a screenshot and reached yes/no, no tree is kept
+  const tmp = fs.mkdtempSync(path.join(outDir, '.states-'));
+  const states = [];
+  for (const state of flow.states) {
+    let reached = true;
+    let reason;
+    try {
+      await captureState({ ...state }, tmp);
+    } catch (e) {
+      reached = false;
+      reason = e.message.split('\n')[0];
+      try {
+        fs.writeFileSync(path.join(tmp, `${state.name}.png`), adb('exec-out', 'screencap', '-p'));
+      } catch {}
+    }
+    if (fs.existsSync(path.join(tmp, `${state.name}.png`))) fs.copyFileSync(path.join(tmp, `${state.name}.png`), path.join(outDir, `state-${state.name}.png`));
+    states.push({ state: state.name, reached, ...(reason ? { reason } : {}), screenshot: `state-${state.name}.png` });
+    console.log(`state ${state.name}: reached ${reached ? 'yes' : `no (${reason})`}`);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.writeFileSync(path.join(outDir, 'states.json'), `${JSON.stringify(states, null, 2)}\n`);
+  fs.writeFileSync(path.join(outDir, 'opens.json'), `${JSON.stringify(rows, null, 2)}\n`);
+  fs.writeFileSync(
+    path.join(outDir, 'opens.md'),
+    `| Route | Opens | Screenshot |\n|---|---|---|\n${rows.map((r) => `| \`${r.route}\` | ${r.opens ? 'yes' : `no: ${r.reason}`} | ${r.screenshot} |`).join('\n')}\n\n| State | Reached | Screenshot |\n|---|---|---|\n${states.map((r) => `| ${r.state} | ${r.reached ? 'yes' : `no: ${r.reason}`} | ${r.screenshot} |`).join('\n')}\n`,
+  );
+  adb('shell', 'am', 'force-stop', APP);
+  await collector?.close();
+  process.exit(rows.every((r) => r.opens) && states.every((r) => r.reached) ? 0 : 1);
 }
 
 const failed = [];

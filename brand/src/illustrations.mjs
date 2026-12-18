@@ -224,7 +224,7 @@ function mobile() {
   const home = `<div class="pn-scr">${status}
 <div class="pn-hd"><span class="pn-av">AR</span><div><small>Good morning</small><b>Amara</b></div><span class="pn-ic"></span></div>
 <div class="pn-card"><svg class="pn-gu" width="300" height="168" viewBox="0 0 300 168" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<ellipse cx="250" cy="20" rx="${40 + i * 14}" ry="${26 + i * 9}" fill="none" stroke="rgba(255,255,255,.07)"/>`).join('')}</svg>
-<div class="pn-cl"><span>Everyday</span><span class="pn-chip"></span></div><small>Balance</small><b class="pn-bal">$8,214<span>.06</span></b><div class="pn-cn"><span>4417  ••••  0386</span><span>Visa</span></div></div>
+<div class="pn-cl"><span>Everyday</span><span class="pn-chip"></span></div><small>Balance</small><b class="pn-bal">$8,214<span>.06</span></b><div class="pn-cn"><span>4417  ••••  0386</span><span>Debit</span></div></div>
 <div class="pn-qa">${['Send', 'Request', 'Top up', 'Split'].map((a, i) => `<div><span class="pn-q${i === 0 ? ' on' : ''}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${['M4 14L14 4M7 4h7v7', 'M14 4L4 14M11 14H4V7', 'M9 3v12M3 9h12', 'M9 2v14M3 6h12M3 12h12'][i]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>${a}</small></div>`).join('')}</div>
 <div class="pn-sh"><b>Today</b><span>See all</span></div>
 ${tx.map(([n, c, a, col, t]) => `<div class="pn-tx">${tile(t, col)}<div class="pn-tn"><b>${n}</b><small>${c}</small></div><b class="pn-ta${a.startsWith('+') ? ' pos' : ''}">${a}</b></div>`).join('')}
@@ -272,7 +272,7 @@ ${cats.map(([n, v, col]) => `<div class="pn-cat"><i style="background:${col}"></
   const html = `<div class="pn">${phone(insights, 'side l')}${phone(home, 'mid')}${phone(send, 'side r')}</div>`;
   const css = `
 .pn{width:1100px;height:760px;position:relative;font-family:Ins,sans-serif;color:${C.ink};font-variant-numeric:tabular-nums}
-.pn-ph{position:absolute;width:360px;height:740px;background:#121212;border-radius:58px;padding:11px;box-shadow:0 0 0 2px #2A2A2A inset}
+.pn-ph{position:absolute;width:360px;height:740px;background:#121212;border-radius:58px;padding:11px;box-shadow:0 0 0 2px #2A2A2A inset,0 0 0 1px rgba(255,255,255,.16),0 24px 50px rgba(0,0,0,.28)}
 .pn-ph.mid{left:370px;top:0;z-index:2}
 .pn-ph.l{left:30px;top:20px;transform:scale(.9);transform-origin:right top}
 .pn-ph.r{left:710px;top:20px;transform:scale(.9);transform-origin:left top}
@@ -392,7 +392,7 @@ function commerce() {
   const html = `<div class="mo">
 <aside class="mo-side"><div class="mo-logo"><span>M&amp;O</span><b>Marrow &amp; Oak</b></div>
 ${nav.map((n, i) => `<div class="mo-nav${i === 2 ? ' on' : ''}"><i></i><span>${n}</span>${i === 1 ? '<em>14</em>' : ''}</div>`).join('')}
-<div class="mo-store"><small>Storefront</small><b>marrowandoak.shop</b><span><i></i>Online, 3 regions</span></div></aside>
+<div class="mo-store"><small>Storefront</small><b>marrowandoak.example</b><span><i></i>Online, 3 regions</span></div></aside>
 <main class="mo-main">
 <header class="mo-top"><span class="mo-crumb">Products <i>/</i> Lounge <i>/</i> <b>Alder lounge chair</b></span><span class="mo-saved">Draft saved 12 s ago</span><span class="mo-b">Preview</span><span class="mo-b pri">Publish changes</span></header>
 <div class="mo-body">
@@ -409,7 +409,7 @@ ${variants.map(([n, s, p, q]) => `<tr><td><b>${n}</b></td><td class="m">${s}</td
 <table class="mo-ot"><thead><tr><th>Order</th><th>Customer</th><th class="r">Total</th><th>Payment</th><th>Fulfilment</th></tr></thead><tbody>
 ${orders.map(([o, c, city, items, t, p, f, sel]) => `<tr${sel ? ' class="sel"' : ''}><td class="m"><b>${o}</b></td><td><b>${c}</b><small>${city}, ${items}</small></td><td class="r">${t}</td><td><span class="mo-pd" style="color:${pay[p][1]}"><i style="background:${pay[p][1]}"></i>${pay[p][0]}</span></td><td><span class="mo-st" style="color:${st[f][1]};background:${st[f][2]}">${st[f][0]}</span></td></tr>`).join('')}
 </tbody></table>
-<div class="mo-seo"><small>Search preview</small><b>Alder lounge chair, solid oak | Marrow &amp; Oak</b><span>marrowandoak.shop/lounge/alder-lounge-chair</span><p>A low, deep seat for long evenings, steam-bent from solid timber and finished by hand.</p></div>
+<div class="mo-seo"><small>Search preview</small><b>Alder lounge chair, solid oak | Marrow &amp; Oak</b><span>marrowandoak.example/lounge/alder-lounge-chair</span><p>A low, deep seat for long evenings, steam-bent from solid timber and finished by hand.</p></div>
 </section>
 </div></main></div>`;
   const css = `
@@ -569,7 +569,7 @@ function backend() {
 ${groups.map(([g, eps]) => `<div class="sw-g"><b>${g}</b>${eps.map(([m, path, on]) => `<div class="sw-ep${on ? ' on' : ''}">${method(m)}<span>${path}</span></div>`).join('')}</div>`).join('')}
 </aside>
 <section class="sw-main">
-<div class="sw-url">${method('POST')}<span class="sw-path"><span style="color:${C.mute}">https://api.tollgate.dev</span>/v2/payments/intents</span><span class="sw-send">Send request</span></div>
+<div class="sw-url">${method('POST')}<span class="sw-path"><span style="color:${C.mute}">https://api.tollgate.example</span>/v2/payments/intents</span><span class="sw-send">Send request</span></div>
 <div class="sw-cols">
 <div class="sw-pane"><div class="sw-tabs"><span class="on">Body</span><span>Headers 6</span><span>Auth</span><span>Params</span></div>
 <div class="sw-hdrs"><div><span>Idempotency-Key</span><b>7f3c9e21-ae04-4c18</b></div><div><span>Content-Type</span><b>application/json</b></div></div>

@@ -1,0 +1,40 @@
+# From the wanted catalogue (packs/wanted.yaml, entry codeigniter-to-laravel): CodeIgniter 4 is a rewrite that is not backwards compatible, so a CodeIgniter 3 application is rewritten either way.
+# Proof: web. Difficulty M: Controllers and views map well; the query builder, libraries and helpers change.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready codeigniter-to-laravel` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: codeigniter-to-laravel
+title: "CodeIgniter 3 to Laravel"
+mode: api
+from:
+  framework: codeigniter
+  tested_versions: ["CodeIgniter 3.4 (pocketarc/codeigniter, InvoicePlane v1.7.2 aaeea1e)", "MariaDB 11.8", "PHP 8.3"]
+to:
+  framework: laravel
+  tested_versions: ["Laravel 13 (to be pinned by the port's composer.lock)", "PHP 8.3"]
+profiles: []
+# What the pack claims to port: the pages (web proof) and the endpoints and form posts (API proof). verified needs the newest proof of
+# both to pass.
+surfaces: [web, api]
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/InvoicePlane/InvoicePlane
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-codeigniter-to-laravel/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-codeigniter-to-laravel/results/proof-report.v0.json
+#   board: ../../examples/api-codeigniter-to-laravel/results/report.html
+proof: {}

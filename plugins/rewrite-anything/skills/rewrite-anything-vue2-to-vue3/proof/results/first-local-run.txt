@@ -1,0 +1,50 @@
+
+desktop-1280
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-checkbox | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-modal | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-modal-closed | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-modal-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-pager-next | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-toast | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-toast-navigate | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-typed | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+menu-news | FAIL | FAIL | 98.57% | 563 | 1 | FAIL | PASS
+menu-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+menu-outside | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+news | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+news-from-header | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+news-limit-20 | FAIL | PASS | 100% | 0 | 0 | PASS | PASS
+not-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile-guard | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+galaxy-a22-5g
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-checkbox | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-modal | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-modal-closed | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-modal-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-pager-next | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-toast | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-toast-navigate | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-typed | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-ok | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+logout | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+menu-news | FAIL | FAIL | 98.42% | 4601 | 82 | FAIL | PASS
+menu-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+menu-outside | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+news | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+news-from-header | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+news-limit-20 | FAIL | PASS | 100% | 0 | 0 | PASS | PASS
+not-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile-guard | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+4 failing state(s)

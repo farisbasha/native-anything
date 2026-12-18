@@ -7,10 +7,10 @@ title: Django to FastAPI
 mode: api
 from:
   framework: django
-  tested_versions: ["Django 5.2.1 with django-ninja 1.4.1 and jwtninja 1.1.0 (c4ffein/realworld-django-ninja 33b88f1)", "Python 3.12", "PostgreSQL 17"]
+  tested_versions: ["Django 5.2.1 with django-ninja 1.4.1 and jwtninja 1.1.0 (c4ffein/realworld-django-ninja 33b88f1)", "Django 5.2.17 with djangorestframework 3.18.2, django-filter 25.2 and django-taggit 6.1.0 (babybuddy/babybuddy 6381dce)", "Python 3.12", "PostgreSQL 17"]
 to:
   framework: fastapi
-  tested_versions: ["FastAPI 0.168.1 with Starlette 1.10.0 and uvicorn 0.58.0", "pydantic 2.14.4", "psycopg 3.3.10", "Python 3.12", "PostgreSQL 17"]
+  tested_versions: ["FastAPI 0.168.1 with Starlette 1.10.0 and uvicorn 0.58.0", "pydantic 2.14.4", "psycopg 3.3.10", "SQLAlchemy 2.1.10 with Alembic 1.20.1", "Python 3.12", "PostgreSQL 17"]
 profiles: []
 maintainers:
   - farisbasha

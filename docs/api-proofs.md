@@ -178,6 +178,12 @@ commit, the port's git tree, and the stack versions actually used in the port im
 
 `probe` is a shell command run inside the port image; its output is recorded as the version used.
 
+A proof of another application of a pack (not its first one) names it in `proof.json`: `"app": "<slug>"` (a lower-case
+slug), next to `"pack"`, in its own folder (`examples/api-<pack>-<slug>/`). The judge job copies it into `proof-meta.json`,
+and the ledger then counts the pack as [proven on more than one application](proof-ledger.md#more-than-one-application).
+Its notes go in `packs/<pack>/proof/<slug>/` (PREREG.md, PORT-LOG.md, DEFECTS.md), and `rwa pack done` counts its
+`port/` as port code.
+
 `proof-meta.json` also records the original from `pins.env` (`OLD_REPO` and the full `OLD_SHA`), as `original` in the ledger entry: it
 is what an application alias is checked against ([proof-ledger.md](proof-ledger.md#application-aliases)).
 

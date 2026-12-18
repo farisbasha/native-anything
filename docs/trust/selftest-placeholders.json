@@ -1,0 +1,2447 @@
+{
+  "schema": "rewrite-anything/selftest@0",
+  "toolVersion": "0.4.0-alpha.8",
+  "fixture": {
+    "source": "Streakly RN (original) vs SwiftUI port, iPhone 16 simulator, iOS 26.4, light mode, recorded 12 Dec 2026 (final run of each screen; defects/ holds earlier real defective runs)",
+    "screens": [
+      "edit",
+      "habit",
+      "new",
+      "settings",
+      "today"
+    ],
+    "scale": 3
+  },
+  "thresholds": {
+    "inkMatch": 98.5,
+    "framePt": 2,
+    "maxClusterPx": 150,
+    "closeInkMatch": 96.5,
+    "closeFrameShare": 0.8,
+    "textColourDelta": 64
+  },
+  "reproduction": [
+    {
+      "screen": "edit",
+      "recorded": "pass",
+      "now": "pass",
+      "ok": true
+    },
+    {
+      "screen": "habit",
+      "recorded": "pass",
+      "now": "pass",
+      "ok": true
+    },
+    {
+      "screen": "new",
+      "recorded": "pass",
+      "now": "pass",
+      "ok": true
+    },
+    {
+      "screen": "settings",
+      "recorded": "pass",
+      "now": "pass",
+      "ok": true
+    },
+    {
+      "screen": "today",
+      "recorded": "pass",
+      "now": "pass",
+      "ok": true
+    }
+  ],
+  "clean": [
+    {
+      "screen": "edit",
+      "status": "pass",
+      "inkMatch": 99.82
+    },
+    {
+      "screen": "habit",
+      "status": "pass",
+      "inkMatch": 99.67
+    },
+    {
+      "screen": "new",
+      "status": "pass",
+      "inkMatch": 99.83
+    },
+    {
+      "screen": "settings",
+      "status": "pass",
+      "inkMatch": 98.94
+    },
+    {
+      "screen": "today",
+      "status": "pass",
+      "inkMatch": 98.93
+    }
+  ],
+  "mutations": [
+    {
+      "id": "shift-x-3pt",
+      "title": "Text 3 pt too far right",
+      "category": "layout",
+      "magnitude": "3 pt (9 px)",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" +3 pt x",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 99,
+          "largestClusterPx": 42,
+          "changedPx": 2964,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" +3 pt x",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 98.76,
+          "largestClusterPx": 96,
+          "changedPx": 4833,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" +3 pt x",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 99.01,
+          "largestClusterPx": 42,
+          "changedPx": 2964,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" +3 pt x",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "frames-off"
+          ],
+          "inkMatch": 94.59,
+          "largestClusterPx": 132,
+          "changedPx": 5912,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" +3 pt x",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 96.74,
+          "largestClusterPx": 146,
+          "changedPx": 6720,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "shift-y-3pt",
+      "title": "Text 3 pt too low",
+      "category": "layout",
+      "magnitude": "3 pt (9 px)",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" +3 pt y",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 99.12,
+          "largestClusterPx": 36,
+          "changedPx": 2719,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" +3 pt y",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 98.94,
+          "largestClusterPx": 46,
+          "changedPx": 4070,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" +3 pt y",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 99.13,
+          "largestClusterPx": 36,
+          "changedPx": 2719,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" +3 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "frames-off"
+          ],
+          "inkMatch": 95.61,
+          "largestClusterPx": 73,
+          "changedPx": 4840,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" +3 pt y",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.3,
+          "largestClusterPx": 106,
+          "changedPx": 5383,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "shift-y-1pt",
+      "title": "Text 1 pt too low",
+      "category": "layout",
+      "magnitude": "1 pt (3 px)",
+      "benign": false,
+      "sensitivity": false,
+      "note": "Below the 2 pt frame tolerance by design: a 1 pt error is inside what the judge accepts.",
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" +1 pt y",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.72,
+          "largestClusterPx": 0,
+          "changedPx": 1703,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" +1 pt y",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.33,
+          "largestClusterPx": 32,
+          "changedPx": 2733,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" +1 pt y",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.73,
+          "largestClusterPx": 0,
+          "changedPx": 1703,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" +1 pt y",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.6,
+          "largestClusterPx": 4,
+          "changedPx": 2961,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" +1 pt y",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 98.38,
+          "largestClusterPx": 57,
+          "changedPx": 3014,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 2,
+      "missed": 3,
+      "falseAlarms": 0,
+      "verdict": "partial"
+    },
+    {
+      "id": "safe-area-top-4pt",
+      "title": "Wrong top safe-area inset (content 4 pt too low)",
+      "category": "layout",
+      "magnitude": "4 pt (12 px) for everything under the status bar",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "all content +4 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 61.15,
+          "largestClusterPx": 2172,
+          "changedPx": 336834,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "all content +4 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 80.67,
+          "largestClusterPx": 850,
+          "changedPx": 230501,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "all content +4 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 60.79,
+          "largestClusterPx": 2172,
+          "changedPx": 339702,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "all content +4 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 59.94,
+          "largestClusterPx": 2804,
+          "changedPx": 184842,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "all content +4 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off"
+          ],
+          "inkMatch": 62.41,
+          "largestClusterPx": 9641,
+          "changedPx": 268008,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "safe-area-bottom-8pt",
+      "title": "Wrong bottom inset (bottom-anchored content 8 pt too high)",
+      "category": "layout",
+      "magnitude": "8 pt (24 px) for the lowest 120 pt",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [
+        "settings",
+        "today"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "9 element(s) in the lowest 120 pt, -8 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 83.95,
+          "largestClusterPx": 1716,
+          "changedPx": 61347,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "12 element(s) in the lowest 120 pt, -8 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 94.21,
+          "largestClusterPx": 232,
+          "changedPx": 114030,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "9 element(s) in the lowest 120 pt, -8 pt y",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 84.04,
+          "largestClusterPx": 1716,
+          "changedPx": 61347,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 3,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "padding-4pt",
+      "title": "Extra 4 pt padding pushes everything below down",
+      "category": "layout",
+      "magnitude": "4 pt (12 px)",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "4 pt more space under \"Drink water\"",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off"
+          ],
+          "inkMatch": 64.32,
+          "largestClusterPx": 2172,
+          "changedPx": 260194,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "4 pt more space under \"Reminders\"",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 87.44,
+          "largestClusterPx": 681,
+          "changedPx": 172192,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "4 pt more space under \"e.g. Drink water\"",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off"
+          ],
+          "inkMatch": 64.26,
+          "largestClusterPx": 2172,
+          "changedPx": 261409,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "4 pt more space under \"System notification sett\"",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "surface",
+            "frames-off"
+          ],
+          "inkMatch": 92.08,
+          "largestClusterPx": 62,
+          "changedPx": 66421,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "4 pt more space under \"📚, Read 20 pages, Rest \"",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-off"
+          ],
+          "inkMatch": 92.89,
+          "largestClusterPx": 317,
+          "changedPx": 60683,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "narrower-4pt",
+      "title": "Card or field 4 pt too narrow",
+      "category": "layout",
+      "magnitude": "4 pt (12 px) off the right edge",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [
+        "habit"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"Drink water\" 4 pt narrower",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 690,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"e.g. Drink water\" 4 pt narrower",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 690,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"System notification sett\" 4 pt narrower",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.88,
+          "largestClusterPx": 23,
+          "changedPx": 73,
+          "outcome": "missed"
+        },
+        {
+          "screen": "today",
+          "detail": "\"📚, Read 20 pages, Rest \" 4 pt narrower",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 3330,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 3,
+      "missed": 1,
+      "falseAlarms": 0,
+      "verdict": "partial"
+    },
+    {
+      "id": "font-size-115",
+      "title": "Text 15 % too large",
+      "category": "layout",
+      "magnitude": "scale 1.15, anchored top-left",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" scaled 1.15",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.89,
+          "largestClusterPx": 139,
+          "changedPx": 3375,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" scaled 1.15",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 98.61,
+          "largestClusterPx": 89,
+          "changedPx": 5555,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" scaled 1.15",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.9,
+          "largestClusterPx": 139,
+          "changedPx": 3375,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" scaled 1.15",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "frames-off"
+          ],
+          "inkMatch": 94.05,
+          "largestClusterPx": 205,
+          "changedPx": 6631,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" scaled 1.15",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster"
+          ],
+          "inkMatch": 96.35,
+          "largestClusterPx": 267,
+          "changedPx": 7822,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 3,
+      "missed": 2,
+      "falseAlarms": 0,
+      "verdict": "partial"
+    },
+    {
+      "id": "text-colour-red",
+      "title": "Text colour wrong (red added)",
+      "category": "colour",
+      "magnitude": "+120 on the red channel of ink pixels",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" text colour",
+          "status": "close",
+          "fired": [
+            "colour"
+          ],
+          "inkMatch": 99.33,
+          "largestClusterPx": 74,
+          "changedPx": 1714,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" text colour",
+          "status": "close",
+          "fired": [
+            "cluster",
+            "colour"
+          ],
+          "inkMatch": 98.88,
+          "largestClusterPx": 180,
+          "changedPx": 3236,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" text colour",
+          "status": "close",
+          "fired": [
+            "colour"
+          ],
+          "inkMatch": 99.34,
+          "largestClusterPx": 74,
+          "changedPx": 1714,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" text colour",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "colour"
+          ],
+          "inkMatch": 95.09,
+          "largestClusterPx": 276,
+          "changedPx": 4231,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" text colour",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster"
+          ],
+          "inkMatch": 97.05,
+          "largestClusterPx": 348,
+          "changedPx": 4781,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "text-colour-subtle",
+      "title": "Text colour slightly off (+14 blue)",
+      "category": "colour",
+      "magnitude": "+14 on the blue channel of ink pixels (about #000 to #00000E)",
+      "benign": false,
+      "sensitivity": false,
+      "note": "Deliberately subtle: pixelmatch ignores colour deltas under its 0.1 threshold.",
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" +14 blue",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 1714,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" +14 blue",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 3236,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" +14 blue",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 1714,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" +14 blue",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 4231,
+          "outcome": "missed"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" +14 blue",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 4781,
+          "outcome": "missed"
+        }
+      ],
+      "caught": 0,
+      "missed": 5,
+      "falseAlarms": 0,
+      "verdict": "missed"
+    },
+    {
+      "id": "opacity-50",
+      "title": "Element at 50 % opacity",
+      "category": "colour",
+      "magnitude": "ink pixels blended 50 % toward the background",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" at 50 %",
+          "status": "close",
+          "fired": [
+            "colour"
+          ],
+          "inkMatch": 99.33,
+          "largestClusterPx": 74,
+          "changedPx": 1857,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" at 50 %",
+          "status": "close",
+          "fired": [
+            "cluster",
+            "colour"
+          ],
+          "inkMatch": 98.88,
+          "largestClusterPx": 180,
+          "changedPx": 3514,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" at 50 %",
+          "status": "close",
+          "fired": [
+            "colour"
+          ],
+          "inkMatch": 99.34,
+          "largestClusterPx": 74,
+          "changedPx": 1857,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" at 50 %",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "colour"
+          ],
+          "inkMatch": 95.1,
+          "largestClusterPx": 276,
+          "changedPx": 4361,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" at 50 %",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster"
+          ],
+          "inkMatch": 97.05,
+          "largestClusterPx": 348,
+          "changedPx": 4940,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "surface-colour-wrong",
+      "title": "Whole background the wrong surface colour",
+      "category": "colour",
+      "magnitude": "every background pixel 15 levels darker (about #FFFFFF to #F0F0F3)",
+      "benign": false,
+      "sensitivity": false,
+      "note": "Flat colours are excluded from the ink score and 15 levels sits under pixelmatch threshold.",
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "background 240,240,243 to 225,225,231",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.73,
+          "largestClusterPx": 0,
+          "changedPx": 1127818,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "background 255,255,255 to 240,240,243",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 1141910,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "background 240,240,243 to 225,225,231",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.74,
+          "largestClusterPx": 0,
+          "changedPx": 1127818,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "background 255,255,255 to 240,240,243",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 98.75,
+          "largestClusterPx": 0,
+          "changedPx": 1453265,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "background 255,255,255 to 240,240,243",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 98.88,
+          "largestClusterPx": 57,
+          "changedPx": 1147831,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "surface-colour-subtle",
+      "title": "Whole background a few levels off",
+      "category": "colour",
+      "magnitude": "every background pixel 5 levels darker (about #FFFFFF to #FAFAFA)",
+      "benign": false,
+      "sensitivity": false,
+      "note": "Invisible to the eye and below the flat-colour tolerance; expected to pass.",
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "background 240,240,243 to 235,235,240",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.77,
+          "largestClusterPx": 0,
+          "changedPx": 1127818,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "background 255,255,255 to 250,250,252",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 1141910,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "background 240,240,243 to 235,235,240",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.78,
+          "largestClusterPx": 0,
+          "changedPx": 1127818,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "background 255,255,255 to 250,250,252",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.86,
+          "largestClusterPx": 0,
+          "changedPx": 1453265,
+          "outcome": "missed"
+        },
+        {
+          "screen": "today",
+          "detail": "background 255,255,255 to 250,250,252",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.92,
+          "largestClusterPx": 57,
+          "changedPx": 1147831,
+          "outcome": "missed"
+        }
+      ],
+      "caught": 0,
+      "missed": 5,
+      "falseAlarms": 0,
+      "verdict": "missed"
+    },
+    {
+      "id": "font-weight-bold",
+      "title": "Font weight too heavy",
+      "category": "content",
+      "magnitude": "strokes thickened by 1 px (0.33 pt) each side",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" 1 px heavier",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.81,
+          "largestClusterPx": 0,
+          "changedPx": 1093,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" 1 px heavier",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.66,
+          "largestClusterPx": 32,
+          "changedPx": 1893,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" 1 px heavier",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.81,
+          "largestClusterPx": 0,
+          "changedPx": 1093,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" 1 px heavier",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 0,
+          "changedPx": 2019,
+          "outcome": "missed"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" 1 px heavier",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.9,
+          "largestClusterPx": 57,
+          "changedPx": 2184,
+          "outcome": "missed"
+        }
+      ],
+      "caught": 0,
+      "missed": 5,
+      "falseAlarms": 0,
+      "verdict": "missed"
+    },
+    {
+      "id": "text-truncated-visual",
+      "title": "Text visually truncated, label unchanged",
+      "category": "content",
+      "magnitude": "right 45 % of the glyphs erased; accessibility label untouched",
+      "benign": false,
+      "sensitivity": false,
+      "note": "Pixels should catch it; the frame check cannot (the label is unchanged).",
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" right 45 % erased",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.56,
+          "largestClusterPx": 101,
+          "changedPx": 854,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" right 45 % erased",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.31,
+          "largestClusterPx": 95,
+          "changedPx": 1589,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" right 45 % erased",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.57,
+          "largestClusterPx": 101,
+          "changedPx": 854,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" right 45 % erased",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.23,
+          "largestClusterPx": 149,
+          "changedPx": 1954,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" right 45 % erased",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster"
+          ],
+          "inkMatch": 98.09,
+          "largestClusterPx": 195,
+          "changedPx": 2275,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 2,
+      "missed": 3,
+      "falseAlarms": 0,
+      "verdict": "partial"
+    },
+    {
+      "id": "text-truncated-label",
+      "title": "Text truncated with an ellipsis (label changes too)",
+      "category": "content",
+      "magnitude": "right 45 % erased, label cut to 55 % plus an ellipsis",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" truncated",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.56,
+          "largestClusterPx": 101,
+          "changedPx": 854,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" truncated",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.31,
+          "largestClusterPx": 95,
+          "changedPx": 1589,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" truncated",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.57,
+          "largestClusterPx": 101,
+          "changedPx": 854,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" truncated",
+          "status": "close",
+          "fired": [
+            "ink",
+            "frames-missing"
+          ],
+          "inkMatch": 97.23,
+          "largestClusterPx": 149,
+          "changedPx": 1954,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" truncated",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster"
+          ],
+          "inkMatch": 98.09,
+          "largestClusterPx": 195,
+          "changedPx": 2275,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "text-mirrored",
+      "title": "Different text of the same size (glyphs mirrored)",
+      "category": "content",
+      "magnitude": "one text box flipped left to right",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"COLOR\" mirrored",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.52,
+          "largestClusterPx": 42,
+          "changedPx": 1798,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Reminders\" mirrored",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.18,
+          "largestClusterPx": 35,
+          "changedPx": 3540,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "\"COLOR\" mirrored",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.53,
+          "largestClusterPx": 42,
+          "changedPx": 1798,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Reminders\" mirrored",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 96.95,
+          "largestClusterPx": 60,
+          "changedPx": 3876,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" mirrored",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.33,
+          "largestClusterPx": 81,
+          "changedPx": 5652,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 2,
+      "missed": 3,
+      "falseAlarms": 0,
+      "verdict": "partial"
+    },
+    {
+      "id": "icon-hidden",
+      "title": "Icon missing",
+      "category": "structure",
+      "magnitude": "one icon or emoji removed (pixels and tree)",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [
+        "settings"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "icon \"☀️\" at 190,608",
+          "status": "close",
+          "fired": [
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 98.97,
+          "largestClusterPx": 957,
+          "changedPx": 13924,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "icon \"Off\" at 336,358",
+          "status": "close",
+          "fired": [
+            "cluster",
+            "frames-missing",
+            "colour"
+          ],
+          "inkMatch": 99.42,
+          "largestClusterPx": 155,
+          "changedPx": 1114,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "icon \"☀️\" at 190,608",
+          "status": "close",
+          "fired": [
+            "cluster",
+            "surface",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 98.99,
+          "largestClusterPx": 957,
+          "changedPx": 13924,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "icon \"✓\" at 319,274",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface"
+          ],
+          "inkMatch": 93.5,
+          "largestClusterPx": 8604,
+          "changedPx": 11462,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 4,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "row-dropped",
+      "title": "A row is missing (no re-flow)",
+      "category": "structure",
+      "magnitude": "one card or field removed, space left empty",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [
+        "habit"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "row \"Drink water\"",
+          "status": "close",
+          "fired": [
+            "surface",
+            "frames-missing",
+            "colour"
+          ],
+          "inkMatch": 98.96,
+          "largestClusterPx": 39,
+          "changedPx": 134392,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "row \"e.g. Drink water\"",
+          "status": "close",
+          "fired": [
+            "surface",
+            "frames-missing"
+          ],
+          "inkMatch": 98.69,
+          "largestClusterPx": 40,
+          "changedPx": 134392,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "row \"System notification sett\"",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "frames-missing",
+            "colour"
+          ],
+          "inkMatch": 91.83,
+          "largestClusterPx": 119,
+          "changedPx": 9011,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "row \"📚, Read 20 pages, Rest \"",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-missing"
+          ],
+          "inkMatch": 90.04,
+          "largestClusterPx": 1772,
+          "changedPx": 414422,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 4,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "row-dropped-reflow",
+      "title": "A row is missing and the list re-flows",
+      "category": "structure",
+      "magnitude": "one card or field removed, everything below moves up",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [
+        "habit"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "row \"Drink water\" removed, list re-flowed",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-missing",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 19.92,
+          "largestClusterPx": 37996,
+          "changedPx": 827807,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "row \"e.g. Drink water\" removed, list re-flowed",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-missing",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 17.68,
+          "largestClusterPx": 36506,
+          "changedPx": 827587,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "row \"System notification sett\" removed, list re-flowed",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-missing",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 81.47,
+          "largestClusterPx": 161,
+          "changedPx": 261451,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "row \"📚, Read 20 pages, Rest \" removed, list re-flowed",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-missing",
+            "frames-off"
+          ],
+          "inkMatch": 82.29,
+          "largestClusterPx": 1637,
+          "changedPx": 588589,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 4,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "rows-swapped",
+      "title": "Two rows in the wrong order",
+      "category": "structure",
+      "magnitude": "first two equal-size rows swapped",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [
+        "habit"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "rows \"Drink water\" and \"8 glasses a day\" swapped",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "rows \"e.g. Drink water\" and \"e.g. 8 glasses a\" swapped",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "rows \"System notificat\" and \"Privacy, ›\" swapped",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "rows \"💧, Drink water,\" and \"📚, Read 20 page\" swapped",
+          "status": "fail",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 0,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 4,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "list-extra-item",
+      "title": "One list item too many (off by one)",
+      "category": "structure",
+      "magnitude": "last row duplicated underneath",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [
+        "habit",
+        "today"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "row \"8 glasses a day\" duplicated",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "colour"
+          ],
+          "inkMatch": 97.81,
+          "largestClusterPx": 255,
+          "changedPx": 121163,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "row \"e.g. 8 glasses a day\" duplicated",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "colour"
+          ],
+          "inkMatch": 96.65,
+          "largestClusterPx": 1552,
+          "changedPx": 121163,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "row \"Privacy, ›\" duplicated",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface"
+          ],
+          "inkMatch": 97.06,
+          "largestClusterPx": 161,
+          "changedPx": 117000,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 3,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "corner-radius-plus-8pt",
+      "title": "Corner radius 8 pt larger",
+      "category": "shape",
+      "magnitude": "one card or field: measured corner radius + 8 pt (24 px)",
+      "benign": false,
+      "sensitivity": false,
+      "note": "A thin crescent of pixels per corner: the 3x3 erosion that ignores anti-aliasing slivers also ignores it.",
+      "notApplicable": [
+        "habit"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"Drink water\" corners",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 3880,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"e.g. Drink water\" corners",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 3880,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"System notification sett\" corners",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.97,
+          "largestClusterPx": 119,
+          "changedPx": 1380,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "\"📚, Read 20 pages, Rest \" corners",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 0,
+          "outcome": "no-op"
+        }
+      ],
+      "caught": 3,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "border-removed",
+      "title": "Hairline border missing",
+      "category": "shape",
+      "magnitude": "outer 1 pt (3 px) ring of one card or field painted as background",
+      "benign": false,
+      "sensitivity": false,
+      "note": "A 1 pt line is thin: erosion removes it from the diff. Expected miss.",
+      "notApplicable": [
+        "habit"
+      ],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"Drink water\" border",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 3650,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "\"e.g. Drink water\" border",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 3650,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"System notification sett\" border",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 3,
+          "outcome": "missed"
+        },
+        {
+          "screen": "today",
+          "detail": "\"📚, Read 20 pages, Rest \" border",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 5212,
+          "outcome": "missed"
+        }
+      ],
+      "caught": 0,
+      "missed": 4,
+      "falseAlarms": 0,
+      "verdict": "missed"
+    },
+    {
+      "id": "a11y-label-dropped",
+      "title": "Accessibility label missing (pixels identical)",
+      "category": "a11y",
+      "magnitude": "one labelled element removed from the tree only",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "label \"Color #5B5BD6\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "label \"Reminders\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "label \"Color #5B5BD6\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "label \"Reminders\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "label \"New habit\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 0,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "a11y-label-wrong",
+      "title": "Accessibility label wrong (pixels identical)",
+      "category": "a11y",
+      "magnitude": "one label changed in the tree only",
+      "benign": false,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "label \"Color #5B5BD6\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "habit",
+          "detail": "label \"Reminders\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "label \"Color #5B5BD6\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "settings",
+          "detail": "label \"Reminders\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "today",
+          "detail": "label \"New habit\"",
+          "status": "close",
+          "fired": [
+            "frames-missing"
+          ],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 0,
+          "outcome": "caught"
+        }
+      ],
+      "caught": 5,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "caught"
+    },
+    {
+      "id": "stray-element",
+      "title": "Stray extra element in the tree (pixels identical)",
+      "category": "a11y",
+      "magnitude": "one extra labelled element in the native tree only",
+      "benign": false,
+      "sensitivity": false,
+      "note": "By design the judge lists extras but never fails on them: a SwiftUI tree legitimately has more nodes (Streakly: 20 native vs 14 RN on Settings).",
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "extra element \"Debug overlay\"",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "missed"
+        },
+        {
+          "screen": "habit",
+          "detail": "extra element \"Debug overlay\"",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 0,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "extra element \"Debug overlay\"",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "missed"
+        },
+        {
+          "screen": "settings",
+          "detail": "extra element \"Debug overlay\"",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "missed"
+        },
+        {
+          "screen": "today",
+          "detail": "extra element \"Debug overlay\"",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 0,
+          "outcome": "missed"
+        }
+      ],
+      "caught": 0,
+      "missed": 5,
+      "falseAlarms": 0,
+      "verdict": "missed"
+    },
+    {
+      "id": "benign-dither",
+      "title": "Colour dither +-2 on every pixel",
+      "category": "benign",
+      "magnitude": "deterministic noise of at most 2 levels per channel",
+      "benign": true,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "dither",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.54,
+          "largestClusterPx": 0,
+          "changedPx": 2442465,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "habit",
+          "detail": "dither",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.02,
+          "largestClusterPx": 109,
+          "changedPx": 2366356,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "new",
+          "detail": "dither",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.52,
+          "largestClusterPx": 0,
+          "changedPx": 2443417,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "settings",
+          "detail": "dither",
+          "status": "fail",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 85.96,
+          "largestClusterPx": 20,
+          "changedPx": 2296879,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "today",
+          "detail": "dither",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 50,
+          "changedPx": 2362730,
+          "outcome": "ok"
+        }
+      ],
+      "caught": 0,
+      "missed": 0,
+      "falseAlarms": 4,
+      "verdict": "false-alarm"
+    },
+    {
+      "id": "benign-text-box",
+      "title": "SwiftUI glyph box narrower than the RN box",
+      "category": "benign",
+      "magnitude": "a text element 10 pt narrower, same origin (the text-box waiver)",
+      "benign": true,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "\"SHORT DESCRIPTION\" 10 pt narrower",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "habit",
+          "detail": "\"Every day\" 10 pt narrower",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "new",
+          "detail": "\"SHORT DESCRIPTION\" 10 pt narrower",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "settings",
+          "detail": "\"Habits with reminders wi\" 10 pt narrower",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "today",
+          "detail": "\"Drink water\" 10 pt narrower",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 0,
+          "outcome": "ok"
+        }
+      ],
+      "caught": 0,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-subpixel",
+      "title": "Everything 1 px (0.33 pt) to the right",
+      "category": "benign",
+      "magnitude": "1 px global shift, below the 2 pt frame tolerance",
+      "benign": true,
+      "sensitivity": true,
+      "note": "Not counted: the project itself treats 1/3 pt as a defect (calibrated offsets in examples/streakly-swiftui/MAPPING.md), so whether this is a false alarm is a judgement call. Drafted as a benign probe, moved to a sensitivity probe after the first run (disclosed).",
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "shift 1 px",
+          "status": "fail",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 94.6,
+          "largestClusterPx": 70,
+          "changedPx": 110407,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "habit",
+          "detail": "shift 1 px",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 98.14,
+          "largestClusterPx": 29,
+          "changedPx": 61355,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "new",
+          "detail": "shift 1 px",
+          "status": "fail",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 94.61,
+          "largestClusterPx": 70,
+          "changedPx": 111557,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "settings",
+          "detail": "shift 1 px",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.31,
+          "largestClusterPx": 0,
+          "changedPx": 32709,
+          "outcome": "false-alarm"
+        },
+        {
+          "screen": "today",
+          "detail": "shift 1 px",
+          "status": "close",
+          "fired": [
+            "ink"
+          ],
+          "inkMatch": 97.76,
+          "largestClusterPx": 75,
+          "changedPx": 53631,
+          "outcome": "false-alarm"
+        }
+      ],
+      "caught": 0,
+      "missed": 0,
+      "falseAlarms": 5,
+      "verdict": "false-alarm"
+    },
+    {
+      "id": "benign-status-bar",
+      "title": "Clock and battery differ in the status bar",
+      "category": "benign",
+      "magnitude": "noise inside the masked status bar",
+      "benign": true,
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "screen": "edit",
+          "detail": "status bar noise",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "habit",
+          "detail": "status bar noise",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.67,
+          "largestClusterPx": 32,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "new",
+          "detail": "status bar noise",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.83,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "settings",
+          "detail": "status bar noise",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.94,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "ok"
+        },
+        {
+          "screen": "today",
+          "detail": "status bar noise",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.93,
+          "largestClusterPx": 57,
+          "changedPx": 0,
+          "outcome": "ok"
+        }
+      ],
+      "caught": 0,
+      "missed": 0,
+      "falseAlarms": 0,
+      "verdict": "ok"
+    }
+  ],
+  "real": [
+    {
+      "name": "edit-0001",
+      "screen": "edit",
+      "recorded": "fail",
+      "now": "fail",
+      "inkMatch": 94.71,
+      "fired": [
+        "ink"
+      ],
+      "pixelsOnly": true,
+      "caught": true
+    },
+    {
+      "name": "edit-0004",
+      "screen": "edit",
+      "recorded": "close",
+      "now": "close",
+      "inkMatch": 99.76,
+      "fired": [
+        "frames-off"
+      ],
+      "pixelsOnly": false,
+      "caught": true
+    },
+    {
+      "name": "new-0004",
+      "screen": "new",
+      "recorded": "fail",
+      "now": "fail",
+      "inkMatch": 94.9,
+      "fired": [
+        "ink",
+        "frames-off"
+      ],
+      "pixelsOnly": false,
+      "caught": true
+    },
+    {
+      "name": "settings-0001",
+      "screen": "settings",
+      "recorded": "fail",
+      "now": "fail",
+      "inkMatch": 89.25,
+      "fired": [
+        "ink",
+        "cluster",
+        "surface",
+        "colour"
+      ],
+      "pixelsOnly": true,
+      "caught": true
+    },
+    {
+      "name": "today-0001",
+      "screen": "today",
+      "recorded": "fail",
+      "now": "fail",
+      "inkMatch": 96.43,
+      "fired": [
+        "ink"
+      ],
+      "pixelsOnly": true,
+      "caught": true
+    },
+    {
+      "name": "today-0004",
+      "screen": "today",
+      "recorded": "fail",
+      "now": "fail",
+      "inkMatch": 98.93,
+      "fired": [
+        "frames-missing"
+      ],
+      "pixelsOnly": false,
+      "caught": true
+    }
+  ],
+  "summary": {
+    "planted": {
+      "mutations": 27,
+      "trials": 123,
+      "caught": 87,
+      "missed": 36,
+      "noOp": 1,
+      "catchRate": 70.7
+    },
+    "benign": {
+      "probes": 3,
+      "trials": 15,
+      "falseAlarms": 4
+    },
+    "clean": {
+      "pairs": 5,
+      "falseAlarms": 0
+    },
+    "real": {
+      "defects": 6,
+      "caught": 6
+    },
+    "fullyCaught": 17,
+    "missedIds": [
+      "shift-y-1pt",
+      "narrower-4pt",
+      "font-size-115",
+      "text-colour-subtle",
+      "surface-colour-subtle",
+      "font-weight-bold",
+      "text-truncated-visual",
+      "text-mirrored",
+      "border-removed",
+      "stray-element"
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "note": "The original was captured 3 times per screen on macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything)) and compared with itself: worst ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt. Measured on iOS 26.5; the committed local proof ran on iOS 26.4. Dark mode not measured here.",
+    "environment": "macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything))",
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "worstFrameDeltaPt": 0,
+    "captures": 3,
+    "screens": 5
+  },
+  "limits": [
+    "Image-space approximations of source-level mistakes, applied to recorded captures; a real SwiftUI padding error also re-flows text anti-aliasing. Source-level mutants need the simulator.",
+    "One app (Streakly), one device (iPhone 16), light mode, first viewport only; 5 screens, so a mutation has at most 5 trials.",
+    "The element tree is mutated together with the pixels; mutants never exercise live accessibility-tree capture.",
+    "Planted magnitudes are fixed in src/modes/app/selftest/mutations.ts and are never tuned to raise the catch rate."
+  ]
+}

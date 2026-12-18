@@ -11,7 +11,7 @@ import { buildKit, checkKit } from './src/kit.mjs';
 import { checkTech, writeTech } from './src/tech.mjs';
 import { buildFacts, FACTS_FILE, loadFacts, verifiedIds } from './src/facts.mjs';
 import { verifiedBadge } from './src/badge.mjs';
-import { CAPTURES, ILLUSTRATED, KINDS, checkSpec, generalPoster, heroMobile, illustratedPoster, kindPoster, ogCard, overviewHero, overviewPoster, packPoster, socialPoster } from './src/posters.mjs';
+import { CAPTURES, ILLUSTRATED, KINDS, checkSpec, generalPoster, heroMobile, illustratedPoster, kindPoster, THEME_NAMES, useTheme, ogCard, overviewHero, overviewPoster, packPoster, socialPoster } from './src/posters.mjs';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -48,20 +48,28 @@ const LAUNCH = [
 /** Every poster the build writes: { file, make(size) -> { html, claims }, w, h, scale }. */
 function compositions(f) {
   const L = [];
-  const add = (file, make, w = 1280, h = 640, scale = 2) => L.push({ file, make, w, h, scale });
-  add('brand/posters/general.png', (s) => generalPoster(s));
-  add('brand/posters/social-preview.png', (s) => illustratedPoster('web', f, s), 1280, 640, 1);
-  add('brand/posters/social-lockup.png', (s) => socialPoster(s), 1280, 640, 1);
-  add('brand/posters/hero/mobile.png', (s) => heroMobile(f, s));
-  for (const c of ILLUSTRATED) add(`brand/posters/${c.file}.png`, (s) => illustratedPoster(c.id, f, s));
-  add('brand/posters/overview.png', (s) => overviewHero(f, s));
-  add('brand/posters/overview-all.png', (s) => overviewPoster(f, s));
-  for (const k of KINDS) add(`brand/posters/kinds/${k.id}.png`, (s) => kindPoster(k, f, s));
-  for (const id of verifiedIds(f)) add(`brand/posters/packs/pack-${id}.png`, (s) => packPoster(id, f, s));
+  // one theme: a file shown where the reader's colour scheme is unknown (a feed, a link preview)
+  const add = (file, make, w = 1280, h = 640, scale = 2, theme = 'light') =>
+    L.push({ file, theme, w, h, scale, make: (s) => (useTheme(theme), make(s)) });
+  // both themes from one source: the light poster at `file`, the dark one beside it as `<name>-dark.png`
+  const both = (file, make, w, h, scale) => {
+    for (const t of THEME_NAMES) add(t === 'light' ? file : file.replace(/\.png$/, `-${t}.png`), make, w, h, scale, t);
+  };
+  both('brand/posters/general.png', (s) => generalPoster(s));
+  // the GitHub social preview and the lockup card: dark, it stands out in feeds
+  add('brand/posters/social-preview.png', (s) => illustratedPoster('web', f, s), 1280, 640, 1, 'dark');
+  add('brand/posters/social-lockup.png', (s) => socialPoster(s), 1280, 640, 1, 'dark');
+  both('brand/posters/hero/mobile.png', (s) => heroMobile(f, s));
+  for (const c of ILLUSTRATED) both(`brand/posters/${c.file}.png`, (s) => illustratedPoster(c.id, f, s));
+  both('brand/posters/overview.png', (s) => overviewHero(f, s));
+  both('brand/posters/overview-all.png', (s) => overviewPoster(f, s));
+  for (const k of KINDS) both(`brand/posters/kinds/${k.id}.png`, (s) => kindPoster(k, f, s));
+  for (const id of verifiedIds(f)) both(`brand/posters/packs/pack-${id}.png`, (s) => packPoster(id, f, s));
+  // docs-site social cards: light, like the site's default look in a link preview
   for (const o of readJson(out('posters', 'og-pages.json'))) add(`brand/posters/og/${o.file}.png`, (s) => ogCard(o, s), 1200, 630, 1);
   for (const id of Object.keys(f.packs).sort()) add(`brand/posters/og/packs/${id}.png`, (s) => packPoster(id, f, s), 1200, 630, 1);
   const launchSet = [['hero-mobile', (s) => heroMobile(f, s)], ...ILLUSTRATED.map((c) => [`hero-${c.file.split('/')[1]}`, (s) => illustratedPoster(c.id, f, s)]), ['general', (s) => generalPoster(s)], ['overview', (s) => overviewHero(f, s)], ['overview-all', (s) => overviewPoster(f, s)], ...KINDS.map((k) => [k.id, (s) => kindPoster(k, f, s)])];
-  for (const [name, make] of launchSet) for (const [ln, w, h] of LAUNCH) add(`launch/${name}-${ln}.png`, make, w, h, 1);
+  for (const [name, make] of launchSet) for (const [ln, w, h] of LAUNCH) both(`launch/${name}-${ln}.png`, make, w, h, 1);
   return L;
 }
 

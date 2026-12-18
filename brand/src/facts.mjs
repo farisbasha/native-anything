@@ -38,6 +38,8 @@ export const TECH = {
   axum: 'rust',
   gin: 'gin',
   angularjs: 'angularjs',
+  jquery: 'jquery',
+  wordpress: 'wordpress',
   go: 'go',
 };
 

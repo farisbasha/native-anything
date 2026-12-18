@@ -1,0 +1,136 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "rails->axum",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. The first fifteen translate the rails-to-express table into the Rust port; the last is new. Each is a mistake a Rust port of a Rails API makes: a missing ability check, a hard delete, a lost field or type, a wrong order or offset, a leaked email.",
+  "defects": [
+    {
+      "id": "topic-delete-no-owner-check",
+      "defect": "any user can delete any topic",
+      "file": "routes.rs",
+      "old": "            if !can(Some(&me), \"destroy\", &Subject::Topic(&topic)) {\n                return Err(E::AccessDenied(String::new()));\n            }\n            topics::destroy_topic_by",
+      "new": "            topics::destroy_topic_by",
+      "expectedCaught": true
+    },
+    {
+      "id": "reply-hard-delete",
+      "defect": "a deleted reply is removed from the table instead of soft deleted",
+      "file": "topics.rs",
+      "old": "db::q(c, \"update replies set deleted_at = $1, updated_at = $1 where id = $2\", vec![B::T(t), B::I(id)]).await?;",
+      "new": "db::q(c, \"delete from replies where id = $2 and $1::timestamp is not null\", vec![B::T(t), B::I(id)]).await?;",
+      "expectedCaught": true
+    },
+    {
+      "id": "json-time-without-milliseconds",
+      "defect": "JSON times lose their milliseconds (2026-01-01T00:00:00Z)",
+      "file": "rails.rs",
+      "old": "Value::String(format!(\"{}T{}.{}Z\", &s[..10], &s[11..19], frac))",
+      "new": "Value::String(format!(\"{}T{}Z{}\", &s[..10], &s[11..19], &frac[..0]))",
+      "expectedCaught": true
+    },
+    {
+      "id": "like-own-topic-allowed",
+      "defect": "a user can like their own topic or reply",
+      "file": "routes.rs",
+      "old": "                if gi(&target, \"user_id\") != gi(&me, \"id\") {\n                    create_action",
+      "new": "                if true {\n                    create_action",
+      "expectedCaught": true
+    },
+    {
+      "id": "access-denied-as-404",
+      "defect": "403 AccessDenied answers 404",
+      "file": "main.rs",
+      "old": "json(403, &serde_json::json!({ \"error\": \"AccessDenied\", \"message\": m }))",
+      "new": "json(404, &serde_json::json!({ \"error\": \"AccessDenied\", \"message\": m }))",
+      "expectedCaught": true
+    },
+    {
+      "id": "topic-node-name-missing",
+      "defect": "topic JSON has no node_name",
+      "file": "views.rs",
+      "old": "            o.insert(\"node_name\".into(), node_name);\n",
+      "new": "            let _ = node_name;\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "last-reply-login-missing-not-null",
+      "defect": "last_reply_user_login is omitted instead of null",
+      "file": "views.rs",
+      "old": "            o.insert(\"last_reply_user_login\".into(), topic.get(\"last_reply_user_login\").cloned().unwrap_or(Value::Null));",
+      "new": "            set(&mut o, \"last_reply_user_login\", topic.get(\"last_reply_user_login\").cloned());",
+      "expectedCaught": true
+    },
+    {
+      "id": "recent-topics-oldest-first",
+      "defect": "type=recent lists the oldest topic first",
+      "file": "routes.rs",
+      "old": "\"recent\" => order = \"id desc\",",
+      "new": "\"recent\" => order = \"id asc\",",
+      "expectedCaught": true
+    },
+    {
+      "id": "ban-without-ability",
+      "defect": "any signed in user can ban a topic",
+      "file": "routes.rs",
+      "old": "            if !can(Some(&me), \"ban\", &Subject::Topic(&topic)) {\n                return Err(E::AccessDenied(\"The current user does not have the authority to block other people's topics.\".into()));\n            }\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "reply-update-without-ability",
+      "defect": "any signed in user can edit any reply",
+      "file": "routes.rs",
+      "old": "            if !can(Some(&me), \"update\", &Subject::Reply(&reply, closed)) {\n                return Err(E::AccessDenied(String::new()));\n            }\n",
+      "new": "            let _ = closed;\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "offset-off-by-one",
+      "defect": "the topic list skips its first row",
+      "file": "routes.rs",
+      "old": "let rows = db::q(c, &format!(\"select * from topics where {} order by {order} limit {} offset {o}\", wh.join(\" and \"), limit_sql(l)), binds).await?;",
+      "new": "let rows = db::q(c, &format!(\"select * from topics where {} order by {order} limit {} offset {}\", wh.join(\" and \"), limit_sql(l), o + 1), binds).await?;",
+      "expectedCaught": true
+    },
+    {
+      "id": "ban-error-text",
+      "defect": "the ban refusal message reads differently",
+      "file": "routes.rs",
+      "old": "\"The current user does not have the authority to block other people's topics.\"",
+      "new": "\"You may not ban topics.\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "replies-count-as-string",
+      "defect": "topic replies_count is a string",
+      "file": "views.rs",
+      "old": "o.insert(\"replies_count\".into(), topic.get(\"replies_count\").cloned().unwrap_or(Value::Null));",
+      "new": "o.insert(\"replies_count\".into(), json!(topic.get(\"replies_count\").cloned().unwrap_or(Value::Null).to_string()));",
+      "expectedCaught": true
+    },
+    {
+      "id": "popular-includes-five-likes",
+      "defect": "type=popular lists topics with exactly 5 likes",
+      "file": "routes.rs",
+      "old": "\"popular\" => wh.push(\"likes_count > 5\".into()),",
+      "new": "\"popular\" => wh.push(\"likes_count >= 5\".into()),",
+      "expectedCaught": false,
+      "missReason": "the corpus has no topic with exactly five likes, so the boundary between more than five and five or more is never reached (missed the same way in rails-to-express)"
+    },
+    {
+      "id": "email-always-visible",
+      "defect": "every user's email is shown, not only to the owner or when public",
+      "file": "views.rs",
+      "old": "if own || public { user.get(\"email\").cloned().unwrap_or(Value::Null) } else { json!(\"\") }",
+      "new": "if own || public || true { user.get(\"email\").cloned().unwrap_or(Value::Null) } else { json!(\"\") }",
+      "expectedCaught": true
+    },
+    {
+      "id": "block-list-of-others",
+      "defect": "a user can read another user's block list (the original answers 403)",
+      "file": "routes.rs",
+      "old": "if key == \"blocked\" && me.as_ref().map(id_of) != Some(id_of(&user)) {",
+      "new": "if key == \"blocked\" && me.as_ref().map(id_of) != Some(id_of(&user)) && false {",
+      "expectedCaught": true
+    }
+  ]
+}

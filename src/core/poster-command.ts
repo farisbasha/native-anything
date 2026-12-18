@@ -37,9 +37,17 @@ export function posterCommand(args: string[], flags: PosterFlags, cwd = process.
     console.error('Run `npm ci` in brand/ first (it installs the pinned fonts and simple-icons).');
     return 1;
   }
+  // The renderer talks to Chrome over the global WebSocket, which Node has from version 22.
+  if (typeof (globalThis as { WebSocket?: unknown }).WebSocket === 'undefined') {
+    console.error(
+      `rwa poster needs Node 22 or later (this is Node ${process.versions.node}); the rest of rwa runs on Node 20.`,
+    );
+    return 1;
+  }
   const a = [script, ...args];
   if (flags.out) a.push('--out', flags.out);
   if (flags.size) a.push('--size', flags.size);
+  if (flags.theme) a.push('--theme', flags.theme);
   // The status on the poster is the one the proof ledger backs, not a typed field.
   const packDir = args[0] ? path.resolve(cwd, args[0]) : undefined;
   const env: NodeJS.ProcessEnv = { ...process.env, RWA_CWD: cwd };

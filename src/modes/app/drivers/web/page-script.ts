@@ -426,6 +426,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
   const walk = (el, depth, hiddenAbove, vhAbove, inControl) => {
     const cs = getComputedStyle(el);
     if (!visible(el, cs)) { if (cs.display === 'none') return; }
+    // Not rendered although it has a box: the content of a closed <details> (Chrome hides it with content-visibility), or any
+    // content-visibility: hidden subtree. checkVisibility() says so; display: contents has no box of its own and is walked through.
+    if (cs.display !== 'contents' && el.checkVisibility && !el.checkVisibility()) return;
     const tag = el.tagName.toUpperCase();
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'HEAD') return;
     const shown = visible(el, cs);

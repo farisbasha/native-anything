@@ -6,6 +6,7 @@ evidence: packs/react-web-to-expo/proof/README.md
 ---
 # Done when
 
+- done-when.00 The port launch (`port-launch.yml`) shows every route opening and every state reached, recorded in the sample's `LAUNCH.md` before the registered run.
 - done-when.01 `rwa web compare` prints **PASS** for every state in scope on a fresh capture of both sides, with the default tolerances.
 - done-when.02 The noise floor is measured: `--noise` with a second capture of each side.
 - done-when.03 You wrote down what the check does not cover (scrolling, dark mode, animation, behaviour, iOS) and tested those another way.

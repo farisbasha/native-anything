@@ -103,4 +103,45 @@ describe('Android capture script', () => {
         'the previous dump is removed before every dump',
       );
   });
+
+  it('launch only: opens every route of the flow and reaches every state, keeps screenshots and no tree', () => {
+    const { dir } = setup();
+    const out = path.join(dir, 'launch');
+    fs.mkdirSync(out);
+    fs.writeFileSync(
+      path.join(dir, 'flow.json'),
+      JSON.stringify({ states: [{ name: 'home' }, { name: 'gone', actions: [{ tap: 'No such button' }] }] }),
+    );
+    const r = spawnSync(process.execPath, [script, path.join(dir, 'flow.json'), out, 'launch'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH}`,
+        ANDROID_SERIAL: 'fake',
+        RWA_DIST: path.join(repo, 'dist'),
+        RWA_TREE: '0',
+        RWA_LAUNCH_ONLY: '1',
+        RWA_APP_PACKAGE: 'dev.test',
+        RWA_APP_SCHEME: 'test',
+      },
+    });
+    assert.equal(r.status, 1, r.stderr);
+    const opens = JSON.parse(fs.readFileSync(path.join(out, 'opens.json'), 'utf8'));
+    assert.deepEqual(
+      opens.map((o: { route: string; opens: boolean }) => [o.route, o.opens]),
+      [['/', true]],
+    );
+    const states = JSON.parse(fs.readFileSync(path.join(out, 'states.json'), 'utf8'));
+    assert.deepEqual(
+      states.map((o: { state: string; reached: boolean }) => [o.state, o.reached]),
+      [
+        ['home', true],
+        ['gone', false],
+      ],
+    );
+    const files = fs.readdirSync(out);
+    assert.ok(files.includes('root.png') && files.includes('state-home.png'), files.join(' '));
+    assert.ok(!files.some((f) => f.endsWith('.tree.json') || f.endsWith('.ui.xml')), files.join(' '));
+    assert.match(fs.readFileSync(path.join(out, 'opens.md'), 'utf8'), /\| home \| yes/);
+  });
 });

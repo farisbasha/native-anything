@@ -280,9 +280,11 @@ for (const f of ['llms.txt', 'llms-full.txt']) cp(path.join(root, f), path.join(
 const bp = path.join(root, 'brand/posters');
 // posters: one per verified pack, one per kind of migration, the overview (brand/, generated from the proof ledger)
 for (const d of ['packs', 'kinds']) if (fs.existsSync(path.join(bp, d))) for (const f of fs.readdirSync(path.join(bp, d))) cp(path.join(bp, d, f), path.join(pub, 'posters', f));
-cp(path.join(bp, 'overview.png'), path.join(pub, 'posters', 'overview.png'));
-cp(path.join(bp, 'overview-all.png'), path.join(pub, 'posters', 'overview-all.png'));
-for (const f of ['mobile.png', 'web.png', 'backend.png', 'fullstack.png', 'mobile-illustrated.png']) cp(path.join(bp, 'hero', f), path.join(pub, 'posters', `hero-${f}`));
+// each in both themes: <name>.png (light) and <name>-dark.png; the pages show the one that fits the site's theme
+for (const t of ['', '-dark']) {
+  for (const n of ['overview', 'overview-all']) cp(path.join(bp, `${n}${t}.png`), path.join(pub, 'posters', `${n}${t}.png`));
+  for (const n of ['mobile', 'web', 'backend', 'fullstack', 'mobile-illustrated']) cp(path.join(bp, 'hero', `${n}${t}.png`), path.join(pub, 'posters', `hero-${n}${t}.png`));
+}
 // social cards: brand/posters/og (brand lane); sections without one fall back to the default card; one card per pack
 const ogMap = { default: 'home', verified: 'trust', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing', migrations: 'packs', evidence: 'trust' };
 for (const [section, file] of Object.entries(ogMap)) cp(path.join(root, `brand/posters/og/${file}.png`), path.join(pub, `og/${section}.png`));

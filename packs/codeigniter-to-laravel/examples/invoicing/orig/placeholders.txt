@@ -1,0 +1,10 @@
+# The original's branded artwork, replaced before any capture on BOTH sides by a same-size neutral grey placeholder (our own,
+# in placeholders/). Columns: path in the original, sha256 of the original's file at the pin, placeholder, sha256 of the placeholder.
+# overlay.sh refuses to run when either hash differs. The original's git tree is never changed: the overlay is applied to the
+# extracted copy that is served.
+favicon.ico                        094b43ed57789ec683fbab76e1d379e23fc4f074ac21466472f02ad6a706f6bb grey-64.ico      d73a210c9d75d0329dccdbdd3d51d85233d93320211c74952fdfcb93e691902a
+assets/core/img/favicon.png        2a36b1ab49dfb2fab7209e2649a2724f2252051b4fbd501c707d002d884f19fe grey-64.png      d73a210c9d75d0329dccdbdd3d51d85233d93320211c74952fdfcb93e691902a
+assets/core/img/logo_200x100.png   2ed57f016f1ed8b4dad3dc9913fa5bbd374b2f37e99131aa81b30602fe9ae1e3 grey-200x100.png 2baa490aa59d49f3cf1847772ee4aa8b329ee9361f807d0db3172e476b1486f5
+assets/core/img/logo_400x200.png   2232df49144a54f10ce996e37354a537c03e1b104d5bdc8d6387ccd49bd4c2de grey-400x200.png 8544515b46bd0ecc3a97dd89e1858615d59fb2833ec7bab1f8e82441d4270ad7
+assets/core/img/logo.svg           aee5f94c0bfada7a5acd85f3e5ba397566f39c71592b2de96d03ced8af4cdb8e grey-400x200.svg 0bd300441e561f50488b0f8d4d53b5e560cef9a11dbe89c097163d490188e032
+uploads/logo_300x150.jpg           6cc0867061e42bd196cae91c5a28859392b420474d8a48e42bb84db780b78273 grey-300x150.jpg 15f3a6d78e65b9b0eed067ee8831146c8b6206fb98d61b25b150f761cf3aee8c

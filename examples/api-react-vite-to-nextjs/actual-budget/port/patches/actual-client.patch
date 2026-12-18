@@ -1,0 +1,477 @@
+diff --git a/src/components/App.tsx b/src/components/App.tsx
+index 7784cdb..2c52ba5 100644
+--- a/src/components/App.tsx
++++ b/src/components/App.tsx
+@@ -5,7 +5,6 @@ import { ErrorBoundary, useErrorBoundary } from 'react-error-boundary';
+ import type { FallbackProps } from 'react-error-boundary';
+ import { HotkeysProvider } from 'react-hotkeys-hook';
+ import { useTranslation } from 'react-i18next';
+-import { BrowserRouter } from 'react-router';
+ 
+ import { styles } from '@actual-app/components/styles';
+ import { View } from '@actual-app/components/view';
+@@ -47,7 +46,7 @@ import { Modals } from './Modals';
+ import { SidebarProvider } from './sidebar/SidebarProvider';
+ import { UpdateNotification } from './UpdateNotification';
+ 
+-function AppInner() {
++function AppInner({ children }: { children?: React.ReactNode }) {
+   const [budgetId] = useMetadataPref('id');
+   useMobileAppUrlOpen();
+   const [cloudFileId] = useMetadataPref('cloudFileId');
+@@ -158,7 +157,7 @@ function AppInner() {
+     }
+   }, [dispatch, t, userData?.tokenExpired]);
+ 
+-  return budgetId ? <FinancesApp /> : <ManagementApp />;
++  return budgetId ? <FinancesApp>{children}</FinancesApp> : <ManagementApp />;
+ }
+ 
+ function ErrorFallback({ error }: FallbackProps) {
+@@ -178,7 +177,7 @@ function ErrorFallback({ error }: FallbackProps) {
+   );
+ }
+ 
+-export function App() {
++export function App({ children }: { children?: React.ReactNode }) {
+   const store = useStore();
+   const isTestEnv = useIsTestEnv();
+   const queryClient = useQueryClient();
+@@ -209,7 +208,7 @@ export function App() {
+   const [theme] = useTheme();
+ 
+   return (
+-    <BrowserRouter>
++    <>
+       <ExposeNavigate />
+       <AriaRouterProvider>
+         <HotkeysProvider initiallyActiveScopes={['app']}>
+@@ -239,7 +238,7 @@ export function App() {
+                         {import.meta.env.REACT_APP_REVIEW_ID && !isTestEnv && (
+                           <DevelopmentTopBar />
+                         )}
+-                        <AppInner />
++                        <AppInner>{children}</AppInner>
+                       </ErrorBoundary>
+                       <ThemeStyle />
+                       <CustomThemeStyle />
+@@ -255,6 +254,6 @@ export function App() {
+           </SpreadsheetProvider>
+         </HotkeysProvider>
+       </AriaRouterProvider>
+-    </BrowserRouter>
++    </>
+   );
+ }
+diff --git a/src/components/FinancesApp.tsx b/src/components/FinancesApp.tsx
+index 73ba165..69c878b 100644
+--- a/src/components/FinancesApp.tsx
++++ b/src/components/FinancesApp.tsx
+@@ -1,5 +1,5 @@
+ import React, { useEffect, useEffectEvent, useRef } from 'react';
+-import type { ReactElement } from 'react';
++import type { ReactElement, ReactNode } from 'react';
+ import { ErrorBoundary } from 'react-error-boundary';
+ import { useTranslation } from 'react-i18next';
+ import { Route, Routes, useHref, useLocation } from 'react-router';
+@@ -56,7 +56,7 @@ import { Tour } from './tour/Tour';
+ import { TourAutoOffer } from './tour/TourAutoOffer';
+ import { TourProvider } from './tour/TourProvider';
+ 
+-function NarrowNotSupported({
++export function NarrowNotSupported({
+   redirectTo = '/budget',
+   children,
+ }: {
+@@ -73,7 +73,7 @@ function NarrowNotSupported({
+   return isNarrowWidth ? null : children;
+ }
+ 
+-function WideNotSupported({
++export function WideNotSupported({
+   children,
+   redirectTo = '/budget',
+ }: {
+@@ -100,7 +100,7 @@ function RouterBehaviors() {
+   return null;
+ }
+ 
+-export function FinancesApp() {
++export function FinancesApp({ children }: { children?: ReactNode }) {
+   const { isNarrowWidth } = useResponsive();
+   const sidebar = useSidebar();
+   useMetaThemeColor(theme.mobileViewTheme);
+@@ -276,322 +276,8 @@ export function FinancesApp() {
+                   <BankSyncStatus />
+                   {isNarrowWidth && <MobilePageHeaderSlot />}
+ 
+-                  <Routes>
+-                    <Route path="/" element={<StartPageRedirect />} />
+-
+-                    <Route path="/reports/*" element={<Reports />} />
+-
+-                    <Route
+-                      path="/budget"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <NarrowAlternate name="Budget" />
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-
+-                    <Route
+-                      path="/schedules"
+-                      element={
+-                        <SidebarMenuRoute id="schedules">
+-                          <ErrorBoundary
+-                            FallbackComponent={FeatureErrorFallback}
+-                            resetKeys={[location.pathname]}
+-                          >
+-                            <NarrowAlternate name="Schedules" />
+-                          </ErrorBoundary>
+-                        </SidebarMenuRoute>
+-                      }
+-                    />
+-                    <Route
+-                      path="/schedules/:id"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <WideNotSupported>
+-                            <NarrowAlternate name="ScheduleEdit" />
+-                          </WideNotSupported>
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-
+-                    <Route
+-                      path="/payees/:id"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <WideNotSupported redirectTo="/settings/payees">
+-                            <NarrowAlternate name="PayeeEdit" />
+-                          </WideNotSupported>
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-                    <Route
+-                      path="/rules/:id"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <WideNotSupported redirectTo="/settings/rules">
+-                            <NarrowAlternate name="RuleEdit" />
+-                          </WideNotSupported>
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-                    <Route
+-                      path="/bank-sync/account/:accountId/edit"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <WideNotSupported redirectTo="/settings/bank-sync">
+-                            <MobileBankSyncAccountEditPage />
+-                          </WideNotSupported>
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-                    <Route
+-                      path="/payees"
+-                      element={
+-                        <SidebarMenuRoute id="payees">
+-                          <ErrorBoundary
+-                            FallbackComponent={FeatureErrorFallback}
+-                            resetKeys={[location.pathname]}
+-                          >
+-                            <NarrowAlternate name="Payees" />
+-                          </ErrorBoundary>
+-                        </SidebarMenuRoute>
+-                      }
+-                    />
+-                    <Route
+-                      path="/tags/:id"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <WideNotSupported redirectTo="/settings/tags">
+-                            <NarrowAlternate name="TagEdit" />
+-                          </WideNotSupported>
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-                    <Route
+-                      path="/tags"
+-                      element={
+-                        <SidebarMenuRoute id="tags">
+-                          <ErrorBoundary
+-                            FallbackComponent={FeatureErrorFallback}
+-                            resetKeys={[location.pathname]}
+-                          >
+-                            <NarrowAlternate name="Tags" />
+-                          </ErrorBoundary>
+-                        </SidebarMenuRoute>
+-                      }
+-                    />
+-                    <Route
+-                      path="/rules"
+-                      element={
+-                        <SidebarMenuRoute id="rules">
+-                          <ErrorBoundary
+-                            FallbackComponent={FeatureErrorFallback}
+-                            resetKeys={[location.pathname]}
+-                          >
+-                            <NarrowAlternate name="Rules" />
+-                          </ErrorBoundary>
+-                        </SidebarMenuRoute>
+-                      }
+-                    />
+-                    <Route
+-                      path="/bank-sync"
+-                      element={
+-                        <SidebarMenuRoute id="bank-sync">
+-                          <ErrorBoundary
+-                            FallbackComponent={FeatureErrorFallback}
+-                            resetKeys={[location.pathname]}
+-                          >
+-                            <NarrowAlternate name="BankSync" />
+-                          </ErrorBoundary>
+-                        </SidebarMenuRoute>
+-                      }
+-                    />
+-                    <Route
+-                      path="/notifications"
+-                      element={<NotificationsPage />}
+-                    />
+-                    <Route path="/settings" element={<Settings />}>
+-                      <Route index element={<SettingsIndex />} />
+-                      <Route path="general" element={<GeneralSettings />} />
+-                      <Route
+-                        path="schedules"
+-                        element={
+-                          <SidebarMenuRoute id="schedules" isInSettings>
+-                            <ErrorBoundary
+-                              FallbackComponent={FeatureErrorFallback}
+-                              resetKeys={[location.pathname]}
+-                            >
+-                              <NarrowAlternate name="Schedules" />
+-                            </ErrorBoundary>
+-                          </SidebarMenuRoute>
+-                        }
+-                      />
+-                      <Route
+-                        path="payees"
+-                        element={
+-                          <SidebarMenuRoute id="payees" isInSettings>
+-                            <ErrorBoundary
+-                              FallbackComponent={FeatureErrorFallback}
+-                              resetKeys={[location.pathname]}
+-                            >
+-                              <NarrowAlternate name="Payees" />
+-                            </ErrorBoundary>
+-                          </SidebarMenuRoute>
+-                        }
+-                      />
+-                      <Route
+-                        path="tags"
+-                        element={
+-                          <SidebarMenuRoute id="tags" isInSettings>
+-                            <ErrorBoundary
+-                              FallbackComponent={FeatureErrorFallback}
+-                              resetKeys={[location.pathname]}
+-                            >
+-                              <NarrowAlternate name="Tags" />
+-                            </ErrorBoundary>
+-                          </SidebarMenuRoute>
+-                        }
+-                      />
+-                      <Route
+-                        path="rules"
+-                        element={
+-                          <SidebarMenuRoute id="rules" isInSettings>
+-                            <ErrorBoundary
+-                              FallbackComponent={FeatureErrorFallback}
+-                              resetKeys={[location.pathname]}
+-                            >
+-                              <NarrowAlternate name="Rules" />
+-                            </ErrorBoundary>
+-                          </SidebarMenuRoute>
+-                        }
+-                      />
+-                      <Route
+-                        path="bank-sync"
+-                        element={
+-                          <SidebarMenuRoute id="bank-sync" isInSettings>
+-                            <ErrorBoundary
+-                              FallbackComponent={FeatureErrorFallback}
+-                              resetKeys={[location.pathname]}
+-                            >
+-                              <NarrowAlternate name="BankSync" />
+-                            </ErrorBoundary>
+-                          </SidebarMenuRoute>
+-                        }
+-                      />
+-                      <Route path="advanced" element={<AdvancedSettings />} />
+-                      <Route
+-                        path="experimental"
+-                        element={<ExperimentalSettings />}
+-                      />
+-                    </Route>
+-
+-                    <Route
+-                      path="/gocardless/link"
+-                      element={
+-                        <NarrowNotSupported>
+-                          <WideComponent name="GoCardlessLink" />
+-                        </NarrowNotSupported>
+-                      }
+-                    />
+-
+-                    <Route
+-                      path="/enablebanking/auth_callback"
+-                      element={<EnableBankingCallback />}
+-                    />
+-
+-                    <Route
+-                      path="/accounts"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <NarrowAlternate name="Accounts" />
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-
+-                    <Route
+-                      path="/accounts/:id"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <NarrowAlternate name="Account" />
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-
+-                    <Route
+-                      path="/transactions/:transactionId"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <WideNotSupported>
+-                            <TransactionEdit />
+-                          </WideNotSupported>
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-
+-                    <Route
+-                      path="/categories/:id"
+-                      element={
+-                        <ErrorBoundary
+-                          FallbackComponent={FeatureErrorFallback}
+-                          resetKeys={[location.pathname]}
+-                        >
+-                          <NarrowAlternate name="Category" />
+-                        </ErrorBoundary>
+-                      }
+-                    />
+-                    {multiuserEnabled && (
+-                      <Route
+-                        path="/user-directory"
+-                        element={
+-                          <ProtectedRoute
+-                            permission={Permissions.ADMINISTRATOR}
+-                            element={<UserDirectoryPage />}
+-                          />
+-                        }
+-                      />
+-                    )}
+-                    {multiuserEnabled && (
+-                      <Route
+-                        path="/user-access"
+-                        element={
+-                          <ProtectedRoute
+-                            permission={Permissions.ADMINISTRATOR}
+-                            validateOwner
+-                            element={<UserAccessPage />}
+-                          />
+-                        }
+-                      />
+-                    )}
+-                    {/* redirect all other traffic to the budget page */}
+-                    <Route path="/*" element={<StartPageRedirect />} />
+-                  </Routes>
++                  {/* the route table is app/: each folder's page renders its <Route>'s element here */}
++                  {children}
+                 </View>
+ 
+                 <Routes>
+diff --git a/src/index.tsx b/src/index.tsx
+index 44961f8..7b9dcda 100644
+--- a/src/index.tsx
++++ b/src/index.tsx
+@@ -4,7 +4,6 @@ import '#browser-preload';
+ import './fonts.scss';
+ import './i18n';
+ import React from 'react';
+-import { createRoot } from 'react-dom/client';
+ import { Provider } from 'react-redux';
+ import type { NavigateFunction } from 'react-router';
+ 
+@@ -88,22 +87,21 @@ window.$send = send;
+ window.$query = aqlQuery;
+ window.$q = q;
+ 
+-const container = document.getElementById('root');
+-if (!container) {
+-  throw new Error('Root container not found');
++// The App Router renders the application: the root layout (app/layout.tsx) mounts ActualRoot inside #root and passes the
++// page of the current route as children (was: createRoot(#root).render(...) here).
++export function ActualRoot({ children }: { children?: React.ReactNode }) {
++  return (
++    <QueryClientProvider client={queryClient}>
++      <Provider store={store}>
++        <ServerProvider>
++          <AuthProvider>
++            <App>{children}</App>
++          </AuthProvider>
++        </ServerProvider>
++      </Provider>
++    </QueryClientProvider>
++  );
+ }
+-const root = createRoot(container);
+-root.render(
+-  <QueryClientProvider client={queryClient}>
+-    <Provider store={store}>
+-      <ServerProvider>
+-        <AuthProvider>
+-          <App />
+-        </AuthProvider>
+-      </ServerProvider>
+-    </Provider>
+-  </QueryClientProvider>,
+-);
+ 
+ declare global {
+   // oxlint-disable-next-line typescript/consistent-type-definitions

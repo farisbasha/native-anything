@@ -1,0 +1,1 @@
+select name, url, active, length(secret) as secret_length, to_char(created at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as created, to_char(last_delivery at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as last_delivery from webhooks_webhookendpoint

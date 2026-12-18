@@ -33,7 +33,15 @@ export interface FlowSpec {
   segments: FlowSegment[];
   /** Checkpoint names in order. */
   checkpoints: string[];
+  /**
+   * Settle conditions from the header's Maestro `tags` (plain Maestro ignores them): `rwa-settle-insets` makes every capture
+   * of the flow wait, on both sides, until the window has its system-bar insets (Android; drivers/android/insets.ts).
+   */
+  settle: SettleCondition[];
 }
+
+export type SettleCondition = 'insets';
+const SETTLE_TAGS: Record<string, SettleCondition> = { 'rwa-settle-insets': 'insets' };
 
 const NAME = /^[A-Za-z0-9][\w.-]*$/;
 
@@ -78,12 +86,17 @@ export function parseFlow(text: string, file = 'flow.yaml'): FlowSpec {
     throw new Error(
       `${file}: add at least one checkpoint (\`- takeScreenshot: <name>\`) so there is something to compare`,
     );
+  const tags = Array.isArray(header.tags)
+    ? header.tags.filter((t): t is string => typeof t === 'string')
+    : [];
+  const settle = [...new Set(tags.flatMap((t) => (SETTLE_TAGS[t] ? [SETTLE_TAGS[t]] : [])))];
   return {
     id,
     title: typeof header.name === 'string' ? header.name : id,
     ...(typeof header.appId === 'string' ? { appId: header.appId } : {}),
     segments,
     checkpoints,
+    settle,
   };
 }
 

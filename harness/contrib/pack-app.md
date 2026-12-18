@@ -42,3 +42,13 @@ Line height, font padding and text measuring changed between React Native versio
 Do:    name the version in `tested_versions` and in the rule.
 Don't: apply a text rule measured on another version.
 Why:   a text rule from the wrong version shifts every label.
+
+## contrib.pack-app.05 Launch your port before the registered run
+- when: type=pack, step=implement
+- level: must
+- check: review
+
+Before the registered run, open every registered route and reach every registered state on the run's kind of device, looking only at your port. Fix what does not open, then record the table as `LAUNCH.md` in the proof folder.
+Do:    Expo: dispatch `port-launch.yml` with your `ci.json`; native ports: launch on a local simulator and fill the same table.
+Don't: compare, run the proof, or open the original's captures.
+Why:   the ninth web-to-Expo port never opened; `tsc` and a bundle export cannot see that.

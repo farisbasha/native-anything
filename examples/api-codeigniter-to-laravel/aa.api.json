@@ -1,0 +1,1198 @@
+{
+  "title": "A/A check: the original invoicing application against itself",
+  "outDir": "work/aa-out",
+  "headers": {
+    "Accept": "text/html,application/xhtml+xml",
+    "Accept-Language": "en",
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) rwa-proof"
+  },
+  "old": {
+    "name": "original",
+    "baseUrl": "http://127.0.0.1:18150",
+    "reset": "RWA_RIG_AA=1 ${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/index.php/sessions/login",
+      "timeoutMs": 120000
+    },
+    "start": "${PAIR_DIR}/rig/rig.sh up",
+    "stop": "${PAIR_DIR}/rig/rig.sh down"
+  },
+  "new": {
+    "name": "original",
+    "baseUrl": "http://127.0.0.1:18152",
+    "reset": "RWA_RIG_AA=1 ${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/index.php/sessions/login",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "root",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "id": "index-php",
+          "method": "GET",
+          "path": "/index.php"
+        },
+        {
+          "id": "welcome",
+          "method": "GET",
+          "path": "/index.php/welcome",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "login-page",
+          "method": "GET",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "reset-page",
+          "method": "GET",
+          "path": "/index.php/sessions/passwordreset",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "unknown-path",
+          "method": "GET",
+          "path": "/index.php/no/such/page",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-dashboard",
+          "method": "GET",
+          "path": "/index.php/dashboard",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-clients-status-active",
+          "method": "GET",
+          "path": "/index.php/clients/status/active",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-clients-view-1",
+          "method": "GET",
+          "path": "/index.php/clients/view/1",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-invoices-status-all",
+          "method": "GET",
+          "path": "/index.php/invoices/status/all",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-invoices-view-1",
+          "method": "GET",
+          "path": "/index.php/invoices/view/1",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-quotes-status-all",
+          "method": "GET",
+          "path": "/index.php/quotes/status/all",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-payments-index",
+          "method": "GET",
+          "path": "/index.php/payments/index",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "anon-payments-form",
+          "method": "GET",
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "login-no-csrf",
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          "body": "email=admin%40example.test&password=proof-password-1&btn_login=1"
+        },
+        {
+          "id": "login-wrong-password",
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=admin%40example.test&password=not-the-password&btn_login=1"
+        },
+        {
+          "id": "login-after-wrong",
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=admin%40example.test&password=not-the-password-2&btn_login=1"
+        },
+        {
+          "id": "login-unknown-email",
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=nobody%40example.test&password=proof-password-1&btn_login=1"
+        },
+        {
+          "id": "login-empty",
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=&password=&btn_login=1"
+        },
+        {
+          "id": "guest-login",
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=guest%40example.test&password=proof-password-2&btn_login=1",
+          "captures": [
+            {
+              "var": "sid_guest",
+              "from": "cookie.ip_session"
+            }
+          ]
+        },
+        {
+          "id": "guest-dashboard",
+          "method": "GET",
+          "path": "/index.php/dashboard",
+          "headers": {
+            "Cookie": "ip_session={{sid_guest}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "guest-clients",
+          "method": "GET",
+          "path": "/index.php/clients/status/active",
+          "headers": {
+            "Cookie": "ip_session={{sid_guest}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "guest-home",
+          "method": "GET",
+          "path": "/index.php/guest",
+          "headers": {
+            "Cookie": "ip_session={{sid_guest}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "login",
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=admin%40example.test&password=proof-password-1&btn_login=1",
+          "captures": [
+            {
+              "var": "sid_admin",
+              "from": "cookie.ip_session"
+            }
+          ]
+        },
+        {
+          "id": "login-page-signed-in",
+          "method": "GET",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "dashboard",
+          "method": "GET",
+          "path": "/index.php/dashboard",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "clients-index",
+          "method": "GET",
+          "path": "/index.php/clients",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "clients-index-action",
+          "method": "GET",
+          "path": "/index.php/clients/index",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "clients-active",
+          "method": "GET",
+          "path": "/index.php/clients/status/active",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "clients-inactive",
+          "method": "GET",
+          "path": "/index.php/clients/status/inactive",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "clients-all",
+          "method": "GET",
+          "path": "/index.php/clients/status/all",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "clients-no-such-status",
+          "method": "GET",
+          "path": "/index.php/clients/status/no-such-status",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-1",
+          "method": "GET",
+          "path": "/index.php/clients/view/1",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-2",
+          "method": "GET",
+          "path": "/index.php/clients/view/2",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-3",
+          "method": "GET",
+          "path": "/index.php/clients/view/3",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-4",
+          "method": "GET",
+          "path": "/index.php/clients/view/4",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-5",
+          "method": "GET",
+          "path": "/index.php/clients/view/5",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-6",
+          "method": "GET",
+          "path": "/index.php/clients/view/6",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-1-invoices",
+          "method": "GET",
+          "path": "/index.php/clients/view/1/invoices",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-1-quotes",
+          "method": "GET",
+          "path": "/index.php/clients/view/1/quotes",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-1-payments",
+          "method": "GET",
+          "path": "/index.php/clients/view/1/payments",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-unknown",
+          "method": "GET",
+          "path": "/index.php/clients/view/99",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-form-new",
+          "method": "GET",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-form-1",
+          "method": "GET",
+          "path": "/index.php/clients/form/1",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-form-6",
+          "method": "GET",
+          "path": "/index.php/clients/form/6",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-form-unknown",
+          "method": "GET",
+          "path": "/index.php/clients/form/99",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-name-query",
+          "method": "GET",
+          "path": "/index.php/clients/ajax/name_query?query=ac",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef",
+            "X-Requested-With": "XMLHttpRequest"
+          }
+        },
+        {
+          "id": "client-create-invalid",
+          "method": "POST",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_title=&client_name=&client_surname=&client_active=1&client_language=system&btn_submit=1"
+        },
+        {
+          "id": "client-create-bad-email",
+          "method": "POST",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_title=&client_name=Golf+Partners&client_surname=&client_active=1&client_email=not-an-address&client_language=system&btn_submit=1"
+        },
+        {
+          "id": "client-create",
+          "method": "POST",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_title=&client_name=Golf+Partners&client_surname=LLP&client_active=1&client_email=team%40golf.example&client_city=Dublin&client_country=IE&client_language=system&btn_submit=1"
+        },
+        {
+          "id": "client-7",
+          "method": "GET",
+          "path": "/index.php/clients/view/7",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-create-duplicate",
+          "method": "POST",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&is_update=0&client_title=&client_name=Acme+Corporation&client_surname=&client_active=1&client_language=system&btn_submit=1"
+        },
+        {
+          "id": "client-form-after-duplicate",
+          "method": "GET",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-edit",
+          "method": "POST",
+          "path": "/index.php/clients/form/2",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&is_update=1&client_title=&client_name=Blue+River+Limited&client_surname=&client_active=1&client_email=accounts%40blueriver.example&client_city=York&client_country=GB&client_language=system&btn_submit=1"
+        },
+        {
+          "id": "client-2-after-edit",
+          "method": "GET",
+          "path": "/index.php/clients/view/2",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-deactivate",
+          "method": "POST",
+          "path": "/index.php/clients/form/4",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&is_update=1&client_title=&client_name=Delta+Studio&client_surname=&client_active=0&client_email=hello%40delta.example&client_city=Rotterdam&client_country=NL&client_language=system&btn_submit=1"
+        },
+        {
+          "id": "clients-inactive-after",
+          "method": "GET",
+          "path": "/index.php/clients/status/inactive",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-cancel",
+          "method": "POST",
+          "path": "/index.php/clients/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&btn_cancel=1"
+        },
+        {
+          "id": "client-note-save",
+          "method": "POST",
+          "path": "/index.php/clients/ajax/save_client_note",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef",
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_id=1&client_note=Prefers+invoices+by+e-mail."
+        },
+        {
+          "id": "client-note-empty",
+          "method": "POST",
+          "path": "/index.php/clients/ajax/save_client_note",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef",
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_id=1&client_note="
+        },
+        {
+          "id": "client-notes-load",
+          "method": "POST",
+          "path": "/index.php/clients/ajax/load_client_notes",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef",
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&client_id=1"
+        },
+        {
+          "id": "client-delete-no-csrf",
+          "method": "POST",
+          "path": "/index.php/clients/delete/5",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}"
+          },
+          "body": ""
+        },
+        {
+          "id": "client-delete-get",
+          "method": "GET",
+          "path": "/index.php/clients/delete/5",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "client-delete",
+          "method": "POST",
+          "path": "/index.php/clients/delete/5",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef"
+        },
+        {
+          "id": "clients-all-after",
+          "method": "GET",
+          "path": "/index.php/clients/status/all",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-index",
+          "method": "GET",
+          "path": "/index.php/invoices",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-all",
+          "method": "GET",
+          "path": "/index.php/invoices/status/all",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-draft",
+          "method": "GET",
+          "path": "/index.php/invoices/status/draft",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-sent",
+          "method": "GET",
+          "path": "/index.php/invoices/status/sent",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-viewed",
+          "method": "GET",
+          "path": "/index.php/invoices/status/viewed",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-paid",
+          "method": "GET",
+          "path": "/index.php/invoices/status/paid",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-overdue",
+          "method": "GET",
+          "path": "/index.php/invoices/status/overdue",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-1",
+          "method": "GET",
+          "path": "/index.php/invoices/view/1",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-2",
+          "method": "GET",
+          "path": "/index.php/invoices/view/2",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-3",
+          "method": "GET",
+          "path": "/index.php/invoices/view/3",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-4",
+          "method": "GET",
+          "path": "/index.php/invoices/view/4",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-5",
+          "method": "GET",
+          "path": "/index.php/invoices/view/5",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-6",
+          "method": "GET",
+          "path": "/index.php/invoices/view/6",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-7",
+          "method": "GET",
+          "path": "/index.php/invoices/view/7",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoice-unknown",
+          "method": "GET",
+          "path": "/index.php/invoices/view/99",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-index",
+          "method": "GET",
+          "path": "/index.php/quotes",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-all",
+          "method": "GET",
+          "path": "/index.php/quotes/status/all",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-draft",
+          "method": "GET",
+          "path": "/index.php/quotes/status/draft",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-sent",
+          "method": "GET",
+          "path": "/index.php/quotes/status/sent",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-viewed",
+          "method": "GET",
+          "path": "/index.php/quotes/status/viewed",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-approved",
+          "method": "GET",
+          "path": "/index.php/quotes/status/approved",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-rejected",
+          "method": "GET",
+          "path": "/index.php/quotes/status/rejected",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quotes-canceled",
+          "method": "GET",
+          "path": "/index.php/quotes/status/canceled",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quote-1",
+          "method": "GET",
+          "path": "/index.php/quotes/view/1",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quote-2",
+          "method": "GET",
+          "path": "/index.php/quotes/view/2",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quote-3",
+          "method": "GET",
+          "path": "/index.php/quotes/view/3",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quote-4",
+          "method": "GET",
+          "path": "/index.php/quotes/view/4",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "quote-unknown",
+          "method": "GET",
+          "path": "/index.php/quotes/view/99",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payments",
+          "method": "GET",
+          "path": "/index.php/payments",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payments-index",
+          "method": "GET",
+          "path": "/index.php/payments/index",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payment-form-new",
+          "method": "GET",
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payment-form-1",
+          "method": "GET",
+          "path": "/index.php/payments/form/1",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payment-form-unknown",
+          "method": "GET",
+          "path": "/index.php/payments/form/99",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payment-missing-amount",
+          "method": "POST",
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&invoice_id=2&payment_date=06%2F01%2F2026&payment_amount=&payment_method_id=1&payment_note=First+half&btn_submit=1"
+        },
+        {
+          "id": "payment-over-balance",
+          "method": "POST",
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&invoice_id=2&payment_date=06%2F01%2F2026&payment_amount=1800.01&payment_method_id=1&payment_note=First+half&btn_submit=1"
+        },
+        {
+          "id": "payment-no-invoice",
+          "method": "POST",
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&invoice_id=&payment_date=06%2F01%2F2026&payment_amount=600.00&payment_method_id=1&payment_note=First+half&btn_submit=1"
+        },
+        {
+          "id": "payment-create",
+          "method": "POST",
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&invoice_id=2&payment_date=06%2F01%2F2026&payment_amount=600.00&payment_method_id=1&payment_note=First+half&btn_submit=1"
+        },
+        {
+          "id": "invoice-2-after-payment",
+          "method": "GET",
+          "path": "/index.php/invoices/view/2",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payment-pay-rest",
+          "method": "POST",
+          "path": "/index.php/payments/form",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&invoice_id=2&payment_date=06%2F01%2F2026&payment_amount=1200.00&payment_method_id=2&payment_note=Second+half&btn_submit=1"
+        },
+        {
+          "id": "invoice-2-paid",
+          "method": "GET",
+          "path": "/index.php/invoices/view/2",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "invoices-paid-after",
+          "method": "GET",
+          "path": "/index.php/invoices/status/paid",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payment-edit",
+          "method": "POST",
+          "path": "/index.php/payments/form/2",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&payment_id=2&invoice_id=3&payment_date=05%2F21%2F2026&payment_amount=700.00&payment_method_id=2&payment_note=Deposit%2C+corrected&btn_submit=1"
+        },
+        {
+          "id": "invoice-3-after-edit",
+          "method": "GET",
+          "path": "/index.php/invoices/view/3",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payment-delete",
+          "method": "POST",
+          "path": "/index.php/payments/delete/3",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef"
+        },
+        {
+          "id": "invoice-6-after-delete",
+          "method": "GET",
+          "path": "/index.php/invoices/view/6",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "payments-after",
+          "method": "GET",
+          "path": "/index.php/payments/index",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "dashboard-after",
+          "method": "GET",
+          "path": "/index.php/dashboard",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "logout",
+          "method": "GET",
+          "path": "/index.php/sessions/logout",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        },
+        {
+          "id": "dashboard-after-logout",
+          "method": "GET",
+          "path": "/index.php/dashboard",
+          "headers": {
+            "Cookie": "ip_session={{sid_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          }
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "chain": {
+    "autoCaptureKeys": []
+  },
+  "determinism": {
+    "runId": "r1",
+    "env": {
+      "TZ": "UTC"
+    }
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "location",
+      "cache-control",
+      "pragma",
+      "expires",
+      "x-frame-options",
+      "x-content-type-options",
+      "referrer-policy"
+    ],
+    "cookies": true
+  },
+  "db": {
+    "logical": {
+      "schema": {
+        "key": [
+          "tbl",
+          "col"
+        ]
+      },
+      "indexes": {
+        "key": [
+          "tbl",
+          "idx"
+        ]
+      },
+      "users": {
+        "key": [
+          "user_email"
+        ],
+        "columns": {
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "clients": {
+        "key": [
+          "client_name"
+        ]
+      },
+      "client_notes": {
+        "key": [
+          "client",
+          "note"
+        ]
+      },
+      "invoices": {
+        "key": [
+          "invoice_number"
+        ]
+      },
+      "invoice_items": {
+        "key": [
+          "invoice_number",
+          "item_order"
+        ]
+      },
+      "payments": {
+        "key": [
+          "invoice_number",
+          "payment_date",
+          "payment_amount"
+        ]
+      },
+      "quotes": {
+        "key": [
+          "quote_number"
+        ]
+      },
+      "login_log": {
+        "key": [
+          "login_name"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "mysql",
+        "exec": "docker exec -i rwa-ci3-old-db",
+        "args": "-uroot -proot -h127.0.0.1 -P18151 ip"
+      },
+      "tables": {
+        "schema": "select table_name as tbl, column_name as col, column_type as type, is_nullable as nullable, coalesce(column_default,'') as dflt, column_key as ckey, extra from information_schema.columns where table_schema='ip'",
+        "indexes": "select table_name as tbl, index_name as idx, non_unique as non_unique, group_concat(column_name order by seq_in_index separator ',') as cols from information_schema.statistics where table_schema='ip' group by table_name, index_name, non_unique",
+        "users": "select user_email, user_name, user_type, user_language, user_country, user_active, user_password as password from ip_users",
+        "clients": "select client_name, client_surname, client_email, client_city, client_country, client_active, client_language, client_date_created, client_date_modified from ip_clients",
+        "client_notes": "select c.client_name as client, n.client_note as note, n.client_note_date as date from ip_client_notes n join ip_clients c on c.client_id=n.client_id",
+        "invoices": "select i.invoice_number, c.client_name as client, i.invoice_status_id as status, i.invoice_date_created, i.invoice_date_due, i.invoice_date_modified, i.invoice_url_key, i.is_read_only, a.invoice_item_subtotal, a.invoice_item_tax_total, a.invoice_tax_total, a.invoice_total, a.invoice_paid, a.invoice_balance from ip_invoices i join ip_clients c on c.client_id=i.client_id left join ip_invoice_amounts a on a.invoice_id=i.invoice_id",
+        "invoice_items": "select i.invoice_number, it.item_order, it.item_name, it.item_quantity, it.item_price, it.item_tax_rate_id, ia.item_subtotal, ia.item_tax_total, ia.item_total from ip_invoice_items it join ip_invoices i on i.invoice_id=it.invoice_id left join ip_invoice_item_amounts ia on ia.item_id=it.item_id",
+        "payments": "select i.invoice_number, p.payment_date, p.payment_amount, m.payment_method_name as method, p.payment_note from ip_payments p join ip_invoices i on i.invoice_id=p.invoice_id left join ip_payment_methods m on m.payment_method_id=p.payment_method_id",
+        "quotes": "select q.quote_number, c.client_name as client, q.quote_status_id as status, q.quote_date_created, q.quote_date_expires, q.quote_url_key, a.quote_total from ip_quotes q join ip_clients c on c.client_id=q.client_id left join ip_quote_amounts a on a.quote_id=q.quote_id",
+        "login_log": "select login_name, log_count, log_create_timestamp from ip_login_log"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "mysql",
+        "exec": "docker exec -i rwa-ci3-new-db",
+        "args": "-uroot -proot -h127.0.0.1 -P18153 ip"
+      },
+      "tables": {
+        "schema": "select table_name as tbl, column_name as col, column_type as type, is_nullable as nullable, coalesce(column_default,'') as dflt, column_key as ckey, extra from information_schema.columns where table_schema='ip'",
+        "indexes": "select table_name as tbl, index_name as idx, non_unique as non_unique, group_concat(column_name order by seq_in_index separator ',') as cols from information_schema.statistics where table_schema='ip' group by table_name, index_name, non_unique",
+        "users": "select user_email, user_name, user_type, user_language, user_country, user_active, user_password as password from ip_users",
+        "clients": "select client_name, client_surname, client_email, client_city, client_country, client_active, client_language, client_date_created, client_date_modified from ip_clients",
+        "client_notes": "select c.client_name as client, n.client_note as note, n.client_note_date as date from ip_client_notes n join ip_clients c on c.client_id=n.client_id",
+        "invoices": "select i.invoice_number, c.client_name as client, i.invoice_status_id as status, i.invoice_date_created, i.invoice_date_due, i.invoice_date_modified, i.invoice_url_key, i.is_read_only, a.invoice_item_subtotal, a.invoice_item_tax_total, a.invoice_tax_total, a.invoice_total, a.invoice_paid, a.invoice_balance from ip_invoices i join ip_clients c on c.client_id=i.client_id left join ip_invoice_amounts a on a.invoice_id=i.invoice_id",
+        "invoice_items": "select i.invoice_number, it.item_order, it.item_name, it.item_quantity, it.item_price, it.item_tax_rate_id, ia.item_subtotal, ia.item_tax_total, ia.item_total from ip_invoice_items it join ip_invoices i on i.invoice_id=it.invoice_id left join ip_invoice_item_amounts ia on ia.item_id=it.item_id",
+        "payments": "select i.invoice_number, p.payment_date, p.payment_amount, m.payment_method_name as method, p.payment_note from ip_payments p join ip_invoices i on i.invoice_id=p.invoice_id left join ip_payment_methods m on m.payment_method_id=p.payment_method_id",
+        "quotes": "select q.quote_number, c.client_name as client, q.quote_status_id as status, q.quote_date_created, q.quote_date_expires, q.quote_url_key, a.quote_total from ip_quotes q join ip_clients c on c.client_id=q.client_id left join ip_quote_amounts a on a.quote_id=q.quote_id",
+        "login_log": "select login_name, log_count, log_create_timestamp from ip_login_log"
+      }
+    }
+  },
+  "matrix": {
+    "enabled": true,
+    "authHeaders": [
+      "cookie"
+    ],
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "isolatedWrites": true
+  },
+  "roles": [
+    {
+      "name": "guest",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=guest%40example.test&password=proof-password-2&btn_login=1",
+          "captures": [
+            {
+              "var": "sid_role_guest",
+              "from": "cookie.ip_session"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Cookie": "ip_session={{sid_role_guest}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+      }
+    },
+    {
+      "name": "admin",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/index.php/sessions/login",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": "ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+          },
+          "body": "_ip_csrf=0123456789abcdef0123456789abcdef&email=admin%40example.test&password=proof-password-1&btn_login=1",
+          "captures": [
+            {
+              "var": "sid_role_admin",
+              "from": "cookie.ip_session"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Cookie": "ip_session={{sid_role_admin}}; ip_csrf_cookie=0123456789abcdef0123456789abcdef"
+      }
+    }
+  ],
+  "noiseRuns": 1,
+  "timeoutMs": 30000
+}

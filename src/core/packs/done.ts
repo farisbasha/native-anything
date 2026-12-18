@@ -128,11 +128,25 @@ export function packIsUnproven(
 }
 
 /**
- * The pathspecs of a pack's port: an API proof's `port/` (without the README the scaffold puts there), the `portDir`
+ * The pathspecs of a pack's port: an API proof's `port/` (without the README the scaffold puts there), the port of
+ * each further application's API proof (`examples/<folder>/proof.json` with this `pack` and an `app`), the `portDir`
  * of each web proof, and any other sample folder under the pack's `examples/`.
  */
 export function portPathspecs(root: string, id: string): string[] {
   const out = [`examples/api-${id}/port`, `:(exclude)examples/api-${id}/port/README.md`];
+  // the API proof of another application of the pack: an examples/ folder whose proof.json names the pack and an app
+  const ex = path.join(root, 'examples');
+  for (const d of fs.existsSync(ex) ? fs.readdirSync(ex).sort() : []) {
+    if (d === `api-${id}`) continue;
+    let p: { pack?: unknown; app?: unknown; portDir?: unknown } | undefined;
+    try {
+      p = JSON.parse(fs.readFileSync(path.join(ex, d, 'proof.json'), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (p?.pack === id && typeof p.app === 'string' && typeof p.portDir === 'string')
+      out.push(`examples/${d}/${p.portDir}`, `:(exclude)examples/${d}/${p.portDir}/README.md`);
+  }
   const dir = path.join(root, 'packs', id, 'examples');
   if (!fs.existsSync(dir)) return out;
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

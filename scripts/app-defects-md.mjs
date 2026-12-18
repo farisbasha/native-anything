@@ -45,7 +45,8 @@ for (const d of planted) {
     if (result === 'caught') caught++;
     if (verdict !== 'pass') stops++;
   }
-  if (notes[d.id]) why = `${notes[d.id]} (${why})`;
+  // a note explains a miss or a row not judged; a caught row needs none (notes outlive the run they were written for)
+  if (notes[d.id] && result !== 'caught') why = `${notes[d.id]} (${why})`;
   rows.push(`| ${d.id} | ${cell(d.what)} | ${d.screen} | ${result} | ${verdict} | ${r?.ink ?? '-'} | ${cell(why)} |`);
 }
 const out = `# Planted defects: ${opt('title') ?? path.basename(dir)}
@@ -66,5 +67,23 @@ ${rows.join('\n')}
 
 How it ran: ${opt('run') ? `[hosted run](${opt('run')}), ` : ''}${opt('device') ?? ''}
 `;
-fs.writeFileSync(path.join(dir, 'DEFECTS.md'), out);
+const target = path.join(dir, 'DEFECTS.md');
+const runsDir = path.join(dir, 'defects-runs');
+if (fs.existsSync(target)) {
+  const prev = fs.readFileSync(target, 'utf8');
+  const id = /actions\/runs\/(\d+)/.exec(prev)?.[1];
+  if (!id) throw new Error(`${target}: no run link in the earlier table, keep it by hand before writing a new one`);
+  if (id === /actions\/runs\/(\d+)/.exec(opt('run') ?? '')?.[1]) throw new Error(`${target} already holds run ${id}`);
+  fs.mkdirSync(runsDir, { recursive: true });
+  const keep = path.join(runsDir, `run-${id}.md`);
+  if (!fs.existsSync(keep)) fs.writeFileSync(keep, prev.replace(/\]\((defects|defect-patches)\.json\)/g, '](../$1.json)'));
+}
+const earlier = fs.existsSync(runsDir)
+  ? fs
+      .readdirSync(runsDir)
+      .filter((f) => /^run-\d+\.md$/.test(f))
+      .sort()
+      .map((f) => `[run ${f.slice(4, -3)}](defects-runs/${f})`)
+  : [];
+fs.writeFileSync(target, earlier.length ? `${out}\nEarlier runs, kept as recorded: ${earlier.join(', ')}.\n` : out);
 console.log(`${path.basename(dir)}: ${caught}/${judged} caught, ${stops}/${judged} stop passing, ${planted.length - judged} not judged`);

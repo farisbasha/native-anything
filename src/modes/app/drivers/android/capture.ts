@@ -20,6 +20,10 @@ export interface StableShot {
   ms: number;
   /** Phase of a focused field's cursor in the kept frame (see cursor.ts); absent when the step did not run. */
   cursor?: CursorPhase;
+  /** Android: the screen was opened a second time because another app was in front after the first launch. */
+  reopened?: true;
+  /** Android: the package still in front instead of the app under test when the kept frame was taken. */
+  notInFront?: string;
 }
 
 /**
@@ -80,7 +84,14 @@ export const routeUrl = (scheme: string, route: string) => `${scheme}://${route.
 
 export type Side = 'original' | 'native';
 
-/** Force-stops both apps, opens `screen` in one of them (cold), captures a stable frame. */
+/**
+ * Force-stops both apps, opens `screen` in one of them (cold), captures a stable frame. The app under test must be the window
+ * on screen (the root of a uiautomator dump, the same source as the element tree) when the frame is taken: a launch that
+ * ends on the launcher or another app (a crash on start, a lost intent) is
+ * opened once more (`reopened`). If it still is not in front, the shot says which package is (`notInFront`) and the last
+ * crash log lines are printed; the caller fails the screen instead of judging a picture of another app (#462). When the
+ * focused window cannot be read the capture goes on as before.
+ */
 export async function captureScreen(
   cfg: RwaConfig,
   adb: Adb,
@@ -94,27 +105,59 @@ export async function captureScreen(
       'the device shows its lock screen; dismiss it (a PIN cannot be dismissed over adb) and rerun',
     );
   }
-  await adb.terminate(cfg.original.bundleId);
-  await adb.terminate(cfg.native.bundleId);
-  if (side === 'original') {
-    const route = screen.route.replace(/^\/+/, '');
-    if (route === '') await adb.launch(cfg.original.bundleId);
-    else await adb.openUrl(cfg.original.bundleId, routeUrl(cfg.original.scheme, route));
-  } else {
-    const route = screen.nativeRoute ?? screen.route;
-    if (cfg.native.routeMode === 'deeplink') {
-      if (!cfg.native.scheme) throw new Error('native.routeMode "deeplink" needs native.scheme');
-      await adb.openUrl(cfg.native.bundleId, routeUrl(cfg.native.scheme, route));
+  const want = side === 'original' ? cfg.original.bundleId : cfg.native.bundleId;
+  const open = async () => {
+    await adb.terminate(cfg.original.bundleId);
+    await adb.terminate(cfg.native.bundleId);
+    if (side === 'original') {
+      const route = screen.route.replace(/^\/+/, '');
+      if (route === '') await adb.launch(cfg.original.bundleId);
+      else await adb.openUrl(cfg.original.bundleId, routeUrl(cfg.original.scheme, route));
     } else {
-      // Intent extra `RwaRoute` (the Android twin of the iOS `-RwaRoute` launch argument).
-      await adb.launch(cfg.native.bundleId, Object.fromEntries(routeKeys().map((k) => [k, route])));
+      const route = screen.nativeRoute ?? screen.route;
+      if (cfg.native.routeMode === 'deeplink') {
+        if (!cfg.native.scheme) throw new Error('native.routeMode "deeplink" needs native.scheme');
+        await adb.openUrl(cfg.native.bundleId, routeUrl(cfg.native.scheme, route));
+      } else {
+        // Intent extra `RwaRoute` (the Android twin of the iOS `-RwaRoute` launch argument).
+        await adb.launch(cfg.native.bundleId, Object.fromEntries(routeKeys().map((k) => [k, route])));
+      }
     }
+    return stableShot(adb, out, cfg.settleTimeout, 600, 3, cfg.launchWaitMs ?? 800);
+  };
+  let raw = await open();
+  let front = await adb.focusedPackage();
+  let reopened = false;
+  if (front && front !== want) {
+    warn(`${side} ${screen.name}: ${front} is in front instead of ${want}; opening the screen again`);
+    reopened = true;
+    raw = await open();
+    front = await adb.focusedPackage();
   }
-  const shot = await withVisibleCursor(
-    adb,
-    await stableShot(adb, out, cfg.settleTimeout, 600, 3, cfg.launchWaitMs ?? 800),
-  );
+  const away = front && front !== want ? front : undefined;
+  if (away) {
+    const crash = (await adb.sh('logcat -b crash -d -t 30').catch(() => '')).trim();
+    warn(
+      `${side} ${screen.name}: ${want} is not in front after opening ${screen.route} twice (${away} is); ` +
+        'the screen fails without being judged. Did the app crash on start?' +
+        (crash ? `\nlast crash log lines:\n${crash.split('\n').slice(-15).join('\n')}` : ''),
+    );
+  }
+  const shot = await withVisibleCursor(adb, raw);
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);
-  return shot;
+  return { ...shot, ...(reopened ? { reopened: true as const } : {}), ...(away ? { notInFront: away } : {}) };
+}
+
+/**
+ * The reason that fails a screen whose capture showed another app (`notInFront` of either side), or null. The pixels of such
+ * a capture compare the wrong app, so the screen is a failure of the run, never a verdict on the port.
+ */
+export function notInFrontReason(original: string | undefined, native: string | undefined): string | null {
+  const side = (who: string, pkg: string | undefined) =>
+    pkg ? `the ${who} was not in front when its frame was taken (${pkg} was)` : null;
+  const parts = [side('original', original), side('port', native)].filter((x): x is string => x !== null);
+  return parts.length
+    ? `${parts.join('; ')}: the capture shows another app, so this screen is not judged (did the app crash on start?)`
+    : null;
 }

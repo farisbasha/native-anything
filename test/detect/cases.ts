@@ -59,6 +59,7 @@ export const CASES: DetectCase[] = [
     expect: ['. wordpress web-app'],
   },
   { fixture: 'symfony', about: 'Symfony + Doctrine', expect: ['. symfony backend'] },
+  { fixture: 'codeigniter', about: 'CodeIgniter 3 (composer, mysqli)', expect: ['. codeigniter backend'] },
   { fixture: 'rails', about: 'Rails + Devise + PostgreSQL', expect: ['. rails backend'] },
   // JVM, Apple, Dart
   { fixture: 'spring-boot-maven', about: 'Spring Boot (Maven, Java, JPA)', expect: ['. spring backend'] },

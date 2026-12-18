@@ -1,0 +1,224 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "laravel->axum",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "comment-hard-delete",
+      "defect": "a deleted comment is removed from the table instead of soft-deleted (the original stamps deleted_at)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "comments: laravel keeps 1 soft-deleted row(s); axum keeps 0",
+      "findings": 1,
+      "top": [
+        "comments: laravel keeps 1 soft-deleted row(s); axum keeps 0"
+      ]
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any signed-in user can delete any comment (CommentPolicy only lets its author)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}}/comments/{{comment_id}} as other-user: laravel denied (403), axum allowed (200) - NEW OPENED A DOOR",
+      "findings": 5,
+      "top": [
+        "DELETE /api/articles/{{slug}}/comments/{{comment_id}} as other-user: laravel denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug}}/comments/{{first_comment_id}} as other-user: laravel denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/fixture-article-{{uid}}/comments/{{fx_comment}} as other-user: laravel denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug}}/comments/{{comment_id}} returns 200 on axum; laravel returns 403"
+      ]
+    },
+    {
+      "id": "article-delete-without-owner-check",
+      "defect": "any signed-in user can delete any article (ArticlePolicy only lets its author)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}} as other-user: laravel denied (403), axum allowed (200) - NEW OPENED A DOOR",
+      "findings": 8,
+      "top": [
+        "DELETE /api/articles/{{slug}} as other-user: laravel denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug1}} as other-user: laravel denied (403), axum allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug}} returns 200 on axum; laravel returns 403",
+        "POST /api/articles/{{slug}}/comments returns 404 on axum; laravel returns 201"
+      ]
+    },
+    {
+      "id": "mail-to-own-comment",
+      "defect": "the author is mailed about their own comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles/{{slug}}/comments: axum sends 1 email to cmt_r1@test.com that laravel does not",
+      "findings": 5,
+      "top": [
+        "POST /api/articles/{{slug}}/comments: axum sends 1 email to cmt_r1@test.com that laravel does not",
+        "POST /api/articles/{{slug}}/comments: axum sends 1 email to cmt_r1@test.com that laravel does not",
+        "POST /api/articles/{{slug}}/comments: axum sends 1 email to cmt_r1@test.com that laravel does not",
+        "POST /api/articles/{{slug}}/comments: axum sends 1 email to authz_a_r1@test.com that laravel does not"
+      ]
+    },
+    {
+      "id": "no-mail-on-follow",
+      "defect": "following someone sends no mail",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/profiles/feedc_{{uid}}/follow: laravel sends 1 email to feedc_r1@test.com that axum does not",
+      "findings": 3,
+      "top": [
+        "POST /api/profiles/feedc_{{uid}}/follow: laravel sends 1 email to feedc_r1@test.com that axum does not",
+        "POST /api/profiles/carol{{uid}}/follow: laravel sends 1 email to carolr1@fixture.test that axum does not",
+        "POST /api/profiles/celeb_{{uid}}/follow: laravel sends 1 email to celeb_r1@test.com that axum does not"
+      ]
+    },
+    {
+      "id": "follow-mail-every-time",
+      "defect": "a follow that already exists sends the mail again (the original only on a new attachment)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/profiles/carol{{uid}}/follow: axum sends 1 email to carolr1@fixture.test that laravel does not",
+      "findings": 1,
+      "top": [
+        "POST /api/profiles/carol{{uid}}/follow: axum sends 1 email to carolr1@fixture.test that laravel does not"
+      ]
+    },
+    {
+      "id": "webhook-drops-slug",
+      "defect": "the article webhook is posted without the slug",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: payload of POST / differs at `slug`",
+      "findings": 12,
+      "top": [
+        "POST /api/articles: payload of POST / differs at `slug`",
+        "POST /api/articles: payload of POST / differs at `slug`",
+        "POST /api/articles: payload of POST / differs at `slug`",
+        "POST /api/articles: payload of POST / differs at `slug`"
+      ]
+    },
+    {
+      "id": "favorited-for-anonymous",
+      "defect": "`favorited` is answered to anonymous readers too (the resource adds it only for a signed-in user)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: axum adds field(s) `articles[0].favorited` that laravel does not return",
+      "findings": 11,
+      "top": [
+        "GET /api/articles: axum adds field(s) `articles[0].favorited` that laravel does not return",
+        "GET /api/articles: axum adds field(s) `articles[0].favorited` that laravel does not return",
+        "GET /api/articles: axum adds field(s) `articles[0].favorited` that laravel does not return",
+        "GET /api/articles: axum adds field(s) `articles[0].favorited` that laravel does not return"
+      ]
+    },
+    {
+      "id": "following-for-anonymous",
+      "defect": "`following` is answered to anonymous readers too",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: axum adds field(s) `articles[0].author.following` that laravel does not return",
+      "findings": 19,
+      "top": [
+        "GET /api/articles: axum adds field(s) `articles[0].author.following` that laravel does not return",
+        "GET /api/articles: axum adds field(s) `articles[0].author.following` that laravel does not return",
+        "GET /api/articles: axum adds field(s) `articles[0].author.following` that laravel does not return",
+        "GET /api/articles: axum adds field(s) `articles[0].author.following` that laravel does not return"
+      ]
+    },
+    {
+      "id": "validation-message-without-count",
+      "defect": "the 422 message drops \"(and N more errors)\"",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug}}: error body wording differs (status 422)",
+      "findings": 38,
+      "top": [
+        "PUT /api/articles/{{slug}}: error body wording differs (status 422)",
+        "PUT /api/articles/{{slug}}: error body wording differs (status 422)",
+        "POST /api/articles: error body wording differs (status 422)",
+        "POST /api/articles: error body wording differs (status 422)"
+      ]
+    },
+    {
+      "id": "register-200",
+      "defect": "register answers 200 instead of 201",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users returns 200 on axum; laravel returns 201",
+      "findings": 18,
+      "top": [
+        "POST /api/users returns 200 on axum; laravel returns 201",
+        "POST /api/users returns 200 on axum; laravel returns 201",
+        "POST /api/users returns 200 on axum; laravel returns 201",
+        "POST /api/users returns 200 on axum; laravel returns 201"
+      ]
+    },
+    {
+      "id": "bcrypt-cost-12",
+      "defect": "passwords are hashed with cost 12 instead of Laravel's BCRYPT_ROUNDS 10",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "users.password: stored value differs for 19 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"bcrypt12\"",
+      "findings": 1,
+      "top": [
+        "users.password: stored value differs for 19 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"bcrypt12\""
+      ]
+    },
+    {
+      "id": "login-failure-401",
+      "defect": "wrong credentials answer 401 instead of the original's 422",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users/login returns 401 on axum; laravel returns 422",
+      "findings": 1,
+      "top": [
+        "POST /api/users/login returns 401 on axum; laravel returns 422"
+      ]
+    },
+    {
+      "id": "tags-by-name",
+      "defect": "GET /api/tags lists tags by name instead of the table's order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/tags (limit=0): value of `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]` differs",
+      "findings": 6,
+      "top": [
+        "GET /api/tags (limit=0): value of `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]` differs",
+        "GET /api/tags (limit=-1): value of `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]` differs",
+        "GET /api/tags (limit=1000000): value of `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]` differs",
+        "GET /api/tags (limit=abc): value of `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]` differs"
+      ]
+    },
+    {
+      "id": "negative-limit-accepted",
+      "defect": "`limit` and `offset` lose `min:0`, so a negative value is no longer a 422",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles (limit=-1) returns 500 on axum; laravel returns 422",
+      "findings": 2,
+      "top": [
+        "GET /api/articles (limit=-1) returns 500 on axum; laravel returns 422",
+        "GET /api/articles (offset=-1) returns 500 on axum; laravel returns 422"
+      ]
+    },
+    {
+      "id": "not-found-message",
+      "defect": "a missing record answers `Not found.` instead of `Resource not found.`",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles/{{slug}}: error body wording differs (status 404)",
+      "findings": 63,
+      "top": [
+        "GET /api/articles/{{slug}}: error body wording differs (status 404)",
+        "GET /api/articles/unknown-slug-{{uid}}: error body wording differs (status 404)",
+        "PUT /api/articles/unknown-slug-{{uid}}: error body wording differs (status 404)",
+        "POST /api/articles/unknown-slug-{{uid}}/favorite: error body wording differs (status 404)"
+      ]
+    }
+  ]
+}
