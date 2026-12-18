@@ -1,0 +1,17 @@
+{
+  "schema": 0,
+  "id": "cra-to-vite-koa-react-notes",
+  "title": "Koa-React-Notes: Create React App 3.4 (CRACO) to Vite",
+  "pack": "cra-to-vite",
+  "from": { "framework": "cra", "version": "3.4" },
+  "to": { "framework": "vite", "version": "7" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "failOn": "none",
+  "original": { "repo": "https://github.com/johndatserakis/koa-react-notes-web", "sha": "16036b6f5d8cf270c8ed72cd00377f7ed169ced9" },
+  "mockApi": { "script": "mock-api/server.mjs", "port": 18095 },
+  "pageChecks": { "console": true }
+}
