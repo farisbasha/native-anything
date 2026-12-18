@@ -1,5 +1,42 @@
 # Planted defects
 
-A proof that cannot fail proves nothing. The fifteen defects of this pack's first application were fixed in
-[PREREG.md](PREREG.md) before the port; each goes into a fresh copy of the finished port, one at a time, and its result is
-recorded here with the port. Card: `harness/contrib/pack/4-prove.md`.
+Each defect was fixed in [PREREG.md](PREREG.md) before the port was written. Each went into a fresh copy of the final port, one at
+a time; the copy was built the way `build-port.sh` builds the port (`tsc --noEmit && vite build`, the API address in the build
+environment, the offline badge substitution), the states it touches were captured on both viewports with the proof's own flow
+steps (console recorded), then judged four ways against the original captured twice: structure, default pixel, strict pixel at the
+noise floor, and the console check. "Caught" = at least one of the proof's checks fails a state, or the port does not build (the
+hosted judge builds it, so every state would fail). All verdicts: [results/mutants-hosted.tsv](results/mutants-hosted.tsv).
+Runner: [examples/koa-react-notes/mutants.sh](../examples/koa-react-notes/mutants.sh).
+
+A control row comes first: the port unchanged, built and judged the same way over the 17 states the defects touch. It passes all
+four checks, so a "caught" below is the defect, not the build.
+
+| Id | Defect | Where | Expected finding | Result | Why missed |
+|---|---|---|---|---|---|
+| api-env-not-in-build | the code reads `VITE_API_URL`, the build sets only `REACT_APP_API_URL` | build environment | every API state | caught | |
+| api-env-old-prefix | `import.meta.env.REACT_APP_API_URL` with no `envPrefix` | port/src/common/axios.ts | every API state | caught | |
+| process-env-shim | `define: { "process.env": {} }` and `process.env.REACT_APP_API_URL` left in the code | port/vite.config.mts, port/src/common/axios.ts | every API state | caught | |
+| reset-url-old-prefix | the forgot form reads `import.meta.env.REACT_APP_URL` | port/src/components/user/forms/ForgotForm.tsx | none on screen (pre-registered) | missed | The address only goes into the request body (`url`), which the mock does not echo and no check reads. As expected in the pre-registration. |
+| public-url-left | `%PUBLIC_URL%` left in `index.html` | port/index.html | none on screen (pre-registered) | caught | Caught for a reason that is not the page: Vite leaves `%PUBLIC_URL%/favicon.ico` as it is, and the capture's static server stops with `URIError: URI malformed` on that address, so the states are not captured and fail. A real host answers 400 and the page looks the same. Counted as caught because the proof fails it; reported as a capture-server bug. |
+| relative-base | `base: "./"` | port/vite.config.mts | every nested address | caught | |
+| camelcase-locals-missing | no `css.modules.localsConvention` | port/vite.config.mts | home (Signup button), not-found | caught | |
+| viewport-meta-dropped | `index.html` without the viewport `<meta>` | port/index.html | every phone state | caught | |
+| tilde-imports-dropped | the three `~sanitize.css` imports removed from `app.scss` | port/src/assets/css/app.scss | every state | missed | Bootstrap 4's reboot, imported right after, sets the same base rules for everything these three pages show (box sizing, margins, form fonts), so no state changes. |
+| global-css-after-modules | `app.scss` imported after the components (and their CSS Modules) | port/src/App.tsx | the signed-out nav | caught | |
+| public-fonts-missing | `public/fonts` not carried over | port/public/fonts | every state | caught | |
+| alias-missing | the `@` alias left out of `vite.config` | port/vite.config.mts | caught (build) | missed | The build passes: Vite 8 resolves `@/...` from the `paths` of `tsconfig.paths.json` that `tsconfig.json` extends (with the `extends` removed too, the build stops: "failed to resolve import @/components/..."). The Sass `~@/` entry stays needed. Rule `build.03` corrected. |
+| type-error | a type error in a used file | port/src/common/truncate.ts | caught (build) | caught | `tsc --noEmit` stops `npm run build` (rule `build.07`); without it Vite would ship the file. |
+| template-title | the Vite template's `<title>` | port/index.html | none on screen (pre-registered) | missed | The document title is not drawn; no check reads it. As expected. |
+| strict-mode-added | `<React.StrictMode>` around the application | port/src/index.tsx | none on screen (pre-registered) | missed | React 16's production build ignores StrictMode (its double rendering and warnings are development only). As expected. |
+
+**10 of 15 caught** (9 by the checks on screen, 1 by the build), the control passes all four checks. Of the five misses, three were
+pre-registered as invisible (a request body, the document title, StrictMode in production); two were expected to be caught and
+were not: sanitize.css is masked by Bootstrap's reboot, and Vite 8 resolves tsconfig `paths` without the alias. One catch
+(`public-url-left`) comes from the capture server failing on a malformed address, not from what a visitor would see.
+
+The three API defects make the sign-in fail, so the flow steps after it find nothing to click: those states are not captured, and
+a state that is not captured fails the proof (`error` in the table); the console check fails them too (the network errors).
+
+How it ran: hosted workflow "Web mutants" (GitHub ubuntu runner, Chrome of the image), run 50225469244, 18 December 2026, on the
+port as committed at `fd15aa7e` plus the runner fix (branch `cra-vite/port`). Both viewports. The first hosted run (50221305767)
+stopped at its fourth row (port log, entry 20); its three rows matched.

@@ -3,3 +3,15 @@
 /coverage
 .env.local
 .env.*.local
+
+# binary files of the original, fetched by ../fetch-assets.sh (port-assets.sha256)
+/public/favicon.ico
+/public/fonts/Quicksand/Quicksand-Bold.ttf
+/public/fonts/Quicksand/Quicksand-Light.ttf
+/public/fonts/Quicksand/Quicksand-Regular.ttf
+/public/fonts/Quicksand/Quicksand-SemiBold.ttf
+/public/koa-react-notes-icon.png
+/src/assets/images/main/lockup.png
+/src/assets/images/utilities/404.png
+/src/assets/images/utilities/maintenance.png
+/src/assets/images/utilities/user-account-picture.png

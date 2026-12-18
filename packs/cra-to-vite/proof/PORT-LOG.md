@@ -78,7 +78,21 @@ found a difference, add one entry. Then turn the entries that will happen again 
   computed-value time and the label inherits the body colour. Dart Sass keeps the name: `var(--black)` is defined, black. One
   hypothesis, one change: `colors()` returns `unset` where libsass shortened the keyword (`_color.scss`): the compiled CSS now has 8
   `unset` where the original had 8 `var(--#...)`, and the same `var(--red)`, `--green`, `--orange`, `--purple`. New rule `build.13`.
+- 19. **Final local run** after entry 18's one change (same machine, same captures of the original, the port rebuilt and captured
+  again): **60 of 60**, worst pixel difference 0 px, noise floor 0 px, no console error on either side. Kept in `results/local-run.*`.
+- 20. First hosted run of the planted defects (run 50221305767): the runner stopped at its fourth row, because it still named
+  `vite.config.ts` after entry 17 renamed it. Fixed in `mutants.sh`; its first three rows were the same in the rerun. Not a rule.
 
+- 21. Planted defects, hosted run 50225469244 (both viewports): 10 of 15 caught, the control passes. Two misses that were expected to
+  be caught: removing the three `~sanitize.css` imports changes no state (Bootstrap 4's reboot sets the same base rules), and leaving
+  the `@` alias out still builds: Vite 8 resolves `@/...` from the tsconfig `paths` (checked by hand: with the tsconfig `extends`
+  removed as well, the build stops at "failed to resolve import @/components/..."). Rule `build.03` corrected. One catch comes from the
+  capture's static server, which stops with `URIError: URI malformed` on `%PUBLIC_URL%/favicon.ico`; reported, not a rule.
+
+- 22. The pack measured 1.1 MB (`rwa pack check --strict` warns above 1 MB, and a verified pack must pass strict). The port's ten
+  binary files (four Quicksand fonts, four images, two icons, 0.56 MB) are byte-identical to the original's at its pin, so they are no
+  longer copied: `fetch-assets.sh` fetches them from the pinned commit and checks each sha256 before the build (`build-port.sh`,
+  `mutants.sh`). The two local reports are stored without indentation. Not a rule.
 ## Turned into rules
 
 <!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->
@@ -88,7 +102,7 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - pre-port.06: from entry 2
 - docs.02: from entry 2
 - build.02: from entry 3
-- build.03: from entries 3 and 4
+- build.03: from entries 3, 4 and 21
 - build.05: from entry 3
 - build.08: from entry 5
 - env.02: from entry 5
@@ -113,3 +127,5 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - Entry 6: a remote image of this application's home page; the substitution belongs to the proof rig, the same on both sides.
 - Entry 7: a property of our mock, not of a port.
 - Entry 8: local tooling on a shared machine.
+- Entry 20: a mistake in our own runner.
+- Entry 22: the size of this pack.

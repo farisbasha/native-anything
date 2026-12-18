@@ -1,8 +1,48 @@
 # Proof
 
-One application so far: Koa-React-Notes (Create React App 3.4 with CRACO), pre-registered in [PREREG.md](PREREG.md) before the
-port was written. The pack's status comes from the proof ledger (`rwa ledger show cra-to-vite`), written only by the hosted run on
-`main`. No result yet: the port and its runs come next.
+One application so far: Koa-React-Notes (Create React App 3.4 with CRACO, TypeScript, Sass with CSS Modules), pre-registered in
+[PREREG.md](PREREG.md) before the port was written. The pack's status comes from the proof ledger (`rwa ledger show cra-to-vite`),
+written only by the hosted run on `main`; nothing on this page is that run until the section below says so.
+
+## First complete local run (kept as it is)
+
+macOS, Chrome 159.0.8154.60, node 22, Vite 8.4.4, Sass 1.109, TypeScript 5.9. The whole port was written first and then compared
+once, as the pre-registration requires. [results/first-local-run.txt](results/first-local-run.txt),
+[results/first-local-run.proof-report.v0.json](results/first-local-run.proof-report.v0.json).
+
+| | phone 384 x 762 | desktop 1280 x 900 |
+|---|---|---|
+| states passing structure, replica and console | 16 of 30 | 16 of 30 |
+| failing | every state with a form label | the same |
+| noise floor (original against itself) | 0 px | 0 px |
+
+**32 of 60.** One cause, measured before any change (port log, entry 18): libsass compiled `colors(black)` to `var(--#000)`, an
+invalid declaration, so the labels inherited the body colour; Dart Sass compiled `var(--black)`. The port's `colors()` now returns
+`unset` where libsass shortened the keyword (rule `build.13`).
+
+## Final local run
+
+The same machine, versions and captures of the original, after that one change. [results/local-run.txt](results/local-run.txt),
+[results/local-run.proof-report.v0.json](results/local-run.proof-report.v0.json) (linked in `pack.yaml`).
+
+| | phone 384 x 762 | desktop 1280 x 900 |
+|---|---|---|
+| states passing structure, replica and console | 30 of 30 | 30 of 30 |
+| worst pixel difference | 0 px | 0 px |
+| noise floor (original against itself) | 0 px | 0 px |
+
+**60 of 60**, no waiver, no ignore rule, no hand-typed tolerance. The original's two Jest test files pass under Vitest (5 of 5).
+
+## Hosted run on main (the ledger)
+
+Not run yet.
+
+## Seeded defects
+
+[DEFECTS.md](DEFECTS.md): **10 of 15 caught** on a hosted runner (9 on screen, 1 by the type check in the build), the unchanged
+control passes all four checks. Three misses were pre-registered as invisible (a request body, the document title, StrictMode in a
+production build); two were not: removed sanitize.css imports (masked by Bootstrap's reboot) and a missing `@` alias (Vite 8 reads
+tsconfig `paths`). One catch comes from the capture server failing on `%PUBLIC_URL%`, not from the page.
 
 ## Not covered
 
@@ -13,3 +53,11 @@ From the pre-registration:
 - Google Analytics (off), the forgot-password request body (`REACT_APP_URL`), the refresh-token path;
 - the toasts' auto-close, the pixels below the first screen (structure only there), hover and focus;
 - Storybook, the lint steps of the original's build script, the real API, other browsers, dark mode.
+
+Learned while proving it:
+
+- CRA features this application does not use: SVG as `ReactComponent`, a registered service worker, `proxy`/`setupProxy.js`,
+  `baseUrl` imports (rules `docs.*` are docs only);
+- a missing sanitize.css under Bootstrap, and a missing `@` alias under Vite 8, change nothing a check sees;
+- the port keeps React 16.13 and every runtime library at the original's version: it proves the build migration, not an upgrade;
+- one local browser build (Chrome 159 on macOS) for the local numbers; the hosted runs measure their own.

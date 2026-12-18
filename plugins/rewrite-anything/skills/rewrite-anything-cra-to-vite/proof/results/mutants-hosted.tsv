@@ -1,0 +1,17 @@
+mutant	states	structural	pixel-default	pixel-strict	console
+control-unchanged	home login-wrong-password login-ok dashboard-reload user-menu edit-note signup-duplicate signup-ok forgot-sent reset-ok not-found maintenance login signup forgot reset dashboard-signed-out	pass	pass	pass	pass
+api-env-not-in-build	login-wrong-password login-ok dashboard-reload user-menu edit-note signup-duplicate signup-ok forgot-sent reset-ok	error	error	error	fail
+api-env-old-prefix	login-wrong-password login-ok dashboard-reload user-menu edit-note signup-duplicate signup-ok forgot-sent reset-ok	error	error	error	fail
+process-env-shim	login-wrong-password login-ok dashboard-reload user-menu edit-note signup-duplicate signup-ok forgot-sent reset-ok	error	error	error	fail
+reset-url-old-prefix	forgot forgot-sent	pass	pass	pass	pass
+public-url-left	home login-ok	error	error	error	fail
+relative-base	home not-found maintenance login signup forgot reset dashboard-signed-out	fail	fail	fail	pass
+camelcase-locals-missing	home not-found maintenance	fail	fail	fail	pass
+viewport-meta-dropped	home login login-ok	fail	fail	fail	pass
+tilde-imports-dropped	home login login-ok	pass	pass	pass	pass
+global-css-after-modules	home login signup	fail	fail	fail	pass
+public-fonts-missing	home login login-ok	fail	fail	fail	pass
+alias-missing	home	pass	pass	pass	pass
+type-error	home	build-fail	build-fail	build-fail	build-fail
+template-title	home login-ok	pass	pass	pass	pass
+strict-mode-added	home login-ok user-menu	pass	pass	pass	pass

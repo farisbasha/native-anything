@@ -40,7 +40,59 @@ found a difference, add one entry. Then turn the entries that will happen again 
   at each sign-in.
 - 8. First capture: the sign-in states failed on the phone while the same state passed alone; another lane's mock held port 18095
   on this Mac at that time. The local capture now refuses to start while the port is taken.
+- 9. Port, dependencies: `package.json` and the lockfile copied from the original, then `npm uninstall` of react-scripts, CRACO,
+  node-sass, Storybook, ESLint and stylelint packages and `npm install -D` of Vite 8.4, `@vitejs/plugin-react` 6.3, Sass, Vitest 5.1,
+  jsdom. Every runtime library stays at the version the original's lockfile shipped (React 16.13.1, react-bootstrap 1.0.1, axios
+  0.19.2, Formik 2.1.4). npm refused Vite 8 twice on peer ranges: `@types/node` 13 (moved to 22) and Sass 2.1 (Vite's optional peer is
+  `^1.70.0`, so Sass 1.109). Rules: `build.06`, `build.11`.
+- 10. Port, variables: four reads (`REACT_APP_API_URL`, `REACT_APP_URL`, `REACT_APP_GA_TRACKING_ID`, `NODE_ENV` three times) became
+  `import.meta.env.VITE_*` and `import.meta.env.MODE`; the three `.env*` files renamed their keys; `src/react-app-env.d.ts` became
+  `src/vite-env.d.ts` with the three names typed; `build-port.sh` sets `VITE_API_URL`. `grep -rnF process.env src` finds nothing.
+  Rules: `env.01`, `env.02`, `env.03`, `env.05`.
+- 11. Port, `index.html` moved to the root with every `<meta>` and `<link>` of `public/index.html`, `%PUBLIC_URL%` dropped, the module
+  script added. Rules: `html.01`, `html.02`.
+- 12. First `vite build`: "Can't find stylesheet to import" at `@import "~sanitize.css/forms"`. A `resolve.alias` entry that strips a
+  leading `~` fixed the node_modules imports, but `~@/assets/...` in two CSS Modules then failed with "rewrote ~@/... to @/... but was
+  not an absolute path" and ENOENT: aliases do not chain. A first entry `^~@/` to the absolute `src/` fixed it. Rule: `build.04`
+  (corrected: it said only "check the build output").
+- 13. Second build: Dart Sass stops at `@media screen and(-ms-high-contrast: active)` in `_main.scss` ("Expected whitespace"); libsass
+  accepted it. One space added. Rule: `build.06`.
+- 14. Third build: "failed to resolve import react/jsx-runtime". React 16.13 has no automatic JSX runtime (16.14 added it); every file
+  already imports React (tsconfig `"jsx": "react"`). `react({ jsxRuntime: "classic" })`. New rule `build.09`.
+- 15. `tsc --noEmit` with TypeScript 5.9 (3.8 cannot read the `@types/node` that Vite 8 needs): 14 errors, none at run time:
+  `unknown` catch variables (`useUnknownInCatchVariables: false`), TS2783 `type`/`name` attributes before a `{...props}` spread that
+  overwrites them (removed: the spread always wins, so the DOM is the same), an untyped `useParams()` (typed). Rule: `build.07`.
+- 16. The original's two Jest test files run under Vitest with `environment: "jsdom"`, `globals: true`, `setupFiles` and no other
+  change: 5 of 5 pass. The `@` alias of the Vite config serves them (no `moduleNameMapper`). Rules: `test.01`, `test.02`, `test.03`.
+- 17. First capture of the port: 22 of 30 states not captured, every page blank with React error #130 ("Element type is invalid ...
+  got: object" at `<ErrorBoundary>`). I had set `"type": "module"` in `package.json` to quiet Vite's warning about ESM syntax in a
+  config loaded as CommonJS; in an ESM package Vite 8 gives `import ErrorBoundary from "react-error-boundary"` (CommonJS with
+  `__esModule`, `exports.default`) the whole `module.exports`. Back to CommonJS, config renamed `vite.config.mts`; the pages render. No
+  number was taken from that capture. New rule `build.10`.
+- 18. **First complete local run** (macOS, Chrome 159, captures of the original from the pre-registration, kept in
+  `results/first-local-run.*`): **32 of 60**. All 28 failures are one finding: every form label (`.input-wrapper__label`, "Username",
+  "Title", ...) is #000000 in the port and #0f3556 in the original (dE 32), on both viewports; positions, sizes and texts match. Measured
+  in the compiled CSS before any change: the original has `color:var(--#000)`, the port `color:var(--black)`. `colors(black)` returns
+  `var(--#{$color-name})`; libsass printed the colour keyword `black` in its shortest form `#000` (also `white` as `#fff`, `yellow` as
+  `#ff0`; `red`, `blue`, `green`, `orange` stay names), giving a custom property that cannot exist, so the declaration is invalid at
+  computed-value time and the label inherits the body colour. Dart Sass keeps the name: `var(--black)` is defined, black. One
+  hypothesis, one change: `colors()` returns `unset` where libsass shortened the keyword (`_color.scss`): the compiled CSS now has 8
+  `unset` where the original had 8 `var(--#...)`, and the same `var(--red)`, `--green`, `--orange`, `--purple`. New rule `build.13`.
+- 19. **Final local run** after entry 18's one change (same machine, same captures of the original, the port rebuilt and captured
+  again): **60 of 60**, worst pixel difference 0 px, noise floor 0 px, no console error on either side. Kept in `results/local-run.*`.
+- 20. First hosted run of the planted defects (run 50221305767): the runner stopped at its fourth row, because it still named
+  `vite.config.ts` after entry 17 renamed it. Fixed in `mutants.sh`; its first three rows were the same in the rerun. Not a rule.
 
+- 21. Planted defects, hosted run 50225469244 (both viewports): 10 of 15 caught, the control passes. Two misses that were expected to
+  be caught: removing the three `~sanitize.css` imports changes no state (Bootstrap 4's reboot sets the same base rules), and leaving
+  the `@` alias out still builds: Vite 8 resolves `@/...` from the tsconfig `paths` (checked by hand: with the tsconfig `extends`
+  removed as well, the build stops at "failed to resolve import @/components/..."). Rule `build.03` corrected. One catch comes from the
+  capture's static server, which stops with `URIError: URI malformed` on `%PUBLIC_URL%/favicon.ico`; reported, not a rule.
+
+- 22. The pack measured 1.1 MB (`rwa pack check --strict` warns above 1 MB, and a verified pack must pass strict). The port's ten
+  binary files (four Quicksand fonts, four images, two icons, 0.56 MB) are byte-identical to the original's at its pin, so they are no
+  longer copied: `fetch-assets.sh` fetches them from the pinned commit and checks each sha256 before the build (`build-port.sh`,
+  `mutants.sh`). The two local reports are stored without indentation. Not a rule.
 ## Turned into rules
 
 <!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->
@@ -50,14 +102,30 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - pre-port.06: from entry 2
 - docs.02: from entry 2
 - build.02: from entry 3
-- build.03: from entries 3 and 4
+- build.03: from entries 3, 4 and 21
 - build.05: from entry 3
 - build.08: from entry 5
 - env.02: from entry 5
-- test.03: from entry 3
+- test.03: from entries 3 and 16
+- test.01: from entry 16
+- test.02: from entry 16
+- build.04: from entry 12
+- build.06: from entries 9 and 13
+- build.07: from entry 15
+- build.09: from entry 14
+- build.10: from entry 17
+- build.11: from entry 9
+- build.13: from entry 18
+- env.01: from entry 10
+- env.03: from entry 10
+- env.05: from entry 10
+- html.01: from entry 11
+- html.02: from entry 11
 
 ## Not turned into rules
 
 - Entry 6: a remote image of this application's home page; the substitution belongs to the proof rig, the same on both sides.
 - Entry 7: a property of our mock, not of a port.
 - Entry 8: local tooling on a shared machine.
+- Entry 20: a mistake in our own runner.
+- Entry 22: the size of this pack.

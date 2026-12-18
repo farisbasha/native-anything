@@ -8,6 +8,8 @@ src="$(cd "${1:?port source dir}" && pwd)"
 out="$(mkdir -p "${2:?out dir}" && cd "$2" && pwd)"
 export WEB_PROOF_API="${WEB_PROOF_API:-http://127.0.0.1:18095}"
 export VITE_API_URL="$WEB_PROOF_API"
+# the original's fonts and images, fetched at its pin and checked by sha256 (port-assets.sha256)
+"$(cd "$(dirname "$0")" && pwd)/fetch-assets.sh" "$src"
 (
   cd "$src"
   if [ "${RWA_FRESH:-0}" = 1 ]; then

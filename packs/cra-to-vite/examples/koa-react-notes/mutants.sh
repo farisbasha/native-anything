@@ -37,6 +37,7 @@ base="$work/mutants/base"
 if [ ! -d "$base/node_modules" ]; then
   rm -rf "$base" && mkdir -p "$base"
   (cd "$here/port" && tar c --exclude=node_modules --exclude=dist .) | tar x -C "$base"
+  "$here/fetch-assets.sh" "$base"
   (cd "$base" && npm ci --silent --no-audit --no-fund)
 fi
 
@@ -58,6 +59,7 @@ mutate() {
   if [ -n "${ONLY:-}" ] && [[ " $ONLY " != *" $name "* ]]; then return 0; fi
   rm -rf "$dir" && mkdir -p "$dir/src"
   (cd "$here/port" && tar c --exclude=node_modules --exclude=dist .) | tar x -C "$dir/src"
+  "$here/fetch-assets.sh" "$dir/src"
   while [ $# -gt 0 ]; do
     if [ "$1" = - ]; then rm -rf "${dir:?}/src/$3"; shift 3; continue; fi
     python3 - "$dir/src/$1" "$2" "$3" <<'PY'

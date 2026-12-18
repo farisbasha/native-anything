@@ -10,7 +10,7 @@ from:
 to:
   framework: vite
   platform: web
-  tested_versions: ["filled in with the port", "headless Chrome (same build as the original)"]
+  tested_versions: ["Vite 8.4.4, @vitejs/plugin-react 6.3.1 (classic JSX runtime), Sass 1.109, TypeScript 5.9 (tsc --noEmit), Vitest 5.1.2 with jsdom 31; React 16.13.1 and every runtime library at the original's locked version, node 22", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural
@@ -36,4 +36,5 @@ commands:
   - run: npx rewrite-anything web compare out/desktop/cra out/desktop/vite --flow flow.json --noise out/desktop/cra,out/desktop/cra-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  report: proof/results/local-run.proof-report.v0.json   # the final port, local; the first complete run is kept in proof/results/first-local-run.*; the ledger entry comes from the hosted run on main
