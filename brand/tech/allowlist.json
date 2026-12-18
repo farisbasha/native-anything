@@ -566,6 +566,17 @@
       "reason": "Logo glyphs come from simple-icons 16.41.0 (CC0 artwork). simple-icons says brand logos are trademarks of their owners and users must follow each owner's guidelines.",
       "owner": "simple-icons contributors",
       "clause": "DISCLAIMER.md: \"seek the correct permissions to use the icons relevant to their project\""
+    },
+    {
+      "id": "codeigniter",
+      "name": "CodeIgniter",
+      "category": "backend",
+      "decision": "text",
+      "guidelineUrl": "https://codeigniter.com/the-fine-print",
+      "checked": "2026-12-18",
+      "reason": "Text only, no logo: the logo may be used under conditions written for projects that use CodeIgniter, and a poster is not one. The name is shown as \"CodeIgniter®\" with the registration symbol, unaltered and not combined with other marks. Every poster carries the no-endorsement line.",
+      "owner": "CodeIgniter Foundation",
+      "clause": "\"CodeIgniter® is a registered trademark of the CodeIgniter Foundation\"; \"Use the ® trademark registration symbol when you use the CodeIgniter registered trademark\"; \"Do not make unauthorized or confusing use of the CodeIgniter trademark ... including creating the impression that the Foundation sponsors or endorses your website, products, or services\""
     }
   ]
 }

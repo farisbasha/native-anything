@@ -191,6 +191,7 @@ export const KINDS = [
     rows: [
       { from: 'nextjs', to: ['laravel'], packs: ['nextjs-to-laravel'] },
       { from: 'symfony', to: ['laravel'], packs: ['symfony-to-laravel'] },
+      { from: 'codeigniter', fromLabel: 'CodeIgniter®', to: ['laravel'], packs: ['codeigniter-to-laravel'] },
       { from: 'wordpress', to: ['nextjs'], packs: ['wordpress-to-nextjs'] },
     ],
   },
@@ -240,7 +241,11 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
 }
 
 /** Overview rows whose names do not fit a column: "Android" alone would hide that the original is Android Views. */
-const OVERVIEW_LABELS = { 'android-views-to-compose': { from: 'Android Views', to: 'Compose' } };
+const OVERVIEW_LABELS = {
+  'android-views-to-compose': { from: 'Android Views', to: 'Compose' },
+  // the owner's guideline asks for the registration symbol (brand/tech/allowlist.json)
+  'codeigniter-to-laravel': { from: 'CodeIgniter®' },
+};
 
 /** The overview: every verified migration by kind, in one poster. */
 export function overviewPoster(f, size = { w: 1280, h: 640 }) {
@@ -253,7 +258,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     ],
     [
       ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo', 'android-views-to-compose']],
-      ['Full-stack and CMS', ['nextjs-to-laravel', 'symfony-to-laravel', 'wordpress-to-nextjs']],
+      ['Full-stack and CMS', ['nextjs-to-laravel', 'symfony-to-laravel', 'wordpress-to-nextjs', 'codeigniter-to-laravel']],
       ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'express-to-go', 'spring-to-go']],
     ],
   ];
