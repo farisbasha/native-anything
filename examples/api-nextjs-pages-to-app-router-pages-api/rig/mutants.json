@@ -82,7 +82,8 @@
       "file": "lib/nextAuth.ts",
       "old": "const sessionMaxAge = 14 * 24 * 60 * 60; // 14 days",
       "new": "const sessionMaxAge = 24 * 60 * 60; // 1 day",
-      "expectedCaught": false
+      "expectedCaught": false,
+      "missReason": "predicted in PREREG-pages-api.md: the Set-Cookie comparison reads whether an expiry is present, not its date"
     }
   ]
 }
