@@ -31,7 +31,7 @@ those of the latest ledger runs.
 
 ## Planted defects
 
-See [DEFECTS.md](DEFECTS.md).
+Endpoints 8 of 10 caught with defect-specific evidence, pages 8 of 12 (control clean); details and every miss in [DEFECTS.md](DEFECTS.md).
 
 ## Not covered
 
@@ -44,4 +44,6 @@ See [DEFECTS.md](DEFECTS.md).
   the session expiry date (A10); the `apiKey` secret's value (masked; its presence and type are compared); the `/500` path (the App
   Router keeps it for its own error page, `layout.10`); `@retracedhq/logs-viewer`, which also inlines React 18's runtime, is never
   rendered by the proof.
+- The invitation mail: in this setup the original's invitation request fails while sending the mail (500 on both sides), so the
+  mail sink never compares an invitation mail (seen in defect run 50258991795, A6).
 - Not ported exactly (port log 18): the invitation page's title, and `/teams/switch` no longer deleting the `pending-invite` cookie.
