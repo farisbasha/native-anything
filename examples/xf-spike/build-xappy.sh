@@ -15,9 +15,10 @@ ls -la "$W/root/Library/Frameworks/Mono.framework/External/xbuild/Xamarin" "$W/r
 ls "$XA/xbuild/Xamarin/Android/Darwin" "$XA/xbuild/Xamarin/Android/Darwin/ndk" || true
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
-yes | "$SDKM" --licenses > /dev/null || true
-"$SDKM" --install "platforms;android-29" "build-tools;29.0.2" "ndk;21.4.7075529" > /dev/null
+SDKM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1); echo "sdkmanager: $SDKM"; ls "$SDK" "$SDK/cmdline-tools"
+export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+(yes || true) | "$SDKM" --licenses > /dev/null 2>&1 || true
+"$SDKM" --install "platforms;android-29" "build-tools;29.0.2" "ndk;21.4.7075529" 2>&1 | tail -5
 NDK="$SDK/ndk/21.4.7075529"
 # Linux host folder next to Darwin: same file names, Linux builds of the same tools
 L="$XA/xbuild/Xamarin/Android/Linux"; mkdir -p "$L/ndk"
