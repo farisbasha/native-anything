@@ -4,8 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { uncitedDefectSections } from '../src/core/packs/defects-runs.js';
-import { packDone } from '../src/core/packs/done.js';
+import { newestDefectTable, uncitedDefectSections } from '../src/core/packs/defects-runs.js';
+import { notePaths, packDone } from '../src/core/packs/done.js';
+
+const repoRoot = path.resolve(import.meta.dirname, '..', '..');
 
 const table = (result = 'caught') =>
   `| Id | Defect | Result | Why missed |\n|---|---|---|---|\n| a | one | ${result} | |\n| b | two | missed | masked |\n`;
@@ -90,6 +92,53 @@ describe('rwa pack done: the planted-defects line names uncited sections', () =>
       assert.equal(line()?.ok, false);
       fs.appendFileSync(path.join(proof, 'DEFECTS.md'), '\nHow it ran: web-mutants run 50225469244.\n');
       assert.equal(line()?.ok, true, line()?.label);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('DEFECTS.md: the table a pack is scored by is the newest cited run that lists every defect', () => {
+  const first = `# Planted defects\n\n| Id | Defect | Result | Why missed |\n|---|---|---|---|\n| a | one | caught | |\n| b | two | caught | |\n| c | three | missed | masked |\n\nLocal run, no run cited.\n`;
+  const rescoreTwo = `\n## Re-run of two rows (run 50371037777)\n\n| Id | Result | Why missed |\n|---|---|---|\n| a | error | not judged |\n| c | missed | masked |\n`;
+  const full = (r: string[]) =>
+    `\n## Hosted re-run (run 50400053056)\n\n| Id | Defect | Result | Why missed |\n|---|---|---|---|\n| a | one | ${r[0]} | |\n| b | two | ${r[1]} | x |\n| c | three | ${r[2]} | x |\n`;
+  const results = (t: { header: string[]; rows: string[][] }) =>
+    t.rows.map((r) => r[t.header.indexOf('result')]);
+
+  it('takes the first table when no later section re-scores the whole set', () => {
+    assert.deepEqual(results(newestDefectTable(first)), ['caught', 'caught', 'missed']);
+    assert.deepEqual(results(newestDefectTable(first + rescoreTwo)), ['caught', 'caught', 'missed']);
+  });
+
+  it('takes the newest full table that cites a run', () => {
+    const t = newestDefectTable(first + rescoreTwo + full(['caught', 'missed', 'missed']));
+    assert.equal(t.heading, 'Hosted re-run (run 50400053056)');
+    assert.deepEqual(results(t), ['caught', 'missed', 'missed']);
+    const two = newestDefectTable(
+      first + full(['caught', 'missed', 'missed']) + full(['error', 'caught', 'caught']),
+    );
+    assert.deepEqual(results(two), ['error', 'caught', 'caught']);
+  });
+
+  it('never takes a later table that cites no run', () => {
+    const uncited = full(['missed', 'missed', 'missed']).replace(' (run 50400053056)', '');
+    assert.deepEqual(results(newestDefectTable(first + uncited)), ['caught', 'caught', 'missed']);
+  });
+
+  it('the site counts planted defects from that table', async () => {
+    const { plantedDefects } = (await import(path.join(repoRoot, 'site/scripts/lib/model.mjs'))) as {
+      plantedDefects: (...a: unknown[]) => { caught: number; total: number; errors: number } | undefined;
+    };
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-site-defects-'));
+    try {
+      fs.mkdirSync(path.join(root, 'packs', 'p', 'proof'), { recursive: true });
+      fs.writeFileSync(
+        path.join(root, 'packs', 'p', 'proof', 'DEFECTS.md'),
+        first + full(['caught', 'error', 'missed']),
+      );
+      const got = plantedDefects(root, 'p', newestDefectTable, notePaths);
+      assert.deepEqual([got?.caught, got?.total, got?.errors], [1, 2, 1]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

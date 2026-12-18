@@ -91,3 +91,52 @@ export function uncitedDefectSections(
   });
   return out;
 }
+
+/** The header (lower case) and data rows of the scored tables in some lines, in order. */
+function scoredTables(lines: string[]): { header: string[]; rows: string[][] }[] {
+  const rows = lines.filter((l) => l.trim().startsWith('|'));
+  const cells = (l: string) =>
+    l
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split(/(?<!\\)\|/)
+      .map((x) => x.trim());
+  const sep = (l: string) => /^\|?\s*:?-{3,}/.test(l.trim());
+  const out: { header: string[]; rows: string[][] }[] = [];
+  for (let i = 0; i + 1 < rows.length; i++) {
+    if (!sep(rows[i + 1])) continue;
+    // a re-run table names its result column "This run" (next to "First run"): it is that run's result
+    const header = cells(rows[i]).map((h) => (h.toLowerCase() === 'this run' ? 'result' : h.toLowerCase()));
+    const data: string[][] = [];
+    for (let j = i + 2; j < rows.length && !sep(rows[j]); j++) data.push(cells(rows[j]));
+    const ri = header.findIndex((h) => /^result\b/.test(h));
+    if (ri >= 0 && data.some((r) => SCORED.test((r[ri] ?? '').replace(/[`*]/g, ''))))
+      out.push({ header, rows: data });
+  }
+  return out;
+}
+
+/**
+ * The table a DEFECTS.md is scored by: the NEWEST section (the last in the file; new runs are appended, old rows are kept) that
+ * cites a hosted run and whose scored table lists every defect of the first table, so that a section re-scoring two rows does not
+ * stand for the whole set. Without such a section, the first table. `heading` is the section's heading (undefined for the
+ * first table). `rwa pack done` and the docs site read the same table.
+ */
+export function newestDefectTable(text: string): { header: string[]; rows: string[][]; heading?: string } {
+  const clean = text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ''));
+  const secs = splitSections(clean);
+  const all = secs.flatMap((sec) => scoredTables(sec.own).map((t) => ({ ...t, sec })));
+  if (!all.length) return { header: [], rows: [] };
+  const idOf = (t: { header: string[]; rows: string[][] }, r: string[]) =>
+    (r[Math.max(0, t.header.indexOf('id'))] ?? '').replace(/[`*]/g, '').trim();
+  const first = all[0];
+  const ids = first.rows.map((r) => idOf(first, r)).filter(Boolean);
+  const uncited = new Set(uncitedDefectSections(clean).map((u) => u.line));
+  for (let i = all.length - 1; i > 0; i--) {
+    const t = all[i];
+    if (uncited.has(t.sec.line)) continue;
+    const have = new Set(t.rows.map((r) => idOf(t, r)));
+    if (ids.every((id) => have.has(id))) return { header: t.header, rows: t.rows, heading: t.sec.heading };
+  }
+  return { header: first.header, rows: first.rows };
+}
