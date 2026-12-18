@@ -1,0 +1,49 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "rails-to-express",
+  "original": {
+    "repo": "https://github.com/ruby-china/ruby-china",
+    "sha": "0bad08a46d205544af189fa53d1b70a2b32a1e20"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T17:02:16.692Z",
+  "result": "pass",
+  "run": {
+    "id": "50338766638",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50338766638",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "477fc83d21bb18d9730abf55571653d4064e0012"
+  },
+  "port": {
+    "sha": "477fc83d21bb18d9730abf55571653d4064e0012",
+    "tree": "886de0afefb4117908e4952462708adf2724ead0"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "60009387a90604053d7ecdf3851f8c59bcb7a435d88b4114914599c22a0c253b",
+    "verdict": "pass",
+    "generated": "2026-12-18T17:01:42.807Z"
+  },
+  "stack": [
+    {
+      "id": "express",
+      "version": "5.3.0"
+    },
+    {
+      "id": "node",
+      "version": "22.24.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:60009387a90604053d7ecdf3851f8c59bcb7a435d88b4114914599c22a0c253b"
+  },
+  "waivers": 0
+}
