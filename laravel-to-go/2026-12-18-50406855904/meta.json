@@ -1,0 +1,49 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "laravel-to-go",
+  "original": {
+    "repo": "https://github.com/f1amy/laravel-realworld-example-app",
+    "sha": "c14fb8370b71a42a3a74b8ea936a1f96b2af9d69"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T23:22:55.880Z",
+  "result": "pass",
+  "run": {
+    "id": "50406855904",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50406855904",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "7a5257a1d992327c9cf4b8b3d0907035cd671eef"
+  },
+  "port": {
+    "sha": "7a5257a1d992327c9cf4b8b3d0907035cd671eef",
+    "tree": "ce7e07393fe144c800f69fce5ac4b1fd7a55dada"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "ae9944508351248cee68bff4f2172a30a6b0f545bdfa8d9bce1cf0e4a7c8844e",
+    "verdict": "pass",
+    "generated": "2026-12-18T23:21:38.994Z"
+  },
+  "stack": [
+    {
+      "id": "go",
+      "version": "go1.26.12"
+    },
+    {
+      "id": "pgx",
+      "version": "v5.13.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:ae9944508351248cee68bff4f2172a30a6b0f545bdfa8d9bce1cf0e4a7c8844e"
+  },
+  "waivers": 2
+}
