@@ -63,7 +63,7 @@ export default defineConfig({
           items: [{ slug: 'app-mode' }, { slug: 'app-mode/ios' }, { slug: 'app-mode/android' }, { slug: 'app-mode/web' }],
         },
         { label: 'API mode', items: [{ slug: 'api-mode' }] },
-        { label: 'Trust', items: [{ slug: 'verified' }, { slug: 'evidence' }, { slug: 'proof-rules' }, { slug: 'trust' }, { slug: 'boards' }] },
+        { label: 'Trust', items: [{ slug: 'verified' }, { slug: 'evidence' }, { slug: 'proof-rules' }, { slug: 'honesty' }, { slug: 'trust' }, { slug: 'boards' }] },
         {
           label: 'Packs',
           items: [{ slug: 'packs' }, { slug: 'packs/writing-a-pack' }, { slug: 'packs/style-guide' }],
