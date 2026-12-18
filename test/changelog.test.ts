@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +41,20 @@ test('which pull requests need a fragment', () => {
   assert.equal(mod.needsFragment(['src/cli.ts'], 'no-changelog: refactor'), false);
   assert.equal(mod.needsFragment(['docs/x.md', 'test/a.test.ts']), false);
   assert.equal(mod.needsFragment(['changes/README.md', 'packs/a/pack.yaml']), true);
+  assert.equal(mod.needsFragment(['changes/readme-anything.md', 'packs/a/pack.yaml']), false);
+});
+
+test('readFragments picks up readme-prefixed slugs and skips README.md', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-changelog-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'README.md'), '# Ignored\n');
+    fs.writeFileSync(path.join(dir, 'readme-anything.md'), '---\ntype: fix\n---\nPicked up.\n');
+    const frags = mod.readFragments(dir) as { name?: string; type: string; body: string }[];
+    assert.equal(frags.length, 1);
+    assert.equal(frags[0].body, 'Picked up.');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('every committed fragment parses', () => {

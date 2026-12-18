@@ -71,7 +71,7 @@ export function assemble(changelog, version, date, fragments) {
 
 export function needsFragment(files, body = '') {
   if (/^\s*no-changelog:/im.test(body)) return false;
-  if (files.some((f) => /^changes\/(?!README)[^/]+\.md$/i.test(f))) return false;
+  if (files.some((f) => /^changes\/(?!README\.md$)[^/]+\.md$/i.test(f))) return false;
   return files.some((f) => /^(src|packs|templates|action\.yml|scripts\/)/.test(f) && !/^test\//.test(f));
 }
 
