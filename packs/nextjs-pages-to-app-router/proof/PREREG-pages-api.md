@@ -38,6 +38,10 @@ and never reaches that code (`next-server.ts`, `base-server.ts` `setVaryHeader` 
 - API: the variant's API routes are the original's files on a newer Next.js 15.5 patch release with an `app/` folder next to
   them. Predicted: **every** item passes (350 or so, the same corpus and probes as the first path), with no `Vary` and no
   `charset` difference, and a clean noise run. Any difference is a finding about mixing the routers and is logged, not waived.
+  One place where the routers meet: a path under `/api` that no API route matches (`unknown/api-route`, the `unknown-route`
+  probes, the access matrix) is answered by a not-found page, the App Router's `app/not-found.tsx` here and the Pages Router's
+  `pages/404.tsx` in the original. In the first path these items pass; predicted the same here, and if the App Router's
+  not-found answer brings its router `Vary` to them, that is logged as a finding of this path, not waived.
 - Web: the pages are the first path's. Predicted: the same result as the first path's latest web ledger run (45 of 46): the one
   open state, `dashboard-redirect` on the phone (route announcer in a shadow root, rule `check.01`, issue #637), fails unless
   the judge change of #637 has landed on `main` before the variant's ledger run, in which case it is predicted to pass. No
