@@ -140,6 +140,14 @@ Hosted runs are named by their id.
 27. **Hosted preview 50161914860: 1024 of 1024, noise floor 0 of 901**, the same as the local run, with every
     middleware header compared. `proof-meta.json` names the pack, `app: babybuddy` and the Baby Buddy original.
 
+28. **Ledger run from `main` (50188302219): pass, 1024 of 1024, attested**, entry
+    `django-to-fastapi/2026-12-18-50188302219-babybuddy` with `app: babybuddy`; `rwa pack check` says verified, with
+    both applications passing.
+29. **Planted defects (hosted run 50161922038): 16 of 17 caught, 16 of 17 as predicted.** `page-size-50`, predicted
+    missed, was caught by the `previous` link of `?offset=50`; `tag-last-used-kept` was missed as predicted (frozen
+    clock). Not a rule: the advice is in DEFECTS.md (a page-size change shows in pagination links even when no list is
+    long).
+
 ## Turned into rules
 
 - `lists.01`: from entry 3
@@ -162,4 +170,4 @@ Hosted runs are named by their id.
 ## Not turned into rules
 
 - Entries 1 and 2 (tooling and setup), entries 4 and 14 (corpus and my own slips), entries 19 to 22 (setup, corpus
-  and rig).
+  and rig), entries 24 to 29 (my dev loop and results).
