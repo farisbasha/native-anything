@@ -1,0 +1,37 @@
+# From the wanted catalogue (packs/wanted.yaml, entry laravel-to-go): A Go service ships as one static binary with no PHP runtime, FPM pool or opcode cache to tune.
+# Proof: api. Difficulty M: Form requests, Eloquent and API resources become explicit handlers, SQL and structs; the validator's messages and PHP's loose input must be rebuilt.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready laravel-to-go` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: laravel-to-go
+title: "Laravel to Go"
+mode: api
+from:
+  framework: laravel
+  tested_versions: ["TODO(pack): the exact version you tested, for example 'Framework 5.2'"]
+to:
+  framework: go
+  tested_versions: ["TODO(pack): the exact version you tested"]
+profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT   # checked when the entry was added; check it again
+  source: https://github.com/f1amy/laravel-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-laravel-to-go/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-laravel-to-go/results/proof-report.v0.json
+#   board: ../../examples/api-laravel-to-go/results/report.html
+proof: {}
