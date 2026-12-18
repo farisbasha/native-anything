@@ -27,6 +27,11 @@ export const CASES: DetectCase[] = [
   { fixture: 'vue', about: 'Vue 3 + Vite + vue-router', expect: ['. vue web-app'] },
   { fixture: 'vue2', about: 'Vue 2 + Vue CLI + vue-router + Vuex', expect: ['. vue2 web-app'] },
   { fixture: 'angular', about: 'Angular standalone routes', expect: ['. angular web-app'] },
+  {
+    fixture: 'ionic',
+    about: 'Ionic Angular with Capacitor (also an Angular web app)',
+    expect: ['. ionic mobile-app', '. angular web-app'],
+  },
   { fixture: 'jquery', about: 'jQuery page with no manifest (script tag)', expect: ['. jquery web-app'] },
   { fixture: 'jquery-npm', about: 'jQuery from package.json', expect: ['. jquery web-app'] },
   {
