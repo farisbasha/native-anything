@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.12 (2026-12-18)
+
+### Added
+
+- New pack `react-native-to-expo` (experimental): the pre-registration of its first proof, an old bare React Native 0.63 application (coronika) moved to Expo SDK 58, with the original's pinned 2020 build, seed and flows.
+
+### Fixed
+
+- django-to-fastapi: the port adds the headers Django's middleware adds (security headers, `Vary: origin`, `Vary: Cookie` on the article list, also on the 500 page) and fills `Allow` on a 405 again, so its proof passes the stricter header comparison; new rules `headers.01` to `headers.04`.
+- express-to-fastify: the port sends finalhandler's `Content-Security-Policy` and `X-Content-Type-Options` with its 404 page, so its proof passes the stricter header comparison; new rule `headers.01` and `stacks/express` `keep.06`.
+- express-to-hono: the port sends finalhandler's protection headers with its 404 page and `charset=utf-8` on JSON as Express does, so its proof passes the stricter header comparison; new rules `headers.01`, `headers.02`.
+- express-to-nestjs: the port sends finalhandler's protection headers with its 404 page, so its proof passes the stricter header comparison; new rule `headers.01`.
+- flask-to-axum: the port sends the CORS headers flask-cors sends (also without an `Origin`), so its proof passes the stricter header comparison; new rules `headers.01`, `headers.02`.
+- flask-to-fastapi: the port sends the CORS headers flask-cors sends (also without an `Origin`, and on the 500 page), so its proof passes the stricter header comparison; new rules `headers.01`, `headers.02`.
+- laravel-to-axum: the port adds the headers Laravel adds (HandleCors `Vary: Origin` with credentials, Symfony's `Cache-Control: no-cache, private`), so its proof passes the stricter header comparison; new rules `headers.01`, `headers.02`.
+- laravel-to-express: the port adds the headers Laravel adds (HandleCors `Vary: Origin`, `Cache-Control: no-cache, private`) and sends JSON as `application/json` without a charset, so its proof passes the stricter header comparison; new rules `headers.01` to `headers.03`.
+- rails-to-axum: the port adds the headers of each layer of the original's Rack stack (Rails default headers, Rack::ETag, `Vary: Accept`, rack-cors `Vary: Origin`, Doorkeeper's `no-store`) and its session and `user_id` cookies, so its proof passes the stricter header comparison; new rules `headers.01` to `headers.06`.
+- spring-to-axum: the port writes the headers Spring Security writes on every answer (cache trio, nosniff, frame options) and Tomcat's `Content-Language` on its 400 page, so its proof passes the stricter header comparison; new rules `headers.01`, `headers.02`.
+- spring-to-go: the port writes the headers Spring Security writes on every answer and Tomcat's `Content-Language` on its 400 page, so its proof passes the stricter header comparison; new rules `headers.01`, `headers.02`.
+- spring-to-nestjs: the port writes the headers Spring Security writes on every answer and applies CorsFilter (`Vary` on every answer), so its proof passes the stricter header comparison; new rules `headers.01`, `headers.02`.
+- symfony-to-laravel: the port sets `Expires` where Symfony's session listener does (session used, 405 page), so its proof passes the stricter header comparison; new rule `http.08`.
+
+### Docs
+
+- The proof pages of django-to-axum, flask-to-axum, flask-to-fastapi, laravel-to-axum, spring-to-axum and spring-to-go name the ledger runs that re-proved them under the stricter header comparison.
+- flask-to-fastapi and spring-to-axum: two comments of the new header rules now point at the right rule and name where Tomcat's `Content-Language` comes from.
+
 ## 0.4.0-alpha.11 (2026-12-18)
 
 ### Added

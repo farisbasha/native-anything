@@ -25,7 +25,7 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.11`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.12`).
 
 <p align="center">
   <a href="#verified-packs"><img src="docs/badges/verified-packs.svg" alt="Packs the proof ledger counts as verified"></a>
@@ -205,7 +205,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [WordPress to Next.js](packs/wordpress-to-nextjs) | app | verified | 2026-12-17 | [report](packs/wordpress-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50104815537) | Web ✓, API ✓ |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.11`). Experimental packs (web to Expo, Next.js to Expo and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.12`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ### Pick a migration to build
