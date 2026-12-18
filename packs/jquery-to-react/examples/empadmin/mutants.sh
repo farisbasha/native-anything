@@ -6,15 +6,22 @@
 # The mock keeps what the flow writes, so a state is only comparable after the same writing states ran before it: each defect's
 # state list includes the earlier writing states of the flow (add-done before edit-done and delete-done), run in flow order.
 # On macOS port 5000 is AirPlay: run with MOCK_PORT=<free port> and a CHROME_BIN that maps localhost:5000 to it (see PORT-LOG).
-# Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir> [device]     Needs <workdir>/original-captures from gate.sh.
+# Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir> [device]     Uses <workdir>/original-captures from gate.sh when there,
+# else captures the original itself.
 # Result: <workdir>/mutants/results.tsv
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-work="$(cd "${1:?workdir}" && pwd)"
+work="$(mkdir -p "${1:?workdir}" && cd "$1" && pwd)"
 RWA="${RWA:?set RWA to dist/src/cli.js}"
 device="${2:-desktop-1280}"
 orig="$work/original-captures/$device"
-test -d "$orig/original-a" && test -d "$orig/original-b"
+# On a fresh machine (the hosted web-mutants workflow) the reference is captured here, the way gate.sh captures it.
+if [ ! -d "$orig/original-a" ] || [ ! -d "$orig/original-b" ]; then
+  root="$(cd "$here/../../../.." && pwd)"
+  [ -d "$work/original-dist" ] || "$here/build-original.sh" "$work/original-dist"
+  "$root/scripts/web-proof/capture.sh" "$here" "$work/original-dist" original "$work/original-captures"
+fi
+[ -d "$here/port/node_modules" ] || (cd "$here/port" && npm ci --silent)
 mkdir -p "$work/mutants"
 subflow() { node -e 'const f=require(process.argv[1]);const want=process.argv.slice(3);f.states=f.states.filter(s=>want.includes(s.name));require("fs").writeFileSync(process.argv[2],JSON.stringify(f))' "$here/flow.json" "$@"; }
 node "$here/mock-api/server.mjs" "${MOCK_PORT:-5000}" >/dev/null & mock=$!

@@ -4,16 +4,21 @@
 # four ways against the original captured twice by gate.sh: structure, default pixel (tolerant), strict pixel at the noise floor,
 # and the console check. A control row (the port unchanged, built and judged the same way) must pass all four; without it a
 # "caught" may be a broken build. The mock writes nothing, so states need no replay.
-# Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir> [device]     Needs <workdir>/original-captures from gate.sh and
-# port/node_modules (npm ci in port/). Result: <workdir>/mutants/results.tsv
+# Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir> [device]     Uses <workdir>/original-captures from gate.sh when
+# there, else captures the original itself; installs port/node_modules when missing. Result: <workdir>/mutants/results.tsv
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-work="$(cd "${1:?workdir}" && pwd)"
+work="$(mkdir -p "${1:?workdir}" && cd "$1" && pwd)"
 RWA="${RWA:?set RWA to dist/src/cli.js}"
 device="${2:-desktop-1280}"
 orig="$work/original-captures/$device"
-test -d "$orig/original-a" && test -d "$orig/original-b"
-test -d "$here/port/node_modules"
+# On a fresh machine (the hosted web-mutants workflow) the reference is captured here, the way gate.sh captures it.
+if [ ! -d "$orig/original-a" ] || [ ! -d "$orig/original-b" ]; then
+  root="$(cd "$here/../../../.." && pwd)"
+  [ -d "$work/original-dist" ] || "$here/build-original.sh" "$work/original-dist"
+  "$root/scripts/web-proof/capture.sh" "$here" "$work/original-dist" original "$work/original-captures"
+fi
+[ -d "$here/port/node_modules" ] || (cd "$here/port" && npm ci --silent)
 mkdir -p "$work/mutants"
 api="${WEB_PROOF_API:-http://127.0.0.1:18095}"
 subflow() { node -e 'const f=require(process.argv[1]);const want=process.argv.slice(3);f.states=f.states.filter(s=>want.includes(s.name));require("fs").writeFileSync(process.argv[2],JSON.stringify(f))' "$here/flow.json" "$@"; }
