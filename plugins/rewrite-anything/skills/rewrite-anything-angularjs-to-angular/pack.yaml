@@ -12,7 +12,7 @@ from:
 to:
   framework: angular
   platform: web
-  tested_versions: ["Angular 22 (pre-registered; the port and its versions follow)"]
+  tested_versions: ["Angular 22.3.4 (standalone components, signals, zoneless change detection, Router with hash location, resolvers and guards, HttpClient with a functional interceptor, template-driven forms)", "@angular/build 22.3.2 (application builder)", "TypeScript 6.0.3", "headless Chrome 158 of the GitHub-hosted ubuntu runner (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural
@@ -29,5 +29,14 @@ examples:
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device desktop-1280 --console --out out/desktop/angularjs
+    purpose: Capture the AngularJS original in headless Chrome at desktop size, one screenshot, one element tree and one console log per state.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device galaxy-a22-5g --console --out out/phone/angularjs
+    purpose: Capture the original at phone size (384 x 762 dp, touch emulation).
+  - run: npx rewrite-anything web compare out/desktop/angularjs out/desktop/angular --pixel --device desktop-1280 --flow flow.json --noise out/desktop/angularjs,out/desktop/angularjs-b --diff-dir out/desktop/diff
+    purpose: Replica check, same browser on both sides, with the budget measured from the original against itself (0 px when clean).
+  - run: npx rewrite-anything web compare out/desktop/angularjs out/desktop/angular --flow flow.json --noise out/desktop/angularjs,out/desktop/angularjs-b
+    purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}   # the first proof report is added with the port
+proof:
+  report: proof/results/first-run.proof-report.v0.json   # the first complete run (hosted, from the pull request branch); the ledger entry comes from the run on main

@@ -42,6 +42,20 @@ any capture of the port.
     `routerLinkActive` matches exactly.
 11. `<a href="">` with `ng-click`: AngularJS cancels the empty link; in Angular it reloads the page. The handlers call
     `preventDefault()`.
+12. ui-router writes the New Article link as `#/editor/` (the empty `:slug` keeps its slash); `routerLink` writes `#/editor`.
+    The element tree does not hold `href` and both addresses open the editor, so it was left. Evidence: page-script.ts.
+13. The header and footer are drawn by the root component at once; in the original they appear only after the `app` state's
+    resolve. Only the first frames differ (not compared).
+14. First complete run, hosted (web-proof.yml run 50211085549, from the pull request branch, Chrome 158 on ubuntu): 38 of 38
+    results pass structure, replica and console; noise floor 0 px in all 38. Every capture of the original and the port was
+    looked at for the signed-in, editor and error states: each shows what PREREG.md says. Nothing fixed after it.
+15. Defect `whitespace-removed` passed every check. The compiled template has no text node between the icon and `<ng-transclude>`
+    (built and read), yet the gap is drawn: the projected span begins with the parent template's newline and indentation. So
+    `check.01` was too broad; it now says where lost whitespace shows. Evidence: web-mutants run 50213320435, DEFECTS.md.
+16. Defect `nbsp-dropped` (a plain space for `&nbsp;`) passed every check: next to the icon there is no whitespace to collapse with,
+    so both draw the same gap. `check.02` said a plain space collapses; corrected. Evidence: the same run.
+17. Defect `plain-field-not-signal` was caught: the tags stayed undrawn with two plain fields. `state.01` holds; its wording now
+    says the field is drawn only if something else schedules change detection later, which is luck, not a design.
 
 ## Turned into rules
 
@@ -58,8 +72,13 @@ any capture of the port.
 - pre-port.06: from entry 9
 - routing.10: from entry 10
 - forms.08: from entry 11
+- check.01: from entry 15 (corrected)
+- check.02: from entry 16 (corrected)
+- state.01: from entry 17
 
 ## Not turned into rules
 
 - Entry 1: a choice of this proof, not of the pair.
 - Entry 3: versions change with every major; the pack's `tested_versions` carry them.
+- Entries 12 and 13: invisible to every check (no `href` in the tree, first frames not compared); listed under "Not covered".
+- Entry 14: a result, not a rule.

@@ -1,0 +1,19 @@
+control-unchanged	home editor-filled login-invalid	pass	pass	pass
+text-changed	home	fail	fail	fail
+element-missing	home	fail	fail	fail
+outline-class-swapped	home	fail	fail	fail
+whitespace-removed	home	pass	pass	pass
+nbsp-dropped	home-signed-in	pass	pass	pass
+errors-sorted	register-invalid	fail	fail	fail
+enter-adds-no-tag	editor-filled	fail	fail	fail
+page-offset-wrong	home-page-2	fail	fail	fail
+errors-not-shown	login-invalid	fail	fail	fail
+favorite-no-redirect	favorite-signed-out	fail	fail	fail
+feed-without-token	home-signed-in	fail	fail	fail
+otherwise-missing	unknown-route-deep	fail	fail	fail
+comment-box-kept	article-signed-in-comment	pass	fail	fail
+own-profile-missed	profile-favorites-signed-in	fail	fail	fail
+home-active-everywhere	login	fail	fail	fail
+plain-field-not-signal	home	fail	fail	fail
+hidden-node-removed	login	pass	pass	pass
+resolver-to-fetch	article	pass	pass	pass
