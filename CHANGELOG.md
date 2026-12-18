@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.13 (2026-12-18)
+
+### Added
+
+- API proofs: two new probes reach protocol answers on every endpoint, outside `probes.maxPerRequest`: a 405 (another
+  method) and a 415 (the JSON body sent as `text/plain`). A shared RealWorld edge corpus
+  (`examples/corpora/realworld-edges.api.json`) adds mixed-case credentials, an ordered feed of three articles, tags that
+  are prefixes of each other and an unfavourite of a favourited article; the config-requests importer takes
+  `options.pathPrefix` so one corpus serves `/api` and prefix-less applications.
+- `react-native-to-expo` pack (experimental): the Expo SDK 58 port of coronika (bare React Native 0.63) with rules for native modules, React Navigation 5 to 7, the edge-to-edge window and modals, and the 0.63 to 0.88 text-engine difference; hosted emulator proof red at 2 of 26 screens (text width, issue #639), planted defects 14 of 16 caught.
+
+### Fixed
+
+- Android planted defects: a defect build whose APK content equals the faithful build (the defect did not reach the bundle) scores `error` ("defect not in the build"), never caught or missed.
+- Android planted defects: a defect whose capture showed another app (the port or the original was not in front: a crash at start, a missing install) now scores `error`, never `caught`.
+- django-to-express: the port adds the headers Django's middleware adds (helmet with the four Django defaults, `Vary: origin`, `Vary: Cookie` on the article list), so its proof passes the stricter header comparison; new rules `headers.01` to `headers.03`.
+- iOS planted defects: a defect whose proof stopped before judging (the port not running after a relaunch, an install failure) now has no result and scores `error`, instead of reusing the screen's previous iteration.
+- API proofs: a cookie `Expires` (or an `Expires`/`Retry-After` date) on a response without a `Date` header is now measured from the time the harness received the response, so the same lifetime compares equal whether or not a side sends `Date` (Puma sends none), and a different or missing lifetime is still a finding. Before, such an `Expires` counted only as present.
+- rails-to-axum and rails-to-express: a JSON request to a path outside `/api` that no route takes gets the empty 404 of the original's catch-all route (`home#error_404`), not the PublicExceptions page; rule `headers.07`.
+- rails-to-express: the port adds the headers of each layer of the original's Rack stack (Rails default headers, Rack::ETag, `Vary: Accept`, rack-cors `Vary: Origin`, Doorkeeper's `no-store`) and its session and `user_id` cookies, so its proof passes the stricter header comparison; new rules `headers.01` to `headers.06`.
+- Web compare: a state whose capture has no visible element (the page did not load) is "not captured", never judged as a page. Web planted defects: a defect whose page did not load or whose build failed scores `error`, not caught.
+
+### Docs
+
+- nextjs-api-to-express, nextjs-api-to-fastify, nextjs-api-to-hono, nextjs-to-laravel and wordpress-to-nextjs are experimental after their 18 Dec ledger runs under the response-header comparison: committed reports, facts, posters, badge and README table updated, and each proof page explains the Next.js `Vary`/`Cache-Control` difference (#638). The full-stack hero poster now shows Symfony to Laravel.
+- The proof pages of eight more packs (django-to-express, django-to-fastapi, express-to-fastify, express-to-hono, express-to-nestjs, laravel-to-express, spring-to-nestjs, symfony-to-laravel) name the ledger runs that re-proved them under the stricter header comparison.
+- rails-to-axum and rails-to-express: the committed proof reports are the ledger runs of 18 Dec (905 of 925, fail); the 20 findings left are the cookie comparison without a `Date` header (#612).
+- Posters, facts, the verified-packs badge and the README pack table show rails-to-axum and rails-to-express as experimental after their 18 Dec ledger runs; the overview names the Rails-to-Axum row Rails / Axum so "experimental" fits its column.
+- rails-to-axum and rails-to-express are verified again (ledger runs of 18 Dec, 953 of 953 each): committed reports, facts, posters, badge and README table updated.
+
+### Internal
+
+- Android proof: a light, all-screens run of `examples/coronika-expo` for its pinned source on the pixel_6 profile is recorded for `react-native-to-expo`; its ledger stack names the original's React Native and the port's Expo and React Native.
+- The session tests of the three nextjs-api ports tamper with the ciphertext instead of the last two characters of the token, which left the token valid about once in 430 runs (issue 644).
+
 ## 0.4.0-alpha.12 (2026-12-18)
 
 ### Added
