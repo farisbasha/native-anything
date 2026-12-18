@@ -68,14 +68,25 @@ The lumen blog (Gatsby 5.14.6, `e112818`) to Next.js 16 as a static export. Writ
     the order chokidar found the files (sorted paths), which is the order the port reads them. Published as pre-registration
     amendment 1 (#550) before any further judged run; `build-original.sh` sets it. -> data.02, pre-port.07
 
+## Turned into rules
 
 - keep.02: from entry 4
 - data.02: from entries 15 and 16
 - pre-port.07: from entries 15 and 16
 - data.03: from entry 14
-- data.01, data.04, data.05: from entry 12 (the API proof passes every list, tag and social image address); the port's `scripts/build-content.mjs`
-- pages.01, pages.02, pages.03, pages.05 to pages.08: from entry 12; the port's `src/app/`, `src/components/link/`, `src/hooks/use-theme.ts`
-- images.01, images.02, images.04: from entries 4 and 8; the port's `scripts/images.mjs` and `scripts/markdown.mjs`
+- data.01: from entry 12
+- data.04: from entry 12
+- data.05: from entry 12
+- pages.01: from entry 12
+- pages.02: from entry 12
+- pages.03: from entry 12
+- pages.05: from entry 12
+- pages.06: from entry 12
+- pages.07: from entry 12
+- pages.08: from entry 12
+- images.01: from entry 8
+- images.02: from entry 4
+- images.04: from entry 8
 - data.06: from entry 6
 - pages.04: from entry 7
 - pages.09: from entry 11
