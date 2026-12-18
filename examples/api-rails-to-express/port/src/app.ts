@@ -61,6 +61,15 @@ export function createApp() {
           if (/json/i.test(String(req.headers.accept ?? ''))) res.setHeader('Content-Type', 'application/json');
           return void res.end();
         }
+        // any other path outside /api: the web app's last route, `match "*path", to: "home#error_404"`, whose
+        // `render_optional_error_file` answers a JSON client with `render body: nil` (404, empty, text/plain); the HTML
+        // error page for a browser is not ported. Rule headers.07.
+        if (!url.startsWith('/api/') && /json/i.test(String(req.headers.accept ?? ''))) {
+          answeredBy(res, 'rendered');
+          res.status(404);
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          return void res.end();
+        }
         return publicError(req, res, 404, 'Not Found');
       }
       if (hit.r.handler === NO_ACTION) return publicError(req, res, 404, 'Not Found');

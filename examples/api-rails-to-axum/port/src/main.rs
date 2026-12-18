@@ -155,6 +155,12 @@ async fn app(st: AppState, method: Method, uri: Uri, headers: HeaderMap, body: B
             frame::user_id_cookie(&mut r);
             return (r, frame::Kind::Head);
         }
+        // any other path outside /api: the web app's last route, `match "*path", to: "home#error_404"`, whose
+        // `render_optional_error_file` answers a JSON client with `render body: nil` (404, empty, text/plain); the HTML
+        // error page for a browser is not ported. Rule headers.07.
+        if !url.starts_with("/api/") && accept.to_lowercase().contains("json") {
+            return (respond(404, Some("text/plain; charset=utf-8"), Vec::new()), frame::Kind::Rendered);
+        }
         return (public_error(&accept, 404, "Not Found"), frame::Kind::Exception);
     };
     let Some(handler) = route.handler else { return (public_error(&accept, 404, "Not Found"), frame::Kind::Exception) };
