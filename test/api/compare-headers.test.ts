@@ -52,13 +52,17 @@ const ex = (
 
 export function judgeCase(c: HeaderCase, cfg: ApiConfig = cfgOf()) {
   const s = c.status ?? 200;
-  return compareExchanges(ex(c.old, s, c.oldCookies, c.oldReceivedAt), ex(c.new, s, c.newCookies, c.newReceivedAt), {
-    cfg,
-    oldName: 'old',
-    newName: 'new',
-    oldCaptured: { list: [] },
-    newCaptured: { list: [] },
-  });
+  return compareExchanges(
+    ex(c.old, s, c.oldCookies, c.oldReceivedAt),
+    ex(c.new, s, c.newCookies, c.newReceivedAt),
+    {
+      cfg,
+      oldName: 'old',
+      newName: 'new',
+      oldCaptured: { list: [] },
+      newCaptured: { list: [] },
+    },
+  );
 }
 
 describe('response headers: planted defects are caught', () => {

@@ -141,7 +141,7 @@ export const PLANTED: HeaderCase[] = [
   },
   {
     id: 'cookie-lifetime-without-date',
-    what: 'the original sends no Date (Puma); its session cookie lasts 90 days, the port\'s 7 days (issue 612)',
+    what: "the original sends no Date (Puma); its session cookie lasts 90 days, the port's 7 days (issue 612)",
     old: { ...json },
     new: { ...json, date: D1 },
     oldReceivedAt: D1,
