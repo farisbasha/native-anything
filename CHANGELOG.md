@@ -2,6 +2,51 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.10 (2026-12-18)
+
+### Added
+
+- `angularjs-to-angular` pack: the Angular 22 port of the AngularJS RealWorld application and its rules; first hosted run 38 of 38 states pass at 0 px, 14 of 18 planted defects caught.
+- New pack `angularjs-to-angular` (pre-registered): AngularJS 1.x to Angular, proven on the AngularJS RealWorld application; the port follows.
+- Django to FastAPI: rules for Django REST framework originals and SQLAlchemy with Alembic ports (`drf.*`, `lists.*`, `fields.*`,
+  `tags.*`, `orm.*`, `sess.*`), from a port of Baby Buddy's REST API (`examples/api-django-to-fastapi-babybuddy`), the pack's
+  second application.
+- `cra-to-vite` pack (experimental): rules written before the port, and the pre-registered web proof of its first application,
+  Koa-React-Notes (Create React App 3.4 with CRACO, TypeScript, Sass and CSS Modules, environment variables).
+- `rwa detect`: recognises Gatsby sites (`gatsby` in package.json), with `src/pages`, `src/templates` and `gatsby-node` as the places pages come from.
+- New pack `nextjs-pages-to-app-router` (pre-registration): Next.js Pages Router to App Router, first application boxyhq/saas-starter-kit, proven on both pages (web) and endpoints (API).
+- New pack `android-views-to-compose` (experimental): classic Android applications (XML layouts, Activities and Fragments, Java or Kotlin, Support Library or AndroidX views) to Jetpack Compose, with a TextView-equivalent text helper, an alignment tool and rules measured on a port of Minimal-Todo (`examples/minimal-todo-compose`, pre-registered: 8 screens in light and dark, 10 planted defects).
+- Pack `codeigniter-to-laravel` (experimental until the ledger runs on `main`): a Laravel 13 port of a CodeIgniter 3 invoicing
+  application, with rules from its port log (`ci.*`, `view.*`, `keep.*`); hosted previews pass the web proof (40 of 40) and the API
+  proof (199 of 199); 17 of 22 planted defects caught.
+- `gatsby-to-nextjs`: pre-registration of the first application, the lumen blog starter (Gatsby 5.14) at its last Gatsby commit: 16 page states on two viewports and 103 addresses (pages, feed, sitemaps, manifest, icons, images), with 22 planted defects written before the port.
+- App ports: the porter's launch step before a registered run (`contrib.pack-app.05`). For Expo ports `.github/workflows/port-launch.yml` builds the port, opens every route of the flow and reaches every state on the hosted emulator, and returns screenshots and an opens/reached table, with no original and no comparison. react-web-to-expo: `a11y.08` (a toggle with `aria-pressed` sets `selected`).
+
+### Fixed
+
+- Android app proofs: when the installed port is signed with another key, `adb install -r` refused the new build and the old one was captured; the port is now uninstalled and installed again (the original is never touched). Planted-defect runs: a defect whose proof stopped before judging is scored as an error instead of taking the clean port's earlier result.
+- `rwa detect`: a React app built with react-scripts (Create React App, also under CRACO) is offered the packs that start from `cra`.
+- Web to Expo capture on Android: typing into a field brings it into view first, as a tap does (a field below the fold could not be typed into).
+- `rwa new proof <id> --from <proof>` renames every container, network and host port of the copied proof (its database port
+  too) to the new proof's own, and no longer copies the source's planted defects (`planted/`, `planted-bugs.api.json`), so
+  the two proofs can run on one host.
+- Port launch step: a state whose route does not open is reported without two more launches, and the tables are written after every route and state, so a launch that reaches its time limit still returns them.
+- API proof rigs on SQLite (flask-to-fastapi, spring-to-nestjs, spring-to-go, spring-to-axum, the RealWorld example) print a
+  password hash stored as a BLOB as its text, so the `bcrypt-cost` column treatment compares the cost instead of only the length.
+
+### Changed
+
+- iOS app proofs: an empty text field is named by its placeholder in the element frames, as on Android, so a changed placeholder is a missing element instead of passing unseen.
+
+### Docs
+
+- react-web-to-expo: the tenth sample's port (FitPulse, 13 states), from the pack alone, with its launch table and a no-copying audit, before its one run.
+- Web to Expo: the tenth sample (FitPulse, 13 states) is pre-registered before its port, the first with the porter's launch step (`packs/react-web-to-expo/proof/fitpulse/PREREG.md`).
+- Proof posters: a real application on a poster, not an illustration. Actual Budget's web client (React (Vite) to Next.js),
+  split capture of the original and the port from ledger run 50174439050, light and dark, with every number read from its
+  ledger entry (`brand/posters/proof-entries.json`, checked against the ledger by the brand build and `scripts/check-proofs.mjs`).
+  In the README ("Proved on a real application"), the docs home and the "What's verified" page.
+
 ## 0.4.0-alpha.9 (2026-12-17)
 
 ### Added
