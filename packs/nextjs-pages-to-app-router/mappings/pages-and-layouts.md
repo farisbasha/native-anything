@@ -18,3 +18,7 @@ Upstream rules (**docs**) until the first application's proof confirms them. Quo
 | layout.06 | `pages/404.tsx` | `app/not-found.tsx` | "`pages/404.js` has been replaced with the `not-found.js` file." |
 | layout.07 | a page component (a client component) | the same component behind `'use client'`, imported by a server `page.tsx` that passes it the props `getServerSideProps` returned | "Pages in the `app` directory are Server Components by default"; the guide's two steps keep behaviour closest to the old page. |
 | layout.08 | `tailwind.config.js` `content` with `./pages/**` | add `./app/**` | Without it the classes used only under `app/` are not generated. |
+| layout.09 | `<div id="__next">` that the Pages Router mounted into, with CSS on `#__next` (`h-full`) | keep `<div id="__next">` in the root layout | The height chain `html > body > #__next > min-h-full` of the auth layout breaks without it (port log 11). |
+| layout.10 | `pages/500.tsx`, served at `/500` and for server errors | `app/error.tsx` with the same markup; no `app/500` route | `next build` of Next.js 15.5 fails on an `app/500` route (`rename .next/export/500.html`): the path is kept for its own error page. |
+| layout.11 | a page that only loaded translations in `getStaticProps` and reads the query (`/teams?newTeam=true`) | keep it static and put the component that calls `useSearchParams` in `<Suspense>` | `next build` refuses `useSearchParams` outside Suspense in a prerendered page; the settled page is the same. |
+

@@ -10,7 +10,22 @@ const auth = async (req: Request, ctx: Context) => {
   const { nextauth } = await ctx.params;
   const authOptions = getAuthOptions({ method: req.method, nextauth });
 
-  return await NextAuth(req as any, ctx as any, authOptions);
+  const response: Response = await NextAuth(req as any, ctx as any, authOptions);
+
+  // Under the Pages Router NextAuth wrote a plain-text error ("This action with HTTP DELETE is not supported") with no
+  // Content-Type; a Response built from a string gets `text/plain;charset=UTF-8` added. Send such a body as bytes instead.
+  if (response.headers.get('content-type') === 'text/plain;charset=UTF-8') {
+    const headers = new Headers(response.headers);
+    headers.delete('content-type');
+
+    return new Response(await response.arrayBuffer(), {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  return response;
 };
 
 export {

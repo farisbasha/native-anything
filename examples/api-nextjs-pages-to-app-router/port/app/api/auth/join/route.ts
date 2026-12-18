@@ -20,8 +20,11 @@ import { methods, type Input } from '@/lib/route';
 // Add zod schema validation
 
 // Signup the user
-const handlePOST = async (req: Request, { body }: Input) => {
-  const { name, password, team, inviteToken, recaptchaToken } = body;
+// The handler takes the request-like `{ body }` as its first argument, as the Pages Router handler took `req`: a null JSON body
+// then fails with the same TypeError text ("Cannot destructure property 'name' of 'a.body' as it is null.", names as minified).
+const join = async (req: { body: any }) => {
+  const { name, password, team, inviteToken, recaptchaToken } = req.body;
+  const body = req.body;
 
   await validateRecaptcha(recaptchaToken);
 
@@ -129,6 +132,8 @@ const handlePOST = async (req: Request, { body }: Input) => {
     { status: 201 }
   );
 };
+
+const handlePOST = async (_req: Request, { body }: Input) => join({ body });
 
 const handlers = methods('POST', { POST: handlePOST });
 
