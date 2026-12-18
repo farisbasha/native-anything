@@ -97,6 +97,8 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
     - `03-name-typed`: after typing, the port's sheet rises 24.0 dp (`new person` 455.2 -> 431.2), the original's stays. 0.63's
       `ReactRootView` reports a keyboard only above 60 dp (`mMinKeyboardHeightDetected`); with the emulator's hardware keyboard the
       IME shows only a bar, which 0.88 reports. Not changed: a known difference (system-bars.05), not something a port emulates.
+19. Subset run 50307171418 (light, `export` and the `add-encounter` flow): with both insets subtracted the location sheet's title
+    is at y 256.8 dp on both sides (`Climbing gym` 604.2 on both). Entry 18's correction holds.
 
 ## Turned into rules
 
