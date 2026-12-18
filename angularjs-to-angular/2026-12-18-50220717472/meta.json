@@ -1,0 +1,69 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "angularjs-to-angular",
+  "original": {
+    "repo": "https://github.com/gothinkster/angularjs-realworld-example-app",
+    "sha": "08755ca543e13cb26bc7086d0596ad58567a6f78"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-18T04:04:48.676Z",
+  "result": "pass",
+  "run": {
+    "id": "50220717472",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50220717472",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "7fdc839e5e5f83b0e36a2067ba6f9c47621c04ac"
+  },
+  "port": {
+    "sha": "7fdc839e5e5f83b0e36a2067ba6f9c47621c04ac",
+    "tree": "306c834320ea382a45422fca33afd4fe0e6fc1e4"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "d8bc9b9bd685cf2ac77b5bd919a4e8f16644e6c33d5f04704dbd59fce40a1344",
+    "verdict": "pass",
+    "generated": "2026-12-18T04:04:16.593Z"
+  },
+  "stack": [
+    {
+      "id": "angular",
+      "version": "22.3.4"
+    },
+    {
+      "id": "angular-router",
+      "version": "22.3.4"
+    },
+    {
+      "id": "angular-build",
+      "version": "22.3.2"
+    },
+    {
+      "id": "typescript",
+      "version": "6.0.3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:d8bc9b9bd685cf2ac77b5bd919a4e8f16644e6c33d5f04704dbd59fce40a1344"
+  },
+  "waivers": 0
+}
