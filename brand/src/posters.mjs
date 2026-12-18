@@ -178,6 +178,7 @@ export const KINDS = [
     rows: [
       { from: 'expo', to: ['swiftui'], packs: ['expo-to-swiftui'] },
       { from: 'expo', to: ['jetpack-compose'], packs: ['expo-to-compose'] },
+      { from: 'android', fromLabel: 'Android Views', to: ['jetpack-compose'], packs: ['android-views-to-compose'] },
       { from: 'expo', to: ['flutter'], packs: ['expo-to-flutter'] },
       { from: 'flutter', to: ['expo'], packs: ['flutter-to-expo'] },
     ],
@@ -248,7 +249,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
       ['Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express']],
     ],
     [
-      ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo']],
+      ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo', 'android-views-to-compose']],
       ['Full-stack and CMS', ['nextjs-to-laravel', 'symfony-to-laravel', 'wordpress-to-nextjs']],
       ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'express-to-go', 'spring-to-go']],
     ],

@@ -31,6 +31,7 @@ export const TECH = {
   'react-native-expo': 'expo',
   expo: 'expo',
   'jetpack-compose': 'jetpack-compose',
+  'android-views': 'android',
   swiftui: 'swiftui',
   vue: 'vue',
   rails: 'rails',

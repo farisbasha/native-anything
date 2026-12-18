@@ -2,6 +2,7 @@
   "schema": "rewrite-anything/poster-pack-status@1",
   "note": "Packs the proof ledger counts as verified, for the packs that have a poster. A poster may claim a verdict only for these. Written by `node build.mjs facts`; scripts/check-proofs.mjs fails when this file and the ledger disagree.",
   "verified": [
+    "android-views-to-compose",
     "angular-to-react",
     "angularjs-to-react",
     "django-to-axum",

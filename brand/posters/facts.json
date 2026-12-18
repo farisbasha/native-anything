@@ -1087,6 +1087,48 @@
         "judge": "18569840f7"
       }
     },
+    "android-views-to-compose": {
+      "title": "Android Views (XML layouts, Activities, Fragments) to Jetpack Compose",
+      "from": "Android Views (XML layouts, Activities, Fragments)",
+      "to": "Jetpack Compose",
+      "fromTech": "android",
+      "toTech": "jetpack-compose",
+      "mode": "app",
+      "driver": "android",
+      "unit": "screens",
+      "status": "verified",
+      "verdict": {
+        "pass": 8,
+        "total": 8,
+        "waivers": 1
+      },
+      "surfaces": {
+        "android": {
+          "pass": 8,
+          "total": 8,
+          "run": "50207089936"
+        }
+      },
+      "counts": null,
+      "noise": null,
+      "applications": [
+        {
+          "name": "first application",
+          "result": "pass",
+          "pass": 8,
+          "total": 8,
+          "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/50207089936",
+          "date": "2026-12-18"
+        }
+      ],
+      "run": {
+        "id": "50207089936",
+        "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50207089936",
+        "date": "2026-12-18",
+        "provenance": "attested",
+        "judge": "a98b1663ae"
+      }
+    },
     "angular-to-react": {
       "title": "Angular to React",
       "from": "Angular",
