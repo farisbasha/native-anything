@@ -60,12 +60,14 @@ const dirs = (d: string) =>
     : [];
 
 /**
- * `placeholders`: keep the elements named by an empty field's placeholder (iOS `hintText`). Off for the gating self-test,
- * whose mutation targets predate them; on for the reported-only placeholder line (docs/trust/selftest-placeholders.md).
+ * `placeholders`: keep the elements named by an empty field's placeholder (iOS `hintText`, #511). On by default: the gating
+ * self-test judges the element lists as a proof sees them (#514). `false` leaves them out, for the reported-only line of the
+ * earlier set (docs/trust/selftest-no-placeholders.md).
  */
 export function loadFixture(dir: string, opts: { placeholders?: boolean } = {}): Fixture {
   const root = path.resolve(dir);
-  const noPlaceholders = (els: Element[]) => (opts.placeholders ? els : els.filter((e) => !e.placeholder));
+  const noPlaceholders = (els: Element[]) =>
+    opts.placeholders === false ? els.filter((e) => !e.placeholder) : els;
   const meta = readJson(path.join(root, 'fixture.json')) as FixtureMeta;
   const ctx: PairContext = {
     scale: meta.scale,
@@ -88,8 +90,7 @@ export function loadFixture(dir: string, opts: { placeholders?: boolean } = {}):
       name,
       original,
       native,
-      // placeholders of empty fields are left out: the planted mutations pick their targets from these lists, and a field
-      // named by its placeholder would move every target and so the committed catch rate (the fixture predates them)
+      // the planted mutations pick their targets from these lists, so leaving placeholders out (opts) moves the targets
       originalEls: noPlaceholders(
         extractElements(readJson(path.join(d, 'original-hierarchy.json')), filter(original)),
       ),

@@ -40,13 +40,13 @@ describe('extractElements: an empty text field is named by its placeholder (iOS 
   });
 });
 
-describe('self-test fixture: placeholders out of the gating set, in for the reported-only line', () => {
-  it('leaves them out by default and keeps them on request', async () => {
+describe('self-test fixture: placeholders in the gating set (#514), out for the reported-only line', () => {
+  it('keeps them by default and leaves them out on request', async () => {
     const { loadFixture } = await import('../src/modes/app/selftest/fixture.js');
     const dir = new URL('../../examples/streakly-swiftui/trust', import.meta.url).pathname;
     const count = (fx: ReturnType<typeof loadFixture>) =>
       fx.screens.reduce((n, s) => n + s.originalEls.filter((e) => e.placeholder).length, 0);
-    assert.equal(count(loadFixture(dir)), 0);
-    assert.ok(count(loadFixture(dir, { placeholders: true })) > 0);
+    assert.ok(count(loadFixture(dir)) > 0);
+    assert.equal(count(loadFixture(dir, { placeholders: false })), 0);
   });
 });

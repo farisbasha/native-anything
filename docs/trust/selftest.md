@@ -2,7 +2,7 @@
 
 Fixture: Streakly RN (original) vs SwiftUI port, iPhone 16 simulator, iOS 26.4, light mode, recorded 12 Dec 2026 (final run of each screen; defects/ holds earlier real defective runs)
 
-**Catch rate: 84/115 planted defects caught (73%)** across 27 defect types; 17 types caught in every screen. **False alarms: 4/15 benign probes + 0/5 clean pairs.** Real earlier defects caught: 6/6.
+**Catch rate: 87/123 planted defects caught (70.7%)** across 27 defect types; 17 types caught in every screen. **False alarms: 4/15 benign probes + 0/5 clean pairs.** Real earlier defects caught: 6/6.
 
 Noise floor: measured. The original was captured 3 times per screen on macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything)) and compared with itself: worst ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt. Measured on iOS 26.5; the committed local proof ran on iOS 26.4. Dark mode not measured here.
 
@@ -12,30 +12,30 @@ Thresholds: ink >= 98.5%, no solid diff cluster > 150 px², element frames withi
 
 | Defect | Planted | Caught | Result | Fired by | Misses |
 |---|---|---:|---|---|---|
-| `shift-x-3pt` Text 3 pt too far right | 3 pt (9 px) | 5/5 | CAUGHT | frames-off, ink, cluster | - |
-| `shift-y-3pt` Text 3 pt too low | 3 pt (9 px) | 5/5 | CAUGHT | frames-off, ink, cluster | - |
+| `shift-x-3pt` Text 3 pt too far right | 3 pt (9 px) | 5/5 | CAUGHT | frames-off, ink | - |
+| `shift-y-3pt` Text 3 pt too low | 3 pt (9 px) | 5/5 | CAUGHT | frames-off, ink | - |
 | `shift-y-1pt` Text 1 pt too low | 1 pt (3 px) | 2/5 | PARTIAL | ink | edit, habit, new |
 | `safe-area-top-4pt` Wrong top safe-area inset (content 4 pt too low) | 4 pt (12 px) for everything under the status bar | 5/5 | CAUGHT | ink, cluster, surface, frames-off, colour | - |
 | `safe-area-bottom-8pt` Wrong bottom inset (bottom-anchored content 8 pt too high) | 8 pt (24 px) for the lowest 120 pt | 3/3 | CAUGHT | ink, cluster, surface, frames-off, colour | - |
 | `padding-4pt` Extra 4 pt padding pushes everything below down | 4 pt (12 px) | 5/5 | CAUGHT | ink, cluster, surface, frames-off, colour | - |
-| `narrower-4pt` Card or field 4 pt too narrow | 4 pt (12 px) off the right edge | 2/3 | PARTIAL | surface | settings |
-| `font-size-115` Text 15 % too large | scale 1.15, anchored top-left | 4/5 | PARTIAL | frames-off, ink, cluster, surface | edit |
-| `text-colour-red` Text colour wrong (red added) | +120 on the red channel of ink pixels | 5/5 | CAUGHT | colour, cluster, ink, surface | - |
-| `text-colour-subtle` Text colour slightly off (+14 blue) | +14 on the blue channel of ink pixels (about #000 to #00000E) | 1/5 | PARTIAL | surface | edit, habit, settings, today |
-| `opacity-50` Element at 50 % opacity | ink pixels blended 50 % toward the background | 5/5 | CAUGHT | colour, cluster, ink, surface | - |
+| `narrower-4pt` Card or field 4 pt too narrow | 4 pt (12 px) off the right edge | 3/4 | PARTIAL | surface | settings |
+| `font-size-115` Text 15 % too large | scale 1.15, anchored top-left | 3/5 | PARTIAL | frames-off, ink, cluster | edit, new |
+| `text-colour-red` Text colour wrong (red added) | +120 on the red channel of ink pixels | 5/5 | CAUGHT | colour, cluster, ink | - |
+| `text-colour-subtle` Text colour slightly off (+14 blue) | +14 on the blue channel of ink pixels (about #000 to #00000E) | 0/5 | MISSED | - | edit, habit, new, settings, today |
+| `opacity-50` Element at 50 % opacity | ink pixels blended 50 % toward the background | 5/5 | CAUGHT | colour, cluster, ink | - |
 | `surface-colour-wrong` Whole background the wrong surface colour | every background pixel 15 levels darker (about #FFFFFF to #F0F0F3) | 5/5 | CAUGHT | surface | - |
 | `surface-colour-subtle` Whole background a few levels off | every background pixel 5 levels darker (about #FFFFFF to #FAFAFA) | 0/5 | MISSED | - | edit, habit, new, settings, today |
 | `font-weight-bold` Font weight too heavy | strokes thickened by 1 px (0.33 pt) each side | 0/5 | MISSED | - | edit, habit, new, settings, today |
-| `text-truncated-visual` Text visually truncated, label unchanged | right 45 % of the glyphs erased; accessibility label untouched | 3/5 | PARTIAL | ink, cluster, surface | edit, habit |
-| `text-truncated-label` Text truncated with an ellipsis (label changes too) | right 45 % erased, label cut to 55 % plus an ellipsis | 5/5 | CAUGHT | frames-missing, ink, cluster, surface | - |
-| `text-mirrored` Different text of the same size (glyphs mirrored) | one text box flipped left to right | 2/4 | PARTIAL | ink | edit, habit |
+| `text-truncated-visual` Text visually truncated, label unchanged | right 45 % of the glyphs erased; accessibility label untouched | 2/5 | PARTIAL | ink, cluster | edit, habit, new |
+| `text-truncated-label` Text truncated with an ellipsis (label changes too) | right 45 % erased, label cut to 55 % plus an ellipsis | 5/5 | CAUGHT | frames-missing, ink, cluster | - |
+| `text-mirrored` Different text of the same size (glyphs mirrored) | one text box flipped left to right | 2/5 | PARTIAL | ink | edit, habit, new |
 | `icon-hidden` Icon missing | one icon or emoji removed (pixels and tree) | 4/4 | CAUGHT | cluster, surface, frames-off, colour, frames-missing, ink | - |
-| `row-dropped` A row is missing (no re-flow) | one card or field removed, space left empty | 3/3 | CAUGHT | surface, frames-missing, colour, ink, cluster | - |
-| `row-dropped-reflow` A row is missing and the list re-flows | one card or field removed, everything below moves up | 3/3 | CAUGHT | ink, cluster, surface, frames-missing, frames-off, colour | - |
-| `rows-swapped` Two rows in the wrong order | first two equal-size rows swapped | 3/3 | CAUGHT | frames-off | - |
-| `list-extra-item` One list item too many (off by one) | last row duplicated underneath | 2/2 | CAUGHT | ink, cluster, surface, colour | - |
-| `corner-radius-plus-8pt` Corner radius 8 pt larger | one card or field: measured corner radius + 8 pt (24 px) | 2/2 | CAUGHT | surface, ink | - |
-| `border-removed` Hairline border missing | outer 1 pt (3 px) ring of one card or field painted as background | 0/3 | MISSED | - | edit, settings, today |
+| `row-dropped` A row is missing (no re-flow) | one card or field removed, space left empty | 4/4 | CAUGHT | surface, frames-missing, colour, ink, cluster | - |
+| `row-dropped-reflow` A row is missing and the list re-flows | one card or field removed, everything below moves up | 4/4 | CAUGHT | ink, cluster, surface, frames-missing, frames-off, colour | - |
+| `rows-swapped` Two rows in the wrong order | first two equal-size rows swapped | 4/4 | CAUGHT | frames-off | - |
+| `list-extra-item` One list item too many (off by one) | last row duplicated underneath | 3/3 | CAUGHT | ink, cluster, surface, colour | - |
+| `corner-radius-plus-8pt` Corner radius 8 pt larger | one card or field: measured corner radius + 8 pt (24 px) | 3/3 | CAUGHT | surface, ink | - |
+| `border-removed` Hairline border missing | outer 1 pt (3 px) ring of one card or field painted as background | 0/4 | MISSED | - | edit, new, settings, today |
 | `a11y-label-dropped` Accessibility label missing (pixels identical) | one labelled element removed from the tree only | 5/5 | CAUGHT | frames-missing | - |
 | `a11y-label-wrong` Accessibility label wrong (pixels identical) | one label changed in the tree only | 5/5 | CAUGHT | frames-missing | - |
 | `stray-element` Stray extra element in the tree (pixels identical) | one extra labelled element in the native tree only | 0/5 | MISSED | - | edit, habit, new, settings, today |
@@ -70,7 +70,7 @@ These were defects in the live port that were later fixed. The judge produced th
 - `shift-y-1pt` (partial): Below the 2 pt frame tolerance by design: a 1 pt error is inside what the judge accepts.
 - `narrower-4pt` (partial): No note: see the table.
 - `font-size-115` (partial): No note: see the table.
-- `text-colour-subtle` (partial): Deliberately subtle: pixelmatch ignores colour deltas under its 0.1 threshold.
+- `text-colour-subtle` (missed): Deliberately subtle: pixelmatch ignores colour deltas under its 0.1 threshold.
 - `surface-colour-subtle` (missed): Invisible to the eye and below the flat-colour tolerance; expected to pass.
 - `font-weight-bold` (missed): No note: see the table.
 - `text-truncated-visual` (partial): Pixels should catch it; the frame check cannot (the label is unchanged).

@@ -50,7 +50,7 @@ rwa selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,
 ## Current catch rate
 
 <!-- trust:summary:start -->
-**84 of 115 planted defects caught (73%)** across 27 defect types (17 types caught on every screen they apply to).
+**87 of 123 planted defects caught (70.7%)** across 27 defect types (17 types caught on every screen they apply to).
 
 False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
 
@@ -61,10 +61,11 @@ Earlier real defects of the Streakly port flagged: 6 of 6.
 Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-subtle`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
 <!-- trust:summary:end -->
 
-Reported only, not gating: with the placeholder elements of empty iOS text fields kept in the fixture (#511), the same
-self-test catches **87 of 123** planted defects (70.7 %), false alarms unchanged
-([selftest-placeholders.md](trust/selftest-placeholders.md)). The gating number above leaves them out so it stays
-comparable over time; #514 tracks moving them into the gating set (the inclusive rate must stay above 70 %).
+Since #514 the gating number above keeps the placeholder elements of empty iOS text fields in the fixture (#511), as a proof
+sees them: the planted mutations pick their targets from the element lists, so the set grew from 115 to 123 trials and some
+targets moved. Reported only, not gating: the earlier set without them (`RWA_SELFTEST_PLACEHOLDERS=0`) catches **84 of 115**
+(73 %), false alarms unchanged ([selftest-no-placeholders.md](trust/selftest-no-placeholders.md)). The 70 % minimum is
+unchanged.
 
 ![Trust card](trust/trust-card.svg)
 
@@ -77,24 +78,24 @@ comparable over time; #514 tracks moving them into the gating set (the inclusive
 | Wrong top safe-area inset (content 4 pt too low) | 4 pt (12 px) for everything under the status bar | 5/5 | caught |
 | Wrong bottom inset (bottom-anchored content 8 pt too high) | 8 pt (24 px) for the lowest 120 pt | 3/3 | caught |
 | Extra 4 pt padding pushes everything below down | 4 pt (12 px) | 5/5 | caught |
-| Card or field 4 pt too narrow | 4 pt (12 px) off the right edge | 2/3 | partial |
-| Text 15 % too large | scale 1.15, anchored top-left | 4/5 | partial |
+| Card or field 4 pt too narrow | 4 pt (12 px) off the right edge | 3/4 | partial |
+| Text 15 % too large | scale 1.15, anchored top-left | 3/5 | partial |
 | Text colour wrong (red added) | +120 on the red channel of ink pixels | 5/5 | caught |
-| Text colour slightly off (+14 blue) | +14 on the blue channel of ink pixels (about #000 to #00000E) | 1/5 | partial |
+| Text colour slightly off (+14 blue) | +14 on the blue channel of ink pixels (about #000 to #00000E) | 0/5 | missed |
 | Element at 50 % opacity | ink pixels blended 50 % toward the background | 5/5 | caught |
 | Whole background the wrong surface colour | every background pixel 15 levels darker (about #FFFFFF to #F0F0F3) | 5/5 | caught |
 | Whole background a few levels off | every background pixel 5 levels darker (about #FFFFFF to #FAFAFA) | 0/5 | missed |
 | Font weight too heavy | strokes thickened by 1 px (0.33 pt) each side | 0/5 | missed |
-| Text visually truncated, label unchanged | right 45 % of the glyphs erased; accessibility label untouched | 3/5 | partial |
+| Text visually truncated, label unchanged | right 45 % of the glyphs erased; accessibility label untouched | 2/5 | partial |
 | Text truncated with an ellipsis (label changes too) | right 45 % erased, label cut to 55 % plus an ellipsis | 5/5 | caught |
-| Different text of the same size (glyphs mirrored) | one text box flipped left to right | 2/4 | partial |
+| Different text of the same size (glyphs mirrored) | one text box flipped left to right | 2/5 | partial |
 | Icon missing | one icon or emoji removed (pixels and tree) | 4/4 | caught |
-| A row is missing (no re-flow) | one card or field removed, space left empty | 3/3 | caught |
-| A row is missing and the list re-flows | one card or field removed, everything below moves up | 3/3 | caught |
-| Two rows in the wrong order | first two equal-size rows swapped | 3/3 | caught |
-| One list item too many (off by one) | last row duplicated underneath | 2/2 | caught |
-| Corner radius 8 pt larger | one card or field: measured corner radius + 8 pt (24 px) | 2/2 | caught |
-| Hairline border missing | outer 1 pt (3 px) ring of one card or field painted as background | 0/3 | missed |
+| A row is missing (no re-flow) | one card or field removed, space left empty | 4/4 | caught |
+| A row is missing and the list re-flows | one card or field removed, everything below moves up | 4/4 | caught |
+| Two rows in the wrong order | first two equal-size rows swapped | 4/4 | caught |
+| One list item too many (off by one) | last row duplicated underneath | 3/3 | caught |
+| Corner radius 8 pt larger | one card or field: measured corner radius + 8 pt (24 px) | 3/3 | caught |
+| Hairline border missing | outer 1 pt (3 px) ring of one card or field painted as background | 0/4 | missed |
 | Accessibility label missing (pixels identical) | one labelled element removed from the tree only | 5/5 | caught |
 | Accessibility label wrong (pixels identical) | one label changed in the tree only | 5/5 | caught |
 | Stray extra element in the tree (pixels identical) | one extra labelled element in the native tree only | 0/5 | missed |

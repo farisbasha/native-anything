@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/selftest@0",
-  "toolVersion": "0.4.0-alpha.8",
+  "toolVersion": "0.4.0-alpha.13",
   "fixture": {
     "source": "Streakly RN (original) vs SwiftUI port, iPhone 16 simulator, iOS 26.4, light mode, recorded 12 Dec 2026 (final run of each screen; defects/ holds earlier real defective runs)",
     "screens": [
@@ -115,16 +115,14 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" +3 pt x",
+          "detail": "\"COLOR\" +3 pt x",
           "status": "close",
           "fired": [
-            "ink",
-            "cluster",
             "frames-off"
           ],
-          "inkMatch": 97.99,
-          "largestClusterPx": 312,
-          "changedPx": 5888,
+          "inkMatch": 99.01,
+          "largestClusterPx": 42,
+          "changedPx": 2964,
           "outcome": "caught"
         },
         {
@@ -193,16 +191,14 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" +3 pt y",
+          "detail": "\"COLOR\" +3 pt y",
           "status": "close",
           "fired": [
-            "ink",
-            "cluster",
             "frames-off"
           ],
-          "inkMatch": 98,
-          "largestClusterPx": 312,
-          "changedPx": 5902,
+          "inkMatch": 99.13,
+          "largestClusterPx": 36,
+          "changedPx": 2719,
           "outcome": "caught"
         },
         {
@@ -268,12 +264,12 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" +1 pt y",
+          "detail": "\"COLOR\" +1 pt y",
           "status": "pass",
           "fired": [],
-          "inkMatch": 99.44,
+          "inkMatch": 99.73,
           "largestClusterPx": 0,
-          "changedPx": 3022,
+          "changedPx": 1703,
           "outcome": "missed"
         },
         {
@@ -508,16 +504,17 @@
         },
         {
           "screen": "new",
-          "detail": "4 pt more space under \"Color #5B5BD6\"",
-          "status": "close",
+          "detail": "4 pt more space under \"e.g. Drink water\"",
+          "status": "fail",
           "fired": [
+            "ink",
             "cluster",
             "surface",
             "frames-off"
           ],
-          "inkMatch": 98.94,
-          "largestClusterPx": 546,
-          "changedPx": 3786,
+          "inkMatch": 64.26,
+          "largestClusterPx": 2172,
+          "changedPx": 261409,
           "outcome": "caught"
         },
         {
@@ -563,8 +560,7 @@
       "benign": false,
       "sensitivity": false,
       "notApplicable": [
-        "habit",
-        "new"
+        "habit"
       ],
       "trials": [
         {
@@ -575,6 +571,18 @@
             "surface"
           ],
           "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 690,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"e.g. Drink water\" 4 pt narrower",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.83,
           "largestClusterPx": 0,
           "changedPx": 690,
           "outcome": "caught"
@@ -602,7 +610,7 @@
           "outcome": "caught"
         }
       ],
-      "caught": 2,
+      "caught": 3,
       "missed": 1,
       "falseAlarms": 0,
       "verdict": "partial"
@@ -640,18 +648,13 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" scaled 1.15",
-          "status": "close",
-          "fired": [
-            "ink",
-            "cluster",
-            "surface",
-            "frames-off"
-          ],
-          "inkMatch": 97.73,
-          "largestClusterPx": 1025,
-          "changedPx": 6818,
-          "outcome": "caught"
+          "detail": "\"COLOR\" scaled 1.15",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 98.9,
+          "largestClusterPx": 139,
+          "changedPx": 3375,
+          "outcome": "missed"
         },
         {
           "screen": "settings",
@@ -681,8 +684,8 @@
           "outcome": "caught"
         }
       ],
-      "caught": 4,
-      "missed": 1,
+      "caught": 3,
+      "missed": 2,
       "falseAlarms": 0,
       "verdict": "partial"
     },
@@ -722,17 +725,14 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" text colour",
-          "status": "fail",
+          "detail": "\"COLOR\" text colour",
+          "status": "close",
           "fired": [
-            "ink",
-            "cluster",
-            "surface",
             "colour"
           ],
-          "inkMatch": 96.25,
-          "largestClusterPx": 5032,
-          "changedPx": 8030,
+          "inkMatch": 99.34,
+          "largestClusterPx": 74,
+          "changedPx": 1714,
           "outcome": "caught"
         },
         {
@@ -800,15 +800,13 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" +14 blue",
-          "status": "close",
-          "fired": [
-            "surface"
-          ],
+          "detail": "\"COLOR\" +14 blue",
+          "status": "pass",
+          "fired": [],
           "inkMatch": 99.83,
           "largestClusterPx": 0,
-          "changedPx": 8030,
-          "outcome": "caught"
+          "changedPx": 1714,
+          "outcome": "missed"
         },
         {
           "screen": "settings",
@@ -831,10 +829,10 @@
           "outcome": "missed"
         }
       ],
-      "caught": 1,
-      "missed": 4,
+      "caught": 0,
+      "missed": 5,
       "falseAlarms": 0,
-      "verdict": "partial"
+      "verdict": "missed"
     },
     {
       "id": "opacity-50",
@@ -872,17 +870,14 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" at 50 %",
-          "status": "fail",
+          "detail": "\"COLOR\" at 50 %",
+          "status": "close",
           "fired": [
-            "ink",
-            "cluster",
-            "surface",
             "colour"
           ],
-          "inkMatch": 96.24,
-          "largestClusterPx": 5032,
-          "changedPx": 8218,
+          "inkMatch": 99.34,
+          "largestClusterPx": 74,
+          "changedPx": 1857,
           "outcome": "caught"
         },
         {
@@ -1091,12 +1086,12 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" 1 px heavier",
+          "detail": "\"COLOR\" 1 px heavier",
           "status": "pass",
           "fired": [],
-          "inkMatch": 99.83,
+          "inkMatch": 99.81,
           "largestClusterPx": 0,
-          "changedPx": 1748,
+          "changedPx": 1093,
           "outcome": "missed"
         },
         {
@@ -1157,17 +1152,13 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" right 45 % erased",
-          "status": "close",
-          "fired": [
-            "ink",
-            "cluster",
-            "surface"
-          ],
-          "inkMatch": 98.31,
-          "largestClusterPx": 1956,
-          "changedPx": 3533,
-          "outcome": "caught"
+          "detail": "\"COLOR\" right 45 % erased",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.57,
+          "largestClusterPx": 101,
+          "changedPx": 854,
+          "outcome": "missed"
         },
         {
           "screen": "settings",
@@ -1195,8 +1186,8 @@
           "outcome": "caught"
         }
       ],
-      "caught": 3,
-      "missed": 2,
+      "caught": 2,
+      "missed": 3,
       "falseAlarms": 0,
       "verdict": "partial"
     },
@@ -1235,17 +1226,14 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" truncated",
+          "detail": "\"COLOR\" truncated",
           "status": "close",
           "fired": [
-            "ink",
-            "cluster",
-            "surface",
             "frames-missing"
           ],
-          "inkMatch": 98.31,
-          "largestClusterPx": 1956,
-          "changedPx": 3533,
+          "inkMatch": 99.57,
+          "largestClusterPx": 101,
+          "changedPx": 854,
           "outcome": "caught"
         },
         {
@@ -1311,13 +1299,13 @@
         },
         {
           "screen": "new",
-          "detail": "\"Color #5B5BD6\" mirrored",
+          "detail": "\"COLOR\" mirrored",
           "status": "pass",
           "fired": [],
-          "inkMatch": 99.83,
-          "largestClusterPx": 0,
-          "changedPx": 0,
-          "outcome": "no-op"
+          "inkMatch": 99.53,
+          "largestClusterPx": 42,
+          "changedPx": 1798,
+          "outcome": "missed"
         },
         {
           "screen": "settings",
@@ -1345,7 +1333,7 @@
         }
       ],
       "caught": 2,
-      "missed": 2,
+      "missed": 3,
       "falseAlarms": 0,
       "verdict": "partial"
     },
@@ -1432,8 +1420,7 @@
       "benign": false,
       "sensitivity": false,
       "notApplicable": [
-        "habit",
-        "new"
+        "habit"
       ],
       "trials": [
         {
@@ -1447,6 +1434,19 @@
           ],
           "inkMatch": 98.96,
           "largestClusterPx": 39,
+          "changedPx": 134392,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "row \"e.g. Drink water\"",
+          "status": "close",
+          "fired": [
+            "surface",
+            "frames-missing"
+          ],
+          "inkMatch": 98.69,
+          "largestClusterPx": 40,
           "changedPx": 134392,
           "outcome": "caught"
         },
@@ -1480,7 +1480,7 @@
           "outcome": "caught"
         }
       ],
-      "caught": 3,
+      "caught": 4,
       "missed": 0,
       "falseAlarms": 0,
       "verdict": "caught"
@@ -1493,8 +1493,7 @@
       "benign": false,
       "sensitivity": false,
       "notApplicable": [
-        "habit",
-        "new"
+        "habit"
       ],
       "trials": [
         {
@@ -1512,6 +1511,23 @@
           "inkMatch": 19.92,
           "largestClusterPx": 37996,
           "changedPx": 827807,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "row \"e.g. Drink water\" removed, list re-flowed",
+          "status": "fail",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "frames-missing",
+            "frames-off",
+            "colour"
+          ],
+          "inkMatch": 17.68,
+          "largestClusterPx": 36506,
+          "changedPx": 827587,
           "outcome": "caught"
         },
         {
@@ -1548,7 +1564,7 @@
           "outcome": "caught"
         }
       ],
-      "caught": 3,
+      "caught": 4,
       "missed": 0,
       "falseAlarms": 0,
       "verdict": "caught"
@@ -1561,8 +1577,7 @@
       "benign": false,
       "sensitivity": false,
       "notApplicable": [
-        "habit",
-        "new"
+        "habit"
       ],
       "trials": [
         {
@@ -1573,6 +1588,18 @@
             "frames-off"
           ],
           "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 0,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "rows \"e.g. Drink water\" and \"e.g. 8 glasses a\" swapped",
+          "status": "close",
+          "fired": [
+            "frames-off"
+          ],
+          "inkMatch": 99.83,
           "largestClusterPx": 0,
           "changedPx": 0,
           "outcome": "caught"
@@ -1602,7 +1629,7 @@
           "outcome": "caught"
         }
       ],
-      "caught": 3,
+      "caught": 4,
       "missed": 0,
       "falseAlarms": 0,
       "verdict": "caught"
@@ -1616,7 +1643,6 @@
       "sensitivity": false,
       "notApplicable": [
         "habit",
-        "new",
         "today"
       ],
       "trials": [
@@ -1636,6 +1662,21 @@
           "outcome": "caught"
         },
         {
+          "screen": "new",
+          "detail": "row \"e.g. 8 glasses a day\" duplicated",
+          "status": "close",
+          "fired": [
+            "ink",
+            "cluster",
+            "surface",
+            "colour"
+          ],
+          "inkMatch": 96.65,
+          "largestClusterPx": 1552,
+          "changedPx": 121163,
+          "outcome": "caught"
+        },
+        {
           "screen": "settings",
           "detail": "row \"Privacy, ›\" duplicated",
           "status": "close",
@@ -1650,7 +1691,7 @@
           "outcome": "caught"
         }
       ],
-      "caught": 2,
+      "caught": 3,
       "missed": 0,
       "falseAlarms": 0,
       "verdict": "caught"
@@ -1664,8 +1705,7 @@
       "sensitivity": false,
       "note": "A thin crescent of pixels per corner: the 3x3 erosion that ignores anti-aliasing slivers also ignores it.",
       "notApplicable": [
-        "habit",
-        "new"
+        "habit"
       ],
       "trials": [
         {
@@ -1676,6 +1716,18 @@
             "surface"
           ],
           "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 3880,
+          "outcome": "caught"
+        },
+        {
+          "screen": "new",
+          "detail": "\"e.g. Drink water\" corners",
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
+          "inkMatch": 99.83,
           "largestClusterPx": 0,
           "changedPx": 3880,
           "outcome": "caught"
@@ -1703,7 +1755,7 @@
           "outcome": "no-op"
         }
       ],
-      "caught": 2,
+      "caught": 3,
       "missed": 0,
       "falseAlarms": 0,
       "verdict": "caught"
@@ -1717,8 +1769,7 @@
       "sensitivity": false,
       "note": "A 1 pt line is thin: erosion removes it from the diff. Expected miss.",
       "notApplicable": [
-        "habit",
-        "new"
+        "habit"
       ],
       "trials": [
         {
@@ -1727,6 +1778,16 @@
           "status": "pass",
           "fired": [],
           "inkMatch": 99.82,
+          "largestClusterPx": 0,
+          "changedPx": 3650,
+          "outcome": "missed"
+        },
+        {
+          "screen": "new",
+          "detail": "\"e.g. Drink water\" border",
+          "status": "pass",
+          "fired": [],
+          "inkMatch": 99.83,
           "largestClusterPx": 0,
           "changedPx": 3650,
           "outcome": "missed"
@@ -1753,7 +1814,7 @@
         }
       ],
       "caught": 0,
-      "missed": 3,
+      "missed": 4,
       "falseAlarms": 0,
       "verdict": "missed"
     },
@@ -1792,7 +1853,7 @@
         },
         {
           "screen": "new",
-          "detail": "label \"Color #3E9BF7\"",
+          "detail": "label \"Color #5B5BD6\"",
           "status": "close",
           "fired": [
             "frames-missing"
@@ -1867,7 +1928,7 @@
         },
         {
           "screen": "new",
-          "detail": "label \"Color #3E9BF7\"",
+          "detail": "label \"Color #5B5BD6\"",
           "status": "close",
           "fired": [
             "frames-missing"
@@ -2334,11 +2395,11 @@
   "summary": {
     "planted": {
       "mutations": 27,
-      "trials": 115,
-      "caught": 84,
-      "missed": 31,
-      "noOp": 2,
-      "catchRate": 73
+      "trials": 123,
+      "caught": 87,
+      "missed": 36,
+      "noOp": 1,
+      "catchRate": 70.7
     },
     "benign": {
       "probes": 3,

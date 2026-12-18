@@ -271,7 +271,7 @@ needed to reproduce it). Numbers below are generated from the committed result; 
 [docs/trust.md](docs/trust.md).
 
 <!-- trust:summary:start -->
-**84 of 115 planted defects caught (73%)** across 27 defect types (17 types caught on every screen they apply to).
+**87 of 123 planted defects caught (70.7%)** across 27 defect types (17 types caught on every screen they apply to).
 
 False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
 
