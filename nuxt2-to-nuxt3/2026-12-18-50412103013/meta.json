@@ -1,0 +1,45 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "nuxt2-to-nuxt3",
+  "original": {
+    "repo": "https://github.com/nuxt/hackernews",
+    "sha": "8b4413eb4388c3e0ac31cd53aa339084b604a9bd"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T23:51:10.683Z",
+  "result": "pass",
+  "run": {
+    "id": "50412103013",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50412103013",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "15811e08975fb09a05d0b819b209a22479c948cb"
+  },
+  "port": {
+    "sha": "15811e08975fb09a05d0b819b209a22479c948cb",
+    "tree": "749531398e6ec2cb63a431d8aca610b5f4279640"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "224be7cc2220c7321af26d9178b324c7dadd3966e4737e0c0035bc61e18b9592",
+    "verdict": "pass",
+    "generated": "2026-12-18T23:49:36.463Z"
+  },
+  "stack": [
+    {
+      "id": "nuxt",
+      "version": "3.21.11"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:224be7cc2220c7321af26d9178b324c7dadd3966e4737e0c0035bc61e18b9592"
+  },
+  "waivers": 0
+}
