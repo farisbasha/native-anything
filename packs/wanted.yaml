@@ -571,6 +571,15 @@ entries:
     why: "SvelteKit has the same file-routing and server-loading model with Svelte components."
     sample: {url: "https://github.com/yukicountry/realworld-nextjs-rsc", licence: MIT}
   # ---------------- backend / API ----------------
+  - id: laravel-to-go
+    category: backend
+    from: {framework: laravel, name: Laravel}
+    to: {framework: go, name: Go}
+    proof: api
+    difficulty: M
+    difficulty_why: "Form requests, Eloquent and API resources become explicit handlers, SQL and structs; the validator's messages and PHP's loose input must be rebuilt."
+    why: "A Go service ships as one static binary with no PHP runtime, FPM pool or opcode cache to tune."
+    sample: {url: "https://github.com/f1amy/laravel-realworld-example-app", licence: MIT}
   - id: spring-to-go
     category: backend
     from: {framework: spring, name: Spring Boot}
