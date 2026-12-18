@@ -187,7 +187,7 @@ export const KINDS = [
     id: 'fullstack-cms',
     kind: 'Full-stack and CMS',
     head: 'Move a full-stack application. Keep every page.',
-    sub: 'Next.js to Laravel, Symfony to Laravel and WordPress to Next.js are proved.',
+    sub: 'Next.js, Symfony and CodeIgniter® to Laravel, and WordPress to Next.js, are proved.',
     rows: [
       { from: 'nextjs', to: ['laravel'], packs: ['nextjs-to-laravel'] },
       { from: 'symfony', to: ['laravel'], packs: ['symfony-to-laravel'] },

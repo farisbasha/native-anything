@@ -1609,20 +1609,66 @@
     },
     "codeigniter-to-laravel": {
       "title": "CodeIgniter 3 to Laravel",
-      "from": "CodeIgniter 3",
+      "from": "CodeIgniter® 3",
       "to": "Laravel",
-      "fromTech": null,
+      "fromTech": "codeigniter",
       "toTech": "laravel",
       "mode": "api",
       "driver": null,
       "unit": "checks",
-      "status": "experimental",
-      "verdict": null,
-      "surfaces": {},
-      "counts": null,
-      "noise": null,
-      "applications": [],
-      "run": null
+      "status": "verified",
+      "verdict": {
+        "pass": 199,
+        "total": 199,
+        "waivers": 0
+      },
+      "surfaces": {
+        "web": {
+          "pass": 40,
+          "total": 40,
+          "run": "50210789746"
+        },
+        "api": {
+          "pass": 199,
+          "total": 199,
+          "run": "50210793460"
+        }
+      },
+      "counts": {
+        "request": 114,
+        "probe": 0,
+        "access": 75,
+        "db": 10
+      },
+      "noise": {
+        "total": 114,
+        "differing": 0
+      },
+      "applications": [
+        {
+          "name": "first application",
+          "result": "pass",
+          "pass": 40,
+          "total": 40,
+          "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/50210789746",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "first application",
+          "result": "pass",
+          "pass": 199,
+          "total": 199,
+          "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/50210793460",
+          "date": "2026-12-18"
+        }
+      ],
+      "run": {
+        "id": "50210793460",
+        "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50210793460",
+        "date": "2026-12-18",
+        "provenance": "attested",
+        "judge": "cc1d09c032"
+      }
     },
     "flutter-to-expo": {
       "title": "Flutter to React Native / Expo",
