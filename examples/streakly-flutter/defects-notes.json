@@ -1,1 +1,4 @@
-{ "f06-today-letter-muted": "Miss reason: a 14 dp glyph in another grey changes well under 1% of the ink, so the ink threshold (98.5%) is not reached, and the element frames carry no text colour. Reported to the judge owners in #469, no threshold changed" }
+{
+ "f06-today-letter-muted": "Miss reason: a 14 dp glyph in another grey changes well under 1% of the ink, so the ink threshold (98.5%) is not reached, and the element frames carry no text colour. Reported to the judge owners in #469, no threshold changed",
+ "f01-today-title-regular": "Miss reason: the regular-weight title changes the ink by about 1.5 %, right at the ink threshold (98.5 %): this run measured 98.55 % (pass), the 17 Dec run 98.44 % (close). No element finding covers a weight change; no threshold changed"
+}
