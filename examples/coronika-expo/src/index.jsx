@@ -86,7 +86,9 @@ const AppNavigatorWrapper = withColorScheme(({ colors }) => (
 const Tab = createBottomTabNavigator();
 
 const InitialNavigator = () => (
-  <Tab.Navigator backBehaviour={'none'} initialRouteName={'Splash'} tabBar={() => null}>
+  // the original wrote `backBehaviour` (misspelt, ignored), so React Navigation 5's default applied: 'history'.
+  // React Navigation 6+ defaults to 'firstRoute', which made Splash's history-length check exit the app (nav.04).
+  <Tab.Navigator backBehavior={'history'} initialRouteName={'Splash'} tabBar={() => null}>
     <Tab.Screen component={AppNavigatorWrapper} name={'App'} options={{ gestureEnabled: false }} />
     <Tab.Screen component={screens.Splash} name={'Splash'} />
     <Tab.Screen component={screens.Welcome} name={'Welcome'} />

@@ -206,7 +206,9 @@ const isTabBarVisibleOnDashboard = (route) => {
 
 const App = () => (
   <Tab.Navigator
-    backBehaviour={'none'}
+    // the original wrote `backBehaviour` (misspelt, ignored), so React Navigation 5's default applied: 'history'.
+    // React Navigation 6+ defaults to 'firstRoute', which made Splash's history-length check exit the app (nav.04).
+    backBehavior={'history'}
     initialRouteName={'Dashboard'}
     /* eslint-disable-next-line react/jsx-props-no-spreading */
     tabBar={(props) => <AppNavigatorTabBar {...props} />}>
