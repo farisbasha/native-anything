@@ -9,13 +9,17 @@
 // defects.json: { "defects": [ { "id", "screen", "what", "element"?: regex, "region"?: [x, y, w, h] in dp } ] }
 // Caught = the screen does not pass AND the failure points at the defect: a reason names the element (regex), or a solid diff
 // cluster overlaps the region (both captures are full screens, so dp are measured from the top-left of the screen).
-// A defect whose run is missing is an error, never a catch. Fixed before any defect is run; never loosened after.
+// A defect whose run is missing, or whose capture showed another app (the app was not in front: it crashed, was not installed or
+// never reached the screen), is an error, never a catch. Fixed before any defect is run; never loosened after.
 import fs from 'node:fs';
 import path from 'node:path';
 
 /** @returns {'caught'|'other finding only'|'missed'|'error'} plus the evidence */
 export function judgeDefect(d, rec, scale) {
   if (!rec) return { result: 'error', why: 'no run for this defect' };
+  // run-android.ts puts notInFrontReason() first when either capture showed another app: its pixels compare the wrong app
+  const away = (rec.reasons ?? []).find((r) => /was not in front when its frame was taken/.test(r));
+  if (away) return { result: 'error', why: `not judged: ${away}` };
   if (rec.status === 'pass') return { result: 'missed', why: `${rec.screen} passed (ink ${rec.pixel?.inkMatch}%)` };
   const why = [];
   if (d.element) {

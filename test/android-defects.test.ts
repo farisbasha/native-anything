@@ -28,6 +28,31 @@ describe('android planted defects', async () => {
     );
   });
 
+  it('a run where the port was not in front is an error, never a catch, even with a cluster over the region', () => {
+    const away =
+      'the port was not in front when its frame was taken (com.google.android.apps.nexuslauncher was): the capture shows another app, so this screen is not judged (did the app crash on start?)';
+    const r = judgeDefect(
+      { id: 'd', screen: 'list', region: [0, 0, 411, 914] },
+      rec('fail', [away, 'ink match -121.96% < 98.5%'], [{ x: 0, y: 0, w: 1080, h: 2400, pixels: 644303 }]),
+      2.625,
+    );
+    assert.equal(r.result, 'error');
+    assert.match(r.why, /not in front/);
+  });
+
+  it('a run where the original was not in front is an error too', () => {
+    const away =
+      'the original was not in front when its frame was taken (com.android.systemui was): the capture shows another app, so this screen is not judged (did the app crash on start?)';
+    assert.equal(
+      judgeDefect(
+        { id: 'd', screen: 'list', element: 'list' },
+        rec('fail', [away, 'frame "list" moved']),
+        2.625,
+      ).result,
+      'error',
+    );
+  });
+
   it('no run is an error, never a catch', () => {
     assert.equal(judgeDefect({ id: 'd', screen: 'list' }, null, 2.625).result, 'error');
   });
