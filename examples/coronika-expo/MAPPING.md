@@ -38,5 +38,5 @@ the platform change requires it. Rule ids are those of `packs/react-native-to-ex
 | File | What |
 |---|---|
 | `src/rwaRoute.js`, four lines in `Splash.jsx` | the same route hook as the original's build-time patch, on `coronikaexpo://` |
-| `src/rwaDefect.js`, `src/rwaDefect.json` | planted-defect switch (`RWA_DEFECT=<id> ./build.sh`), empty in the faithful build |
+| `src/rwaDefect.js`, `src/rwaDefectId.js` | planted-defect switch (`RWA_DEFECT=<id> ./build.sh`), empty in the faithful build |
 | `build.sh` | fetches the three Noto fonts from the original's pinned commit (12.6 MB, PDF export only), builds a debuggable Release APK |

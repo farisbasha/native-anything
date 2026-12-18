@@ -1,5 +1,5 @@
-// Planted defects for the proof (examples/coronika-expo/defects.json). build.sh writes rwaDefect.json with the id of
+// Planted defects for the proof (examples/coronika-expo/defects.json). build.sh writes rwaDefectId.js with the id of
 // RWA_DEFECT; the faithful build writes an empty id and every check below is false.
-const { id } = require('./rwaDefect.json');
+import { RWA_DEFECT_ID } from './rwaDefectId';
 
-export const defect = (name) => id === name;
+export const defect = (name) => RWA_DEFECT_ID === name;

@@ -106,6 +106,11 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
     libraries not found: `build.sh` defaulted to arm64-v8a because the defects step does not set `FLUTTER_TARGET_PLATFORM`), and
     the scorer counted the launcher screenshot as "caught" for all 16. Change: `build.sh` defaults to x86_64 on a hosted runner;
     the defects are run again.
+21. Defects again (run 50325659684): every planted build gave the faithful port's numbers (export 99.28 % with d13, dashboard
+    92.78 % with d01 and d02 ...), 3 of 16 "caught" only by clusters the faithful port has too. The build logs show no bundling:
+    React Native's bundle task tracks only .js/.jsx/.ts/.tsx files, and the switch was `src/rwaDefect.json`, so Gradle kept the
+    faithful bundle. These results are void as well. Change: the switch is `src/rwaDefectId.js`. (`ios-defects.sh` checks the
+    bundle hash for exactly this; `android-defects.sh` does not.)
 
 ## Turned into rules
 

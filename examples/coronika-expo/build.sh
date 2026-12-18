@@ -7,7 +7,7 @@ set -eu
 cd "$(dirname "$0")"
 APK=android/app/build/outputs/apk/release/app-release.apk
 # reuse the APK only when it is the faithful build (the last build may have been a planted defect)
-[ -f "$APK" ] && [ -z "${REBUILD:-}" ] && [ -z "${RWA_DEFECT:-}" ] && grep -q '"id": ""' src/rwaDefect.json && { echo "$APK exists (REBUILD=1 to rebuild)"; exit 0; }
+[ -f "$APK" ] && [ -z "${REBUILD:-}" ] && [ -z "${RWA_DEFECT:-}" ] && grep -q "RWA_DEFECT_ID = ''" src/rwaDefectId.js && { echo "$APK exists (REBUILD=1 to rebuild)"; exit 0; }
 # The hosted emulator is x86_64. The workflow sets FLUTTER_TARGET_PLATFORM only for the first build; the planted-defect
 # rebuilds come without it, so on a hosted runner the default is x86_64 too.
 DEFAULT_TARGET=android-arm64; [ -n "${GITHUB_ACTIONS:-}" ] && DEFAULT_TARGET=android-x64
@@ -22,8 +22,9 @@ for f in "NotoSansJP-Regular.otf 3e8146c4ce0945f255cb9dbc12b392380af80bd117e0a60
   [ -f "src/assets/fonts/$1" ] || curl -fsSL -o "src/assets/fonts/$1" "$SRC_RAW/$1"
   echo "$2  src/assets/fonts/$1" | sha256sum -c - > /dev/null
 done
-# a file, not an environment variable: Gradle reruns the JS bundle task when a source file changes
-printf '{ "id": "%s" }\n' "${RWA_DEFECT:-}" > src/rwaDefect.json
+# a .js file, not an environment variable or JSON: React Native's bundle task reruns only when a .js/.jsx/.ts/.tsx file under
+# the project changes (a JSON-only change left every planted defect unbuilt in run 50325659684)
+printf "export const RWA_DEFECT_ID = '%s';\n" "${RWA_DEFECT:-}" > src/rwaDefectId.js
 if [ ! -d android ] || [ -n "${REBUILD:-}" ]; then
   npm ci --no-audit --no-fund
   rm -rf android
