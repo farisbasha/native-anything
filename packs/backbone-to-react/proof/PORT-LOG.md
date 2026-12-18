@@ -28,6 +28,12 @@ difference, one entry. Card `harness/contrib/pack/3-port.md`.
   compared by the judge (the address is recorded in `page.json` only), but `router.01` asks for the same addresses. Fix: navigation
   writes the fragment as `Backbone.history.navigate` does (`location.hash`, `location.replace` for `replace`) and React Router reads
   it. `router.01` confirmed, with the way to do it.
+- 5. Dependabot (#708, 19 December 2026) proposed `showdown` 0.3.1 to 2.1.0 for the port. The three advisories it answers
+  (GHSA-rmmh-p597-ppvv, GHSA-cr32-g25g-vxjj, GHSA-22g5-r2x5-97cx, all medium) list every version up to 2.1.0 as affected, and 2.1.0 is
+  the newest release: no patched Showdown exists, so the bump fixes nothing and changes the HTML the proof compares (2.x adds heading
+  ids and other output). `npm audit` lists no other package of the port. The port stays on 0.3.1, the original stays pinned; the way
+  out (a maintained Markdown library with a sanitiser) is a separate, judged change, written as a known issue in `README.md`. Rule
+  `sync.09`.
 
 ## Turned into rules
 
@@ -35,6 +41,7 @@ difference, one entry. Card `harness/contrib/pack/3-port.md`.
 - view.11: from entry 2
 - router.08: from entry 3
 - router.01: from entry 4 (made concrete)
+- sync.09: from entry 5
 
 ## Not turned into rules
 

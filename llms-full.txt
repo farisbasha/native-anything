@@ -368,7 +368,7 @@ Ids are short; the full id is `backbone-to-react/<id>`. Cite them in your mappin
 | [mappings/views-and-templates.md](mappings/views-and-templates.md) | port, fix | all | `view.*` (11) |
 | [mappings/events.md](mappings/events.md) | port, fix | all | `events.*` (10) |
 | [mappings/router.md](mappings/router.md) | port, fix | all | `router.*` (8) |
-| [mappings/models-and-sync.md](mappings/models-and-sync.md) | port, fix | all | `sync.*` (8) |
+| [mappings/models-and-sync.md](mappings/models-and-sync.md) | port, fix | all | `sync.*` (9) |
 
 ## What the check cannot see
 

@@ -24,7 +24,7 @@ The hosted proof on `main` decides; planted defects: [DEFECTS.md](DEFECTS.md).
 
 ## Known issue: Showdown 0.3.1
 
-`npm audit` on the port (19 December 2026) lists three advisories for `showdown` (a ReDoS in link parsing, GHSA-rmmh-p597-ppvv, and two
+`npm audit` on the port (19 December 2026) lists three advisories (also the reason for Dependabot's #708, closed: no patched release) for `showdown` (a ReDoS in link parsing, GHSA-rmmh-p597-ppvv, and two
 cross-site scripting reports), with "No fix available" for this major line. The port keeps 0.3.1 because the proof compares the HTML
 it writes (`view.04`); the original vendors the same file. A real migration should move to a maintained Markdown library and a
 sanitiser as a separate, checked step: its HTML differs, so that step is a known difference, not this proof.
