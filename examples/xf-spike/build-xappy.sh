@@ -6,7 +6,7 @@ set -euo pipefail
 : "${ORIG_OUT:?set ORIG_OUT}"
 W="${RUNNER_TEMP:-/tmp}/xa"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
 XA_VER=11.1.0.17
-curl -fsSL -o xa.pkg https://download.visualstudio.microsoft.com/download/pr/0142cedc-cdb3-4cac-a283-528de1d7de14/62c7d5d44542f6584c3444b637a07f11/xamarin.android-11.1.0.17.pkg
+curl -fsSL --retry 5 --retry-all-errors -o xa.pkg https://download.visualstudio.microsoft.com/download/pr/0142cedc-cdb3-4cac-a283-528de1d7de14/62c7d5d44542f6584c3444b637a07f11/xamarin.android-11.1.0.17.pkg
 sha256sum xa.pkg
 mkdir pkg && (cd pkg && 7z x -y ../xa.pkg > /dev/null)
 mkdir root && (cd root && gunzip -c ../pkg/xamarin.android.pkg/Payload | cpio -idm --quiet)
@@ -31,11 +31,11 @@ for a in x86_64-linux-android i686-linux-android aarch64-linux-android arm-linux
 done
 ls -la "$L" "$L/ndk"
 
-JDK="$W/jdk11"; curl -fsSL -o jdk.tgz https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.25%2B9/OpenJDK11U-jdk_x64_linux_hotspot_11.0.25_9.tar.gz
+JDK="$W/jdk11"; curl -fsSL --retry 5 --retry-all-errors -o jdk.tgz https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.25%2B9/OpenJDK11U-jdk_x64_linux_hotspot_11.0.25_9.tar.gz
 echo "191baa2e052627614022171400a917d28f0987dc54da48aaf07b06f552bb9884  jdk.tgz" | sha256sum -c -
 mkdir -p "$JDK" && tar -xzf jdk.tgz -C "$JDK" --strip-components=1
 
-git clone --quiet https://github.com/davidortinau/Xappy "$W/src"; git -C "$W/src" checkout --quiet 9298c62d504fe053e01c6c3c243e3ec3975c210d
+git -c http.lowSpeedLimit=1000 clone --quiet https://github.com/davidortinau/Xappy "$W/src"; git -C "$W/src" checkout --quiet 9298c62d504fe053e01c6c3c243e3ec3975c210d
 
 cat > "$W/inner.sh" <<'IN'
 set -uxo pipefail
