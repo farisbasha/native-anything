@@ -13,6 +13,7 @@ import ListItemSeparator from '../../widgets/ListItemSeparator';
 import TabBar from '../../widgets/TabBar';
 import TabBarItem from '../../widgets/TabBarItem';
 import ImprintBjoernSteigerFoundation from './ImprintBjoernSteigerFoundation';
+import { defect } from '../../../rwaDefect';
 
 const TABS = {
   IMPRINT: 0,
@@ -73,7 +74,7 @@ class Index extends React.Component {
     });
 
     this.state = {
-      activeTab: TABS.POLICY,
+      activeTab: defect('d12-legal-tab') ? TABS.IMPRINT : TABS.POLICY,
       licensesList,
     };
 

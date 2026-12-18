@@ -26,6 +26,7 @@ import ModalLocation from '../../widgets/ModalLocation';
 import ModalPerson from '../../widgets/ModalPerson';
 import ModalSwitchDay from '../../widgets/ModalSwitchDay';
 import { ModalDeleteEncounter, ModalHints, ModalSelectLocation, ModalSelectPersons } from './Modals';
+import { defect } from '../../../rwaDefect';
 
 const today = moment().hours(0).minutes(0).seconds(0).milliseconds(0);
 
@@ -783,7 +784,11 @@ class Encounter extends React.Component {
                 iconColorInactive={iconColorInactive}
                 iconSize={iconSize}
                 iconStyle={styles.optionIcon}
-                labels={[__('encounter-screen.options.outside.yes'), __('encounter-screen.options.outside.no')]}
+                labels={
+                  defect('d05-outside-order')
+                    ? [__('encounter-screen.options.outside.no'), __('encounter-screen.options.outside.yes')]
+                    : [__('encounter-screen.options.outside.yes'), __('encounter-screen.options.outside.no')]
+                }
                 onPress={this.setOutside}
               />
             </View>
@@ -853,7 +858,7 @@ class Encounter extends React.Component {
             <View
               style={{
                 ...styles.button,
-                ...(isSaveButtonDisabled && styles.buttonDisabled),
+                ...(isSaveButtonDisabled && !defect('d06-save-enabled') && styles.buttonDisabled),
               }}>
               <Text numberOfLines={1} style={styles.buttonText}>
                 {__('encounter-screen.button.save')}

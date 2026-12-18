@@ -4,6 +4,7 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import moment from 'moment';
 import { COLOR_PRIMARY } from '../../constants';
+import { defect } from '../../rwaDefect';
 import withI18n from '../../i18n';
 import withColorScheme from '../../utils/withColorScheme';
 import withViewportUnits from '../../utils/withViewportUnits';
@@ -164,7 +165,7 @@ class DayOverviewClass extends React.Component {
       //
     },
     dayEmphasized: {
-      borderColor: COLOR_PRIMARY,
+      borderColor: defect('d01-today-border') ? '#d3d3d3' : COLOR_PRIMARY,
       borderWidth: this.props.vw(0.5),
       padding: this.props.vw(2.5),
       paddingBottom: this.props.vw(2),

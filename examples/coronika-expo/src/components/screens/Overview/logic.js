@@ -11,6 +11,7 @@ import {
   setSelectedPersonId,
 } from './actions';
 import Screen from './ui';
+import { defect } from '../../../rwaDefect';
 
 export const sortByFullName = (a, b) => {
   const fullNameA = a.fullName.toLowerCase();
@@ -66,7 +67,7 @@ const mapStateToProps = ({
     );
 
   total.locations = [...new Set(total.locations)].length;
-  total.persons = [...new Set(total.persons)].length;
+  total.persons = [...new Set(total.persons)].length - (defect('d08-total-persons') ? 1 : 0);
 
   const locations = {};
   const persons = {};

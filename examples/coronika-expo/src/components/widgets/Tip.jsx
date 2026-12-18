@@ -6,6 +6,7 @@ import withI18n from '../../i18n';
 import withColorScheme from '../../utils/withColorScheme';
 import withViewportUnits from '../../utils/withViewportUnits';
 import CollapsibleBox from './CollapsibleBox';
+import { defect } from '../../rwaDefect';
 
 class Tip extends React.Component {
   constructor(props) {
@@ -36,10 +37,10 @@ class Tip extends React.Component {
       alignItems: 'center',
       backgroundColor: COLOR_PRIMARY,
       borderRadius: 50,
-      height: this.props.vw(10),
+      height: this.props.vw(10) - (defect('d15-circle-size') ? 4 : 0),
       justifyContent: 'center',
       marginRight: this.props.vw(6),
-      width: this.props.vw(10),
+      width: this.props.vw(10) - (defect('d15-circle-size') ? 4 : 0),
     },
     listItemNumberText: {
       fontFamily: this.props.fontFamilyBold,

@@ -13,6 +13,7 @@ import UilInfoCircle from '@iconscout/react-native-unicons/icons/uil-info-circle
 import Layout from '../../widgets/Layout';
 import ModalHint from './ModalHint';
 import ButtonSwitch from '../../widgets/ButtonSwitch';
+import { defect } from '../../../rwaDefect';
 
 class VentilationMode extends React.Component {
   constructor(props) {
@@ -320,7 +321,7 @@ class VentilationMode extends React.Component {
               </View>
 
               <ButtonSwitch
-                activeState={duration === 900}
+                activeState={duration === 900 || defect('d14-duration')}
                 disabled={enabled}
                 labels={[
                   __('ventilation-mode-screen.duration.15-minutes'),

@@ -8,6 +8,7 @@ import Modal from 'react-native-modal';
 import { COLOR_PRIMARY } from '../../../constants';
 import { HeaderBack } from '../../widgets/Header';
 import Layout from '../../widgets/Layout';
+import { defect } from '../../../rwaDefect';
 
 const Export = ({
   colors,
@@ -198,7 +199,12 @@ const Export = ({
           <Text style={styles.contentText}>{__('export-screen.content.section-2.text')}</Text>
           <TouchableOpacity disabled={isExporting} onPress={showExportRequestUserDataModal} style={styles.button}>
             <UilFile color={isExporting ? '#b0b0b1' : COLOR_PRIMARY} size={vw(5)} style={styles.buttonIcon} />
-            <Text style={{ ...styles.buttonText, ...(isExporting && styles.buttonTextDisabled) }}>
+            <Text
+              style={{
+                ...styles.buttonText,
+                ...(isExporting && styles.buttonTextDisabled),
+                ...(defect('d13-export-colour') && { color: colors.TEXT }),
+              }}>
               {isExporting ? __('export-screen.export.button.exporting') : __('export-screen.export.button.default')}
             </Text>
           </TouchableOpacity>

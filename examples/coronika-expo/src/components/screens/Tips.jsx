@@ -9,6 +9,7 @@ import withI18n from '../../i18n';
 import withColorScheme from '../../utils/withColorScheme';
 import withViewportUnits from '../../utils/withViewportUnits';
 import UilBars from '@iconscout/react-native-unicons/icons/uil-bars';
+import { defect } from '../../rwaDefect';
 
 const Tips = ({ colors, navigation, vw, fontFamilyBold, fontFamilyRegular, isRTL, __ }) => {
   // noinspection JSUnresolvedFunction
@@ -176,7 +177,7 @@ const Tips = ({ colors, navigation, vw, fontFamilyBold, fontFamilyRegular, isRTL
                 </View>
 
                 <View style={styles.tipIcon}>
-                  {isRTL ? (
+                  {defect('d09-tips-arrow') && index === 2 ? null : isRTL ? (
                     <UilArrowLeft size={vw(9)} color={COLOR_PRIMARY} />
                   ) : (
                     <UilArrowRight size={vw(9)} color={COLOR_PRIMARY} />

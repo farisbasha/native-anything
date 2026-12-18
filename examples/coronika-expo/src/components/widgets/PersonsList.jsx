@@ -11,6 +11,7 @@ import withColorScheme from '../../utils/withColorScheme';
 import withViewportUnits from '../../utils/withViewportUnits';
 import ListItemSeparator from './ListItemSeparator';
 import withI18n from '../../i18n';
+import { defect } from '../../rwaDefect';
 
 class PersonListItemClass extends React.Component {
   constructor(props) {
@@ -208,7 +209,7 @@ class PersonListItemClass extends React.Component {
 const PersonsListItem = withColorScheme(withI18n(withViewportUnits(PersonListItemClass)));
 
 const sortPersons = (inputPersonsList, orderByLastUsage = false) => {
-  if (orderByLastUsage && inputPersonsList) {
+  if (orderByLastUsage && !defect('d07-sort-name') && inputPersonsList) {
     inputPersonsList.sort((a, b) => {
       const lastUsedA = a.lastUsed || 0;
       const lastUsedB = b.lastUsed || 0;

@@ -14,6 +14,7 @@ import withColorScheme from '../../utils/withColorScheme';
 import withViewportUnits from '../../utils/withViewportUnits';
 import screens from '../screens';
 import { setTimestamp as setTimestampDay } from '../screens/Day/actions';
+import { defect } from '../../rwaDefect';
 
 const Tab = createBottomTabNavigator();
 
@@ -65,7 +66,7 @@ class TabNavigationItemClass extends React.Component {
       fontFamily: this.props.fontFamilyRegular,
       fontSize: this.props.vw(2.75),
       textAlign: 'center',
-      textTransform: 'lowercase',
+      textTransform: defect('d16-tab-case') ? 'capitalize' : 'lowercase',
     },
   });
 

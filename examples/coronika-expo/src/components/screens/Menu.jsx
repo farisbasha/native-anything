@@ -10,6 +10,7 @@ import withColorScheme from '../../utils/withColorScheme';
 import withViewportUnits from '../../utils/withViewportUnits';
 import { HeaderBack } from '../widgets/Header';
 import Layout from '../widgets/Layout';
+import { defect } from '../../rwaDefect';
 
 const onShare = async (message) => {
   try {
@@ -207,7 +208,7 @@ class Menu extends React.Component {
       },
     };
 
-    const menuItems = [
+    const menuItemsBase = [
       {
         headline: __('update-hints-screen.header.headline'),
         routeName: 'UpdateHints',
@@ -246,6 +247,15 @@ class Menu extends React.Component {
         hidden: Platform.OS !== 'ios',
       },
     ];
+    const menuItems = defect('d10-menu-order')
+      ? menuItemsBase.map((item, _, all) =>
+          item.routeName === 'Settings'
+            ? all.find((x) => x.routeName === 'Legal')
+            : item.routeName === 'Legal'
+              ? all.find((x) => x.routeName === 'Settings')
+              : item
+        )
+      : menuItemsBase;
 
     return (
       <Layout>

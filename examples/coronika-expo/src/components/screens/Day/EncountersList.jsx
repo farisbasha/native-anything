@@ -9,6 +9,7 @@ import withI18n from '../../../i18n';
 import withColorScheme from '../../../utils/withColorScheme';
 import withViewportUnits from '../../../utils/withViewportUnits';
 import { COLOR_PRIMARY } from '../../../constants';
+import { defect } from '../../../rwaDefect';
 
 class EncountersListItemClass extends React.Component {
   constructor(props) {
@@ -109,8 +110,10 @@ class EncountersListItemClass extends React.Component {
                   color: colors.TEXT,
                   ...this.styles.encounterContentTime,
                 }}>
-                {moment(timestampStart).format('LT')}
-                {hasTimestampEnd && timestampEnd > timestampStart && ` - ${moment(timestampEnd).format('LT')}`}
+                {moment(timestampStart).format(defect('d03-time-24h') ? 'HH:mm' : 'LT')}
+                {hasTimestampEnd &&
+                  timestampEnd > timestampStart &&
+                  ` - ${moment(timestampEnd).format(defect('d03-time-24h') ? 'HH:mm' : 'LT')}`}
               </Text>
             )}
           </View>
@@ -226,7 +229,9 @@ class EncountersList extends React.Component {
                 </Text>
 
                 <TouchableOpacity onPress={this.onPressNoEncounters} style={this.styles.buttonNoEncounters}>
-                  <UilCheck color={COLOR_PRIMARY} size={vw(7)} style={this.styles.buttonNoEncountersIcon} />
+                  {!defect('d04-no-check') && (
+                    <UilCheck color={COLOR_PRIMARY} size={vw(7)} style={this.styles.buttonNoEncountersIcon} />
+                  )}
                   <Text style={this.styles.buttonNoEncountersText}>
                     {__('encounters-list.no-encounters.confirmation.button')}
                   </Text>

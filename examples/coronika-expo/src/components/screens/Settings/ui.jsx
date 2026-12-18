@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Layout from '../../widgets/Layout';
 import { HeaderBack } from '../../widgets/Header';
 import Toggle from '../../widgets/Toggle';
+import { defect } from '../../../rwaDefect';
 
 const Settings = ({
   colors,
@@ -121,7 +122,7 @@ const Settings = ({
                 }
               />
               <Setting
-                active={notificationWashingHandsOption2Enabled}
+                active={notificationWashingHandsOption2Enabled || defect('d11-switch-on')}
                 label={__('settings-screen.notifications.washing-hands.option-2.label')}
                 onPress={() =>
                   notificationWashingHandsOption2Enabled

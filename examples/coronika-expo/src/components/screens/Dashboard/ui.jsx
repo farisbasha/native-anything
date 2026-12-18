@@ -8,6 +8,7 @@ import Header from '../../widgets/Header';
 import Layout from '../../widgets/Layout';
 import ModalDefault from '../../widgets/ModalDefault';
 import WhatsNew from '../../widgets/WhatsNew';
+import { defect } from '../../../rwaDefect';
 
 class Dashboard extends React.Component {
   constructor(props) {
@@ -190,7 +191,7 @@ class Dashboard extends React.Component {
         <DayOverview
           isEmphasized={timestamp === today.valueOf()}
           isTranslucent={firstStartHintVisible && timestamp !== today.valueOf()}
-          encounters={encounters?.length || 0}
+          encounters={(encounters?.length || 0) + (defect('d02-today-count') && timestamp === today.valueOf() ? 1 : 0)}
           noEncounters={noEncounters === true}
           showIcons={firstStartHintVisible && timestamp === today.valueOf()}
           timestamp={timestamp}
