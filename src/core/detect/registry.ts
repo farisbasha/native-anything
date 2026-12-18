@@ -15,6 +15,7 @@ import { fastify } from './detectors/fastify.js';
 import { fiber } from './detectors/fiber.js';
 import { flask } from './detectors/flask.js';
 import { flutter } from './detectors/flutter.js';
+import { gatsby } from './detectors/gatsby.js';
 import { gin } from './detectors/gin.js';
 import { go } from './detectors/go.js';
 import { hono } from './detectors/hono.js';
@@ -62,6 +63,7 @@ for (const d of [
   // web
   nextjs,
   nuxt,
+  gatsby,
   sveltekit,
   angular,
   angularjs,
