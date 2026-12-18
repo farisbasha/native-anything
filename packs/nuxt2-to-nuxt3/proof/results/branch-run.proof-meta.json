@@ -1,0 +1,34 @@
+{
+  "pack": "nuxt2-to-nuxt3",
+  "original": {
+    "repo": "https://github.com/nuxt/hackernews",
+    "sha": "8b4413eb4388c3e0ac31cd53aa339084b604a9bd"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "judgeSha": "ab68a639b02111eeecd7f8d86b158690b7d9d5c9",
+  "portSha": "ab68a639b02111eeecd7f8d86b158690b7d9d5c9",
+  "portTree": "749531398e6ec2cb63a431d8aca610b5f4279640",
+  "stack": [
+    {
+      "id": "nuxt",
+      "version": "3.21"
+    },
+    {
+      "id": "pinia",
+      "version": "3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ]
+}

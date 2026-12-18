@@ -54,6 +54,15 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - 13. While checking captures: on `/news/3`, "< prev" leads to `/news/2` with the spinner and no story, in the original too. Its
   page watch only prefetches the next page and never loads the current one (page 2 was not prefetched from page 3). Kept as the
   original's behaviour (`news-prev`). Rule: `per-unit.02`.
+- 14. Dependencies: `npm audit` on the port's lockfile listed 17 advisories (1 high: `tar`). `overrides` move `tar` to 8.1,
+  `minimatch` to 11.0.18, `glob` to 15.0.8, `readdir-glob` to 4.0 and `css-what` to 8.1 (lockfile only, no local install); the
+  hosted build and both proofs passed with them. Four moderate advisories remain on `nuxt`, `@nuxt/nitro-server`, `@nuxt/schema`
+  and `@nuxt/vite-builder`: fixed only in Nuxt 4.7, outside the pre-registered Nuxt 3 target. Their subjects are the dev server,
+  route rules that set headers or redirects, and server islands; the port uses none of them in production. Kept as an exception.
+- 15. First hosted runs, on the branch (GitHub ubuntu, Docker rig, Chrome 159.0.8154.58): API proof run 50381013667, 40 of 40,
+  noise floor 0 of 40, the eight unanswered requests unanswered on both sides; web proof run 50381008581, 42 of 42 with the
+  structure, replica, console and no-JavaScript checks, noise floor 0 px in all 42. The change of entry 9 (`pages.08`) is
+  confirmed there: `invalid-feed` passes the console check at both sizes.
 
 ## Turned into rules
 
@@ -74,4 +83,6 @@ found a difference, add one entry. Then turn the entries that will happen again 
 
 ## Not turned into rules
 
+- 14: an exception for one pinned target version, written in the proof README.
+- 15: a result, not a rule.
 - 12: a mistake of my local loop (a stale server), not of the pair.

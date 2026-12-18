@@ -1,0 +1,640 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-18T20:37:40.808Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.13"
+  },
+  "title": "Nuxt Hacker News: Nuxt 2 serverMiddleware (h3 0.2) to Nuxt 3 Nitro routes",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "nuxt2"
+    },
+    "to": {
+      "framework": "nuxt3"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy",
+      "JSON bodies after normalisation (; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "40 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 40,
+    "items": [
+      {
+        "id": "feeds/news-1",
+        "locator": "GET /api/hn/news?page=1"
+      },
+      {
+        "id": "feeds/news-9",
+        "locator": "GET /api/hn/news?page=9"
+      },
+      {
+        "id": "feeds/news-10",
+        "locator": "GET /api/hn/news?page=10"
+      },
+      {
+        "id": "feeds/news-11",
+        "locator": "GET /api/hn/news?page=11"
+      },
+      {
+        "id": "feeds/news-default",
+        "locator": "GET /api/hn/news"
+      },
+      {
+        "id": "feeds/news-0",
+        "locator": "GET /api/hn/news?page=0"
+      },
+      {
+        "id": "feeds/newest-1",
+        "locator": "GET /api/hn/newest?page=1"
+      },
+      {
+        "id": "feeds/newest-3",
+        "locator": "GET /api/hn/newest?page=3"
+      },
+      {
+        "id": "feeds/newest-4",
+        "locator": "GET /api/hn/newest?page=4"
+      },
+      {
+        "id": "feeds/newest-default",
+        "locator": "GET /api/hn/newest"
+      },
+      {
+        "id": "feeds/ask-1",
+        "locator": "GET /api/hn/ask?page=1"
+      },
+      {
+        "id": "feeds/ask-2",
+        "locator": "GET /api/hn/ask?page=2"
+      },
+      {
+        "id": "feeds/show-1",
+        "locator": "GET /api/hn/show?page=1"
+      },
+      {
+        "id": "feeds/show-0",
+        "locator": "GET /api/hn/show?page=0"
+      },
+      {
+        "id": "feeds/jobs-0",
+        "locator": "GET /api/hn/jobs?page=0"
+      },
+      {
+        "id": "feeds/jobs-1",
+        "locator": "GET /api/hn/jobs?page=1"
+      },
+      {
+        "id": "items/story-comments",
+        "locator": "GET /api/hn/item/40011"
+      },
+      {
+        "id": "items/ask",
+        "locator": "GET /api/hn/item/41021"
+      },
+      {
+        "id": "items/job",
+        "locator": "GET /api/hn/item/43011"
+      },
+      {
+        "id": "items/comment",
+        "locator": "GET /api/hn/item/50001"
+      },
+      {
+        "id": "items/deleted-comment",
+        "locator": "GET /api/hn/item/50012"
+      },
+      {
+        "id": "items/story-no-url",
+        "locator": "GET /api/hn/item/40014"
+      },
+      {
+        "id": "users/ada_l",
+        "locator": "GET /api/hn/user/ada_l"
+      },
+      {
+        "id": "users/plain_user",
+        "locator": "GET /api/hn/user/plain_user"
+      },
+      {
+        "id": "users/grace_h",
+        "locator": "GET /api/hn/user/grace_h"
+      },
+      {
+        "id": "users/ken_t",
+        "locator": "GET /api/hn/user/ken_t"
+      },
+      {
+        "id": "methods/post-feed",
+        "locator": "POST /api/hn/news?page=1"
+      },
+      {
+        "id": "methods/put-item",
+        "locator": "PUT /api/hn/item/50013"
+      },
+      {
+        "id": "methods/delete-user",
+        "locator": "DELETE /api/hn/user/ada_l"
+      },
+      {
+        "id": "methods/patch-feed",
+        "locator": "PATCH /api/hn/jobs"
+      },
+      {
+        "id": "methods/post-user",
+        "locator": "POST /api/hn/user/plain_user"
+      },
+      {
+        "id": "methods/head-feed",
+        "locator": "HEAD /api/hn/news?page=2"
+      },
+      {
+        "id": "no-answer/unknown-feed",
+        "locator": "GET /api/hn/nope"
+      },
+      {
+        "id": "no-answer/page-leading-zero",
+        "locator": "GET /api/hn/news?page=01"
+      },
+      {
+        "id": "no-answer/page-not-number",
+        "locator": "GET /api/hn/news?page=abc"
+      },
+      {
+        "id": "no-answer/item-empty",
+        "locator": "GET /api/hn/item/"
+      },
+      {
+        "id": "no-answer/item-unknown",
+        "locator": "GET /api/hn/item/99999"
+      },
+      {
+        "id": "no-answer/user-unknown",
+        "locator": "GET /api/hn/user/nobody_here"
+      },
+      {
+        "id": "no-answer/user-empty",
+        "locator": "GET /api/hn/user/"
+      },
+      {
+        "id": "no-answer/root",
+        "locator": "GET /api/hn"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "nuxt2 was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 40,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 0,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "feeds/news-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/news-9",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/news-10",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/news-11",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/news-default",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/news-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/newest-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/newest-3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/newest-4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/newest-default",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/ask-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/ask-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/show-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/show-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/jobs-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "feeds/jobs-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "items/story-comments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "items/ask",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "items/job",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "items/comment",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "items/deleted-comment",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "items/story-no-url",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/ada_l",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/plain_user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/grace_h",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/ken_t",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "methods/post-feed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "methods/put-item",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "methods/delete-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "methods/patch-feed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "methods/post-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "methods/head-feed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/unknown-feed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/page-leading-zero",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/page-not-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/item-empty",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/item-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/user-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/user-empty",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    },
+    {
+      "id": "no-answer/root",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 0,
+        "newStatus": 0,
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 40,
+    "pass": 40,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.13",
+      "old": "nuxt2 (http://127.0.0.1:18431)",
+      "new": "nuxt3 (http://127.0.0.1:18432)"
+    }
+  }
+}

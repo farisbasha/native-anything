@@ -22,9 +22,27 @@ console output.
 These are local runs of one machine, without the Docker rig and without the original's noise floor; they are not the proof. The
 hosted runs below are.
 
-## Hosted runs
+## Hosted runs on the branch (previews, not the ledger)
 
-Pending: the web proof and the API proof on hosted runners, then the ledger runs from `main`.
+GitHub-hosted ubuntu, the Docker rig, Chrome 159.0.8154.58, node 22, judge and port at the branch commit `ab68a639`:
+
+| | result | noise floor |
+|---|---|---|
+| web, [run 50381008581](https://github.com/farisbasha/rewrite-anything/actions/runs/50381008581) | **42 of 42** (21 states x 2 viewports): structure, replica, console and, for `news`, `item` and `user`, without JavaScript | 0 px in all 42 |
+| API, [run 50381013667](https://github.com/farisbasha/rewrite-anything/actions/runs/50381013667) | **40 of 40**, no finding | 0 of 40 |
+
+No waiver, no ignore rule, no hand-typed tolerance. Reports: [results/branch-run.proof-report.v0.json](results/branch-run.proof-report.v0.json)
+(linked in `pack.yaml`) and [examples/api-nuxt2-to-nuxt3/results/](../../../examples/api-nuxt2-to-nuxt3/results/proof-report.v0.json).
+
+## Ledger runs on main
+
+Pending: both proofs dispatched from `main` after the merge.
+
+## Dependencies
+
+The port's lockfile overrides `tar`, `minimatch`, `glob`, `readdir-glob` and `css-what` to patched versions (port log, entry 14).
+Four moderate advisories on Nuxt 3.21.11 itself remain: they are fixed only in Nuxt 4.7, and concern the dev server, route rules
+and server islands, none of which the built port uses.
 
 ## Planted defects
 

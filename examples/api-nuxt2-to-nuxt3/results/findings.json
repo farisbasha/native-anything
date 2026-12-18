@@ -1,0 +1,37 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-18T20:37:40.808Z",
+  "title": "Nuxt Hacker News: Nuxt 2 serverMiddleware (h3 0.2) to Nuxt 3 Nitro routes",
+  "verdict": "pass",
+  "old": {
+    "name": "nuxt2",
+    "baseUrl": "http://127.0.0.1:18431"
+  },
+  "new": {
+    "name": "nuxt3",
+    "baseUrl": "http://127.0.0.1:18432"
+  },
+  "totals": {
+    "requests": 40,
+    "findings": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 40,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [],
+  "findings": [],
+  "unusedWaivers": [],
+  "warnings": []
+}
