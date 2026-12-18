@@ -36,6 +36,17 @@ Branch runs before them (not ledger entries):
 
 Planted defects: [DEFECTS.md](../examples/theme-unit-test/DEFECTS.md).
 
+## Known difference (API ledger run 50352047504, 18 Dec 2026: 0 of 1,272, fail)
+
+Under the response-header comparison of #502 the API proof fails on headers only. The Next.js App Router adds
+`Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch` to every page (issue
+[#638](https://github.com/farisbasha/rewrite-anything/issues/638)) and its own `Cache-Control` (`s-maxage=31536000` for a
+prerendered page, `max-age=0, public` for a static file), where WordPress sends `Vary: Accept-Encoding`, no `Cache-Control` on
+most pages and `Expires` in the past with `no-cache, must-revalidate, max-age=0` on others. The framework sets these after the
+application and does not let `next.config` headers override them for pages, so the port cannot match them idiomatically; the
+pack is `experimental` until that difference is handled as a framework difference. The committed report stays the web proof's
+(another surface); the API run's report is the ledger entry.
+
 ## Not covered
 
 - One site and one classic theme. Block themes (`theme.json` templates, the Site Editor) and other classic themes are not ported here.

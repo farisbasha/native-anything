@@ -1,8 +1,8 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T08:56:38.785Z",
+  "generated": "2026-12-18T17:39:22.146Z",
   "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
-  "verdict": "pass",
+  "verdict": "fail",
   "old": {
     "name": "nextjs",
     "baseUrl": "http://127.0.0.1:18241"
@@ -16,7 +16,7 @@
     "findings": {
       "high": 0,
       "medium": 0,
-      "low": 0
+      "low": 80
     },
     "noise": 0,
     "cascade": 0,
@@ -30,8 +30,2500 @@
     "ids": []
   },
   "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
-  "nextActions": [],
-  "findings": [],
+  "nextActions": [
+    {
+      "id": "response:api/user-anon:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
+    },
+    {
+      "id": "response:api/user-anon:header:vary",
+      "severity": "low",
+      "fix": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+    },
+    {
+      "id": "response:api/team-anon:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
+    },
+    {
+      "id": "response:api/team-anon:header:vary",
+      "severity": "low",
+      "fix": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+    },
+    {
+      "id": "response:signin/ok:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it)."
+    },
+    {
+      "id": "response:signin/ok:header:vary",
+      "severity": "low",
+      "fix": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+    },
+    {
+      "id": "response:api/user-signed-in:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
+    },
+    {
+      "id": "response:api/user-signed-in:header:vary",
+      "severity": "low",
+      "fix": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+    },
+    {
+      "id": "response:api/team-signed-in:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
+    },
+    {
+      "id": "response:api/team-signed-in:header:vary",
+      "severity": "low",
+      "fix": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+    },
+    {
+      "id": "response:api/user-bad-cookie:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
+    },
+    {
+      "id": "response:api/user-bad-cookie:header:vary",
+      "severity": "low",
+      "fix": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+    },
+    {
+      "id": "response:api/team-bad-cookie:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
+    },
+    {
+      "id": "response:api/team-bad-cookie:header:vary",
+      "severity": "low",
+      "fix": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+    },
+    {
+      "id": "response:stripe/checkout-no-session:header:cache-control",
+      "severity": "low",
+      "fix": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "response:account/update-empty-name:header:cache-control",
+      "area": "response",
+      "step": "account/update-empty-name",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/general",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updateAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88"
+        },
+        "body": "------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\n\r\n------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-5b066dcd2966783dab9eff88--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/general",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f794d49fe5e6afb8810ac5a70e3295533b192b34a",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88"
+          },
+          "body": "------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"1_name\"\r\n\r\n\r\n------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-5b066dcd2966783dab9eff88--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:account/update-empty-name:header:vary",
+      "area": "response",
+      "step": "account/update-empty-name",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/general",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updateAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88"
+        },
+        "body": "------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\n\r\n------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-5b066dcd2966783dab9eff88--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/general",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f794d49fe5e6afb8810ac5a70e3295533b192b34a",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88"
+          },
+          "body": "------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"1_name\"\r\n\r\n\r\n------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-5b066dcd2966783dab9eff88\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-5b066dcd2966783dab9eff88--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:account/update-invalid-email:header:cache-control",
+      "area": "response",
+      "step": "account/update-invalid-email",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/general",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updateAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138"
+        },
+        "body": "------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nTess\r\n------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntess\r\n------rwa-ac3fcb1211c5186bf2122138--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/general",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f794d49fe5e6afb8810ac5a70e3295533b192b34a",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138"
+          },
+          "body": "------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"1_name\"\r\n\r\nTess\r\n------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntess\r\n------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-ac3fcb1211c5186bf2122138--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:account/update-invalid-email:header:vary",
+      "area": "response",
+      "step": "account/update-invalid-email",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/general",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updateAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138"
+        },
+        "body": "------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nTess\r\n------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntess\r\n------rwa-ac3fcb1211c5186bf2122138--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/general",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f794d49fe5e6afb8810ac5a70e3295533b192b34a",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138"
+          },
+          "body": "------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"1_name\"\r\n\r\nTess\r\n------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntess\r\n------rwa-ac3fcb1211c5186bf2122138\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-ac3fcb1211c5186bf2122138--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:account/update-ok:header:cache-control",
+      "area": "response",
+      "step": "account/update-ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/general",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updateAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355"
+        },
+        "body": "------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nTess Tester\r\n------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-2b6764eeb9b6ece03ec5f355--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/general",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f794d49fe5e6afb8810ac5a70e3295533b192b34a",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355"
+          },
+          "body": "------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"1_name\"\r\n\r\nTess Tester\r\n------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-2b6764eeb9b6ece03ec5f355--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:account/update-ok:header:vary",
+      "area": "response",
+      "step": "account/update-ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/general",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updateAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355"
+        },
+        "body": "------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nTess Tester\r\n------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-2b6764eeb9b6ece03ec5f355--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/general",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f794d49fe5e6afb8810ac5a70e3295533b192b34a",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355"
+          },
+          "body": "------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"1_name\"\r\n\r\nTess Tester\r\n------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-2b6764eeb9b6ece03ec5f355\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-2b6764eeb9b6ece03ec5f355--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:api/team-anon:header:cache-control",
+      "area": "response",
+      "step": "api/team-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/api/team"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/team: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:api/team-anon:header:vary",
+      "area": "response",
+      "step": "api/team-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/api/team"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/team: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:api/team-bad-cookie:header:cache-control",
+      "area": "response",
+      "step": "api/team-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/api/team",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/team: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:api/team-bad-cookie:header:vary",
+      "area": "response",
+      "step": "api/team-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/api/team",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/team: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:api/team-signed-in:header:cache-control",
+      "area": "response",
+      "step": "api/team-signed-in",
+      "repro": {
+        "method": "GET",
+        "path": "/api/team",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/team: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:api/team-signed-in:header:vary",
+      "area": "response",
+      "step": "api/team-signed-in",
+      "repro": {
+        "method": "GET",
+        "path": "/api/team",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/team: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:api/user-anon:header:cache-control",
+      "area": "response",
+      "step": "api/user-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/api/user"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/user: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:api/user-anon:header:vary",
+      "area": "response",
+      "step": "api/user-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/api/user"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/user: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:api/user-bad-cookie:header:cache-control",
+      "area": "response",
+      "step": "api/user-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/api/user",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/user: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:api/user-bad-cookie:header:vary",
+      "area": "response",
+      "step": "api/user-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/api/user",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/user: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:api/user-signed-in:header:cache-control",
+      "area": "response",
+      "step": "api/user-signed-in",
+      "repro": {
+        "method": "GET",
+        "path": "/api/user",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/user: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:api/user-signed-in:header:vary",
+      "area": "response",
+      "step": "api/user-signed-in",
+      "repro": {
+        "method": "GET",
+        "path": "/api/user",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/user: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:billing/checkout:header:cache-control",
+      "area": "response",
+      "step": "billing/checkout",
+      "repro": {
+        "method": "POST",
+        "path": "/pricing",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "checkoutAction",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b"
+        },
+        "body": "------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\nprice_base\r\n------rwa-fa222ed6b3bd47fc2c04463b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/pricing",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f89ce386b0943197c44ba538021a226a448aa0ce2",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b"
+          },
+          "body": "------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\nprice_base\r\n------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-fa222ed6b3bd47fc2c04463b--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /pricing: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:billing/checkout:header:vary",
+      "area": "response",
+      "step": "billing/checkout",
+      "repro": {
+        "method": "POST",
+        "path": "/pricing",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "checkoutAction",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b"
+        },
+        "body": "------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\nprice_base\r\n------rwa-fa222ed6b3bd47fc2c04463b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/pricing",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f89ce386b0943197c44ba538021a226a448aa0ce2",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b"
+          },
+          "body": "------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\nprice_base\r\n------rwa-fa222ed6b3bd47fc2c04463b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-fa222ed6b3bd47fc2c04463b--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /pricing: header vary is \"x-inertia\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:billing/portal-no-customer:header:cache-control",
+      "area": "response",
+      "step": "billing/portal-no-customer",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "customerPortalAction",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a"
+        },
+        "body": "------rwa-9099c124f5da19ded2d0322a--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f16a034350a9edbf0c70f7228023f5f7b713d7465",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a"
+          },
+          "body": "------rwa-9099c124f5da19ded2d0322a\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-9099c124f5da19ded2d0322a--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store, private",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:billing/portal-no-customer:header:vary",
+      "area": "response",
+      "step": "billing/portal-no-customer",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "customerPortalAction",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a"
+        },
+        "body": "------rwa-9099c124f5da19ded2d0322a--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f16a034350a9edbf0c70f7228023f5f7b713d7465",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a"
+          },
+          "body": "------rwa-9099c124f5da19ded2d0322a\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-9099c124f5da19ded2d0322a--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:delete/ok:header:cache-control",
+      "area": "response",
+      "step": "delete/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM <redacted>",
+          "X-Action": "deleteAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb"
+        },
+        "body": "------rwa-54cf55b31139bab350315aeb\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nsignup1234\r\n------rwa-54cf55b31139bab350315aeb--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA <redacted>",
+            "Next-Action": "7f24605a61b9a506eabe37449f708c039c9eb74802",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb"
+          },
+          "body": "------rwa-54cf55b31139bab350315aeb\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nsignup1234\r\n------rwa-54cf55b31139bab350315aeb\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-54cf55b31139bab350315aeb--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store, private",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:delete/ok:header:vary",
+      "area": "response",
+      "step": "delete/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM <redacted>",
+          "X-Action": "deleteAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb"
+        },
+        "body": "------rwa-54cf55b31139bab350315aeb\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nsignup1234\r\n------rwa-54cf55b31139bab350315aeb--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA <redacted>",
+            "Next-Action": "7f24605a61b9a506eabe37449f708c039c9eb74802",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb"
+          },
+          "body": "------rwa-54cf55b31139bab350315aeb\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nsignup1234\r\n------rwa-54cf55b31139bab350315aeb\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-54cf55b31139bab350315aeb--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:delete/wrong-password:header:cache-control",
+      "area": "response",
+      "step": "delete/wrong-password",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM <redacted>",
+          "X-Action": "deleteAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b"
+        },
+        "body": "------rwa-c4cd37f2057c5d3e60c43b8b\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nnotmypassword\r\n------rwa-c4cd37f2057c5d3e60c43b8b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA <redacted>",
+            "Next-Action": "7f24605a61b9a506eabe37449f708c039c9eb74802",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b"
+          },
+          "body": "------rwa-c4cd37f2057c5d3e60c43b8b\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nnotmypassword\r\n------rwa-c4cd37f2057c5d3e60c43b8b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-c4cd37f2057c5d3e60c43b8b--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:delete/wrong-password:header:vary",
+      "area": "response",
+      "step": "delete/wrong-password",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM <redacted>",
+          "X-Action": "deleteAccount",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b"
+        },
+        "body": "------rwa-c4cd37f2057c5d3e60c43b8b\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nnotmypassword\r\n------rwa-c4cd37f2057c5d3e60c43b8b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA <redacted>",
+            "Next-Action": "7f24605a61b9a506eabe37449f708c039c9eb74802",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b"
+          },
+          "body": "------rwa-c4cd37f2057c5d3e60c43b8b\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nnotmypassword\r\n------rwa-c4cd37f2057c5d3e60c43b8b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-c4cd37f2057c5d3e60c43b8b--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:guard/action-anon:header:cache-control",
+      "area": "response",
+      "step": "guard/action-anon",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "X-Action": "signOut",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+        },
+        "body": "------rwa-65e5e39ffeb9ae5e22aacb84--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Next-Action": "001c7a57ffe52bde17f586dbab98ddbbfef35103d4",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84"
+          },
+          "body": "------rwa-65e5e39ffeb9ae5e22aacb84\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-65e5e39ffeb9ae5e22aacb84--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-anon:header:cache-control",
+      "area": "response",
+      "step": "guard/dashboard-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:guard/dashboard-bad-cookie:header:cache-control",
+      "area": "response",
+      "step": "guard/dashboard-bad-cookie",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=garbage <redacted>"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:guard/general-anon:header:cache-control",
+      "area": "response",
+      "step": "guard/general-anon",
+      "repro": {
+        "method": "GET",
+        "path": "/dashboard/general"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:invite/existing-member:header:cache-control",
+      "area": "response",
+      "step": "invite/existing-member",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4"
+        },
+        "body": "------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nmember@test.com\r\n------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nmember\r\n------rwa-a1c3777ebac3cde69adea7c4--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4"
+          },
+          "body": "------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nmember@test.com\r\n------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nmember\r\n------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-a1c3777ebac3cde69adea7c4--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:invite/existing-member:header:vary",
+      "area": "response",
+      "step": "invite/existing-member",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4"
+        },
+        "body": "------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nmember@test.com\r\n------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nmember\r\n------rwa-a1c3777ebac3cde69adea7c4--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4"
+          },
+          "body": "------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nmember@test.com\r\n------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nmember\r\n------rwa-a1c3777ebac3cde69adea7c4\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-a1c3777ebac3cde69adea7c4--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:invite/invalid-role:header:cache-control",
+      "area": "response",
+      "step": "invite/invalid-role",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1"
+        },
+        "body": "------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nx@test.com\r\n------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nadmin\r\n------rwa-6f5a7b810e372e35d55709e1--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1"
+          },
+          "body": "------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nx@test.com\r\n------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nadmin\r\n------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-6f5a7b810e372e35d55709e1--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:invite/invalid-role:header:vary",
+      "area": "response",
+      "step": "invite/invalid-role",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1"
+        },
+        "body": "------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nx@test.com\r\n------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nadmin\r\n------rwa-6f5a7b810e372e35d55709e1--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1"
+          },
+          "body": "------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nx@test.com\r\n------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nadmin\r\n------rwa-6f5a7b810e372e35d55709e1\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-6f5a7b810e372e35d55709e1--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:invite/ok:header:cache-control",
+      "area": "response",
+      "step": "invite/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de"
+        },
+        "body": "------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnew.person@test.com\r\n------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nmember\r\n------rwa-bd1cc703e5d39d7fb159b9de--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de"
+          },
+          "body": "------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnew.person@test.com\r\n------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nmember\r\n------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-bd1cc703e5d39d7fb159b9de--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:invite/ok:header:vary",
+      "area": "response",
+      "step": "invite/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de"
+        },
+        "body": "------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnew.person@test.com\r\n------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nmember\r\n------rwa-bd1cc703e5d39d7fb159b9de--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de"
+          },
+          "body": "------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnew.person@test.com\r\n------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nmember\r\n------rwa-bd1cc703e5d39d7fb159b9de\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-bd1cc703e5d39d7fb159b9de--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:invite/pending-again:header:cache-control",
+      "area": "response",
+      "step": "invite/pending-again",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c"
+        },
+        "body": "------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnew.person@test.com\r\n------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nowner\r\n------rwa-43c7034c666db02f48bbda7c--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c"
+          },
+          "body": "------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnew.person@test.com\r\n------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nowner\r\n------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-43c7034c666db02f48bbda7c--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:invite/pending-again:header:vary",
+      "area": "response",
+      "step": "invite/pending-again",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "inviteTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c"
+        },
+        "body": "------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnew.person@test.com\r\n------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"role\"\r\n\r\nowner\r\n------rwa-43c7034c666db02f48bbda7c--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5fa2e365fbe9b328313849fa90622f2badf2cb28",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c"
+          },
+          "body": "------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnew.person@test.com\r\n------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"1_role\"\r\n\r\nowner\r\n------rwa-43c7034c666db02f48bbda7c\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-43c7034c666db02f48bbda7c--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:password/confirm-differs:header:cache-control",
+      "area": "response",
+      "step": "password/confirm-differs",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8"
+        },
+        "body": "------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nnewpassword1\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nnewpassword2\r\n------rwa-e31fd1dc5bb84f544fcfa5a8--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8"
+          },
+          "body": "------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nnewpassword1\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nnewpassword2\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-e31fd1dc5bb84f544fcfa5a8--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:password/confirm-differs:header:vary",
+      "area": "response",
+      "step": "password/confirm-differs",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8"
+        },
+        "body": "------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nnewpassword1\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nnewpassword2\r\n------rwa-e31fd1dc5bb84f544fcfa5a8--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8"
+          },
+          "body": "------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nnewpassword1\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nnewpassword2\r\n------rwa-e31fd1dc5bb84f544fcfa5a8\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-e31fd1dc5bb84f544fcfa5a8--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:password/ok:header:cache-control",
+      "area": "response",
+      "step": "password/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8"
+        },
+        "body": "------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8"
+          },
+          "body": "------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-5fb0fbe356928f90463899a8--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:password/ok:header:vary",
+      "area": "response",
+      "step": "password/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8"
+        },
+        "body": "------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8"
+          },
+          "body": "------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-5fb0fbe356928f90463899a8\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-5fb0fbe356928f90463899a8--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:password/same-as-current:header:cache-control",
+      "area": "response",
+      "step": "password/same-as-current",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4"
+        },
+        "body": "------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4"
+          },
+          "body": "------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-b3843b7622f9fa6c492a4fb4--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:password/same-as-current:header:vary",
+      "area": "response",
+      "step": "password/same-as-current",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4"
+        },
+        "body": "------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4"
+          },
+          "body": "------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nadmin123\r\n------rwa-b3843b7622f9fa6c492a4fb4\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-b3843b7622f9fa6c492a4fb4--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:password/too-short:header:cache-control",
+      "area": "response",
+      "step": "password/too-short",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0"
+        },
+        "body": "------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0"
+          },
+          "body": "------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-3849e675ab36b7ce520076e0--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:password/too-short:header:vary",
+      "area": "response",
+      "step": "password/too-short",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0"
+        },
+        "body": "------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nadmin123\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0"
+          },
+          "body": "------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nadmin123\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nshort\r\n------rwa-3849e675ab36b7ce520076e0\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-3849e675ab36b7ce520076e0--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:password/wrong-current:header:cache-control",
+      "area": "response",
+      "step": "password/wrong-current",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a"
+        },
+        "body": "------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nnotmypassword\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a"
+          },
+          "body": "------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nnotmypassword\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-ab9f0fde8580766b1b1cd30a--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:password/wrong-current:header:vary",
+      "area": "response",
+      "step": "password/wrong-current",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard/security",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "updatePassword",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a"
+        },
+        "body": "------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"currentPassword\"\r\n\r\nnotmypassword\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"newPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard/security",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a"
+          },
+          "body": "------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"1_currentPassword\"\r\n\r\nnotmypassword\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"1_newPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"1_confirmPassword\"\r\n\r\nnewpassword1\r\n------rwa-ab9f0fde8580766b1b1cd30a\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-ab9f0fde8580766b1b1cd30a--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signin/foreign-origin:header:cache-control",
+      "area": "response",
+      "step": "signin/foreign-origin",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-38830fae3243b63f2d2d39c5"
+        },
+        "body": "------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin123\r\n------rwa-38830fae3243b63f2d2d39c5--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Origin": "http://evil.example",
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-38830fae3243b63f2d2d39c5"
+          },
+          "body": "------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin123\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-38830fae3243b63f2d2d39c5--..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signin/foreign-origin:header:vary",
+      "area": "response",
+      "step": "signin/foreign-origin",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "Origin": "http://evil.example",
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-38830fae3243b63f2d2d39c5"
+        },
+        "body": "------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin123\r\n------rwa-38830fae3243b63f2d2d39c5--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Origin": "http://evil.example",
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-38830fae3243b63f2d2d39c5"
+          },
+          "body": "------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin123\r\n------rwa-38830fae3243b63f2d2d39c5\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-38830fae3243b63f2d2d39c5--..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header vary is \"(absent)\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:signin/invalid-email:header:cache-control",
+      "area": "response",
+      "step": "signin/invalid-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-e0a4a009dc6160092bc2cf6f"
+        },
+        "body": "------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnot-an-email\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-e0a4a009dc6160092bc2cf6f--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-e0a4a009dc6160092bc2cf6f"
+          },
+          "body": "------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnot-an-email\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-e0a4a009dc6160092bc2cf6f-..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signin/invalid-email:header:vary",
+      "area": "response",
+      "step": "signin/invalid-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-e0a4a009dc6160092bc2cf6f"
+        },
+        "body": "------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnot-an-email\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-e0a4a009dc6160092bc2cf6f--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-e0a4a009dc6160092bc2cf6f"
+          },
+          "body": "------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnot-an-email\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-e0a4a009dc6160092bc2cf6f\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-e0a4a009dc6160092bc2cf6f-..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signin/ok:header:cache-control",
+      "area": "response",
+      "step": "signin/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-0e64d6c09ad3a2c7433e889c"
+        },
+        "body": "------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin123\r\n------rwa-0e64d6c09ad3a2c7433e889c--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-0e64d6c09ad3a2c7433e889c"
+          },
+          "body": "------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin123\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-0e64d6c09ad3a2c7433e889c--..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store, private",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signin/ok:header:vary",
+      "area": "response",
+      "step": "signin/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-0e64d6c09ad3a2c7433e889c"
+        },
+        "body": "------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin123\r\n------rwa-0e64d6c09ad3a2c7433e889c--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-0e64d6c09ad3a2c7433e889c"
+          },
+          "body": "------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin123\r\n------rwa-0e64d6c09ad3a2c7433e889c\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-0e64d6c09ad3a2c7433e889c--..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signin/short-password:header:cache-control",
+      "area": "response",
+      "step": "signin/short-password",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-59dcc83f0383c65196b23636"
+        },
+        "body": "------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nshort\r\n------rwa-59dcc83f0383c65196b23636--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-59dcc83f0383c65196b23636"
+          },
+          "body": "------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nshort\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-59dcc83f0383c65196b23636--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signin/short-password:header:vary",
+      "area": "response",
+      "step": "signin/short-password",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-59dcc83f0383c65196b23636"
+        },
+        "body": "------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nshort\r\n------rwa-59dcc83f0383c65196b23636--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-59dcc83f0383c65196b23636"
+          },
+          "body": "------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nshort\r\n------rwa-59dcc83f0383c65196b23636\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-59dcc83f0383c65196b23636--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signin/unknown-email:header:cache-control",
+      "area": "response",
+      "step": "signin/unknown-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-02cf26256c5401b71ebf848a"
+        },
+        "body": "------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnobody@test.com\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-02cf26256c5401b71ebf848a--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-02cf26256c5401b71ebf848a"
+          },
+          "body": "------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnobody@test.com\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-02cf26256c5401b71ebf84..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signin/unknown-email:header:vary",
+      "area": "response",
+      "step": "signin/unknown-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-02cf26256c5401b71ebf848a"
+        },
+        "body": "------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnobody@test.com\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-02cf26256c5401b71ebf848a--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-02cf26256c5401b71ebf848a"
+          },
+          "body": "------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnobody@test.com\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-02cf26256c5401b71ebf848a\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-02cf26256c5401b71ebf84..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signin/wrong-password:header:cache-control",
+      "area": "response",
+      "step": "signin/wrong-password",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-935910b06b1a559bd58cb19e"
+        },
+        "body": "------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nwrongpass1\r\n------rwa-935910b06b1a559bd58cb19e--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-935910b06b1a559bd58cb19e"
+          },
+          "body": "------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nwrongpass1\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-935910b06b1a559bd58cb19e..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signin/wrong-password:header:vary",
+      "area": "response",
+      "step": "signin/wrong-password",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-in",
+        "headers": {
+          "X-Action": "signIn",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-935910b06b1a559bd58cb19e"
+        },
+        "body": "------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nwrongpass1\r\n------rwa-935910b06b1a559bd58cb19e--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-in",
+          "headers": {
+            "Next-Action": "7fed01c6d35384927e99ae51b4c35dcbb1a3580401",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-935910b06b1a559bd58cb19e"
+          },
+          "body": "------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nwrongpass1\r\n------rwa-935910b06b1a559bd58cb19e\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-935910b06b1a559bd58cb19e..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signout/signed-in:header:cache-control",
+      "area": "response",
+      "step": "signout/signed-in",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "signOut",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532"
+        },
+        "body": "------rwa-a57a95b2dee06565ec87c532--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "001c7a57ffe52bde17f586dbab98ddbbfef35103d4",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532"
+          },
+          "body": "------rwa-a57a95b2dee06565ec87c532\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-a57a95b2dee06565ec87c532--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signout/signed-in:header:vary",
+      "area": "response",
+      "step": "signout/signed-in",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "signOut",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532"
+        },
+        "body": "------rwa-a57a95b2dee06565ec87c532--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "001c7a57ffe52bde17f586dbab98ddbbfef35103d4",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532"
+          },
+          "body": "------rwa-a57a95b2dee06565ec87c532\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[\"$K1\"]\r\n------rwa-a57a95b2dee06565ec87c532--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signup/existing-email:header:cache-control",
+      "area": "response",
+      "step": "signup/existing-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-4b54a6d61e3d57f31a741f03"
+        },
+        "body": "------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-4b54a6d61e3d57f31a741f03--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-4b54a6d61e3d57f31a741f03"
+          },
+          "body": "------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-4b54a6d61e3d57f31a741f03..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signup/existing-email:header:vary",
+      "area": "response",
+      "step": "signup/existing-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-4b54a6d61e3d57f31a741f03"
+        },
+        "body": "------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ntest@test.com\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-4b54a6d61e3d57f31a741f03--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-4b54a6d61e3d57f31a741f03"
+          },
+          "body": "------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ntest@test.com\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-4b54a6d61e3d57f31a741f03\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-4b54a6d61e3d57f31a741f03..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signup/invalid-email:header:cache-control",
+      "area": "response",
+      "step": "signup/invalid-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-92afb0dfc4c82c42e427533b"
+        },
+        "body": "------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnope\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-92afb0dfc4c82c42e427533b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-92afb0dfc4c82c42e427533b"
+          },
+          "body": "------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnope\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-92afb0dfc4c82c42e427533b--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signup/invalid-email:header:vary",
+      "area": "response",
+      "step": "signup/invalid-email",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-92afb0dfc4c82c42e427533b"
+        },
+        "body": "------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nnope\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nadmin12345\r\n------rwa-92afb0dfc4c82c42e427533b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-92afb0dfc4c82c42e427533b"
+          },
+          "body": "------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nnope\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nadmin12345\r\n------rwa-92afb0dfc4c82c42e427533b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-92afb0dfc4c82c42e427533b--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signup/ok:header:cache-control",
+      "area": "response",
+      "step": "signup/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-d29b206febcf34e426206108"
+        },
+        "body": "------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nsignup@test.com\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nsignup1234\r\n------rwa-d29b206febcf34e426206108--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-d29b206febcf34e426206108"
+          },
+          "body": "------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nsignup@test.com\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nsignup1234\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-d29b206febcf34e4262061..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store, private",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signup/ok:header:vary",
+      "area": "response",
+      "step": "signup/ok",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-d29b206febcf34e426206108"
+        },
+        "body": "------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nsignup@test.com\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nsignup1234\r\n------rwa-d29b206febcf34e426206108--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-d29b206febcf34e426206108"
+          },
+          "body": "------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nsignup@test.com\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nsignup1234\r\n------rwa-d29b206febcf34e426206108\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-d29b206febcf34e4262061..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signup/seeded-invitation:header:cache-control",
+      "area": "response",
+      "step": "signup/seeded-invitation",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-1181d7cd361c1accedcf0c94"
+        },
+        "body": "------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n1\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ninvited@test.com\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\ninvited123\r\n------rwa-1181d7cd361c1accedcf0c94--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-1181d7cd361c1accedcf0c94"
+          },
+          "body": "------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n1\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ninvited@test.com\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\ninvited123\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-1181d7cd361c1accedcf..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store, private",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signup/seeded-invitation:header:vary",
+      "area": "response",
+      "step": "signup/seeded-invitation",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-1181d7cd361c1accedcf0c94"
+        },
+        "body": "------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n1\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\ninvited@test.com\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\ninvited123\r\n------rwa-1181d7cd361c1accedcf0c94--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-1181d7cd361c1accedcf0c94"
+          },
+          "body": "------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n1\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\ninvited@test.com\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\ninvited123\r\n------rwa-1181d7cd361c1accedcf0c94\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-1181d7cd361c1accedcf..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:signup/unknown-invitation:header:cache-control",
+      "area": "response",
+      "step": "signup/unknown-invitation",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-bccace3a75cfa58a069da93b"
+        },
+        "body": "------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n999\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nghost@test.com\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nghost12345\r\n------rwa-bccace3a75cfa58a069da93b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-bccace3a75cfa58a069da93b"
+          },
+          "body": "------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n999\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nghost@test.com\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nghost12345\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-bccace3a75cfa58a069d..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:signup/unknown-invitation:header:vary",
+      "area": "response",
+      "step": "signup/unknown-invitation",
+      "repro": {
+        "method": "POST",
+        "path": "/sign-up",
+        "headers": {
+          "X-Action": "signUp",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-bccace3a75cfa58a069da93b"
+        },
+        "body": "------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"redirect\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"priceId\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"inviteId\"\r\n\r\n999\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nghost@test.com\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nghost12345\r\n------rwa-bccace3a75cfa58a069da93b--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/sign-up",
+          "headers": {
+            "Next-Action": "7f4ab3574551947dfe161e0ea2e993208e68409e6b",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-bccace3a75cfa58a069da93b"
+          },
+          "body": "------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_redirect\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_priceId\"\r\n\r\n\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_inviteId\"\r\n\r\n999\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_email\"\r\n\r\nghost@test.com\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"1_password\"\r\n\r\nghost12345\r\n------rwa-bccace3a75cfa58a069da93b\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-bccace3a75cfa58a069d..."
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    },
+    {
+      "id": "response:stripe/checkout-no-session:header:cache-control",
+      "area": "response",
+      "step": "stripe/checkout-no-session",
+      "repro": {
+        "method": "GET",
+        "path": "/api/stripe/checkout"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/stripe/checkout: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:stripe/checkout-no-session:header:vary",
+      "area": "response",
+      "step": "stripe/checkout-no-session",
+      "repro": {
+        "method": "GET",
+        "path": "/api/stripe/checkout"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/stripe/checkout: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:stripe/checkout-unknown-session:header:cache-control",
+      "area": "response",
+      "step": "stripe/checkout-unknown-session",
+      "repro": {
+        "method": "GET",
+        "path": "/api/stripe/checkout?session_id=cs_test_unknown"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/stripe/checkout: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:stripe/checkout-unknown-session:header:vary",
+      "area": "response",
+      "step": "stripe/checkout-unknown-session",
+      "repro": {
+        "method": "GET",
+        "path": "/api/stripe/checkout?session_id=cs_test_unknown"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "GET /api/stripe/checkout: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:stripe/webhook-unsigned:header:cache-control",
+      "area": "response",
+      "step": "stripe/webhook-unsigned",
+      "repro": {
+        "method": "POST",
+        "path": "/api/stripe/webhook",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"type\":\"customer.subscription.updated\"}"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /api/stripe/webhook: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs",
+      "fixHint": "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:stripe/webhook-unsigned:header:vary",
+      "area": "response",
+      "step": "stripe/webhook-unsigned",
+      "repro": {
+        "method": "POST",
+        "path": "/api/stripe/webhook",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"type\":\"customer.subscription.updated\"}"
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /api/stripe/webhook: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": ""
+      }
+    },
+    {
+      "id": "response:team/remove-member:header:cache-control",
+      "area": "response",
+      "step": "team/remove-member",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "removeTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec"
+        },
+        "body": "------rwa-3e5cd3aedf89f40d58fadfec\r\nContent-Disposition: form-data; name=\"memberId\"\r\n\r\n2\r\n------rwa-3e5cd3aedf89f40d58fadfec--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7ff7dc04a0781340cbb4a38ce3f424f7a723d4b2bf",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec"
+          },
+          "body": "------rwa-3e5cd3aedf89f40d58fadfec\r\nContent-Disposition: form-data; name=\"1_memberId\"\r\n\r\n2\r\n------rwa-3e5cd3aedf89f40d58fadfec\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-3e5cd3aedf89f40d58fadfec--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "fixHint": "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
+      "evidence": {
+        "old": "max-age=0, must-revalidate, no-cache, no-store",
+        "new": "no-cache, private"
+      }
+    },
+    {
+      "id": "response:team/remove-member:header:vary",
+      "area": "response",
+      "step": "team/remove-member",
+      "repro": {
+        "method": "POST",
+        "path": "/dashboard",
+        "headers": {
+          "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA <redacted>",
+          "X-Action": "removeTeamMember",
+          "Accept": "application/json",
+          "Content-Type": "multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec"
+        },
+        "body": "------rwa-3e5cd3aedf89f40d58fadfec\r\nContent-Disposition: form-data; name=\"memberId\"\r\n\r\n2\r\n------rwa-3e5cd3aedf89f40d58fadfec--\r\n",
+        "old": {
+          "method": "POST",
+          "path": "/dashboard",
+          "headers": {
+            "Cookie": "session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww <redacted>",
+            "Next-Action": "7ff7dc04a0781340cbb4a38ce3f424f7a723d4b2bf",
+            "Accept": "text/x-component",
+            "Content-Type": "multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec"
+          },
+          "body": "------rwa-3e5cd3aedf89f40d58fadfec\r\nContent-Disposition: form-data; name=\"1_memberId\"\r\n\r\n2\r\n------rwa-3e5cd3aedf89f40d58fadfec\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n[{},\"$K1\"]\r\n------rwa-3e5cd3aedf89f40d58fadfec--\r\n"
+        }
+      },
+      "category": "header",
+      "severity": "low",
+      "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+      "fixHint": "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).",
+      "evidence": {
+        "old": "accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc",
+        "new": "x-inertia"
+      }
+    }
+  ],
   "db": {
     "tables": [
       {

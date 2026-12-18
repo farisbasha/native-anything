@@ -15,3 +15,17 @@ What the run does not show: server actions that mutate, uploads, edge runtime, r
 a second app. Read [docs/nextjs-to-express.md](../../../docs/nextjs-to-express.md).
 
 Status: see `rwa pack check` (computed from the proof ledger).
+
+## Known difference (ledger run 50349887391, 18 Dec 2026: 19 of 199, fail)
+
+The committed report is a copy of ledger run 50349887391 from `main` under the response-header comparison of #502. Most of
+its findings are `Vary: next-router-prefetch, next-router-state-tree, next-url, rsc`: the Next.js App Router adds this to
+every response, API route handlers included, because its own router asks for RSC payloads with those request headers
+(issue [#638](https://github.com/farisbasha/rewrite-anything/issues/638)). Express serves no RSC payload, so sending that
+`Vary` would copy a framework detail without its behaviour; this port does not, and the pack stays `experimental` until
+the judge or the corpus treats it as the framework difference it is.
+
+Port differences that are real and not yet fixed (they do not come from the framework): `content-type` on JSON (the port adds `charset=utf-8`, the Next.js route handlers do not), `Cache-Control:
+no-store, max-age=0` that the port sends on the NextAuth csrf and session answers and the original does not, and the
+415 probe of #503 on the two NextAuth POST routes (the original answers 302 without a cookie, the port 200 with one).
+

@@ -5,6 +5,15 @@ to Laravel 12 + Inertia 2 + React 19 ([port](../../../examples/api-nextjs-to-lar
 [docs/nextjs-to-laravel.md](../../../docs/nextjs-to-laravel.md), with its deviations listed there. The pack's status comes from the
 proof ledger and needs both surfaces (web and api) to pass.
 
+## Known difference (ledger run 50351089971, 18 Dec 2026: 5 of 47, fail)
+
+The committed report is a copy of ledger run 50351089971 from `main` under the response-header comparison of #502. Its
+findings are the cache headers each framework sets on its own: the Next.js original's `Vary` lists its router headers
+(`rsc`, `next-router-*`; issue [#638](https://github.com/farisbasha/rewrite-anything/issues/638)) and its server actions answer
+`Cache-Control: no-cache, no-store, max-age=0, must-revalidate`, while Laravel with Inertia sends `Vary: X-Inertia` and Symfony's
+default `Cache-Control: no-cache, private`. Copying Next.js's values into Laravel would claim RSC variants that do not exist,
+so the port keeps Laravel's and the pack stays `experimental` until that difference is handled as a framework difference.
+
 ## Hosted runs
 
 Every hosted run, in order, numbers as they came. The first complete run of each proof is kept in this folder as it is.

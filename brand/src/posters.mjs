@@ -205,7 +205,7 @@ export const KINDS = [
     id: 'fullstack-cms',
     kind: 'Full-stack and CMS',
     head: 'Move a full-stack application. Keep every page.',
-    sub: 'Next.js, Symfony and CodeIgniter® to Laravel, and WordPress to Next.js, are proved.',
+    sub: 'Symfony and CodeIgniter® to Laravel are proved.',
     rows: [
       { from: 'nextjs', to: ['laravel'], packs: ['nextjs-to-laravel'] },
       { from: 'symfony', to: ['laravel'], packs: ['symfony-to-laravel'] },
@@ -220,6 +220,8 @@ function rowResult(f, r, size) {
   const rs = r.packs.map((id) => result(f, id, { size }));
   if (rs.length === 1) return rs[0];
   const vs = r.packs.map((id) => f.packs[id]?.verdict);
+  // none verified: one "experimental" result for the row, not one per pack (three would not fit beside three logos)
+  if (vs.every((v) => !v)) return { claim: false, html: rs[0].html };
   const same = vs.every((v) => v && v.pass === vs[0].pass && v.total === vs[0].total);
   if (!same) return { claim: false, html: rs.map((x) => x.html).join('') };
   const p = f.packs[r.packs[0]];
@@ -540,9 +542,10 @@ export const ILLUSTRATED = [
     file: 'hero/fullstack',
     screen: 'commerce',
     kind: 'Full-stack and CMS',
-    from: 'nextjs',
+    from: 'symfony',
     to: 'laravel',
-    pack: 'nextjs-to-laravel',
+    // an illustrated poster claims its pair's verdict, so it names a verified pair (nextjs-to-laravel is experimental, #638)
+    pack: 'symfony-to-laravel',
     head: 'Your shop or CMS, moved to a new stack.',
     sub: 'Every page, form and request of the original and the rewrite is compared, down to the database rows.',
     host: 'admin.marrowandoak.example/products/alder',

@@ -25,10 +25,6 @@
     "jquery-to-react",
     "laravel-to-axum",
     "laravel-to-express",
-    "nextjs-api-to-express",
-    "nextjs-api-to-fastify",
-    "nextjs-api-to-hono",
-    "nextjs-to-laravel",
     "rails-to-axum",
     "rails-to-express",
     "react-vite-to-nextjs",
@@ -37,7 +33,6 @@
     "spring-to-nestjs",
     "symfony-to-laravel",
     "vue-to-react",
-    "vue2-to-vue3",
-    "wordpress-to-nextjs"
+    "vue2-to-vue3"
   ]
 }
