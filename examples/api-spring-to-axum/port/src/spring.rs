@@ -483,11 +483,38 @@ pub async fn front(req: Request, next: Next) -> Response {
     if ["%2f", "%2F", "%5c", "%5C"].iter().any(|s| raw.contains(s)) {
         let mut r = (StatusCode::BAD_REQUEST, TOMCAT_400).into_response();
         r.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("text/html;charset=utf-8"));
+        // ErrorReportValve writes the page in the response's locale (the JVM default, en) and says so
+        r.headers_mut().insert(header::CONTENT_LANGUAGE, HeaderValue::from_static("en"));
         return r;
     }
     if firewall_refuses(&raw) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
+    let mut r = cors_and_chain(req, next).await;
+    security_headers(&mut r);
+    r
+}
+
+/// Spring Security 5's default `HeaderWriterFilter` (the original's `WebSecurityConfig` keeps `http.headers()` as it
+/// is): it sits before `CorsFilter` and writes on every response of the filter chain, the CORS refusals, the
+/// preflight answers, 401/403 from the entry point and the Boot error page included. Each writer leaves a header the
+/// response already has. `HstsHeaderWriter` writes only on HTTPS. Rule headers.01 of packs/spring-to-axum.
+fn security_headers(r: &mut Response) {
+    let not_modified = r.status() == StatusCode::NOT_MODIFIED;
+    let h = r.headers_mut();
+    // CacheControlHeadersWriter: all three, and only when none of them is set yet
+    if !h.contains_key(header::CACHE_CONTROL) && !h.contains_key(header::EXPIRES) && !h.contains_key(header::PRAGMA) && !not_modified {
+        h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache, no-store, max-age=0, must-revalidate"));
+        h.insert(header::PRAGMA, HeaderValue::from_static("no-cache"));
+        h.insert(header::EXPIRES, HeaderValue::from_static("0"));
+    }
+    h.entry(header::X_CONTENT_TYPE_OPTIONS).or_insert(HeaderValue::from_static("nosniff"));
+    h.entry(header::X_XSS_PROTECTION).or_insert(HeaderValue::from_static("1; mode=block"));
+    h.entry(header::X_FRAME_OPTIONS).or_insert(HeaderValue::from_static("DENY"));
+}
+
+/// Spring Security's CorsFilter (the original's `corsConfigurationSource`), then the rest of the chain.
+async fn cors_and_chain(req: Request, next: Next) -> Response {
     let origin = req.headers().get(header::ORIGIN).map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned());
     let mut cross = false;
     if let Some(origin) = origin.filter(|o| !same_origin(req.headers(), o)) {
