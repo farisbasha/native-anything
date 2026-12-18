@@ -15,7 +15,7 @@ the platform change requires it. Rule ids are those of `packs/react-native-to-ex
 | `res/values/styles.xml` `AppTheme` (Theme.AppCompat.Light.NoActionBar, black navigation bar) | `src/utils/SystemBarsView.jsx` (status-bar inset, black navigation-bar inset), `index.js` (`NavigationBar.setStyle('dark')`) | |
 | `react-native-splash-screen` (`SplashScreen.show` in `MainActivity`) | `expo-splash-screen` plugin; `preventAutoHideAsync()` in `index.js` | modules.02 |
 | `metro.config.js` (SVG transformer, `node-libs-react-native`) | `metro.config.js` on `expo/metro-config` with the same two additions | |
-| `babel.config.js` (`metro-react-native-babel-preset`) | `babel-preset-expo` | |
+| `babel.config.js` (`metro-react-native-babel-preset`, two proposal plugins) | none: Expo applies `babel-preset-expo` when the project has no Babel config (optional chaining and object spread are in it) | |
 | `index.js` `AppRegistry.registerComponent`, `react-native-get-random-values` | `registerRootComponent`, `src/polyfills.js` (`expo-crypto`) | modules.08 |
 
 ## JavaScript
