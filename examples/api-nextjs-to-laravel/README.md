@@ -16,7 +16,8 @@ The route handlers, the server actions and the middleware of [nextjs/saas-starte
   the original's build into `work/vars.json`.
 - `nextjs-vs-laravel.api.json`: each server action is sent to the original as the browser sends it (`Next-Action`, multipart, root
   part last) and to the port as its form post (`X-Action`), through per-side requests (`sides`).
-- `rig/mutants.json`: the ten planted defects A1 to A10 of the pre-registration.
+- `rig/mutants.json`: the ten planted defects A1 to A10 of the pre-registration, and A11 to A13 added on 18 Dec 2026 before their run
+  (docs/nextjs-to-laravel.md, "Planted defects added later").
 
 ## Reproduce
 
@@ -31,4 +32,5 @@ Linux with Docker. A first run builds both images (a few minutes); on a shared m
 ## Limits
 
 Stripe-hosted checkout and billing pages, the webhook with a valid signature (its signature needs a fresh timestamp), load and
-concurrency. The expiry date of a cookie is not compared, only whether it has one (planted defect A7).
+concurrency. Until 18 Dec 2026 the expiry of a cookie was not compared, only whether it had one (planted defect A7, missed in the first
+run); since then a cookie's `Expires` is compared as its lifetime from the response `Date` (issue 467).

@@ -90,8 +90,9 @@
       "file": "routes/registry.ts",
       "old": "{\n          Allow: allow.join(', '),\n        }",
       "new": "{}",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: no exchange of the run has status 405 on either side (the kept exchanges of a rerun of this defect hold none), so the changed code is never reached. `allow` is on the default compared header list, so a request that reached it would show the difference."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/proto-02 (PUT /api/users) reaches the 405.",
+      "firstRunMissReason": "corpus-gap: no exchange of the run has status 405 on either side (the kept exchanges of a rerun of this defect hold none), so the changed code is never reached. `allow` is on the default compared header list, so a request that reached it would show the difference."
     },
     {
       "id": "unfavorite-noop",
@@ -107,8 +108,9 @@
       "file": "routes/users.ts",
       "old": "where('email', v.email as string).first();",
       "new": "whereRaw('lower(email) = lower(?)', [v.email as string]).first();",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: every email the corpus logs in with is already lower case (auth_r1@test.com, ea_dup_r1@test.com, fixture addresses), so a case-insensitive lookup finds the same user as an exact one."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/case-03 logs in with the lower-cased email: the original finds no user.",
+      "firstRunMissReason": "corpus-gap: every email the corpus logs in with is already lower case (auth_r1@test.com, ea_dup_r1@test.com, fixture addresses), so a case-insensitive lookup finds the same user as an exact one."
     },
     {
       "id": "password-stored-plain",

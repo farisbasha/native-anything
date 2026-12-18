@@ -1,0 +1,398 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "express->fastify",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": true,
+      "firstFinding": "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+      "findings": 4,
+      "top": [
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "DELETE /api/tags: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express",
+        "PUT /api/users: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "PUT /api/users: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express"
+      ]
+    },
+    {
+      "id": "article-create-status-200",
+      "defect": "creating an article answers 200 instead of 201",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:articles/02-create-article-with-tags:status",
+      "findings": 6,
+      "top": [
+        "POST /api/articles returns 200 on fastify; express returns 201",
+        "POST /api/articles returns 200 on fastify; express returns 201",
+        "POST /api/articles returns 200 on fastify; express returns 201",
+        "POST /api/articles returns 200 on fastify; express returns 201"
+      ],
+      "rawCaught": true,
+      "rawFindings": 10,
+      "beyondBaselineIds": [
+        "response:articles/02-create-article-with-tags:status",
+        "response:edges/feed-04-article-one:status",
+        "response:edges/feed-05-article-two:status",
+        "response:edges/feed-06-article-three:status",
+        "response:flow/07-create-article:status",
+        "response:tags/02-setup-create-article-with-tags:status"
+      ]
+    },
+    {
+      "id": "profile-followers-count-missing",
+      "defect": "profile response has no followersCount",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:articles/02-create-article-with-tags:field-removed",
+      "findings": 18,
+      "top": [
+        "POST /api/articles: fastify omits field(s) `article.author.followersCount` that express returns",
+        "POST /api/profiles/wren_{{uid}}/follow: fastify omits field(s) `profile.followersCount` that express returns",
+        "POST /api/articles: fastify omits field(s) `article.author.followersCount` that express returns",
+        "POST /api/articles: fastify omits field(s) `article.author.followersCount` that express returns"
+      ],
+      "rawCaught": true,
+      "rawFindings": 22,
+      "beyondBaselineIds": [
+        "response:articles/02-create-article-with-tags:field-removed",
+        "response:edges/feed-03-reader-follows-writer:field-removed",
+        "response:edges/feed-04-article-one:field-removed",
+        "response:edges/feed-05-article-two:field-removed",
+        "response:edges/feed-06-article-three:field-removed",
+        "response:feed/04-main-follows-celeb:field-removed",
+        "response:feed/12-cleanup-unfollow:field-removed",
+        "response:flow/07-create-article:field-removed",
+        "response:flow/16-follow-ann:field-removed",
+        "response:flow/17-profile-authed:field-removed",
+        "response:flow/19-comment:field-removed",
+        "response:flow/26-unfollow:field-removed",
+        "response:profiles/03-get-profile-without-auth:field-removed",
+        "response:profiles/04-get-profile-with-auth:field-removed",
+        "response:profiles/05-follow-profile:field-removed",
+        "response:profiles/06-unfollow-profile:field-removed",
+        "response:profiles/07-verify-unfollow-persisted:field-removed",
+        "response:tags/02-setup-create-article-with-tags:field-removed"
+      ]
+    },
+    {
+      "id": "feed-order-oldest-first",
+      "defect": "the feed lists oldest articles first",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:edges/feed-07-feed:field-added",
+      "findings": 5,
+      "top": [
+        "GET /api/articles/feed: fastify adds field(s) `articles[0].tagList[1]` that express does not return",
+        "GET /api/articles/feed: fastify omits field(s) `articles[2].tagList[1]` that express returns",
+        "GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title`, `articles[2].body`, `articles[2].description` (+2) differs",
+        "GET /api/articles/feed: fastify omits field(s) `articles[0].tagList[1]` that express returns"
+      ],
+      "rawCaught": true,
+      "rawFindings": 9,
+      "beyondBaselineIds": [
+        "response:edges/feed-07-feed:field-added",
+        "response:edges/feed-07-feed:field-removed",
+        "response:edges/feed-07-feed:value",
+        "response:edges/feed-08-feed-page-two:field-removed",
+        "response:edges/feed-08-feed-page-two:value"
+      ]
+    },
+    {
+      "id": "list-offset-off-by-one",
+      "defect": "article list skips one extra article per page",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:articles/03-list-all-articles:field-removed",
+      "findings": 20,
+      "top": [
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns",
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns",
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns",
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns"
+      ],
+      "rawCaught": true,
+      "rawFindings": 24,
+      "beyondBaselineIds": [
+        "response:articles/03-list-all-articles:field-removed",
+        "response:articles/04-list-by-author:field-removed",
+        "response:articles/05-list-all-articles-with-auth:field-removed",
+        "response:articles/06-list-by-author-with-auth:field-removed",
+        "response:articles/07-list-by-tag:field-removed",
+        "response:articles/08-list-articles-without-auth:field-removed",
+        "response:edges/feed-09-list-by-author:field-added",
+        "response:edges/feed-09-list-by-author:field-removed",
+        "response:edges/feed-09-list-by-author:value",
+        "response:edges/feed-10-list-by-author-page:field-added",
+        "response:edges/feed-10-list-by-author-page:value",
+        "response:edges/tag-01-filter-prefix-tag:field-added",
+        "response:edges/tag-01-filter-prefix-tag:field-removed",
+        "response:edges/tag-01-filter-prefix-tag:value",
+        "response:edges/tag-02-filter-longer-tag:field-added",
+        "response:edges/tag-02-filter-longer-tag:field-removed",
+        "response:edges/tag-02-filter-longer-tag:value",
+        "response:flow/12-list-by-tag:field-removed",
+        "response:flow/13-list-by-author:field-removed",
+        "response:flow/15-list-favorited:field-removed"
+      ]
+    },
+    {
+      "id": "forbidden-message-text",
+      "defect": "different wording of the not-the-author error",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:flow/21-delete-comment-not-author:error-text",
+      "findings": 3,
+      "top": [
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "DELETE /api/tags: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express",
+        "PUT /api/users: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "PUT /api/users: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 7,
+      "beyondBaselineIds": [
+        "response:flow/21-delete-comment-not-author:error-text",
+        "response:flow/23-update-article-not-author:error-text",
+        "response:flow/28-delete-article-not-author:error-text"
+      ]
+    },
+    {
+      "id": "favorites-count-as-string",
+      "defect": "favoritesCount is sent as a string",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:articles/02-create-article-with-tags:field-type",
+      "findings": 38,
+      "top": [
+        "POST /api/articles: type of `article.favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs"
+      ],
+      "rawCaught": true,
+      "rawFindings": 42,
+      "beyondBaselineIds": [
+        "response:articles/02-create-article-with-tags:field-type",
+        "response:articles/03-list-all-articles:field-type",
+        "response:articles/04-list-by-author:field-type",
+        "response:articles/05-list-all-articles-with-auth:field-type",
+        "response:articles/06-list-by-author-with-auth:field-type",
+        "response:articles/07-list-by-tag:field-type",
+        "response:articles/08-list-articles-without-auth:field-type",
+        "response:articles/09-get-single-article:field-type",
+        "response:articles/10-update-article-body:field-type",
+        "response:articles/11-verify-update-persisted:field-type",
+        "response:articles/12-update-article-without-taglist-tags-should-be-preserved:field-type",
+        "response:articles/13-update-article-remove-all-tags-with-empty-array:field-type",
+        "response:articles/14-verify-tags-were-actually-removed:field-type",
+        "response:articles/15-update-article-taglist-null-should-be-rejected:field-type",
+        "response:edges/fav-01-favorite:field-type",
+        "response:edges/fav-02-get-favorited:field-type",
+        "response:edges/fav-03-unfavorite:field-type",
+        "response:edges/fav-04-get-after-unfavorite:field-type",
+        "response:edges/feed-04-article-one:field-type",
+        "response:edges/feed-05-article-two:field-type"
+      ]
+    },
+    {
+      "id": "comment-timestamp-no-millis",
+      "defect": "comment createdAt loses the milliseconds",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:flow/19-comment:value",
+      "findings": 2,
+      "top": [
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "DELETE /api/tags: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express",
+        "PUT /api/users: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "PUT /api/users: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 6,
+      "beyondBaselineIds": [
+        "response:flow/19-comment:value",
+        "response:flow/20-comments:value"
+      ]
+    },
+    {
+      "id": "article-update-no-owner-check",
+      "defect": "any logged-in user can edit any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:flow/23-update-article-not-author:status",
+      "findings": 3,
+      "top": [
+        "PUT /api/articles/{{slug}} returns 200 on fastify; express returns 403",
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "DELETE /api/tags: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express",
+        "PUT /api/users: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 7,
+      "beyondBaselineIds": [
+        "response:flow/23-update-article-not-author:status",
+        "response:flow/24-update-article:value",
+        "response:flow/25-unfavorite:value"
+      ]
+    },
+    {
+      "id": "cors-header-missing",
+      "defect": "Access-Control-Allow-Origin header is no longer sent",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:articles/01-setup-register:header:access-control-allow-origin",
+      "findings": 207,
+      "top": [
+        "POST /api/users: header access-control-allow-origin is \"(absent)\" on fastify, \"*\" on express",
+        "POST /api/articles: header access-control-allow-origin is \"(absent)\" on fastify, \"*\" on express",
+        "GET /api/articles: header access-control-allow-origin is \"(absent)\" on fastify, \"*\" on express",
+        "GET /api/articles: header access-control-allow-origin is \"(absent)\" on fastify, \"*\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 211,
+      "beyondBaselineIds": [
+        "response:articles/01-setup-register:header:access-control-allow-origin",
+        "response:articles/02-create-article-with-tags:header:access-control-allow-origin",
+        "response:articles/03-list-all-articles:header:access-control-allow-origin",
+        "response:articles/04-list-by-author:header:access-control-allow-origin",
+        "response:articles/05-list-all-articles-with-auth:header:access-control-allow-origin",
+        "response:articles/06-list-by-author-with-auth:header:access-control-allow-origin",
+        "response:articles/07-list-by-tag:header:access-control-allow-origin",
+        "response:articles/08-list-articles-without-auth:header:access-control-allow-origin",
+        "response:articles/09-get-single-article:header:access-control-allow-origin",
+        "response:articles/10-update-article-body:header:access-control-allow-origin",
+        "response:articles/11-verify-update-persisted:header:access-control-allow-origin",
+        "response:articles/12-update-article-without-taglist-tags-should-be-preserved:header:access-control-allow-origin",
+        "response:articles/13-update-article-remove-all-tags-with-empty-array:header:access-control-allow-origin",
+        "response:articles/14-verify-tags-were-actually-removed:header:access-control-allow-origin",
+        "response:articles/15-update-article-taglist-null-should-be-rejected:header:access-control-allow-origin",
+        "response:articles/16-delete-article:header:access-control-allow-origin",
+        "response:articles/17-verify-deletion:header:access-control-allow-origin",
+        "response:auth/01-register:header:access-control-allow-origin",
+        "response:auth/02-login:header:access-control-allow-origin",
+        "response:auth/03-get-current-user:header:access-control-allow-origin"
+      ]
+    },
+    {
+      "id": "unfavorite-does-nothing",
+      "defect": "DELETE favorite leaves the article favorited",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) db:favorites:row-extra",
+      "findings": 6,
+      "top": [
+        "favorites: 1 row(s) stored by fastify that express does not store",
+        "DELETE /api/articles/{{slug_ord1}}/favorite: value of `article.favorited`, `article.favoritesCount` differs",
+        "GET /api/articles/{{slug_ord1}}: value of `article.favorited`, `article.favoritesCount` differs",
+        "GET /api/articles: fastify adds field(s) `articles[0]` that express does not return"
+      ],
+      "rawCaught": true,
+      "rawFindings": 10,
+      "beyondBaselineIds": [
+        "db:favorites:row-extra",
+        "response:edges/fav-03-unfavorite:value",
+        "response:edges/fav-04-get-after-unfavorite:value",
+        "response:edges/fav-05-list-favorited-after-unfavorite:field-added",
+        "response:edges/fav-05-list-favorited-after-unfavorite:value",
+        "response:flow/25-unfavorite:value"
+      ]
+    },
+    {
+      "id": "list-tag-filter-ignored",
+      "defect": "the tag filter of the article list is ignored",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:flow/12-list-by-tag:status",
+      "findings": 10,
+      "top": [
+        "GET /api/articles returns 500 on fastify; express returns 200",
+        "GET /api/articles: value of `articlesCount` differs",
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "DELETE /api/tags: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 14,
+      "beyondBaselineIds": [
+        "response:flow/12-list-by-tag:status",
+        "response:articles/07-list-by-tag:value",
+        "response:edges/tag-01-filter-prefix-tag:field-added",
+        "response:edges/tag-01-filter-prefix-tag:field-removed",
+        "response:edges/tag-01-filter-prefix-tag:value",
+        "response:edges/tag-02-filter-longer-tag:field-added",
+        "response:edges/tag-02-filter-longer-tag:field-removed",
+        "response:edges/tag-02-filter-longer-tag:value",
+        "response:edges/tag-03-filter-tag-prefix-only:field-added",
+        "response:edges/tag-03-filter-tag-prefix-only:value"
+      ]
+    },
+    {
+      "id": "tags-list-reversed",
+      "defect": "the tag list comes back in reverse order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:flow/27-tags:value",
+      "findings": 2,
+      "top": [
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "DELETE /api/tags: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express",
+        "PUT /api/users: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "PUT /api/users: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 6,
+      "beyondBaselineIds": [
+        "response:flow/27-tags:value",
+        "response:tags/03-get-tags:value"
+      ]
+    },
+    {
+      "id": "login-password-lowercased",
+      "defect": "login compares the lower-cased password",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:edges/case-02-login-as-typed:status",
+      "findings": 1,
+      "top": [
+        "POST /api/users/login returns 422 on fastify; express returns 200",
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express",
+        "DELETE /api/tags: header x-content-type-options is \"(absent)\" on fastify, \"nosniff\" on express",
+        "PUT /api/users: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 5,
+      "beyondBaselineIds": [
+        "response:edges/case-02-login-as-typed:status"
+      ]
+    },
+    {
+      "id": "login-email-lowercased",
+      "defect": "login looks the email up in lower case",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "(beyond the baseline) response:edges/case-02-login-as-typed:status",
+      "findings": 3,
+      "top": [
+        "POST /api/users/login returns 404 on fastify; express returns 200",
+        "POST /api/users/login returns 404 on fastify; express returns 422",
+        "POST /api/users/login returns 404 on fastify; express returns 422",
+        "DELETE /api/tags: header content-security-policy is \"(absent)\" on fastify, \"default-src 'none'\" on express"
+      ],
+      "rawCaught": true,
+      "rawFindings": 7,
+      "beyondBaselineIds": [
+        "response:edges/case-02-login-as-typed:status",
+        "response:edges/case-05-login-password-lower-case:status",
+        "response:edges/case-06-login-password-upper-case:status"
+      ]
+    }
+  ],
+  "baselineFindingIds": [
+    "response:edges/proto-01-delete-on-tags:header:content-security-policy",
+    "response:edges/proto-01-delete-on-tags:header:x-content-type-options",
+    "response:edges/proto-02-put-on-register:header:content-security-policy",
+    "response:edges/proto-02-put-on-register:header:x-content-type-options"
+  ],
+  "countedBeyondBaseline": true
+}

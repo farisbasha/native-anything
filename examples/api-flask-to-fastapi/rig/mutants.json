@@ -82,8 +82,9 @@
       "file": "app/main.py",
       "old": "return html_page(405, {\"Allow\": \", \".join(allowed_methods(request))})",
       "new": "return html_page(405)",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: no request of the corpus uses a method a route does not allow (no 405 expected anywhere in the RealWorld collection or the flow requests), and this run used --no-probes, which switches off the proof's own wrong-method probes. The `allow` header is on the compared list, so a request that reached the 405 would show it."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/proto-01 (DELETE /api/tags) reaches the 405; allow was already compared.",
+      "firstRunMissReason": "corpus-gap: no request of the corpus uses a method a route does not allow (no 405 expected anywhere in the RealWorld collection or the flow requests), and this run used --no-probes, which switches off the proof's own wrong-method probes. The `allow` header is on the compared list, so a request that reached the 405 would show it."
     },
     {
       "id": "unfollow-does-nothing",
@@ -99,8 +100,9 @@
       "file": "app/articles.py",
       "old": "tags.c.tagname == tag))",
       "new": "tags.c.tagname.like(tag + \"%\")))",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: every tag filter the corpus sends is a whole tag and no other tag in the data starts with it (tag=flow with tags flow/Test Tag/ab/other; tag=d_r1 with d_r1/t_r1), so a prefix match returns the same articles as an exact match."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/tag-01 filters by ord_r1 while ord_r1x exists.",
+      "firstRunMissReason": "corpus-gap: every tag filter the corpus sends is a whole tag and no other tag in the data starts with it (tag=flow with tags flow/Test Tag/ab/other; tag=d_r1 with d_r1/t_r1), so a prefix match returns the same articles as an exact match."
     },
     {
       "id": "tag-list-sorted-descending",
@@ -116,8 +118,9 @@
       "file": "app/common.py",
       "old": "bcrypt.hashpw(password.encode(\"utf-8\"), bcrypt.gensalt",
       "new": "bcrypt.hashpw(password.lower().encode(\"utf-8\"), bcrypt.gensalt",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so hashing the lower-cased password and comparing the lower-case input behaves the same."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/case-01 registers PassWord_123 and case-02 logs in with it.",
+      "firstRunMissReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so hashing the lower-cased password and comparing the lower-case input behaves the same."
     },
     {
       "id": "bcrypt-cost-10",

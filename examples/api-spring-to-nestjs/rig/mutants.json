@@ -82,8 +82,9 @@
       "file": "http.ts",
       "old": "|| !isJsonType(mt)) throw new HttpFail(415, undefined, { accept: 'application/json, application/*+json' });",
       "new": "|| !isJsonType(mt)) throw new HttpFail(415);",
-      "expectedCaught": false,
-      "missReason": "comparator-gap: flow/51 (a text/plain body) does reach the 415 answer, but only content-type, www-authenticate, allow and location are compared by default and the exchange records no other header (headers {} on both sides in the kept exchanges), so the missing `accept` header on the 415 is not looked at."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, accept is a behaviour header now; flow/51 and edges/proto-03 reach the 415.",
+      "firstRunMissReason": "comparator-gap: flow/51 (a text/plain body) does reach the 415 answer, but only content-type, www-authenticate, allow and location are compared by default and the exchange records no other header (headers {} on both sides in the kept exchanges), so the missing `accept` header on the 415 is not looked at."
     },
     {
       "id": "unfavorite-noop",
@@ -91,8 +92,9 @@
       "file": "controllers.ts",
       "old": "    this.cmd.removeFavorite(art.id, me(req).id);\n",
       "new": "    // favorite kept\n",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: flow/25 (DELETE favorite) reaches the changed line, but by then the article already shows favorited false and favoritesCount 0 on both sides (the kept exchanges show both sides already answer favorited false, favoritesCount 0; why the favorite is gone by then was not investigated), so a DELETE that removes nothing answers the same as one that removes the row."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/fav-03 unfavourites an article that edges/fav-01 just favourited.",
+      "firstRunMissReason": "corpus-gap: flow/25 (DELETE favorite) reaches the changed line, but by then the article already shows favorited false and favoritesCount 0 on both sides (the kept exchanges show both sides already answer favorited false, favoritesCount 0; why the favorite is gone by then was not investigated), so a DELETE that removes nothing answers the same as one that removes the row."
     },
     {
       "id": "login-email-case-insensitive",
@@ -100,8 +102,9 @@
       "file": "security.ts",
       "old": "where ${column} = ?`",
       "new": "where ${column} = ? collate nocase`",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: every email the corpus registers or logs in with is already lower case (ann_r1@flow.test and the others of the flow, auth_r1@test.com in the Bruno collection), so a case-insensitive lookup finds the same user as an exact one."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/case-03 logs in with the lower-cased email: the original finds no user.",
+      "firstRunMissReason": "corpus-gap: every email the corpus registers or logs in with is already lower case (ann_r1@flow.test and the others of the flow, auth_r1@test.com in the Bruno collection), so a case-insensitive lookup finds the same user as an exact one."
     },
     {
       "id": "password-stored-plain",

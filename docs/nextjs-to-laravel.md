@@ -173,6 +173,19 @@ Each is applied alone to a correct port and must make its judge fail. Caught and
 | W9 the dashboard sidebar breakpoint `lg` to `md` | A9 `removeTeamMember` "fixed" (the member is removed) |
 | | A10 the signed-out guard redirects to `/login` |
 
+### Planted defects added later (18 Dec 2026, written before their run)
+
+Three more API defects, named with their predictions before any run of them, and one prediction changed because the
+judge changed (issue 467: response headers and cookie lifetimes). The first ten keep their first results; a new run
+under the changed judge is reported next to them, never in their place.
+
+| Id | Defect | Predicted | Why |
+|---|---|---|---|
+| A11 | signing out deletes the `session` cookie without `Path=/` | caught | the Set-Cookie attribute set differs (`Path=/` missing) on the sign-out action |
+| A12 | `signIn` finds the user by email ignoring case | missed | every email this corpus signs in with is lower case and stored lower case; nothing tells the two lookups apart |
+| A13 | the middleware refreshes the session cookie for two days instead of one | missed (amended before its run: first written as caught) | the middleware re-signs only on a GET outside `/api` (the original's matcher), and every such GET in this corpus is anonymous or sends a garbage cookie: the request that would show the new lifetime is never sent |
+| A7 (prediction changed) | the session cookie and token last seven days instead of one | caught (was: missed) | the same lifetime comparison; the first run, before the judge change, missed it as predicted then |
+
 ### Not covered
 
 Stripe-hosted checkout and the billing portal pages, the webhook with a valid signature (its timestamp must be fresh), email (the
@@ -190,6 +203,7 @@ listed here.
 | Flow mechanics | not specified | every state waits 1000 ms after each page load; the avatar menu is opened with `press: Enter` on its trigger | the original's streamed pages reveal about 300 ms after load (`check.02`), and `click` does not open a Radix menu (`check.03`). The states themselves are unchanged. |
 | Foreign `Origin` | the pre-registration did not say what the original answers | 500 with a Flight error row on every replay | one manual request while preparing showed 400; the replays never did |
 | Judge | no change planned | the Flight decoder reads Next.js 15.6's redirect page payload (`{b, f, S}`) as `null` (pull request 358, merged) | without it four redirect-only actions differed between two runs of the original itself (noise 4 of 42, then 0 of 42) |
+| Judge (18 Dec) | no change planned | response headers a client acts on and cookie lifetimes are compared for every API proof (issue 467, judge change) | a stricter judge for all API proofs, not a change made for this pack; the API defects were re-run under it and reported next to the first results |
 | Waits on the home page | 1000 ms after each load | 4000 ms on `home`, `home-signed-in` and `signed-out` | the home page's terminal types one line every 500 ms with `setTimeout`, which the capture does not freeze. After 1000 ms the line it showed depended on timing: the ledger's web run on `main` (50033988775) failed `home-signed-in` at one viewport ("$" against "$ pnpm db:migrate"), 37 of 38. After 4000 ms the animation has ended on both sides. That run stays in the ledger as a failure. |
 | Page defects | judged on the whole flow | judged on the states where each defect is visible (listed per defect in `mutants.json`) | a defect run of 19 states at two viewports takes about 20 minutes on the Mac; another state can only add failures, so the verdict "caught" is the same |
 | Web proof `app` field | not registered | removed | `web-proof.json` named the application (`app: saas-starter`) although it is the pack's first one; an entry without `app` is the first application (docs/proof-ledger.md). The web pass of run 50053039493 was filed under a second application with no API proof, so the pack stayed `experimental`. Without the field, web and API entries are the same application. |

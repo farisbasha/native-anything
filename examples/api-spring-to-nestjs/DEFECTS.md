@@ -29,3 +29,35 @@ A control run comes first: the untouched port, same arguments. It reported 0 fin
 
 How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50084557321), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
 Reproduce: `scripts/api-proof/mutants.mjs examples/api-spring-to-nestjs` (Linux with Docker).
+
+## Second run (18 Dec 2026): header judge of issue 467 and the shared edge corpus of issue 468
+
+The first run's table above stays as it was. This run used the judge that compares every response header a client acts on (issue 467: CORS, `accept`, caching, browser protections, content-type parameters, cookie lifetimes) and the shared RealWorld edge corpus (issue 468: mixed-case credentials, a feed of three articles, prefix tags, an unfavourite right after a favourite, a 405 and a 415 request), with the same `rwa prove api` arguments as the first run. Judge commit 6a71f182. The one later judge commit (76505b70, Allow compared as a set of methods) changes nothing for a config that lists no headers, like this one: Allow stays compared as text.
+
+Control run (untouched port, same arguments): 1470 finding(s), NOT clean: POST /users: header x-content-type-options is "(absent)" on nestjs, "nosniff" on spring and the like. Each defect below is counted as caught only through finding ids the control run did not have (the findings of every run are in the run's artifact).
+Not counted: `edges/feed-08-feed-page-two`, a step that differed in defect runs whose code it does not reach (the original orders articles created in the same second in no fixed order; no noise run was made, `--noise-runs 0`).
+Predictions were committed before this run (`expectedCaught` and `predictionNote` in [rig/mutants.json](rig/mutants.json); the
+first run's miss reasons moved to `firstRunMissReason` there). A flip says what made the difference: `judge (header)` (issue 467),
+`corpus (edges)` (issue 468) or `other`. Raw
+result: [results/mutants-2026-12-18.json](results/mutants-2026-12-18.json).
+
+| Id | First run | Predicted | This run | What the proof reported, or why it missed |
+|---|---|---|---|---|
+| register-status-200 | caught | caught | caught | 25 finding(s): (beyond the baseline) response:articles/01-setup-register:status |
+| article-description-missing | caught | caught | caught | 48 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-removed |
+| profile-bio-empty-as-null | caught | caught | caught | 40 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-type |
+| articles-list-oldest-first | caught | caught | caught | 33 finding(s): (beyond the baseline) db:favorites:row-missing |
+| articles-offset-off-by-one | caught | caught | caught | 3 finding(s): (beyond the baseline) response:edges/feed-10-list-by-author-page:field-added |
+| login-failed-message-changed | caught | caught | caught | 7 finding(s): (beyond the baseline) response:edges/case-03-login-email-lower-case:error-text |
+| favorites-count-string | caught | caught | caught | 48 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-type |
+| timestamp-no-millis | caught | caught | caught | 51 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:value |
+| article-update-no-owner-check | caught | caught | caught | 2 finding(s): (beyond the baseline) response:flow/23-update-article-not-author:status |
+| unsupported-media-type-no-accept-header | missed | caught | caught (flip) | [corpus (edges) + judge (header), judge (header)] 3 finding(s): (beyond the baseline) response:edges/proto-03-register-as-text-plain:header:accept |
+| unfavorite-noop | missed | caught | caught (flip) | [other, corpus (edges)] 5 finding(s): (beyond the baseline) db:favorites:row-extra |
+| login-email-case-insensitive | missed | caught | caught (flip) | [other, corpus (edges)] 4 finding(s): (beyond the baseline) db:users:row-missing |
+| password-stored-plain | caught | caught | caught | 4 finding(s): (beyond the baseline) response:auth/02-login:status |
+| tags-sorted-by-name | caught | caught | caught | 3 finding(s): (beyond the baseline) response:flow/27-tags:value |
+
+**First run 11 of 14 caught (the counts of the defects in this table); this run 14 of 14.**
+
+How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50184932505), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.

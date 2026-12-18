@@ -29,3 +29,34 @@ A control run comes first: the untouched port, same arguments. It reported 0 fin
 
 How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50080979793), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
 Reproduce: `scripts/api-proof/mutants.mjs examples/api-express-to-fastify` (Linux with Docker).
+
+## Second run (18 Dec 2026): header judge of issue 467 and the shared edge corpus of issue 468
+
+The first run's table above stays as it was. This run used the judge that compares every response header a client acts on (issue 467: CORS, `accept`, caching, browser protections, content-type parameters, cookie lifetimes) and the shared RealWorld edge corpus (issue 468: mixed-case credentials, a feed of three articles, prefix tags, an unfavourite right after a favourite, a 405 and a 415 request), with the same `rwa prove api` arguments as the first run. Judge commit 6a71f182. The one later judge commit (76505b70, Allow compared as a set of methods) changes nothing for a config that lists no headers, like this one: Allow stays compared as text.
+
+Control run (untouched port, same arguments): 4 finding(s), NOT clean: DELETE /api/tags: header content-security-policy is "(absent)" on fastify, "default-src 'none'" on express and the like. Each defect below is counted as caught only through finding ids the control run did not have (the findings of every run are in the run's artifact).
+Predictions were committed before this run (`expectedCaught` and `predictionNote` in [rig/mutants.json](rig/mutants.json); the
+first run's miss reasons moved to `firstRunMissReason` there). A flip says what made the difference: `judge (header)` (issue 467),
+`corpus (edges)` (issue 468) or `other`. Raw
+result: [results/mutants-2026-12-18.json](results/mutants-2026-12-18.json).
+
+| Id | First run | Predicted | This run | What the proof reported, or why it missed |
+|---|---|---|---|---|
+| article-create-status-200 | caught | caught | caught | 6 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:status |
+| profile-followers-count-missing | caught | caught | caught | 18 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-removed |
+| feed-order-oldest-first | missed | caught | caught (flip) | [corpus (edges)] 5 finding(s): (beyond the baseline) response:edges/feed-07-feed:field-added |
+| list-offset-off-by-one | caught | caught | caught | 20 finding(s): (beyond the baseline) response:articles/03-list-all-articles:field-removed |
+| forbidden-message-text | caught | caught | caught | 3 finding(s): (beyond the baseline) response:flow/21-delete-comment-not-author:error-text |
+| favorites-count-as-string | caught | caught | caught | 38 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-type |
+| comment-timestamp-no-millis | caught | caught | caught | 2 finding(s): (beyond the baseline) response:flow/19-comment:value |
+| article-update-no-owner-check | caught | caught | caught | 3 finding(s): (beyond the baseline) response:flow/23-update-article-not-author:status |
+| cors-header-missing | missed | caught | caught (flip) | [judge (header)] 207 finding(s): (beyond the baseline) response:articles/01-setup-register:header:access-control-allow-origin |
+| unfavorite-does-nothing | caught | caught | caught | 6 finding(s): (beyond the baseline) db:favorites:row-extra |
+| list-tag-filter-ignored | caught | caught | caught | 10 finding(s): (beyond the baseline) response:flow/12-list-by-tag:status |
+| tags-list-reversed | caught | caught | caught | 2 finding(s): (beyond the baseline) response:flow/27-tags:value |
+| login-password-lowercased | missed | caught | caught (flip) | [corpus (edges)] 1 finding(s): (beyond the baseline) response:edges/case-02-login-as-typed:status |
+| login-email-lowercased | missed | caught | caught (flip) | [corpus (edges)] 3 finding(s): (beyond the baseline) response:edges/case-02-login-as-typed:status |
+
+**First run 10 of 14 caught (the counts of the defects in this table); this run 14 of 14.**
+
+How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50174641390), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.

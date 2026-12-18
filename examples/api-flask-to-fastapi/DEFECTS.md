@@ -30,6 +30,37 @@ A control run comes first: the untouched port, same arguments. It reported 0 fin
 How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50081067421), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
 Reproduce: `scripts/api-proof/mutants.mjs examples/api-flask-to-fastapi` (Linux with Docker).
 
+## Second run (18 Dec 2026): header judge of issue 467 and the shared edge corpus of issue 468
+
+The first run's table above stays as it was. This run used the judge that compares every response header a client acts on (issue 467: CORS, `accept`, caching, browser protections, content-type parameters, cookie lifetimes) and the shared RealWorld edge corpus (issue 468: mixed-case credentials, a feed of three articles, prefix tags, an unfavourite right after a favourite, a 405 and a 415 request), with the same `rwa prove api` arguments as the first run. Judge commit 6a71f182, before the last judge commit (76505b70, Allow compared as a set of methods), which does apply to this config (it lists headers without allow).
+
+Control run (untouched port, same arguments): 486 finding(s), NOT clean: POST /api/users: header access-control-allow-origin is "(absent)" on fastapi, "http://0.0.0.0:4000" on flask and the like. Each defect below is counted as caught only through finding ids the control run did not have (the findings of every run are in the run's artifact).
+Predictions were committed before this run (`expectedCaught` and `predictionNote` in [rig/mutants.json](rig/mutants.json); the
+first run's miss reasons moved to `firstRunMissReason` there). A flip says what made the difference: `judge (header)` (issue 467),
+`corpus (edges)` (issue 468) or `other`. Raw
+result: [results/mutants-2026-12-18.json](results/mutants-2026-12-18.json).
+
+| Id | First run | Predicted | This run | What the proof reported, or why it missed |
+|---|---|---|---|---|
+| duplicate-register-status-409 | caught | caught | caught | 4 finding(s): (beyond the baseline) response:errors-auth/06-register-duplicate-username:status |
+| article-description-missing | caught | caught | caught | 68 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-removed |
+| user-bio-null-as-empty | caught | caught | caught | 36 finding(s): (beyond the baseline) response:articles/01-setup-register:field-type |
+| article-list-newest-first | caught | caught | caught | 24 finding(s): (beyond the baseline) response:edges/feed-09-list-by-author:field-added |
+| article-limit-plus-one | caught | caught | caught | 4 finding(s): (beyond the baseline) response:edges/feed-10-list-by-author-page:field-added |
+| article-not-found-message-changed | caught | caught | caught | 12 finding(s): (beyond the baseline) response:articles/17-verify-deletion:error-text |
+| articles-count-as-string | caught | caught | caught | 21 finding(s): (beyond the baseline) response:articles/03-list-all-articles:field-type |
+| timestamps-plain-format | caught | caught | caught | 138 finding(s): (beyond the baseline) response:articles/01-setup-register:value |
+| no-author-check-article-update | caught | caught | caught | 6 finding(s): (beyond the baseline) response:errors-authorization/05-user-b-tries-to-update-403:status |
+| method-not-allowed-without-allow-header | missed | caught | caught (flip) | [corpus (edges) + judge (header)] 1 finding(s): (beyond the baseline) response:edges/proto-02-put-on-register:header:allow |
+| unfollow-does-nothing | caught | caught | caught | 3 finding(s): (beyond the baseline) db:follows:row-extra |
+| article-tag-filter-prefix-match | missed | caught | caught (flip) | [corpus (edges)] 4 finding(s): (beyond the baseline) response:edges/tag-01-filter-prefix-tag:field-added |
+| tag-list-sorted-descending | caught | caught | caught | 4 finding(s): (beyond the baseline) response:flow/27-tags:value |
+| password-hashed-lowercased | missed | caught | caught (flip) | [corpus (edges)] 2 finding(s): (beyond the baseline) response:edges/case-02-login-as-typed:status |
+
+**First run 11 of 14 caught (the counts of the defects in this table); this run 14 of 14.**
+
+How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50179926605), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
+
 ## Rig fix (18 Dec 2026): bcrypt hashes were read as `b'...'`
 
 `rig/sqlq.py` printed the SQLite BLOB in `users.password` as Python's `b'$2b$13$...'`. The config's `bcrypt-cost` treatment

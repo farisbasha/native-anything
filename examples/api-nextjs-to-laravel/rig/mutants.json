@@ -2,7 +2,7 @@
   "schema": "rewrite-anything/seeded-defect-patches@0",
   "pair": "nextjs->laravel",
   "root": ".",
-  "note": "Pre-registered in docs/nextjs-to-laravel.md (A1 to A10). One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`. `root: \".\"`: files are relative to the port folder (a Laravel port has no src/).",
+  "note": "Pre-registered in docs/nextjs-to-laravel.md (A1 to A10). One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`. `root: \".\"`: files are relative to the port folder (a Laravel port has no src/). A11 to A13 added on 18 Dec 2026 before their first run (docs/nextjs-to-laravel.md, \"Planted defects added later\").",
   "defects": [
     {
       "id": "A1-user-without-password-hash",
@@ -58,8 +58,9 @@
       "file": "app/Support/Session.php",
       "old": "        $expiresAt = $now + 86400;",
       "new": "        $expiresAt = $now + 7 * 86400;",
-      "expectedCaught": false,
-      "missReason": "The Set-Cookie comparison compares the attribute set (Expires present or not), never the date; the token is masked as a token. No request reads the expiry back. Predicted before the run."
+      "expectedCaught": true,
+      "predictionNote": "Predicted caught from 18 Dec 2026 (before the run): the judge change of issue 467 compares a cookie Expires as its distance from the response Date. The first run (judge before that change) missed it as predicted then.",
+      "firstRunMissReason": "The Set-Cookie comparison compares the attribute set (Expires present or not), never the date; the token is masked as a token. No request reads the expiry back. Predicted before the run."
     },
     {
       "id": "A8-hard-delete",
@@ -84,6 +85,32 @@
       "old": "        if ($protected && $cookie === null) {\n            return Untyped::middlewareRedirect($origin.'/sign-in');",
       "new": "        if ($protected && $cookie === null) {\n            return Untyped::middlewareRedirect($origin.'/login');",
       "expectedCaught": true
+    },
+    {
+      "id": "A11-signout-cookie-without-path",
+      "defect": "signing out deletes the session cookie without Path=/",
+      "file": "app/Support/Session.php",
+      "old": "return self::COOKIE.'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT';",
+      "new": "return self::COOKIE.'=; Expires=Thu, 01 Jan 1970 00:00:00 GMT';",
+      "expectedCaught": true
+    },
+    {
+      "id": "A12-signin-email-case-insensitive",
+      "defect": "signIn finds the user by email ignoring case",
+      "file": "app/Http/Controllers/Actions/AuthActions.php",
+      "old": "->where('users.email', $email)",
+      "new": "->whereRaw('lower(users.email) = lower(?)', [$email])",
+      "expectedCaught": false,
+      "missReason": "Predicted before the run: every email this proof's corpus signs in with is lower case and stored lower case (test@test.com, nobody@test.com, x@test.com), so a case-insensitive lookup finds the same user. The shared RealWorld edge corpus with mixed-case credentials is not part of this proof (another application)."
+    },
+    {
+      "id": "A13-refreshed-session-two-days",
+      "defect": "the middleware refreshes the session cookie for two days instead of one",
+      "file": "app/Http/Middleware/NextMiddleware.php",
+      "old": "        $exp = $now + 86400;",
+      "new": "        $exp = $now + 2 * 86400;",
+      "expectedCaught": false,
+      "missReason": "Predicted before the run (amended the same day, before any run of it): the middleware re-signs the cookie only on a GET outside /api (the original's matcher excludes /api), and every GET of this corpus outside /api is anonymous or sends a garbage cookie, so no request reaches the refresh. The lifetime comparison would see it; the corpus does not send the request."
     }
   ]
 }

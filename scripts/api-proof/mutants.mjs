@@ -138,6 +138,11 @@ try {
     // evidence for the reason of a miss: the raw exchanges and findings of the run (RWA_KEEP_OUT=<dir>, one folder per missed defect)
     if (process.env.RWA_KEEP_OUT && r.counted.length === 0)
       fs.cpSync(r.out, path.join(process.env.RWA_KEEP_OUT, d.id), { recursive: true, filter: (f) => !f.endsWith('report.html') });
+    // every run's findings (small), so a dirty baseline can be subtracted afterwards (defects-md.mjs --findings-dir)
+    else if (process.env.RWA_KEEP_OUT) {
+      fs.mkdirSync(path.join(process.env.RWA_KEEP_OUT, d.id), { recursive: true });
+      fs.copyFileSync(path.join(r.out, 'findings.json'), path.join(process.env.RWA_KEEP_OUT, d.id, 'findings.json'));
+    }
     const first = r.counted[0];
     results.push({
       ...entry,

@@ -26,8 +26,9 @@
       "file": "controllers/articles.js",
       "old": "    order: [[\"createdAt\", \"DESC\"]],\n    where: { userId",
       "new": "    order: [[\"createdAt\", \"ASC\"]],\n    where: { userId",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: the feed never holds two articles. The RealWorld collection's article creation sends no tagList, the original answers 500 and the run waives it (cascade on both sides), so feed/05 and feed/06 create nothing; the flow's feed request sees only the one article ann wrote. One item has no order to compare."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, the shared edge corpus builds a feed of three articles (edges/feed-07, feed-08).",
+      "firstRunMissReason": "corpus-gap: the feed never holds two articles. The RealWorld collection's article creation sends no tagList, the original answers 500 and the run waives it (cascade on both sides), so feed/05 and feed/06 create nothing; the flow's feed request sees only the one article ann wrote. One item has no order to compare."
     },
     {
       "id": "list-offset-off-by-one",
@@ -75,8 +76,9 @@
       "file": "index.js",
       "old": "  reply.header(\"Access-Control-Allow-Origin\", \"*\");\n",
       "new": "",
-      "expectedCaught": false,
-      "missReason": "comparator-gap: only content-type, www-authenticate, allow and location are compared by default (docs/api-mode.md normalise.headers); Access-Control-Allow-Origin is not on that list and this proof's config does not add it, so the missing header is not looked at."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, access-control-allow-origin is a behaviour header now (issue 467).",
+      "firstRunMissReason": "comparator-gap: only content-type, www-authenticate, allow and location are compared by default (docs/api-mode.md normalise.headers); Access-Control-Allow-Origin is not on that list and this proof's config does not add it, so the missing header is not looked at."
     },
     {
       "id": "unfavorite-does-nothing",
@@ -108,8 +110,9 @@
       "file": "controllers/users.js",
       "old": "bcryptCompare(user.password, existentUser.password)",
       "new": "bcryptCompare(String(user.password).toLowerCase(), existentUser.password)",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: every password the corpus sends is already lower case (password123, nope), so lower-casing it before the compare changes no answer."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/case-02 logs in with PassWord_123: the lower-cased compare fails on the port.",
+      "firstRunMissReason": "corpus-gap: every password the corpus sends is already lower case (password123, nope), so lower-casing it before the compare changes no answer."
     },
     {
       "id": "login-email-lowercased",
@@ -117,8 +120,9 @@
       "file": "controllers/users.js",
       "old": "existentUser = await User.findOne({ where: { email: user.email } });",
       "new": "existentUser = await User.findOne({ where: { email: String(user.email).toLowerCase() } });",
-      "expectedCaught": false,
-      "missReason": "corpus-gap: every email the corpus sends is already lower case (ann_r1@flow.test, auth_r1@test.com; the run id is \"r1\"), so lower-casing it before the lookup changes no answer."
+      "expectedCaught": true,
+      "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/case-02 logs in as Casey_r1@Mixed.Test: a lower-cased lookup finds no user on the port.",
+      "firstRunMissReason": "corpus-gap: every email the corpus sends is already lower case (ann_r1@flow.test, auth_r1@test.com; the run id is \"r1\"), so lower-casing it before the lookup changes no answer."
     }
   ]
 }
