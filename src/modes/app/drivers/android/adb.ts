@@ -130,6 +130,15 @@ export function parseResolvedActivity(text: string): string | null {
 }
 
 /**
+ * Package of the app on screen, from a uiautomator dump: the package of its first (root) node, the window the dump (and so
+ * the element tree the judge reads) shows. Null when the dump has no node with a package.
+ */
+export function parseFocusedPackage(xml: string): string | null {
+  const m = /<node\s[^>]*?\bpackage="([^"]+)"/.exec(xml);
+  return m ? m[1] : null;
+}
+
+/**
  * Status bar and navigation bar heights in px from `dumpsys window` InsetsSource lines. Android 13
  * writes `type=ITYPE_STATUS_BAR frame=[0,0][1080,65]`, Android 14+ `type=statusBars frame=[...]`.
  * One UI keeps the system bars out of the uiautomator dump, so this is the reliable source.
@@ -189,6 +198,11 @@ export function oldTargetWarningButton(nodes: UiNode[]): { x: number; y: number 
   return ok ? { x: Math.round(ok.x + ok.w / 2), y: Math.round(ok.y + ok.h / 2) } : null;
 }
 
+/** `adb install` refused an update signed with another key (the installed copy came from another build machine or key). */
+export function isSignatureMismatch(text: string): boolean {
+  return /INSTALL_FAILED_UPDATE_INCOMPATIBLE/.test(text);
+}
+
 export class Adb {
   constructor(
     readonly serial: string,
@@ -220,6 +234,23 @@ export class Adb {
     if (!fs.existsSync(apk)) throw new Error(`apk not found: ${apk}`);
     const out = await this.must(['install', '-r', '-t', '-d', apk], 300_000);
     if (!/Success/.test(out)) throw new Error(`adb install failed: ${out.trim()}`);
+  }
+
+  /**
+   * Installs the PORT (`pkg` is its package). When the installed copy is signed with another key, `adb install -r` refuses the
+   * update and the old build would be captured (#462 lane, planted-defect run 50156961808): then the port is uninstalled and
+   * installed again. Only for the port, never the original: its data is seeded again before every capture.
+   */
+  async installPort(apk: string, pkg: string): Promise<'installed' | 'reinstalled'> {
+    try {
+      await this.install(apk);
+      return 'installed';
+    } catch (e) {
+      if (!isSignatureMismatch(String((e as Error).message))) throw e;
+      await this.must(['uninstall', pkg], 120_000);
+      await this.install(apk);
+      return 'reinstalled';
+    }
   }
 
   async isInstalled(pkg: string): Promise<boolean> {
@@ -290,6 +321,11 @@ export class Adb {
   }
 
   /** PNG bytes from `exec-out screencap -p`; throws unless the bytes start with the PNG magic. */
+  /** Package of the app on screen (`parseFocusedPackage` of a uiautomator dump), null when it cannot be read. */
+  async focusedPackage(): Promise<string | null> {
+    return parseFocusedPackage(await this.uiDump().catch(() => ''));
+  }
+
   async screenshot(): Promise<Buffer> {
     const r = await this.exec(['exec-out', 'screencap', '-p'], 30_000);
     if (r.code !== 0 || r.out.length < 8 || !r.out.subarray(0, 4).equals(PNG_MAGIC)) {

@@ -50,3 +50,8 @@ the tree. The hosted-emulator workflow `.github/workflows/expo-dev-proof.yml` ru
 `select-width.mjs` measures, in the local Chrome, how much wider a `<select>` sized by its options is than its widest option, its padding and its
 border (`form.10`). Run it from a built rewrite-anything checkout: `CI=1 node packs/react-web-to-expo/snippets/select-width.mjs dist`. The
 numbers it printed on Linux and macOS: `proof/platform/select-width.txt`.
+
+## Measure how wide Chrome draws a date field
+
+`date-width.mjs` prints the width Chrome gives an `<input type="date">` with no width of its own, for a font and padding (`form.12`):
+`CI=1 node packs/react-web-to-expo/snippets/date-width.mjs dist "13.5px Inter" "9px 12px"`. Measured values: `proof/platform/date-width.txt`.

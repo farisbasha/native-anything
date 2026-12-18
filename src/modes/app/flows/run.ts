@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { Element } from '../comparators/frames.js';
-import { type FlowSpec, segmentYaml } from './spec.js';
+import { type FlowSpec, type SettleCondition, segmentYaml } from './spec.js';
 
 /** What a platform driver must do. Everything above this interface (spec, compare, report) is platform-neutral. */
 export interface FlowDriver {
@@ -10,7 +10,11 @@ export interface FlowDriver {
   /** Runs one Maestro segment (YAML text) against the app under test. */
   runSegment(yaml: string): Promise<{ ok: boolean; log: string }>;
   /** Captures the settled screen: PNG at `png`, raw hierarchy at `hierarchyFile`, extracted labelled elements. */
-  capture(png: string, hierarchyFile: string): Promise<{ elements: Element[]; stable: boolean }>;
+  capture(
+    png: string,
+    hierarchyFile: string,
+    settle?: SettleCondition[],
+  ): Promise<{ elements: Element[]; stable: boolean; settled?: boolean }>;
 }
 
 export type Side = 'original' | 'native';
@@ -24,7 +28,15 @@ export interface SideRun {
   /** Every segment in order, with the first failing one marked. */
   steps: { checkpoint: string | null; firstStep: number; ok: boolean; log?: string }[];
   /** Checkpoints captured, in order. A flow that failed part-way has fewer than the spec lists. */
-  captured: { name: string; png: string; elements: string; hierarchy: string; stable: boolean }[];
+  captured: {
+    name: string;
+    png: string;
+    elements: string;
+    hierarchy: string;
+    stable: boolean;
+    /** Present when the flow has settle conditions: whether they were met before the capture. */
+    settled?: boolean;
+  }[];
   ok: boolean;
   /** Pixels per pt/dp, status bar and bottom inset in pt/dp: what the judge needs to read the captures. */
   device: { scale: number; statusBarPt: number; homeIndicatorPt: number };
@@ -73,9 +85,16 @@ export async function runFlowSide(
       const png = `${seg.checkpoint}.png`;
       const els = `${seg.checkpoint}.elements.json`;
       const hier = `${seg.checkpoint}.hierarchy.json`;
-      const cap = await driver.capture(path.join(dir, png), path.join(dir, hier));
+      const cap = await driver.capture(path.join(dir, png), path.join(dir, hier), flow.settle);
       fs.writeFileSync(path.join(dir, els), JSON.stringify(cap.elements));
-      run.captured.push({ name: seg.checkpoint, png, elements: els, hierarchy: hier, stable: cap.stable });
+      run.captured.push({
+        name: seg.checkpoint,
+        png,
+        elements: els,
+        hierarchy: hier,
+        stable: cap.stable,
+        ...(cap.settled === undefined ? {} : { settled: cap.settled }),
+      });
     }
   }
   fs.writeFileSync(path.join(dir, 'run.json'), `${JSON.stringify(run, null, 2)}\n`);

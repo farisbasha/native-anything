@@ -12,6 +12,9 @@ node build.mjs facts        # refresh posters/facts.json from the proof ledger (
 npm run check               # no Chrome, no ledger: kit, logos, posters current and honest
 ```
 
+Rendering (`node build.mjs`, `rwa poster`) needs Node 22 or later: it drives Chrome over Node's global WebSocket. On Node 20 it
+stops with that message before Chrome starts. `npm run check` runs on Node 20.
+
 - `logo/src/mark.svg` and `logo/src/lockup.svg` are the two logo sources; `src/kit.mjs` derives every other logo file and
   copies the ones the docs site and the README use.
 - `src/facts.mjs` reads the proof ledger through the docs site's data layer (`site/scripts/lib/model.mjs`) and writes
@@ -30,6 +33,10 @@ npm run check               # no Chrome, no ledger: kit, logos, posters current 
 - A kind of migration: add an entry to `KINDS` in `src/posters.mjs` (a headline, a sub line and rows of
   `{ from, to: [...], packs: [...] }` with technology ids from the allow-list). Packs that are not verified are shown as
   "Experimental" or "No proof yet" automatically.
+- A proof poster (a real application we proved): commit the original's and the port's capture of one passing state per
+  theme, add an entry of `"kind": "proof"` to `captures.json` (pack, `ledgerEntry` key, application name, credit line,
+  licence, the captures and their crop), run `node build.mjs facts` with the ledger pulled (it writes
+  `posters/proof-entries.json`), then `node build.mjs`. The numbers are never typed: they come from the entry.
 - A pack: nothing to do. Every pack the ledger counts as verified gets `posters/packs/pack-<id>.png` and every pack gets a
   social card in `posters/og/packs/`. `rwa poster <pack>` renders one on demand.
 - Then `node build.mjs` and `npm run check`, and look at the PNGs.

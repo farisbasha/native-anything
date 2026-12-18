@@ -136,6 +136,23 @@ if (ledger.root && only.length === 0) {
         ['brand/posters/facts.json'],
       );
   }
+  // The proof posters (brand/posters/proof/): every number they print is their ledger entry's, through the snapshot
+  // brand/posters/proof-entries.json; a snapshot that differs from the entry in the ledger fails.
+  const proofFile = path.join(root, 'brand/posters/proof-entries.json');
+  if (fs.existsSync(proofFile)) {
+    const { deriveProofEntry, diffProofEntry } = await import(path.join(code, 'brand/src/proof-entry.mjs'));
+    for (const [key, snap] of Object.entries(JSON.parse(fs.readFileSync(proofFile, 'utf8')).entries ?? {})) {
+      const id = key.split('/')[0];
+      let msg;
+      try {
+        const d = diffProofEntry(snap, deriveProofEntry(ledger.root, key));
+        if (d.length) msg = `brand/posters/proof-entries.json differs from ledger entry ${key}: ${d.join('; ')}`;
+      } catch (err) {
+        msg = `brand/posters/proof-entries.json shows ledger entry ${key}: ${err.message}`;
+      }
+      if (msg) disagree('proof poster', id, `${msg}. Run node build.mjs facts, then node build.mjs, in brand/`, ['brand/posters/proof-entries.json', 'brand/posters/proof/']);
+    }
+  }
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   const { over, next } = await packTable(root, readme, ledger);
   for (const id of over)

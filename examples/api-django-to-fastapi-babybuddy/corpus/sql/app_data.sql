@@ -1,0 +1,1 @@
+select (select slug from core_child c where c.id = x.child_id) as child, x.app, x.key, x.value::text as value, to_char(x.created at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as created, to_char(x.updated at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as updated from core_appdata x

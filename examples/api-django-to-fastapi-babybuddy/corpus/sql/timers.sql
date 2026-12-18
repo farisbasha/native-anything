@@ -1,0 +1,1 @@
+select x.id, (select slug from core_child c where c.id = x.child_id) as child, x.name, to_char(x.start at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as start, x.active, (select username from auth_user u where u.id = x.user_id) as owner from core_timer x

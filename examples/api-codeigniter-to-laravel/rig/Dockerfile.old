@@ -1,0 +1,8 @@
+# The original as built by the web proof's build-original.sh (production vendor/, compiled assets, placeholders, set up), on the
+# shared PHP image. Its database runs in its own MariaDB container (db.sh); the environment comes from orig/env.sh (--env-file).
+ARG PHP_IMAGE=rwa-ci3-php
+FROM ${PHP_IMAGE}
+COPY app /app
+COPY seed.sql seed-data.sql /seed/
+WORKDIR /app
+CMD ["sh", "-c", "exec php -S 127.0.0.1:${PORT}"]

@@ -47,7 +47,7 @@ export interface PixelOptions {
   countFlatSwaps?: boolean;
 }
 
-const DEFAULTS = {
+export const PIXEL_DEFAULTS = {
   threshold: 0.1,
   flatTolerance: 6,
   autoFlatMinShare: 0.1,
@@ -103,8 +103,8 @@ export function flatsMismatch(
   b: PNG,
   ignore: Uint8Array,
   flats: string[] | 'auto' | undefined,
-  tol: number = DEFAULTS.flatTolerance,
-  minShare: number = DEFAULTS.autoFlatMinShare,
+  tol: number = PIXEL_DEFAULTS.flatTolerance,
+  minShare: number = PIXEL_DEFAULTS.autoFlatMinShare,
 ): { mismatch: boolean; dominant: string[] } {
   if (flats === 'auto' || flats === undefined || flats.length === 0) return { mismatch: false, dominant: [] };
   const dominant = [
@@ -128,7 +128,7 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
         'Capture both apps on the same simulator with simctl (Maestro screenshots are 1 px narrower).',
     );
   }
-  const o = { ...DEFAULTS, ...opts };
+  const o = { ...PIXEL_DEFAULTS, ...opts };
   const { width: w, height: h } = a;
   const ignore = buildIgnoreMask(w, h, o);
   const unmasked = ignore.length - ignore.reduce((s, v) => s + v, 0);

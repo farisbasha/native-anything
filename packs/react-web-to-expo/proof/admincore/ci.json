@@ -1,0 +1,24 @@
+{
+  "web": {
+    "repo": "https://github.com/AliAl-ojeely/admin-core",
+    "sha": "4476552a5bad85e4843c35eb7f21e969a6ea8d62",
+    "install": "npm ci --ignore-scripts",
+    "build": "npx vite build",
+    "dist": "dist",
+    "device": "android-emulator-34"
+  },
+  "flow": "packs/react-web-to-expo/proof/admincore/flow.json",
+  "port": "packs/react-web-to-expo/examples/admincore-expo",
+  "androidPackage": "dev.rewriteanything.admincore",
+  "scheme": "admincore-expo",
+  "device": {
+    "width": 1080,
+    "height": 2408,
+    "density": 450
+  },
+  "fieldNames": {
+    "input[placeholder='Search users…']": "Search users…",
+    "dialog input[minlength='2']": "Name",
+    "dialog input[type='email']": "Email"
+  }
+}

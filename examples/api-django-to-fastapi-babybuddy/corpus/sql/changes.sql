@@ -1,0 +1,1 @@
+select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x."time" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as time, x."wet" as "wet", x."solid" as "solid", x."color" as "color", x."amount" as "amount", x."notes" as "notes" from core_diaperchange x

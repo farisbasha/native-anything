@@ -37,7 +37,7 @@ together with the mark. Always one word with its hyphen; never set it in another
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `blue` | `#1D44D8` | `#9DB3FF` | The mark, links, buttons. Filled areas (verdict pane, posters) stay `#1D44D8` in both themes. |
+| `blue` | `#1D44D8` | `#9DB3FF` | The mark, links, buttons. Filled areas (the verdict pane, poster rules and the seam) stay `#1D44D8` in both themes. |
 | `ink` | `#0B1B4D` | `#E8EDFF` | Type and rules. |
 | `mute` | `#4B5A8A` | `#A9B7E6` | Second-rank text, the trademark line. |
 | `wash` | `#EFF3FE` | `#111D47` | Quiet panels, the selected row. |
@@ -65,14 +65,24 @@ writes from the proof ledger. `scripts/check-proofs.mjs` fails when that file an
 | File | What |
 | --- | --- |
 | `posters/general.png` | The tagline and the mark. |
-| `posters/overview.png` | The overview hero: "Rewrite any application.", the verified count, and the stacks with a pack, grouped by kind (Web, Backend, Mobile, CMS), old to new, logos only. Also the GitHub social preview. |
+| `posters/overview.png` | The overview hero: "Rewrite any application.", the verified count, and the stacks with a pack, grouped by kind (Web, Backend, Mobile, CMS), old to new, logos only. |
 | `posters/overview-all.png` | Every verified migration by kind, with its result. |
 | `posters/kinds/*.png` | One per kind of migration: web frontend, backend and API (server frameworks; other languages; to Rust and Go), mobile, full-stack and CMS. |
 | `posters/packs/pack-<id>.png` | One per verified pack: its two technologies, the result and what was compared. |
-| `posters/hero/web.png`, `posters/hero/mobile.png` | The result on real captures from our proofs, original next to port (sources and licences in `brand/captures.json`). |
-| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the overview hero; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
+| `posters/hero/mobile.png` | The result on a real capture from our proofs, original next to port (source and licence in `brand/captures.json`). |
+| `posters/proof/<id>.png` | Proof posters: a real application we proved (today Actual Budget, React (Vite) to Next.js), one state's capture split down the middle, the original's capture on the left half and the port's on the right, with that ledger entry's numbers (result, states and viewports, structure, differing pixels against the noise floor, console), its run id and the application's credit line. Light shows a light-theme state, dark a Dark-theme state of the same run. Never labelled "Illustration". |
+| `posters/hero/web.png`, `hero/backend.png`, `hero/fullstack.png`, `hero/mobile-illustrated.png` | Illustrations, one per kind of migration: an invented application (`src/illustrations.mjs`) split down the middle, the left half labelled with an old stack and the right half with a new one (a verified pair). Labelled "Illustration", with ledger totals only, never one run's result. |
+| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the web illustration in the dark theme, which stands out in feeds; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
 | `posters/og/*.png`, `posters/og/packs/*.png` | Docs-site social cards (1200 x 630), per section and per pack. |
-| `../launch/*.png` | Launch sizes of the general, overview and kind posters (1600 x 900, 1200 x 627). |
+| `../launch/*.png` | Launch sizes of the general, overview, hero, illustrated, proof and kind posters (1600 x 900, 1200 x 627), in both themes. |
+
+Every poster is built in two themes from one source: light (white, navy type, brand blue) at `<name>.png` and dark
+(near-black `#0A0B0F`, off-white type, the blue tint `#9DB3FF` for text and the mark, brand blue for fills) at
+`<name>-dark.png`. The roles are in `tokens.json` under `poster`; `src/posters.mjs` reads only those. Third-party logos stay
+on their white plate in both themes (TRADEMARKS.md rule 3). The README shows the one that fits the reader's colour scheme
+(`<picture>`), the docs site the one that fits its theme. Files shown where the scheme is unknown have one theme: the social
+preview and the lockup card are dark, the docs-site social cards (`posters/og/`) light. `node poster.mjs <pack> --theme dark`
+renders one pack poster dark.
 
 Rules, checked by `npm run check` on every poster:
 
@@ -85,6 +95,11 @@ Rules, checked by `npm run check` on every poster:
   whose blocks overlap.
 - A hero poster shows only committed captures from our own proofs, of applications whose licence allows it, with the
   credit line; never a mock-up.
+- A proof poster's numbers come from its ledger entry only (`brand/captures.json` names the entry; `node build.mjs facts`
+  writes them to `posters/proof-entries.json` through `src/proof-entry.mjs`, which checks the report against the sha256
+  the entry records). The check fails when a number, the run id or the credit line is not on the poster, when the credit
+  does not name the commit the entry ran against, when a shown state did not pass, or, with a ledger present (and always in
+  `scripts/check-proofs.mjs`), when the snapshot differs from the entry.
 
 ## Technology logos
 

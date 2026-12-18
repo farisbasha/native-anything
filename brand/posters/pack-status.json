@@ -15,7 +15,10 @@
     "express-to-go",
     "express-to-hono",
     "express-to-nestjs",
+    "flask-to-axum",
     "flask-to-fastapi",
+    "jquery-to-react",
+    "laravel-to-axum",
     "laravel-to-express",
     "nextjs-api-to-express",
     "nextjs-api-to-fastify",
@@ -26,6 +29,9 @@
     "spring-to-axum",
     "spring-to-go",
     "spring-to-nestjs",
-    "vue-to-react"
+    "symfony-to-laravel",
+    "vue-to-react",
+    "vue2-to-vue3",
+    "wordpress-to-nextjs"
   ]
 }

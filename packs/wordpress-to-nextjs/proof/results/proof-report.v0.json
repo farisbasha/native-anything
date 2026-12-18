@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-17T13:55:10.750Z",
+  "generated": "2026-12-17T17:16:41.837Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.6"
+    "version": "0.4.0-alpha.7"
   },
   "title": "Theme Unit Test: WordPress 7.2 (Twenty Twenty-One) to Next.js 16",
   "mode": "app",
@@ -1198,7 +1198,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 20,
+          "matched": 21,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -2061,7 +2061,7 @@
       "chrome": "Google Chrome 158.0.8127.88",
       "node": "v22.23.5",
       "runner": "ubuntu26 20261129.15.1",
-      "rewrite-anything": "0.4.0-alpha.6"
+      "rewrite-anything": "0.4.0-alpha.7"
     }
   }
 }

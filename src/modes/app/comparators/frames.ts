@@ -52,10 +52,20 @@ export function extractElements(json: unknown, filter: ElementFilter): Element[]
   const out: Element[] = [];
   (function walk(n: HierNode) {
     const a = n.attributes ?? {};
-    const label = (a.accessibilityText || a.text || a.title || '').trim();
+    const own = (a.accessibilityText || a.text || a.title || '').trim();
+    // an empty text field is named by its placeholder (`hintText`), as uiautomator reports it in `text` on Android (#469)
+    const label = own || (a.hintText ?? '').trim();
+    const placeholder = !own && label !== '';
     const b = parseBounds(a.bounds);
     if (label && b) {
-      const e = { label, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1] };
+      const e: Element = {
+        label,
+        x: b[0],
+        y: b[1],
+        w: b[2] - b[0],
+        h: b[3] - b[1],
+        ...(placeholder ? { placeholder: true as const } : {}),
+      };
       const fullScreen = e.w >= size.w && e.h >= size.h - 1;
       const onScreen = e.y + e.h > filter.topPt && e.y < size.h - (size.h - filter.bottomPt) && e.x < size.w;
       const visible = e.w > 0 && e.h > 0 && e.y + e.h > 0 && e.y < size.h;

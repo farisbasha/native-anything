@@ -9,10 +9,12 @@ import { judge } from '../../core/scoring.js';
 import { sh } from '../../core/util/exec.js';
 import { info, step, warn } from '../../core/util/log.js';
 import { readPng, writePng } from '../../core/util/png.js';
+import { colourChanges } from './comparators/colour.js';
 import { compareFrames, type Element, type FrameResult, formatFrames } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
+import { diffWhere } from './comparators/where.js';
 import { Adb, type DeviceState } from './drivers/android/adb.js';
-import { captureScreen } from './drivers/android/capture.js';
+import { captureScreen, notInFrontReason } from './drivers/android/capture.js';
 import {
   extractAndroidElements,
   parseUiDump,
@@ -132,7 +134,10 @@ export async function buildAndInstallNativeAndroid(s: AndroidSession, build = tr
     if (!b.ok) throw new Error(`native build failed:\n${b.log}`);
   }
   await adb.terminate(cfg.native.bundleId);
-  await adb.install(resolvePath(cfg, cfg.native.app));
+  if ((await adb.installPort(resolvePath(cfg, cfg.native.app), cfg.native.bundleId)) === 'reinstalled')
+    warn(
+      `${cfg.native.bundleId}: the installed port was signed with another key; uninstalled and installed this build`,
+    );
   return Date.now() - t;
 }
 
@@ -196,6 +201,7 @@ export async function referenceAndroid(
     !opts.refresh &&
     meta &&
     meta.day === today() &&
+    !meta.notInFront &&
     meta.route === screen.route &&
     fs.existsSync(png) &&
     (!wantHier || meta.hasHierarchy);
@@ -217,6 +223,8 @@ export async function referenceAndroid(
       capturedAt: new Date().toISOString(),
       day: today(),
       hasHierarchy,
+      ...(shot.reopened ? { reopened: true as const } : {}),
+      ...(shot.notInFront ? { notInFront: shot.notInFront } : {}),
     };
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(m, null, 2));
@@ -267,19 +275,20 @@ export async function parityAndroid(
   const dir = path.join(runsDir(cfg, screen), String(iteration).padStart(4, '0'));
   fs.mkdirSync(dir, { recursive: true });
   t = Date.now();
-  await captureScreen(cfg, s.adb, 'native', screen, path.join(dir, 'native.png'));
+  const nativeShot = await captureScreen(cfg, s.adb, 'native', screen, path.join(dir, 'native.png'));
   timings.capture = Date.now() - t;
 
   t = Date.now();
   const a = readPng(ref.png);
   const b = readPng(path.join(dir, 'native.png'));
-  const { result: pixel, diff } = comparePngs(a, b, {
+  const pixelOpts = {
     scale: cfg.scale,
     topMaskPt: cfg.statusBarPt,
     bottomMaskPt: cfg.homeIndicatorPt,
     masks: screen.masks,
     flats: cfg.flats,
-  });
+  };
+  const { result: pixel, diff } = comparePngs(a, b, pixelOpts);
   writePng(path.join(dir, 'diff.png'), diff);
   fs.copyFileSync(ref.png, path.join(dir, 'original.png'));
   const offsets: Offset[] = pixel.clusters.slice(0, 5).map((cl) => {
@@ -290,6 +299,7 @@ export async function parityAndroid(
   timings.pixel = Date.now() - t;
 
   let frames: FrameResult | null = null;
+  let portEls: Element[] | null = null;
   const pixelPass =
     !pixel.flatsMismatch &&
     pixel.inkMatch >= cfg.thresholds.inkMatch &&
@@ -300,19 +310,40 @@ export async function parityAndroid(
     t = Date.now();
     const nativeEls = await elementsNow(s, screen);
     fs.writeFileSync(path.join(dir, 'native-elements.json'), JSON.stringify(nativeEls));
+    portEls = nativeEls;
     frames = compareFrames(ref.elements, nativeEls, cfg.thresholds.framePt);
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${formatFrames(frames)}\n`);
     timings.frames = Date.now() - t;
   }
 
-  const verdict = judge(pixel, frames, cfg.thresholds);
+  // names the elements that hold the counted pixels of a failed pixel check (reason lines only, never the status)
+  const where = diffWhere(
+    { a, b, diff, pixel, opts: pixelOpts, original: ref.elements, port: portEls },
+    cfg.thresholds,
+  );
+  // labelled elements of the original whose ink is another colour in the port
+  const colours = colourChanges(
+    a,
+    b,
+    ref.elements,
+    pixelOpts,
+    cfg.thresholds.textColourDelta,
+    cfg.thresholds.framePt,
+  );
+  const verdict = judge(pixel, frames, cfg.thresholds, where, colours);
+  // a capture that shows another app is a failed run of this screen, never a verdict on the port (#462)
+  const away = notInFrontReason(ref.meta.notInFront, nativeShot.notInFront);
+  const reopened = [
+    ...(ref.meta.reopened ? (['original'] as const) : []),
+    ...(nativeShot.reopened ? (['native'] as const) : []),
+  ];
   const record: RunRecord = {
     screen: screen.name,
     route: screen.route,
     iteration,
     at: new Date().toISOString(),
-    status: verdict.status,
-    reasons: verdict.reasons,
+    status: away ? 'fail' : verdict.status,
+    reasons: away ? [away, ...verdict.reasons] : verdict.reasons,
     pixel,
     frames: frames
       ? {
@@ -328,6 +359,7 @@ export async function parityAndroid(
     offsets,
     timings,
     referenceDay: ref.meta.day,
+    ...(reopened.length ? { reopened: [...reopened] } : {}),
     note: screen.note,
   };
   fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify(record, null, 2));

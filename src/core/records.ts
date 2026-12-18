@@ -15,6 +15,10 @@ export interface ReferenceMeta {
   hasHierarchy: boolean;
   /** Blank frames thrown away and retaken while capturing the original (absent when none). */
   captureRetakes?: number;
+  /** Android: the screen was opened a second time because another app was in front after the first launch. */
+  reopened?: true;
+  /** Android: the package that was still in front instead of the original when the frame was taken (never cached). */
+  notInFront?: string;
 }
 
 export interface Offset {
@@ -38,6 +42,8 @@ export interface RunRecord {
   referenceDay: string;
   /** Blank frames retaken per side (absent when none). A retake is only ever for a one-colour frame. */
   captureRetakes?: { original: number; native: number };
+  /** Android: sides whose screen was opened a second time because another app was in front (absent when none). */
+  reopened?: ('original' | 'native')[];
   note?: string;
 }
 

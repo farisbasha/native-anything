@@ -20,6 +20,7 @@ export const TECH = {
   nestjs: 'nestjs',
   flask: 'flask',
   laravel: 'laravel',
+  symfony: 'symfony',
   'nextjs-api': 'nextjs',
   nextjs: 'nextjs',
   spring: 'spring-boot',
@@ -37,6 +38,8 @@ export const TECH = {
   axum: 'rust',
   gin: 'gin',
   angularjs: 'angularjs',
+  jquery: 'jquery',
+  wordpress: 'wordpress',
   go: 'go',
 };
 

@@ -1,0 +1,1 @@
+select x.id, (select slug from core_child c where c.id = x.child_id) as child, to_char(x."start" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as start, to_char(x."end" at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as "end", x."duration"::text as duration, x."milestone" as "milestone", x."notes" as "notes" from core_tummytime x

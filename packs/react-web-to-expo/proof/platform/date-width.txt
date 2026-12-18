@@ -1,0 +1,15 @@
+# Chrome's width for an <input type="date"> with no width of its own (form.12)
+# Measured 17 Dec 2026 with snippets/date-width.mjs. Linux: headless Chromium 158 (the lane's Linux box); macOS: headless Chrome 159.
+
+## "13.5px Inter" "9px 12px"
+linux 13.5px Inter padding 9px 12px border 1: 158.5 dp
+darwin 13.5px Inter padding 9px 12px border 1: 158.5 dp
+## "14px Inter" "8px 12px"
+linux 14px Inter padding 8px 12px border 1: 163 dp
+darwin 14px Inter padding 8px 12px border 1: 163 dp
+## "16px sans-serif" "0"
+linux 16px sans-serif padding 0 border 1: 146 dp
+darwin 16px sans-serif padding 0 border 1: 146 dp
+## "12px sans-serif" "4px"
+linux 12px sans-serif padding 4px border 1: 123 dp
+darwin 12px sans-serif padding 4px border 1: 123 dp

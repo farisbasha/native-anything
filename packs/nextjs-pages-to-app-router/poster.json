@@ -1,0 +1,7 @@
+{
+  "title": "Next.js Pages Router to Next.js App Router",
+  "subtitle": "A Pages Router SaaS application moved to the App Router: same pages, same endpoints",
+  "from": { "label": "Next.js Pages Router" },
+  "to": { "label": "Next.js App Router" },
+  "status": "experimental"
+}

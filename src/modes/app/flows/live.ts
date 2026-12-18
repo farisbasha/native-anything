@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 
 import type { RwaConfig } from '../../../core/config.js';
-import { info, step } from '../../../core/util/log.js';
+import { info, step, warn } from '../../../core/util/log.js';
 import { readPng } from '../../../core/util/png.js';
 import { type Element, extractElements } from '../comparators/frames.js';
 import { stableShot as androidShot, withVisibleCursor } from '../drivers/android/capture.js';
+import { waitForInsetsOn } from '../drivers/android/insets.js';
 import { extractAndroidElements, parseUiDump } from '../drivers/android/uidump.js';
 import { stableShot as iosShot } from '../drivers/ios/capture.js';
 import { hierarchy, runFlow } from '../drivers/ios/maestro.js';
@@ -91,7 +92,16 @@ export async function runFlowsAndroid(o: LiveOptions): Promise<SideRun[]> {
       const r = await runFlow(adb.serial, yaml);
       return { ok: r.code === 0, log: maestroLog(r) };
     },
-    async capture(png, hierFile) {
+    async capture(png, hierFile, settle) {
+      let settled: boolean | undefined;
+      if (settle?.includes('insets')) {
+        const w = await waitForInsetsOn(adb);
+        settled = w.settled;
+        if (!w.settled)
+          warn(
+            `the window did not get its system-bar insets in ${w.ms} ms (content top ${w.contentTop} px, status bar ${w.statusBar} px)`,
+          );
+      }
       const shot = await withVisibleCursor(adb, await androidShot(adb, png, cfg.settleTimeout));
       const xml = await adb.uiDump();
       fs.writeFileSync(hierFile, JSON.stringify({ format: 'uiautomator-xml', xml }));
@@ -99,7 +109,7 @@ export async function runFlowsAndroid(o: LiveOptions): Promise<SideRun[]> {
         topPt: cfg.statusBarPt,
         bottomPt: s.screen.h / cfg.scale - cfg.homeIndicatorPt,
       });
-      return { elements, stable: shot.stable };
+      return { elements, stable: shot.stable, ...(settled === undefined ? {} : { settled }) };
     },
   };
   const runs: SideRun[] = [];

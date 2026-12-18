@@ -95,6 +95,65 @@ Bracketed ids are the gates `rwa` checks. `rwa rules show <id>` explains any rul
 
 ---
 
+## Pack skill: rewrite-anything-android-views-to-compose
+
+# Android Views to Jetpack Compose, one checked screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when `rwa prove <screen>` prints **PASS**. Never
+mark a screen done on your own judgement, and never edit thresholds, masks or flats to make a screen pass.
+
+**Status: experimental, one application measured.** Minimal-Todo (Java, Support Library 23, targetSdk 23) was ported; its pre-registered
+screens and the numbers of every run are in `examples/minimal-todo-compose/PREREG.md` and `PORT-LOG.md`, the current result in
+`proof/README.md`. Not in the ledger yet.
+
+Requirements: Node 20+, `adb`, an Android emulator or device. Build the original and the port on a build host or a hosted runner
+(`.github/workflows/android-proof.yml`), not on a small laptop. Run `npx rewrite-anything doctor --platform android` first.
+
+## Guardrails
+
+- **Do not change how the original looks or behaves.** It is the reference. Allowed build-time edits, each listed in `PREREG.md` and
+  `MAPPING.md`, in a scratch copy: a route hook activity, a debuggable debug-signed Release build, replacing dependencies that are no
+  longer published with their pinned source, the JDK the old Gradle needs.
+- **Keep a mapping file** (`MAPPING.md` next to the Compose app): every layout, Activity and Fragment to its Kotlin file, every rule used.
+- **Same data on both sides**: keep the original's storage format (file names, JSON keys, preference names) and seed both apps from one fixture.
+- **Port the bugs that show.** A theme applied too late, a field that keeps focus, a dark form in light mode: the user sees them, so the port shows them.
+- **Honest results.** If a screen cannot reach the line, leave it failing and write down why. Never add letter spacing, scale or a mask to
+  hide a difference whose cause you have not found: look for the cause (`mappings/text.md`, how the size rule was found).
+
+## Method
+
+1. **Inventory.** List every Activity (manifest), the Fragments each one shows, the layouts they inflate, the menus and dialogs, and the
+   libraries that draw views (date pickers, spinners, text drawables). Note `targetSdk`, the theme of each Activity and where code calls
+   `setTheme`.
+2. **Build the original once** from a pinned commit (`examples/minimal-todo-compose/original/build-original.sh` is a template: JDK 8,
+   unpublished artifacts from source, the route hook patch). Capture every screen twice to see its noise floor.
+3. **Scaffold the Compose app**: one Activity, a route per original screen, the original's storage, its drawables and the Support
+   Library's (Apache-2.0) copied into `res/`, `snippets/ViewText.kt` for text.
+4. **Port one screen**: read its XML and styles (resolve dimensions for the device's qualifiers), port weights as arithmetic on the window
+   height (`mappings/layout.md`), draw text with `ViewText` (`mappings/text.md`), widgets with the original's drawables
+   (`mappings/widgets.md`), navigation and data per `mappings/screens-and-state.md`.
+5. **Check loop.** `rwa prove <screen>`; when it fails on position, `node snippets/align.mjs <run-dir> name=x,y,w,h ...` gives the offset
+   per block. Fix one cause per iteration and log it.
+6. **Planted defects and report.** Build each pre-registered defect (`RWA_DEFECT=<id>`) and prove its screen (`android-proof.yml`,
+   `defects: true`); then `rwa report`, `rwa report convert`, `rwa shutdown`.
+
+## Rules in this pack
+
+Ids are short; the full id is `android-views-to-compose/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/layout.md](mappings/layout.md) | port, fix | layout | `layout.*` (15) |
+| [mappings/screens-and-state.md](mappings/screens-and-state.md) | plan, scaffold, port | navigation, state, storage | `screens.*` (7) |
+| [mappings/text.md](mappings/text.md) | port, fix | text | `text.*` (14) |
+| [mappings/widgets.md](mappings/widgets.md) | port, fix | widgets, lists, forms, dialogs | `widgets.*` (18) |
+
+---
+
 ## Pack skill: rewrite-anything-angular-to-react
 
 # rewrite-anything pack: Angular to React, checked in the same browser
@@ -209,6 +268,48 @@ Ids are short; the full id is `angularjs-to-react/<id>`. Cite them in your mappi
 
 Scrolling, hover and focus styles, animations, and any behaviour the flow does not script. A watch or an event that only fires
 after a user action is invisible unless a flow state performs that action.
+
+---
+
+## Pack skill: rewrite-anything-codeigniter-to-laravel
+
+# CodeIgniter 3 to Laravel
+
+Port a CodeIgniter 3 application to Laravel controller by controller, keeping the HTML, the status codes, the cookies and the
+database the same, and prove it with `rwa prove api` and a web proof. This pack is pre-registered on one invoicing application
+(CodeIgniter 3.4) and its port has not started: it lists what the original does that a port must keep, and the Laravel rules come
+from the port log.
+
+## Guardrails
+
+- Do not change the original. It is the reference, mistakes included.
+- A route is done only when the same request returns the same response, cookies and rows from both sides.
+- Keep a `MAPPING.md` next to the port: every original file, the new file, every rule used.
+- Write the states and requests down before the port, and do not change them after it starts.
+- Keep the original's database: the port reads and writes the same tables.
+
+## Method
+
+1. **Inventory.** List the modules (`application/modules/*/controllers`), their public methods (each is a route:
+   `/index.php/<module>/<method>/<args>`), the models they load and the helpers the views call.
+2. **Run the original once.** Build it from its pinned commit with configuration from environment variables only, run its setup,
+   seed it through its own pages, freeze both clocks (`checklists/pre-port.md`).
+3. **Check the request list.** Run it against the original on both sides; fix the list until nothing is counted.
+4. **Port one route.** Read the controller and everything it calls, then use `mappings/`.
+5. **Compare.** Run `rwa prove api` and the web proof; fix the port, never the original.
+6. **Report.** Keep the reports and the port log with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `codeigniter-to-laravel/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (6) |
 
 ---
 
@@ -337,13 +438,14 @@ See `checklists/` for the tickable lists and `mappings/README.md` for the rules 
 
 # Django to FastAPI
 
-You port a running Django Ninja service to FastAPI. The original keeps running as the reference; `rwa prove api`
+You port a running Django Ninja or Django REST framework service to FastAPI. The original keeps running as the reference; `rwa prove api`
 replays one request corpus against both and compares status, headers, body, database rows, mails, webhooks and the
 permission matrix. An endpoint group is done when the same requests return the same responses from both services and
 the rows each side stored are the same.
 
-Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
-measured on one pair (the RealWorld backend by c4ffein, 19 endpoints, PostgreSQL). It does not cover CORS, uploads,
+The status comes from the proof ledger (see `proof/README.md`). Two applications: the RealWorld backend by c4ffein
+(Django Ninja, 19 endpoints, ported with psycopg) and Baby Buddy (Django REST framework, 18 ViewSets, sessions and API
+keys, ported with SQLAlchemy and Alembic on the original's schema; `proof/babybuddy/`). Neither covers CORS, uploads,
 websockets, background jobs, the Django admin, Swagger or performance.
 
 ## How to work
@@ -354,14 +456,16 @@ Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
 If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit
 you port. Otherwise follow the method below.
 
-1. **Inventory.** Read `config/urls.py` (the `NinjaAPI`, its exception handlers, the routers), each app's `api.py`,
-   `schemas.py` and `models.py`, then `config/settings.py` (middleware, auth, hashers, email). List models, relations,
+1. **Inventory.** Read the URL conf (a `NinjaAPI` and its routers, or DRF's router and ViewSets), each app's views,
+   schemas or serializers, filters, permissions and `models.py`, then the settings (`REST_FRAMEWORK`, middleware,
+   auth, hashers, email). List models, relations,
    signals, management commands, tasks, and anything that sends mail or calls out (`pre-port.04`).
 2. **Run the original once** from its pinned commit in a container with its own PostgreSQL. Send a request for every
    route, then the failing ones: no body, bad JSON, a wrong type, a negative `limit`, a duplicate, a garbage token,
    a wrong method. Write down every status and body. Django answers some of them with its HTML pages.
-3. **Scaffold the FastAPI service**: config, pool and schema (`data.*`), the `Reply` exception and the handlers
-   (`routing.*`), the Ninja-style body and schemas (`validation.*`), the auth dependencies and password code (`auth.*`).
+3. **Scaffold the FastAPI service**: config, pool and schema (`data.*`, or `orm.*` with SQLAlchemy and Alembic), the
+   handlers and error answers (`routing.*`; for DRF `drf.*`), the body and fields (`validation.*`; for DRF
+   `drf-fields.md`), lists (`lists.*`), the auth code (`auth.*`; Django sessions and CSRF `sess.*`).
 4. **Port one route group** in the original order of checks: auth, body and query validation, lookup, permission, write,
    side effect, response. Reuse the pydantic schemas of the original; they are the contract.
 5. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast loop and
@@ -380,6 +484,11 @@ Ids are short; the full id is `django-to-fastapi/<id>`. Cite them in your mappin
 | [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (10) |
 | [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (9) |
 | [mappings/data.md](mappings/data.md) | port, fix | data | `data.*` (12) |
+| [mappings/drf.md](mappings/drf.md) | port, fix | routing, errors, auth | `drf.*` (10) |
+| [mappings/drf-fields.md](mappings/drf-fields.md) | port, fix | validation | `fields.*` (7), `tags.*` (2) |
+| [mappings/lists.md](mappings/lists.md) | port, fix | query, routing | `lists.*` (5) |
+| [mappings/orm.md](mappings/orm.md) | scaffold, port, fix | data | `orm.*` (8) |
+| [mappings/sessions.md](mappings/sessions.md) | port, fix | auth | `sess.*` (9) |
 | [mappings/routing.md](mappings/routing.md) | port, fix | routing, errors | `routing.*` (12) |
 | [mappings/validation.md](mappings/validation.md) | port, fix | validation, query | `validation.*` (10) |
 
@@ -1145,6 +1254,68 @@ A browser `alert()`, a file chooser, a download, hover and focus styles, and any
 
 ---
 
+## Pack skill: rewrite-anything-laravel-to-axum
+
+# Laravel to Axum
+
+You port a running Laravel service to Rust with Axum. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows, side effects (mail and
+webhooks) and the permission matrix. A route is done when the same requests return the same responses from both
+services, the rows and side effects are the same, and the access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
+measured on one pair (the Laravel RealWorld backend with mail and webhook side effects, PostgreSQL, 19 routes). It
+does not cover content negotiation without `Accept: application/json`, rate limits, uploads, queues on a real driver,
+MySQL or performance.
+
+## Guardrails
+
+- Do not change the original service. It is the reference.
+- Commit `proof/PREREG.md` before any port file.
+- The validator does not run in the port: write each decision and message from Laravel's source at the pinned version
+  and the recorded answers, never from memory or another port (`valid.*`).
+- Keep the original's tables, its unordered relations and its missing transactions (`data.*`).
+- Listeners on the `sync` queue run inside the request after the write; a failure is the 500 answer (`effects.*`).
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+1. **Inventory.** `routes/api.php`, `app/Http/Kernel.php`, the controllers, form requests, resources, policies, the
+   guard, `app/Exceptions/Handler.php`, the listeners and mailables (`pre-port.*`).
+2. **Run the original** from its pinned commit on its own PHP version with its own database, keep its recorded
+   answers, and log its SQL once.
+3. **Scaffold**: the front layer and the exception handler's answers (`routing.*`), the input and validator
+   (`valid.*`), the guard (`auth.*`), the schema (`data.*`), the side effects (`effects.*`), the Dockerfile
+   (`stacks/rust` `setup.07`).
+4. **Port one route** in the original's order (`per-unit.*`).
+5. **Compare.** `npx rewrite-anything prove api --config <config>`, with the mail and HTTP sinks on.
+6. **Plant defects** one at a time and expect a finding; give every miss a reason (`proof/DEFECTS.md`).
+7. **Report.** Keep the report, the board, the port log and the defect table with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `laravel-to-axum/<id>`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (6) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (9) |
+| [mappings/effects.md](mappings/effects.md) | port, fix | effects | `effects.*` (4) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, errors | `routing.*` (7) |
+| [mappings/validation.md](mappings/validation.md) | port, fix | handlers, validation | `valid.*` (10) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes, deletes
+and sends mail. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow.
+
+---
+
 ## Pack skill: rewrite-anything-laravel-to-express
 
 # Laravel to Express
@@ -1427,6 +1598,57 @@ Ids are short; the full id is `nextjs-api-to-hono/<id>`. Cite them in your mappi
 
 ---
 
+## Pack skill: rewrite-anything-nextjs-pages-to-app-router
+
+# Next.js Pages Router to Next.js App Router
+
+Move the application route by route from `pages/` to `app/`, keeping every component, hook, model, style and text, and
+changing only what the router change needs: data functions become server pages, `_app`/`_document`/`getLayout` become
+layouts, `next/head` becomes `metadata`, `next/router` becomes `next/navigation`, and `pages/api` handlers become route
+handlers. A page is done when the web proof captures it the same on both sides at both viewports; an endpoint is done when the
+API proof sends the same request to both and finds no difference in status, body, headers, cookies, rows or mail.
+
+## Guardrails
+
+- Do not change the original. It is the reference, built from its pinned commit.
+- Port behaviour, not taste: keep the original's status codes, error texts, redirects (307 or 308) and its bugs.
+- Upgrade `react` and `react-dom` to 19 with the move (Next.js 15: "The minimum versions of `react` and `react-dom` is now 19", https://nextjs.org/docs/app/guides/upgrading/version-15; its migration checklist asks that React "meet the React 19 requirements for the app's router") and keep every other library version.
+- Leave no `pages/` folder at the end, or say in the mapping which routes stay there and why.
+- Keep the Prisma schema, the seed and the environment the same on both sides; compare against a database reset before each run.
+- Keep a `MAPPING.md` next to the port: every original file, the new file, every rule used.
+
+## Method
+
+1. **Inventory.** List every file under `pages/` with its data function (`getServerSideProps`, `getStaticProps`, none), its
+   `getLayout`, its `next/head` use and its `redirect`/`notFound` results; list every `next/router` import outside `pages/`;
+   list every `pages/api` route with its `req.method` switch; read `middleware.ts` and the `i18n`, `rewrites` and `headers` of
+   `next.config.js`.
+2. **Run the original once** with the proof's rig (Docker, PostgreSQL, the seed) and open each page you will compare.
+3. **Root layout and providers first** (`pages-and-layouts.md`): `app/layout.tsx` from `_document` and `_app`, a client
+   providers component, the global CSS, then one layout per `getLayout` group.
+4. **Port one route at a time**: the page component behind `'use client'`, a server `page.tsx` that computes what the data
+   function computed (`data-fetching.md`), the router hooks (`navigation.md`); then the API routes (`api-routes.md`).
+5. **Compare.** Run the API proof (`scripts/api-proof/run.sh examples/api-<id> out`) and the web proof (`gate.sh`), read
+   every finding, fix one cause at a time and log it in the port log.
+6. **Report.** Keep both reports with the port; say what is not covered.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-pages-to-app-router/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (5) |
+| [mappings/pages-and-layouts.md](mappings/pages-and-layouts.md) | port, fix | pages | `layout.*` (8) |
+| [mappings/data-fetching.md](mappings/data-fetching.md) | port, fix | pages | `data.*` (6) |
+| [mappings/navigation.md](mappings/navigation.md) | port, fix | pages | `nav.*` (7) |
+| [mappings/api-routes.md](mappings/api-routes.md) | port, fix | api | `api.*` (3) |
+
+---
+
 ## Pack skill: rewrite-anything-nextjs-to-expo
 
 # rewrite-anything pack: Next.js to Expo, checked by structure
@@ -1572,6 +1794,64 @@ scrolling and animation after the first frame, other browsers, load. Say so in t
 
 ---
 
+## Pack skill: rewrite-anything-rails-to-axum
+
+# Rails to Axum
+
+You port a running Rails API to Rust with Axum. The original keeps running as the reference; `rwa prove api` replays
+one request corpus against both and compares status, headers, body, database rows and the permission matrix. An
+action is done when the same requests return the same responses from both services, the rows are the same, and the
+access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
+measured on one application (Ruby China's JSON API, PostgreSQL). It does not cover the web pages, uploads, WebSocket,
+the search index, mails or performance.
+
+## Guardrails
+
+- Do not change the original service. It is the reference; the rig's two fixture patches are listed and small.
+- Commit `proof/PREREG.md` before any port file.
+- Read `packs/rails-to-express` for the Rails side (routes, callbacks, jbuilder, abilities, Doorkeeper, Markdown);
+  this pack adds what changes in Rust.
+- Keep the original's quirks: stale fragments, the double render, soft deletes that keep counters.
+- A local run against a stand-in is never the evidence (`pre-port.04`).
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+1. **Inventory.** `config/routes.rb` (`rails routes`), the API controllers and their filters, `ability.rb`, the
+   jbuilder views, the models' callbacks and the jobs (`pre-port.*`).
+2. **Run the original** from its pinned commit with its seed, and keep its recorded answers.
+3. **Scaffold**: the fallback dispatcher and the error enum (`routing.*`), rows and binds (`data.*`), views and the
+   fragment cache (`render.*`), the Dockerfile (`stacks/rust` `setup.07`).
+4. **Port one action** in the original's order (`per-unit.*`).
+5. **Compare.** `npx rewrite-anything prove api --config <config>`.
+6. **Plant defects** one at a time and expect a finding; give every miss a reason (`proof/DEFECTS.md`).
+7. **Report.** Keep the report, the board, the port log and the defect table with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `rails-to-axum/<id>`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (5) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (5) |
+| [mappings/markdown.md](mappings/markdown.md) | port, fix | resources | `markdown.*` (2) |
+| [mappings/render.md](mappings/render.md) | port, fix | resources, data | `render.*` (4) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, errors | `routing.*` (6) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow.
+
+---
+
 ## Pack skill: rewrite-anything-rails-to-express
 
 # Rails to Express
@@ -1645,10 +1925,13 @@ Ids are short; the full id is `rails-to-express/<id>`. Cite them in your mapping
 Same method as the `vue-to-react` and `angular-to-react` packs (read `packs/vue-to-react/SKILL.md` for the capture and compare loop);
 this file keeps what is different: a router becomes folders, and code that assumed "always in the browser" meets a server.
 
-Status: two applications. The React + Vite + react-router RealWorld (Conduit) application (MIT, pinned in `examples/README.md`) was
+Status: three applications. The React + Vite + react-router RealWorld (Conduit) application (MIT, pinned in `examples/README.md`) was
 ported as a static export (`output: "export"`), and an online tennis shop (`examples/tennis-shop`: data-router loaders, CSS Modules,
-imported images, a sign-in cookie) runs with `next start` and server components that fetch. Both are checked in the same headless
-Chrome at a phone and a desktop size; the results and their limits are in `proof/README.md` and `examples/tennis-shop/README.md`. The pack's status itself comes from the proof ledger
+imported images, a sign-in cookie) runs with `next start` and server components that fetch. The third, the web client of Actual
+Budget (`examples/api-react-vite-to-nextjs/actual-budget`: TypeScript, 1,160 source files, an engine in a web worker, descendant
+route tables in 64 components, a strict content security policy) is client-only by design: its entry, routing and build were ported
+and its components kept. All are checked in the same headless Chrome at a phone and a desktop size; the results and their limits are
+in `proof/README.md`, `examples/tennis-shop/README.md` and `examples/api-react-vite-to-nextjs/actual-budget/README.md`. The pack's status itself comes from the proof ledger
 (`rwa ledger show react-vite-to-nextjs`), not from this file.
 
 Requirements: Node 20.9+ (Next 16), Chrome or Chromium (`CHROME_BIN`), the project's own package manager. Run `npx rewrite-anything doctor`.
@@ -1688,19 +1971,19 @@ Ids are short; the full id is `react-vite-to-nextjs/<id>`. Cite them in your map
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (10) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (9) |
-| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (17) |
+| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (19) |
 | [mappings/data-and-state.md](mappings/data-and-state.md) | port, fix | data, state, auth | `state.*` (10) |
-| [mappings/rendering-and-hydration.md](mappings/rendering-and-hydration.md) | port, fix | render, head, assets | `render.*` (8) |
+| [mappings/rendering-and-hydration.md](mappings/rendering-and-hydration.md) | port, fix | render, head, assets | `render.*` (10) |
 | [mappings/styles-and-assets.md](mappings/styles-and-assets.md) | scaffold, port, fix | styles, assets | `styles.*` (6) |
-| [mappings/build-and-config.md](mappings/build-and-config.md) | plan, scaffold, port, prove | build, config | `config.*` (7) |
-| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
+| [mappings/build-and-config.md](mappings/build-and-config.md) | plan, scaffold, port, prove | build, config | `config.*` (11) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (11) |
 
 ## What the check cannot see
 
 The page after it settled is compared, plus, when the proof asks for them, the console and the page without JavaScript.
 Not covered: behaviour beyond the flow's steps (submitting forms, deleting, signing out), scrolling, hover and focus, streaming and
-caching, a session in `localStorage` on a direct load, and Tailwind, `useSearchParams` and per-route titles, which neither application
-uses. Dynamic routes in an export hold only the pages `generateStaticParams` lists: say so in the report.
+caching, a session in `localStorage` on a direct load, location state across a full reload (`routing.19`), service workers, and
+Tailwind and per-route titles, which no application uses (`useSearchParams` is served by the adapter of `routing.18`, unmeasured). Dynamic routes in an export hold only the pages `generateStaticParams` lists: say so in the report.
 
 Pitfalls and rules with their evidence are in `mappings/`.
 
@@ -1752,14 +2035,18 @@ With `rwa next` the step and this pack's rules for the unit are printed; otherwi
    `accessibility.md` and `routing.md`, and `tailwind.md` when the web code uses Tailwind. Every control gets the web's accessible name.
 5. **Fidelity check, before you capture.** Run `checklists/fidelity.md` for the state: the same strings (none invented), the same
    text structure (block = own `Text`, inline run = nested `Text`), the same row or stack, labels, names, insets, colours.
-6. **Capture the port** on the phone with the same flow, into `native-out/` (adb steps in `examples/*/gate`: launch, tap by name,
+6. **Launch your port** before a registered run (`contrib.pack-app.05`): dispatch `.github/workflows/port-launch.yml` with your `ci.json`.
+   It builds the port, opens every route of the flow and reaches every state on the hosted emulator, and returns screenshots of the port and
+   `opens.md` (opens and reached, yes or no). Fix what does not open or is not reached; copy the table into the sample's `LAUNCH.md`. You see
+   only your port: no original, no comparison.
+7. **Capture the port** on the phone with the same flow, into `native-out/` (adb steps in `examples/*/gate`: launch, tap by name,
    type, screenshot, tree dump; in-app tree source: `docs/rn-tree.md`).
-7. **Compare.** `npx rewrite-anything web compare web-ref native-out`. Each finding names the element,
+8. **Compare.** `npx rewrite-anything web compare web-ref native-out`. Each finding names the element,
    the measured value, the tolerance and a fix hint. Fix one cause per iteration, rerun, repeat.
    Stop after about 15 iterations on one state and report what is left.
-8. **Run the noise floor** before you claim a pass: capture each side twice and pass
+9. **Run the noise floor** before you claim a pass: capture each side twice and pass
    `--noise web-ref,web-ref2 --noise native-out,native-out2`. Tolerances can only widen from the floor.
-9. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
+10. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
    test those another way.
 
 ## Rules in this pack
@@ -1768,19 +2055,19 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
-| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (7) |
+| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (8) |
 | [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
 | [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (8) |
 | [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
-| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (10) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (12) |
 | [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
-| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (12) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (13) |
 | [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (9) |
 | [mappings/tailwind.md](mappings/tailwind.md) | plan, scaffold, port, fix | styling, theme | `tw.*` (10) |
-| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (12) |
+| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (13) |
 
 ## What the check can and cannot see
 
@@ -2120,9 +2407,9 @@ Ids are short; the full id is `vue-to-react/<id>`. Cite them in your mapping row
 
 Same capture and compare loop as `packs/vue-to-react/SKILL.md`; this file keeps what is specific to Vue 2 and Vue 3.
 
-Status: one application pre-registered, the Real World Vue.js Boilerplate (MIT), in `proof/PREREG.md`. The rules below were written
-from the migration guides and that application's source before its port. The pack's status comes from the proof ledger
-(`rwa ledger show vue2-to-vue3`), not from this file.
+Status: one application ported, the Real World Vue.js Boilerplate (MIT), pre-registered in `proof/PREREG.md`. Its local runs and
+planted defects are in `proof/README.md`. The pack's status comes from the proof ledger (`rwa ledger show vue2-to-vue3`), not from
+this file.
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the original's own build tools. Run `npx rewrite-anything doctor`.
 
@@ -2145,7 +2432,8 @@ If your `rwa` has the `next` command, run `rwa next`: it names the step and prin
 5. Scaffold Vue 3 with Vite (`build.*`). Copy `index.html`'s links, the SCSS and the assets unchanged.
 6. Port bottom-up: the app instance and plugins (`app.*`), stores (`store.*`), router (`router.*`), then components (`comp.*`).
    Keep each template and `<style>` as it is; change only what a rule names (`per-unit.05`).
-7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
+7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors. Under the default
+   frozen clock Vue 3 drops a parent's click handler after a child's (`check.01`): use `"clock": "running"` for such flows.
 8. Seed defects, behaviour ones included (a binding that no longer updates, a guard that lets through), and confirm each check
    fails them. Write down what is not covered.
 
@@ -2159,10 +2447,12 @@ Ids are short; the full id is `vue2-to-vue3/<id>`. Cite them in your mapping row
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
-| [mappings/app-and-plugins.md](mappings/app-and-plugins.md) | port, fix | all | `app.*` (8) |
-| [mappings/components.md](mappings/components.md) | port, fix | all | `comp.*` (15) |
-| [mappings/router-and-store.md](mappings/router-and-store.md) | port, fix | all | `router.*` (10), `store.*` (6) |
-| [mappings/build.md](mappings/build.md) | scaffold, port, fix | all | `build.*` (7) |
+| [mappings/app-and-plugins.md](mappings/app-and-plugins.md) | port, fix | all | `app.*` (9) |
+| [mappings/components.md](mappings/components.md) | port, fix | all | `comp.*` (16) |
+| [mappings/router-and-store.md](mappings/router-and-store.md) | port, fix | all | `router.*` (11), `store.*` (6) |
+| [mappings/build.md](mappings/build.md) | scaffold, port, fix | all | `build.*` (10) |
+| [mappings/removed-apis.md](mappings/removed-apis.md) | port, fix | all | `removed.*` (4), docs only |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | port, prove, fix | all | `check.*` (3) |
 
 ## What the check cannot see
 

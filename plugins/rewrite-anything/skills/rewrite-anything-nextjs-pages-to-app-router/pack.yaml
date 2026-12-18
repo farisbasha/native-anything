@@ -1,0 +1,39 @@
+# From the wanted catalogue (packs/wanted.yaml, entry nextjs-pages-to-app-router): React Server Components, streaming and nested layouts are only available in the App Router.
+# Proof: web. Difficulty M: getServerSideProps and getStaticProps become server components; _app and _document become layouts.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready nextjs-pages-to-app-router` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: nextjs-pages-to-app-router
+title: "Next.js Pages Router to Next.js App Router"
+mode: api
+# Pages are proven by the web proof, endpoints (route handlers and the middleware) by the API proof; verified needs both.
+surfaces: [web, api]
+from:
+  framework: nextjs
+  tested_versions: ["Next.js 15.5.14 (Pages Router)", "React 18.3.1", "next-i18next 15.4.3", "NextAuth 4.24.13", "Prisma 6.10", "PostgreSQL 16.4"]
+to:
+  framework: nextjs-app
+  tested_versions: ["Next.js 15.5.14 (App Router)", "React 19", "i18next 25 + react-i18next 15", "NextAuth 4.24.13", "Prisma 6.10", "PostgreSQL 16.4"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: Apache-2.0
+  source: https://github.com/boxyhq/saas-starter-kit
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-nextjs-pages-to-app-router/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-nextjs-pages-to-app-router/results/proof-report.v0.json
+#   board: ../../examples/api-nextjs-pages-to-app-router/results/report.html
+proof: {}
