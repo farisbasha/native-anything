@@ -35,6 +35,14 @@ JDK="$W/jdk11"; curl -fsSL --retry 5 --retry-all-errors -o jdk.tgz https://githu
 echo "191baa2e052627614022171400a917d28f0987dc54da48aaf07b06f552bb9884  jdk.tgz" | sha256sum -c -
 mkdir -p "$JDK" && tar -xzf jdk.tgz -C "$JDK" --strip-components=1
 
+# Resizetizer.NT 0.2.0 runs SkiaSharp 2.80.1 on the build host and ships only its macOS and Windows natives: the Linux
+# natives of the same release (SkiaSharp 2.80.1, HarfBuzzSharp 2.6.1.6, both built 14 July 2020) go next to them
+mkdir -p "$W/skia"
+curl -fsSL --retry 5 --retry-all-errors -o sk.nupkg https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.linux/2.80.1/skiasharp.nativeassets.linux.2.80.1.nupkg
+echo "b4497db09138499da8813d5a8549f2d2b563e945e5f29e496b65a485c7508cca  sk.nupkg" | sha256sum -c -
+curl -fsSL --retry 5 --retry-all-errors -o hb.nupkg https://api.nuget.org/v3-flatcontainer/harfbuzzsharp.nativeassets.linux/2.6.1.6/harfbuzzsharp.nativeassets.linux.2.6.1.6.nupkg
+echo "102314e294afcd1c6f1de6eacb03339e289bcfc095134eabca516a7edacc15e5  hb.nupkg" | sha256sum -c -
+unzip -j -o sk.nupkg runtimes/linux-x64/native/libSkiaSharp.so -d "$W/skia"; unzip -j -o hb.nupkg runtimes/linux-x64/native/libHarfBuzzSharp.so -d "$W/skia"
 git -c http.lowSpeedLimit=1000 clone --quiet https://github.com/davidortinau/Xappy "$W/src"; git -C "$W/src" checkout --quiet 9298c62d504fe053e01c6c3c243e3ec3975c210d
 
 cat > "$W/inner.sh" <<'IN'
@@ -58,6 +66,8 @@ mkdir -p /usr/lib/mono/xbuild/Xamarin /usr/lib/mono/xbuild-frameworks
 ln -sfn "$XA/xbuild/Xamarin/Android" /usr/lib/mono/xbuild/Xamarin/Android
 ln -sfn "$XA/xbuild-frameworks/MonoAndroid" /usr/lib/mono/xbuild-frameworks/MonoAndroid
 cd /w/src/Xappy/Xappy.Android
+msbuild -nologo -v:q -t:Restore > /w/restore.log 2>&1 || tail -30 /w/restore.log
+for d in build buildTransitive; do cp /w/skia/*.so /root/.nuget/packages/resizetizer.nt/0.2.0/$d/; done
 msbuild -nologo -v:n -restore -t:SignAndroidPackage -p:Configuration=Release \
   -p:AotAssemblies=false -p:AndroidEnableProfiledAot=false -p:AndroidCreatePackagePerAbi=false -p:AndroidSupportedAbis=x86_64 \
   -p:AndroidSdkDirectory=/sdk -p:JavaSdkDirectory=/jdk -p:AndroidNdkDirectory=/ndk > /w/build.log 2>&1
