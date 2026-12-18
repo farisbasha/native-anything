@@ -269,7 +269,7 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
       ignore: screen.ignoreLabels,
     });
     portEls = nativeEls;
-    frames = compareFrames(ref.elements, nativeEls, cfg.thresholds.framePt);
+    frames = compareFrames(ref.elements, nativeEls, cfg.thresholds.framePt, { textBoxRule: cfg.textBoxRule });
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${formatFrames(frames)}\n`);
     timings.frames = Date.now() - t;
   }

@@ -40,7 +40,7 @@ report are dp. `native.routeMode: "launch-arg"` starts the native app with
 `am start -n <package>/<launcher> --es RwaRoute <route>`; `"deeplink"` uses
 `am start -a VIEW -d <scheme>://<route> <package>`. The original app always opens through its deep link.
 `seed` runs once per session with `RWA_SERIAL`, `RWA_ORIGINAL_PKG` and `RWA_NATIVE_PKG`;
-app data is reachable through `adb shell run-as` only if the APKs are debuggable. On slow devices and emulators set `launchWaitMs` (default 800) so lists that load after the first paint are on screen before the first capture; the hosted emulator workflow uses 6000. An emulator's status bar can be taller than the insets report (Pixel 6: 48 dp), so set `statusBarPt` for it.
+app data is reachable through `adb shell run-as` only if the APKs are debuggable. On slow devices and emulators set `launchWaitMs` (default 800) so lists that load after the first paint are on screen before the first capture; the hosted emulator workflow uses 6000. An emulator's status bar can be taller than the insets report (Pixel 6: 48 dp), so set `statusBarPt` for it. When the port is React Native too (bare React Native to Expo), set `"textBoxRule": false`: the text-box rule lets a text element whose width differs pass the frame check, because React Native reports a stretched text box and SwiftUI, Compose or Flutter the glyph box. With React Native on both sides both report the same box, so the rule would only hide real width differences. Turning it off can only make a proof stricter.
 
 ## What the driver does
 

@@ -95,6 +95,13 @@ export interface RwaConfig {
   settleTimeout: number;
   /** Milliseconds to wait after a launch before the first capture (Android; slow devices render lists late). Default 800. */
   launchWaitMs?: number;
+  /**
+   * The text-box rule of the frame check (built-in waiver `text-box-rule`): a text element whose origin (or centre or
+   * trailing edge) and height match passes even when its width differs, because React Native reports a stretched text
+   * box and SwiftUI, Compose or Flutter the glyph box. Default true. Set false when both sides report the same kind of
+   * box (React Native on both sides): then every width difference counts. It can only make a proof stricter.
+   */
+  textBoxRule?: boolean;
   /** Appearance matrix (`rwa matrix`): appearance x text size x language, one proof pass per variant. */
   matrix?: MatrixConfig;
   /** Ledger of every waiver, mask, offset and tolerance this project relies on (`rwa waivers audit`). */
@@ -182,6 +189,7 @@ export function parseConfig(raw: unknown, root: string): RwaConfig {
     root,
     settleTimeout: c.settleTimeout ?? 25,
     ...(typeof c.launchWaitMs === 'number' ? { launchWaitMs: c.launchWaitMs } : {}),
+    ...(c.textBoxRule === false ? { textBoxRule: false } : {}),
     ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
     ...(c.matrix && typeof c.matrix === 'object' ? { matrix: c.matrix as MatrixConfig } : {}),
     ...(Array.isArray(c.waivers) ? { waivers: c.waivers } : {}),

@@ -16,6 +16,7 @@
     "scheme": "coronikaexpo"
   },
   "seed": "node seed/seed.mjs",
+  "textBoxRule": false,
   "screens": [
     {
       "name": "dashboard",

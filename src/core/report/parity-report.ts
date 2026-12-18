@@ -29,6 +29,7 @@ export interface BoardJson {
 export interface ConvertOptions {
   toolVersion: string;
   config?: Pick<RwaConfig, 'device' | 'appearance' | 'screens'> & {
+    textBoxRule?: boolean;
     platform?: RwaConfig['platform'];
   };
   environment?: Record<string, string>;
@@ -47,18 +48,15 @@ const TEXT_BOX_WAIVER = 'text-box-rule';
 export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record<string, unknown> {
   const android = o.config?.platform === 'android';
   const counts = { pass: 0, candidate: 0, close: 0, fail: 0 } as Record<string, number>;
-  const waivers: { id: string; scope: string; rule: string; reason: string }[] = [
-    {
-      id: TEXT_BOX_WAIVER,
-      scope: 'all',
-      rule: TEXT_BOX_RULE,
-      reason: TEXT_BOX_REASON,
-    },
-  ];
+  // The text-box rule is listed only when the run applied it (a config with `textBoxRule: false` turns it off).
+  const textBoxRule = o.config?.textBoxRule !== false;
+  const waivers: { id: string; scope: string; rule: string; reason: string }[] = textBoxRule
+    ? [{ id: TEXT_BOX_WAIVER, scope: 'all', rule: TEXT_BOX_RULE, reason: TEXT_BOX_REASON }]
+    : [];
   const results = board.screens.map((s) => {
     counts[s.status] = (counts[s.status] ?? 0) + 1;
     const applied: string[] = [];
-    if ((s.frames?.textBox ?? 0) > 0) applied.push(TEXT_BOX_WAIVER);
+    if (textBoxRule && (s.frames?.textBox ?? 0) > 0) applied.push(TEXT_BOX_WAIVER);
     const cfgScreen = o.config?.screens.find((x) => x.name === s.screen);
     if (cfgScreen?.masks?.length) {
       const id = `mask-${s.screen}`;

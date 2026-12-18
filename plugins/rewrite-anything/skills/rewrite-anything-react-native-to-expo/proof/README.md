@@ -59,6 +59,19 @@ does not emulate the old engine. The judge still counts it: the ledger run from 
 experimental. Whether the judge should allow for a documented text-engine change is
 [issue #639](https://github.com/farisbasha/rewrite-anything/issues/639), a policy question nobody has decided.
 
+## The text-box waiver is off (19 Dec 2026)
+
+The ledger run's report lists the judge's built-in waiver `text-box-rule`, with a reason that named SwiftUI. It was not a pack
+setting: every app report carried it. The rule lets a text element pass the frame check when its origin and height match but
+its width differs, because React Native reports a stretched text box and SwiftUI, Compose or Flutter the glyph box. Here both
+sides are React Native, so that reason does not hold, and the rule only hid four text elements of the text-width difference
+above (day-empty 1, overview 2, menu 1, all narrower in the port). The config now sets `"textBoxRule": false`.
+
+Re-scored from the counts in the ledger report (run 50351291496), with the same scoring code: the four elements count as off.
+overview keeps 18 of 22 elements within 2 dp (0.82, the close line is 0.8) and stays CLOSE; menu keeps 12 of 13 and stays
+CLOSE; day-empty was already FAIL; export, the one passing screen, had no such element. **No verdict changes: 1 of 13.** The
+next ledger run will show it.
+
 ## Known difference: keyboard inset
 
 With the emulator's hardware keyboard, the port's modal on `new-person` 03-name-typed rises by the navigation bar's 24 dp.

@@ -311,7 +311,7 @@ export async function parityAndroid(
     const nativeEls = await elementsNow(s, screen);
     fs.writeFileSync(path.join(dir, 'native-elements.json'), JSON.stringify(nativeEls));
     portEls = nativeEls;
-    frames = compareFrames(ref.elements, nativeEls, cfg.thresholds.framePt);
+    frames = compareFrames(ref.elements, nativeEls, cfg.thresholds.framePt, { textBoxRule: cfg.textBoxRule });
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${formatFrames(frames)}\n`);
     timings.frames = Date.now() - t;
   }

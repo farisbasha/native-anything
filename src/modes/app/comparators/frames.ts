@@ -100,7 +100,13 @@ export function extractElements(json: unknown, filter: ElementFilter): Element[]
  * the offset. Text-box rule: RN reports the stretched flex box while SwiftUI reports the glyph
  * box, so a native box inside the RN box with the same origin and height also passes.
  */
-export function compareFrames(rn: Element[], native: Element[], tolPt: number): FrameResult {
+/** `textBoxRule: false` turns the text-box rule off: a width difference is then `off` like any other (see RwaConfig.textBoxRule). */
+export function compareFrames(
+  rn: Element[],
+  native: Element[],
+  tolPt: number,
+  opts: { textBoxRule?: boolean } = {},
+): FrameResult {
   const pool = new Map<string, Element[]>();
   for (const e of native) pool.set(e.label, [...(pool.get(e.label) ?? []), e]);
   const used = new Set<Element>();
@@ -123,7 +129,7 @@ export function compareFrames(rn: Element[], native: Element[], tolPt: number): 
       Math.abs(a.h - b.h),
     );
     let status: RowStatus = delta <= tolPt ? 'ok' : 'off';
-    if (status === 'off') {
+    if (status === 'off' && opts.textBoxRule !== false) {
       const sameOrigin = Math.abs(a.x - b.x) <= tolPt && Math.abs(a.y - b.y) <= tolPt;
       const sameHeight = Math.abs(a.h - b.h) <= tolPt;
       const inside = b.x + b.w <= a.x + a.w + tolPt;

@@ -4,6 +4,10 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { type BoardJson, boardToParityReport } from '../src/core/report/parity-report.js';
 import { validateAgainst, validateParityReport } from '../src/core/schema/validate.js';
+import { TEXT_BOX_REASON } from '../src/core/waivers/builtin.js';
+
+const OLD_TEXT_BOX_REASON =
+  'React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox.';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const example = path.join(repo, 'examples/streakly-swiftui/proof');
@@ -23,14 +27,26 @@ describe('parity report v0', () => {
       config: { device: 'iPhone 16', appearance: 'light', screens: [] },
     });
     // The committed report predates the plain-words rename and is kept byte for byte; only the schema id and the
-    // command named in the noise-floor note differ from what the adapter writes today.
+    // command named in the noise-floor note differ from what the adapter writes today, and the text-box rule's reason
+    // now names Compose and Flutter too.
     const old = ['par', 'ity'].join('');
     const kept = JSON.parse(
       JSON.stringify(committed)
         .replace(`rewrite-anything/${old}-report@0`, 'rewrite-anything/proof-report@0')
-        .replace(`rwa ${old} --noise-floor`, 'rwa prove --noise-floor'),
+        .replace(`rwa ${old} --noise-floor`, 'rwa prove --noise-floor')
+        .replace(OLD_TEXT_BOX_REASON, TEXT_BOX_REASON),
     );
     assert.deepEqual(fresh, kept);
+  });
+
+  it('a config with textBoxRule false lists no text-box waiver', () => {
+    const board = read(path.join(example, 'board.json')) as BoardJson;
+    const r = boardToParityReport(board, {
+      toolVersion: '0.0.0',
+      config: { device: 'x', appearance: 'light', screens: [], textBoxRule: false },
+    }) as { waivers: { id: string }[]; results: { waivers?: string[] }[] };
+    assert.equal(r.waivers.filter((w) => w.id === 'text-box-rule').length, 0);
+    assert.ok(r.results.every((x) => !(x.waivers ?? []).includes('text-box-rule')));
   });
 
   it('the raw legacy board.json is NOT a valid report', () => {

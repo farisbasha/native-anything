@@ -143,6 +143,15 @@ describe('element frames', () => {
     assert.equal(r.missing, 1);
   });
 
+  it('textBoxRule false: a width difference is off, not text-box (React Native on both sides)', () => {
+    const rn: Element[] = [{ label: 'A', x: 16, y: 100, w: 300, h: 20 }];
+    const native: Element[] = [{ label: 'A', x: 16, y: 100, w: 80, h: 20 }];
+    assert.equal(compareFrames(rn, native, 2).rows[0].status, 'text-box');
+    const r = compareFrames(rn, native, 2, { textBoxRule: false });
+    assert.equal(r.rows[0].status, 'off');
+    assert.equal(r.textBox, 0);
+  });
+
   it('pairs repeated labels by position', () => {
     const rn: Element[] = [
       { label: 'T', x: 70, y: 300, w: 38, h: 20 },

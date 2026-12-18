@@ -17,7 +17,7 @@ export interface BuiltinWaiver {
 export const TEXT_BOX_RULE =
   'An element passes when its origin (or centre or trailing edge) and height match.';
 export const TEXT_BOX_REASON =
-  'React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox.';
+  'React Native reports a stretched text box, SwiftUI, Compose and Flutter the glyph box, so widths differ by design; counted separately as textBox. Off (`textBoxRule: false`) when both sides are React Native.';
 
 export const BUILTIN_WAIVERS: BuiltinWaiver[] = [
   {
