@@ -10,6 +10,7 @@ import { Db } from './db';
 import { HttpFail, bootError } from './http';
 import { sendFail } from './render';
 import { JwtService, jwtFilter, securityGate } from './security';
+import { springCors, springSecurityHeaders } from './spring-filters';
 
 // Every route the original serves, for the 405 (method not allowed) answer.
 const ROUTES: [string, RegExp][] = [
@@ -76,6 +77,8 @@ async function main(): Promise<void> {
     };
     next();
   });
+  // Spring Security's filter order: HeaderWriterFilter, CorsFilter, then the token filter and the gate
+  server.use(springSecurityHeaders, springCors);
   server.use(raw({ type: () => true, limit: '100mb' }));
   server.use(jwtFilter(app.get(Db), app.get(JwtService)));
   server.use(securityGate());
