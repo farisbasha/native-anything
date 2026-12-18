@@ -19,6 +19,7 @@ import {
  * The part of NextAuth v4 (`app/api/auth/[...nextauth]`) this app uses: credentials provider, JWT sessions.
  * Routes: GET csrf, GET session, GET providers, POST callback/credentials, POST signout. Not reproduced: the
  * built-in HTML pages (signin, signout, error), other providers, adapters.
+ * No `Cache-Control`: next-auth 4.24's App Router handler (`next/index.js`, `core/`) sets none on any answer.
  */
 export const auth = new Hono();
 const BASE = process.env.NEXTAUTH_URL ?? '';
@@ -45,13 +46,25 @@ const urlReply = (c: Context, wantsJson: boolean, status: number, url: string) =
   return c.redirect(url, 302);
 };
 
-const form = async (c: Context): Promise<Record<string, string>> =>
-  Object.fromEntries(new URLSearchParams(await c.req.text()));
+/**
+ * `getBody()` of next-auth 4.24 (`next/utils.js`), which the App Router handler `[...nextauth]/route.ts` calls: a POST
+ * body is parsed as JSON when the content type contains `application/json` (bad JSON throws, so the route answers an
+ * empty 500), as a form when it contains `application/x-www-form-urlencoded`, and is `undefined` for any other or no
+ * content type. NextAuth then sees no `csrfToken` and redirects to `?csrf=true`.
+ */
+// biome-ignore lint/suspicious/noExplicitAny: like the original, the fields are used loosely
+export async function nextAuthBody(req: Request): Promise<Record<string, any> | undefined> {
+  if (req.method !== 'POST') return undefined;
+  const type = req.headers.get('content-type') ?? '';
+  if (type.includes('application/json')) return JSON.parse(await req.text());
+  if (type.includes('application/x-www-form-urlencoded')) return Object.fromEntries(new URLSearchParams(await req.text()));
+  return undefined;
+}
+const form = async (c: Context) => (await nextAuthBody(c.req.raw)) ?? {};
 
 auth.get('/api/auth/csrf', (c) => {
   const token = ensureCsrf(c);
   ensureCallback(c);
-  c.header('Cache-Control', 'no-store, max-age=0');
   return c.json({ csrfToken: token });
 });
 
@@ -62,7 +75,6 @@ auth.get('/api/auth/session', async (c) => {
   // NextAuth renews the session cookie on every read and clears one it cannot decode
   if (session) setSessionCookie(c, await encodeSession(session));
   else if (readCookie(c, SESSION_COOKIE)) clearSessionCookie(c);
-  c.header('Cache-Control', 'no-store, max-age=0');
   if (!session) return c.json({});
   return c.json({
     user: { ...(session.name ? { name: session.name } : {}), email: session.email ?? null, image: session.picture ?? null },
@@ -71,7 +83,6 @@ auth.get('/api/auth/session', async (c) => {
 });
 
 auth.get('/api/auth/providers', (c) => {
-  c.header('Cache-Control', 'no-store, max-age=0');
   return c.json({
     credentials: {
       id: 'credentials',

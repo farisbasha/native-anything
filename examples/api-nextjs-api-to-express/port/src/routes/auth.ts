@@ -1,7 +1,8 @@
 import bcrypt from 'bcrypt';
 import { Router } from 'express';
-import { h } from '../lib/http.js';
+import { h, nextAuthBody } from '../lib/http.js';
 import { prisma } from '../lib/prisma.js';
+import { sendJson } from '../lib/response.js';
 import {
   CALLBACK_COOKIE,
   checkCsrf,
@@ -21,13 +22,13 @@ import {
  * sessions. Routes: GET csrf, GET session, GET providers, POST callback/credentials, POST signout.
  * Not reproduced: the built-in HTML pages (signin, signout, error, verify-request), other providers, adapters
  * (the Prisma adapter is configured in the original but unused with a credentials provider and JWT sessions).
+ * No `Cache-Control`: next-auth 4.24's App Router handler (`next/index.js`, `core/`) sets none on any answer.
  */
 export const auth = Router();
 const BASE = process.env.NEXTAUTH_URL ?? '';
 
 type Req = import('express').Request;
 type Res = import('express').Response;
-const noStore = (res: Res) => res.setHeader('Cache-Control', 'no-store, max-age=0');
 
 /** NextAuth sets the csrf cookie on any auth request that arrives without a valid one. */
 function ensureCsrf(req: Req, res: Res): string {
@@ -46,16 +47,14 @@ function ensureCallback(req: Req, res: Res, requested?: string): void {
 
 /** A redirect with no body and no content type, like the original (Express's res.redirect adds a text body). */
 const redirectTo = (res: Res, url: string) => void res.status(302).set('Location', url).end();
-const jsonUrl = (res: Res, status: number, url: string) =>
-  void res.status(status).type('application/json').send(JSON.stringify({ url }));
+const jsonUrl = (res: Res, status: number, url: string) => sendJson(res, status, { url });
 
 auth.get(
   '/api/auth/csrf',
   h((req, res) => {
     const token = ensureCsrf(req, res);
     ensureCallback(req, res);
-    noStore(res);
-    res.type('application/json').send(JSON.stringify({ csrfToken: token }));
+    sendJson(res, 200, { csrfToken: token });
   }),
 );
 
@@ -68,7 +67,6 @@ auth.get(
     // NextAuth renews the session cookie on every read and clears one it cannot decode
     if (session) setSessionCookie(res, await encodeSession(session));
     else if (readCookie(req, SESSION_COOKIE)) clearSessionCookie(res);
-    noStore(res);
     const body = session
       ? {
           user: {
@@ -79,35 +77,29 @@ auth.get(
           expires: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
         }
       : {};
-    res.type('application/json').send(JSON.stringify(body));
+    sendJson(res, 200, body);
   }),
 );
 
 auth.get(
   '/api/auth/providers',
   h((_req, res) => {
-    noStore(res);
-    res.type('application/json').send(
-      JSON.stringify({
-        credentials: {
-          id: 'credentials',
-          name: 'credentials',
-          type: 'credentials',
-          signinUrl: `${BASE}/api/auth/signin/credentials`,
-          callbackUrl: `${BASE}/api/auth/callback/credentials`,
-        },
-      }),
-    );
+    sendJson(res, 200, {
+      credentials: {
+        id: 'credentials',
+        name: 'credentials',
+        type: 'credentials',
+        signinUrl: `${BASE}/api/auth/signin/credentials`,
+        callbackUrl: `${BASE}/api/auth/callback/credentials`,
+      },
+    });
   }),
 );
-
-const form = (req: import('express').Request): Record<string, string> =>
-  Object.fromEntries(new URLSearchParams(typeof req.body === 'string' ? req.body : ''));
 
 auth.post(
   '/api/auth/callback/credentials',
   h(async (req, res) => {
-    const body = form(req);
+    const body = nextAuthBody(req) ?? {};
     const wantsJson = body.json === 'true';
     const callbackUrl = body.callbackUrl || readCookie(req, CALLBACK_COOKIE) || BASE;
     const csrf = checkCsrf(req, body.csrfToken);
@@ -141,7 +133,7 @@ auth.post(
 auth.post(
   '/api/auth/signout',
   h((req, res) => {
-    const body = form(req);
+    const body = nextAuthBody(req) ?? {};
     const wantsJson = body.json === 'true';
     const csrf = checkCsrf(req, body.csrfToken);
     if (!csrf.token) ensureCsrf(req, res);

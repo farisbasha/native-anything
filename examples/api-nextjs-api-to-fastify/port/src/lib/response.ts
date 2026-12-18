@@ -1,10 +1,17 @@
 import type { FastifyReply } from 'fastify';
 import { ZodError } from 'zod';
 
-// Same envelope as app/api/response.ts in the Next.js app: `{ errors: string[] }`, content type exactly application/json.
-export function send(reply: FastifyReply, status: number, body: unknown): void {
-  reply.code(status).type('application/json').send(JSON.stringify(body));
+/**
+ * `NextResponse.json(body, { status })` / `Response.json()`: content type exactly `application/json`, no charset
+ * parameter. Fastify's `send()` appends `; charset=utf-8` to a JSON content type when the payload is a string, so the
+ * body is sent as a Buffer, which Fastify sends with the content type as set (lib/reply.js, the `payload.buffer` branch).
+ */
+export function sendJson(reply: FastifyReply, status: number, body: unknown): void {
+  reply.code(status).header('content-type', 'application/json').send(Buffer.from(JSON.stringify(body), 'utf8'));
 }
+
+// Same envelope as app/api/response.ts in the Next.js app: `{ errors: string[] }`.
+export const send = sendJson;
 
 export const ok = (reply: FastifyReply, data: unknown) => send(reply, 200, data);
 export const unauthorized = (reply: FastifyReply) => send(reply, 401, { errors: ['Unauthorized'] });

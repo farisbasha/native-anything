@@ -1,6 +1,8 @@
 import bcrypt from 'bcrypt';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { nextAuthBody } from '../lib/http.js';
 import { prisma } from '../lib/prisma.js';
+import { sendJson } from '../lib/response.js';
 import {
   CALLBACK_COOKIE,
   checkCsrf,
@@ -20,12 +22,12 @@ import {
  * sessions. Routes: GET csrf, GET session, GET providers, POST callback/credentials, POST signout.
  * Not reproduced: the built-in HTML pages (signin, signout, error, verify-request), other providers, adapters
  * (the Prisma adapter is configured in the original but unused with a credentials provider and JWT sessions).
+ * No `Cache-Control`: next-auth 4.24's App Router handler (`next/index.js`, `core/`) sets none on any answer.
  */
 const BASE = process.env.NEXTAUTH_URL ?? '';
 
 type Req = FastifyRequest;
 type Res = FastifyReply;
-const noStore = (reply: Res) => reply.header('cache-control', 'no-store, max-age=0');
 
 /** NextAuth sets the csrf cookie on any auth request that arrives without a valid one. */
 function ensureCsrf(req: Req, reply: Res): string {
@@ -44,15 +46,13 @@ function ensureCallback(req: Req, reply: Res, requested?: string): void {
 
 /** A redirect with no body and no content type, like the original (Express's reply.redirect adds a text body). */
 const redirectTo = (reply: Res, url: string) => void reply.code(302).header('location', url).send();
-const jsonUrl = (reply: Res, status: number, url: string) =>
-  void reply.code(status).type('application/json').send(JSON.stringify({ url }));
+const jsonUrl = (reply: Res, status: number, url: string) => sendJson(reply, status, { url });
 
 export async function auth(app: FastifyInstance): Promise<void> {
 app.get('/api/auth/csrf', (req, reply) => {
     const token = ensureCsrf(req, reply);
     ensureCallback(req, reply);
-    noStore(reply);
-    reply.type('application/json').send(JSON.stringify({ csrfToken: token }));
+    sendJson(reply, 200, { csrfToken: token });
 });
 
 app.get('/api/auth/session', async (req, reply) => {
@@ -62,7 +62,6 @@ app.get('/api/auth/session', async (req, reply) => {
     // NextAuth renews the session cookie on every read and clears one it cannot decode
     if (session) setSessionCookie(reply, await encodeSession(session));
     else if (readCookie(req, SESSION_COOKIE)) clearSessionCookie(reply);
-    noStore(reply);
     const body = session
       ? {
           user: {
@@ -73,29 +72,23 @@ app.get('/api/auth/session', async (req, reply) => {
           expires: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
         }
       : {};
-    reply.type('application/json').send(JSON.stringify(body));
+    sendJson(reply, 200, body);
 });
 
 app.get('/api/auth/providers', (_req, reply) => {
-    noStore(reply);
-    reply.type('application/json').send(
-      JSON.stringify({
-        credentials: {
-          id: 'credentials',
-          name: 'credentials',
-          type: 'credentials',
-          signinUrl: `${BASE}/api/auth/signin/credentials`,
-          callbackUrl: `${BASE}/api/auth/callback/credentials`,
-        },
-      }),
-    );
+    sendJson(reply, 200, {
+      credentials: {
+        id: 'credentials',
+        name: 'credentials',
+        type: 'credentials',
+        signinUrl: `${BASE}/api/auth/signin/credentials`,
+        callbackUrl: `${BASE}/api/auth/callback/credentials`,
+      },
+    });
 });
 
-const form = (req: Req): Record<string, string> =>
-  Object.fromEntries(new URLSearchParams(typeof req.body === 'string' ? req.body : ''));
-
 app.post('/api/auth/callback/credentials', async (req, reply) => {
-    const body = form(req);
+    const body = nextAuthBody(req) ?? {};
     const wantsJson = body.json === 'true';
     const callbackUrl = body.callbackUrl || readCookie(req, CALLBACK_COOKIE) || BASE;
     const csrf = checkCsrf(req, body.csrfToken);
@@ -126,7 +119,7 @@ app.post('/api/auth/callback/credentials', async (req, reply) => {
 });
 
 app.post('/api/auth/signout', (req, reply) => {
-    const body = form(req);
+    const body = nextAuthBody(req) ?? {};
     const wantsJson = body.json === 'true';
     const csrf = checkCsrf(req, body.csrfToken);
     if (!csrf.token) ensureCsrf(req, reply);
