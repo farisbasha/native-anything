@@ -218,7 +218,8 @@ What each step does and what to know:
    not its results) and rewrites what must be unique: the container prefix (`rwa-<initials>-`, a digit is added when it is
    taken), the network, the image names, the config file name (`<from>-vs-<to>.api.json`), `proof.json`, and the two host
    ports (a pair that no folder in `examples/` uses and that is free on this machine now). `--from <folder>` copies another
-   proof folder instead. Then edit by hand what the generator cannot know: `pins.env` and `rig/Dockerfile.old` (they build
+   proof folder instead; then every container name, network and host port of that folder (its databases too) gets one of
+   the new proof's own, and what belongs to its port stays behind (`planted/`, `planted-bugs.api.json`, `DEFECTS.md`). Then edit by hand what the generator cannot know: `pins.env` and `rig/Dockerfile.old` (they build
    the original at a pinned commit; the gold folder's original is the RealWorld Express app), the target framework entry in
    `proof.json` `stack`, and `rig/Dockerfile.new` if the target is not plain Node (next paragraph). Keep the contract commands of `rig.sh`.
 

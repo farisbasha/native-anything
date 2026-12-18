@@ -118,6 +118,15 @@
       "new": "bcrypt.hashpw(password.lower().encode(\"utf-8\"), bcrypt.gensalt",
       "expectedCaught": false,
       "missReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so hashing the lower-cased password and comparing the lower-case input behaves the same."
+    },
+    {
+      "id": "bcrypt-cost-10",
+      "defect": "passwords are hashed with bcrypt cost 10 instead of the original's 13",
+      "file": "app/common.py",
+      "old": "BCRYPT_LOG_ROUNDS = 13",
+      "new": "BCRYPT_LOG_ROUNDS = 10",
+      "expectedCaught": true,
+      "predictionNote": "Added 18 Dec 2026 before its first run, after rig/sqlq.py was fixed to print BLOB hashes as text: the users.password bcrypt-cost treatment then reads the cost (bcrypt13 against bcrypt10). Before that fix sqlq.py printed b'...' and the treatment compared only the length (60 against 60), so this defect would have passed; it was never run with the old sqlq.py."
     }
   ]
 }

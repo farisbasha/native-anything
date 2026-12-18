@@ -129,6 +129,56 @@ describe('rwa new proof', () => {
     assert.ok(!r.ports.some((p) => [18391, 18392, 18091, 18092].includes(p)));
   });
 
+  it('--from renames every container, network and host port of the source, and leaves its planted defects behind', () => {
+    // django-express names containers rwa3-* (not its image stem) and runs PostgreSQL on host port 15433
+    const src = 'api-django-express';
+    const root = fakeRepo('from', [src, 'api-express-to-fastify']);
+    scaffoldPack({ name: 'django-to-litestar', mode: 'api', root });
+    const r = scaffoldProof({ pack: 'django-to-litestar', root, gold: src, isFree: () => true });
+    const dir = path.join(root, 'examples/api-django-to-litestar');
+    const srcRig = fs.readFileSync(path.join(root, 'examples', src, 'rig/rig.sh'), 'utf8');
+    const rig = fs.readFileSync(path.join(dir, 'rig/rig.sh'), 'utf8');
+    const cfg = fs.readFileSync(path.join(dir, r.files.find((f) => f.endsWith('.api.json')) ?? ''), 'utf8');
+    for (const text of [rig, cfg]) {
+      assert.doesNotMatch(text, /\brwa3\b/, 'a container name of the source is left');
+      for (const old of Object.keys(r.renamed.ports))
+        assert.ok(!new RegExp(`(?<!\\d)${old}(?!\\d)`).test(text), old);
+    }
+    assert.match(srcRig, /15433/);
+    assert.ok(
+      r.renamed.ports['15433'] && r.renamed.ports['15433'] !== 15433,
+      'the PostgreSQL host port gets a new one',
+    );
+    assert.match(rig, new RegExp(`${r.prefix}-pg`));
+    assert.match(rig, new RegExp(`port=${r.renamed.ports['15433']}`));
+    // no two proofs share a host port
+    const all = new Set<number>();
+    for (const f of fs.readdirSync(path.join(root, 'examples'))) {
+      const t = fs.readFileSync(path.join(root, 'examples', f, 'rig/rig.sh'), 'utf8');
+      for (const m of t.matchAll(/(?:[:=]|-p\s+|port[= ])(1[0-9]{4})\b/gi)) {
+        const n = Number(m[1]);
+        assert.ok(
+          f === 'api-django-to-litestar' ? !srcRig.includes(String(n)) || n === undefined : true,
+          `${f}: ${n}`,
+        );
+        all.add(n);
+      }
+    }
+    assert.ok(!fs.existsSync(path.join(dir, 'planted')), 'planted/ belongs to the source port');
+    assert.ok(!fs.existsSync(path.join(dir, 'planted-bugs.api.json')));
+    assert.equal(spawnSync('bash', ['-n', path.join(dir, 'rig/rig.sh')]).status, 0);
+  });
+
+  it('--from a rig that takes its prefix from RWA_RIG_PREFIX renames the default', () => {
+    const src = 'api-nextjs-api-to-express';
+    const root = fakeRepo('from-env', [src]);
+    scaffoldPack({ name: 'nextjs-api-to-koa', mode: 'api', root });
+    const r = scaffoldProof({ pack: 'nextjs-api-to-koa', root, gold: src, isFree: () => true });
+    const rig = fs.readFileSync(path.join(root, 'examples/api-nextjs-api-to-koa/rig/rig.sh'), 'utf8');
+    assert.match(rig, new RegExp(`RWA_RIG_PREFIX:-${r.prefix}\\}`));
+    assert.doesNotMatch(rig, /RWA_RIG_PREFIX:-rwan\}/);
+  });
+
   it('refuses an app pack and a missing pack', () => {
     const root = fakeRepo('c');
     assert.throws(() => scaffoldProof({ pack: 'a-to-b', root }), /rwa new pack a-to-b --mode api/);

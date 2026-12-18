@@ -29,3 +29,13 @@ A control run comes first: the untouched port, same arguments. It reported 0 fin
 
 How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50081067421), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
 Reproduce: `scripts/api-proof/mutants.mjs examples/api-flask-to-fastapi` (Linux with Docker).
+
+## Rig fix (18 Dec 2026): bcrypt hashes were read as `b'...'`
+
+`rig/sqlq.py` printed the SQLite BLOB in `users.password` as Python's `b'$2b$13$...'`. The config's `bcrypt-cost` treatment
+could not read a cost from that text and fell back to comparing the length, so a port that hashed with a weaker cost would
+have passed. No defect in the table above changes the cost, so no result above changes; `password-hashed-lowercased` was
+missed for its own reason (the corpus). The same fix as flask-to-axum's (its PREREG amendment 1) is now in every SQLite
+rig (`examples/*/rig/sqlq.py`, checked by `test/api/rig-sqlq.test.ts`); the PostgreSQL rigs read `varchar` hashes through
+`json_agg` and were not affected (the planted cost defect of laravel-to-axum, PostgreSQL, was caught). A planted defect for
+it, `bcrypt-cost-10`, was added to `rig/mutants.json` before its first run; its result is reported in a new run below.

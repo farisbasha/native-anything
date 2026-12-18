@@ -6,8 +6,27 @@ import { parsePackId, templatesDir, titleCase, withArticle } from './scaffold.js
 
 /** The folder a new API proof is copied from: complete, small, and proven in hosted CI. */
 export const GOLD_PROOF = 'api-express-to-fastify';
-const SKIP = new Set(['port', 'results', 'work', 'node_modules', 'README.md']);
+/**
+ * Not copied: the source's port and results, and everything tied to the source's own port (its planted-defect patches
+ * and the config that plants them, its defect and port notes). A planted-defect table is written for the new port.
+ */
+const SKIP = new Set([
+  'port',
+  'results',
+  'work',
+  'node_modules',
+  'README.md',
+  'planted',
+  'planted-bugs.api.json',
+  'DEFECTS.md',
+  'MAPPING.md',
+  'PORT-LOG.md',
+]);
 const PORT_RANGE = [18200, 18990] as const;
+/** Host ports of the rig's own services (databases, mail): a separate range from the two sides' ports. */
+const SERVICE_PORT_RANGE = [15200, 15990] as const;
+/** A host port in a rig or config: `:15433`, `port=15433`, `-p 15433`, `PORT=18103`, `DB_PORT=15432`. */
+const PORT_IN_TEXT = /(?:[:=]|-p\s+|port[= ])(1[0-9]{4})\b/gi;
 
 /** The port's language: `js` runs `node index.js` as is; `ts` compiles inside the image. */
 export type ProofLang = 'js' | 'ts';
@@ -31,6 +50,8 @@ export interface ScaffoldProofResult {
   files: string[];
   prefix: string;
   ports: [number, number];
+  /** What was renamed: the source's container-name stems (all become `prefix`) and its host ports (old to new). */
+  renamed: { stems: string[]; ports: Record<string, number> };
   notes: string[];
 }
 
@@ -65,6 +86,7 @@ function usedByExamples(examples: string): { ports: Set<number>; prefixes: Set<s
       if (!fs.existsSync(f) || !fs.statSync(f).isFile() || !/\.(json|sh|env)$/.test(f)) continue;
       const text = fs.readFileSync(f, 'utf8');
       for (const m of text.matchAll(/\b(1[89]\d{3})\b/g)) ports.add(Number(m[1]));
+      for (const m of text.matchAll(PORT_IN_TEXT)) ports.add(Number(m[1]));
       for (const m of text.matchAll(/\brwa-([a-z0-9]{1,6})-/g)) prefixes.add(m[1]);
     }
   }
@@ -91,6 +113,43 @@ export function pickPorts(used: Set<number>, isFree: (p: number) => boolean): [n
     if (pair.every(isFree)) return pair;
   }
   throw new Error(`no free pair of host ports in ${PORT_RANGE[0]}-${PORT_RANGE[1]}`);
+}
+
+/** The first free port of `range` that no proof uses and nothing listens on, skipping `also`. */
+function pickOne(
+  range: readonly [number, number],
+  used: Set<number>,
+  isFree: (p: number) => boolean,
+): number {
+  for (let p = range[0] + 1; p < range[1]; p++) if (!used.has(p) && isFree(p)) return p;
+  throw new Error(`no free host port in ${range[0]}-${range[1]}`);
+}
+
+/**
+ * The container-name stems of a proof folder: the stem of its port image (`rwa-ef` of `rwa-ef-new`), the default of
+ * `RWA_RIG_PREFIX`, and the shared stem of the names its rig gives containers (`rwa3` of `rwa3-django`, `rwa3-pg`).
+ * A bare `rwa` is never a stem (it would rename unrelated words).
+ */
+export function containerStems(rigText: string, newImage: string): string[] {
+  const out = new Set<string>();
+  out.add(newImage.replace(/-new$/, ''));
+  for (const m of rigText.matchAll(/RWA_RIG_PREFIX:-([A-Za-z0-9_-]+)\}/g)) out.add(m[1]);
+  const names = [
+    ...[...rigText.matchAll(/--name\s+"?(rwa[a-z0-9-]*)/g)].map((m) => m[1]),
+    ...[...rigText.matchAll(/docker exec -i\s+"?(rwa[a-z0-9-]*)/g)].map((m) => m[1]),
+    ...[...rigText.matchAll(/\bNET=(rwa[a-z0-9-]*)/g)].map((m) => m[1]),
+  ].filter((n) => n.includes('-'));
+  if (names.length) {
+    let common = names[0].split('-');
+    for (const n of names.slice(1)) {
+      const parts = n.split('-');
+      let i = 0;
+      while (i < common.length && i < parts.length - 1 && common[i] === parts[i]) i++;
+      common = common.slice(0, i);
+    }
+    if (common.length) out.add(common.join('-'));
+  }
+  return [...out].filter((x) => x && x !== 'rwa').sort((a, b) => b.length - a.length);
 }
 
 function render(text: string, vars: Record<string, string>): string {
@@ -145,13 +204,50 @@ export function scaffoldProof(o: ScaffoldProofOptions): ScaffoldProofResult {
     old: { baseUrl: string };
     new: { baseUrl: string };
   };
-  const goldPorts = [goldCfg.old.baseUrl, goldCfg.new.baseUrl].map((u) => Number(new URL(u).port));
+  // `http://127.0.0.1:18091`, or a rig that lets the port be overridden: `http://127.0.0.1:${RWA_RIG_PORT_OLD:-18191}`
+  const goldPorts = [goldCfg.old.baseUrl, goldCfg.new.baseUrl].map((u) => {
+    const m = /:(?:\$\{[A-Za-z_]+:-)?(\d{2,5})\}?(?:\/|$)/.exec(u);
+    if (!m) throw new Error(`examples/${goldName}/${gold.config}: no port in baseUrl ${u}`);
+    return Number(m[1]);
+  });
 
   const used = usedByExamples(path.join(root, 'examples'));
   const short = proofPrefix(from, to, used.prefixes);
   const prefix = `rwa-${short}`;
-  const ports = pickPorts(used.ports, o.isFree ?? portFreeNow);
+  const isFree = o.isFree ?? portFreeNow;
+  const ports = pickPorts(used.ports, isFree);
   const config = `${from}-vs-${to}.api.json`;
+
+  // every name and host port the source folder owns gets one of the new proof's own
+  const rigFile = path.join(goldDir, 'rig', 'rig.sh');
+  const rigText = fs.existsSync(rigFile) ? fs.readFileSync(rigFile, 'utf8') : '';
+  const stems = [...new Set([goldPrefix, ...containerStems(rigText, gold.newImage)])].sort(
+    (a, b) => b.length - a.length,
+  );
+  const portMap = new Map<number, number>([
+    [goldPorts[0], ports[0]],
+    [goldPorts[1], ports[1]],
+  ]);
+  const taken = new Set([...used.ports, ...ports]);
+  const sourceText = walkFiles(goldDir)
+    .filter((r) => /\.(json|sh|env|py|ya?ml)$|Dockerfile/.test(r))
+    .map((r) => fs.readFileSync(path.join(goldDir, r), 'utf8'))
+    .join('\n');
+  for (const m of sourceText.matchAll(PORT_IN_TEXT)) {
+    const p = Number(m[1]);
+    if (portMap.has(p)) continue;
+    const range = p >= 18000 ? PORT_RANGE : SERVICE_PORT_RANGE;
+    const n = pickOne(range, taken, isFree);
+    taken.add(n);
+    portMap.set(p, n);
+  }
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rename = (text: string) => {
+    let t = text;
+    for (const st of stems) t = t.replace(new RegExp(`(?<![A-Za-z0-9_])${esc(st)}(?=-|\\b)`, 'g'), prefix);
+    for (const [a, b] of portMap) t = t.replace(new RegExp(`(?<!\\d)${a}(?!\\d)`, 'g'), String(b));
+    return t;
+  };
 
   const files = new Map<string, string | Buffer>();
   for (const rel of walkFiles(goldDir)) {
@@ -163,19 +259,12 @@ export function scaffoldProof(o: ScaffoldProofOptions): ScaffoldProofResult {
       files.set(rel, buf);
       continue;
     }
-    text = text
-      .replaceAll(goldPrefix, prefix)
-      .replaceAll(String(goldPorts[0]), String(ports[0]))
-      .replaceAll(String(goldPorts[1]), String(ports[1]))
-      .replaceAll(gold.config, config);
+    text = rename(text).replaceAll(gold.config, config);
     files.set(rel, text);
   }
 
   let cfgText = fs.readFileSync(path.join(goldDir, gold.config), 'utf8');
-  cfgText = cfgText
-    .replaceAll(goldPrefix, prefix)
-    .replaceAll(String(goldPorts[0]), String(ports[0]))
-    .replaceAll(String(goldPorts[1]), String(ports[1]));
+  cfgText = rename(cfgText);
   const cfg = JSON.parse(cfgText) as { title?: string; old: { name: string }; new: { name: string } };
   if (cfg.title) cfg.title = `${cfg.title.split(':')[0]}: ${titleCase(from)} to ${titleCase(to)}`;
   cfg.old.name = from;
@@ -233,6 +322,7 @@ export function scaffoldProof(o: ScaffoldProofOptions): ScaffoldProofResult {
     files: [...files.keys()].sort(),
     prefix,
     ports,
+    renamed: { stems, ports: Object.fromEntries([...portMap].map(([a, b]) => [String(a), b])) },
     notes: [
       `edit pins.env and rig/Dockerfile.old: they build the ORIGINAL from the gold folder's pinned commit (${goldName}); change them when your original is another app`,
       `add the target framework to "stack" in proof.json (id, version, a probe command that runs inside the port image)`,
