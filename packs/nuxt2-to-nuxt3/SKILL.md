@@ -49,6 +49,7 @@ Ids are short; the full id is `nuxt2-to-nuxt3/<id>`. Cite them in your mapping r
 | [mappings/plugins-and-store.md](mappings/plugins-and-store.md) | port, fix | all | `plugins.*` (4), `store.*` (3) |
 | [mappings/server-routes.md](mappings/server-routes.md) | port, fix | all | `server.*` (5) |
 | [mappings/head-and-config.md](mappings/head-and-config.md) | scaffold, port, fix | all | `head.*` (3), `config.*` (3) |
+| [mappings/components-and-build.md](mappings/components-and-build.md) | scaffold, port, fix | all | `build.*` (1), `comp.*` (3), `pages.*` (2) |
 
 ## What the check cannot see
 

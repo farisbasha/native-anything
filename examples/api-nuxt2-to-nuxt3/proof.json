@@ -1,0 +1,18 @@
+{
+  "schema": 0,
+  "id": "nuxt2-to-nuxt3",
+  "title": "Nuxt Hacker News: Nuxt 2 serverMiddleware to Nuxt 3 Nitro routes",
+  "pack": "nuxt2-to-nuxt3",
+  "config": "hackernews.api.json",
+  "newImage": "rwa-n23-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "nuxt",
+      "version": "3.21",
+      "probe": "node -p \"require('/app/node_modules/nuxt/package.json').version\""
+    }
+  ]
+}

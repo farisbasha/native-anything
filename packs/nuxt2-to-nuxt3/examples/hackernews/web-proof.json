@@ -1,0 +1,58 @@
+{
+  "schema": 0,
+  "id": "nuxt2-to-nuxt3-hackernews",
+  "title": "Nuxt Hacker News: Nuxt 2.15 to Nuxt 3 (pages)",
+  "pack": "nuxt2-to-nuxt3",
+  "from": {
+    "framework": "nuxt2",
+    "version": "2.15"
+  },
+  "to": {
+    "framework": "nuxt",
+    "version": "3.21"
+  },
+  "original": {
+    "repo": "https://github.com/nuxt/hackernews",
+    "sha": "8b4413eb4388c3e0ac31cd53aa339084b604a9bd"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "../../../../examples/api-nuxt2-to-nuxt3/port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "originalServer": {
+    "script": "start-original.sh",
+    "port": 18435,
+    "startSeconds": 300
+  },
+  "portServer": {
+    "script": "start-port.sh",
+    "port": 18435,
+    "startSeconds": 300
+  },
+  "reset": "reset.sh",
+  "pageChecks": {
+    "console": true,
+    "withoutJavaScript": [
+      "news",
+      "item",
+      "user"
+    ]
+  },
+  "stack": [
+    {
+      "id": "nuxt",
+      "version": "3.21",
+      "package": "nuxt"
+    },
+    {
+      "id": "pinia",
+      "version": "3",
+      "package": "pinia"
+    }
+  ],
+  "failOn": "any"
+}
