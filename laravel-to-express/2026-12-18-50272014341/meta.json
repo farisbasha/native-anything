@@ -1,0 +1,40 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "laravel-to-express",
+  "original": {
+    "repo": "https://github.com/f1amy/laravel-realworld-example-app",
+    "sha": "c14fb8370b71a42a3a74b8ea936a1f96b2af9d69"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T10:19:29.512Z",
+  "result": "pass",
+  "run": {
+    "id": "50272014341",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50272014341",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "ccb1d583f865d9b1783a52d786830ff20198bd5f"
+  },
+  "port": {
+    "sha": "ccb1d583f865d9b1783a52d786830ff20198bd5f",
+    "tree": "dbec9b207e34e1b3fb18fd1bee949e4a0f7730f3"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "7f15bc7264fbe4137346a406daa8d7c2776e961dd8a0b27914886b47430b7d4e",
+    "verdict": "pass",
+    "generated": "2026-12-18T10:18:47.037Z"
+  },
+  "stack": [],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:7f15bc7264fbe4137346a406daa8d7c2776e961dd8a0b27914886b47430b7d4e"
+  },
+  "waivers": 2
+}
