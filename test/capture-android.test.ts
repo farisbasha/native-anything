@@ -184,10 +184,18 @@ describe('Android capture script', () => {
     const { dir, log } = setup();
     const xml = path.join(dir, 'ui.xml');
     // the field "Name" moved far below the visible area
-    fs.writeFileSync(xml, fs.readFileSync(xml, 'utf8').replace('bounds="[0,300][400,360]"', 'bounds="[0,5000][400,5060]"'));
+    fs.writeFileSync(
+      xml,
+      fs.readFileSync(xml, 'utf8').replace('bounds="[0,300][400,360]"', 'bounds="[0,5000][400,5060]"'),
+    );
     const out = path.join(dir, 'out');
     fs.mkdirSync(out);
-    fs.writeFileSync(path.join(dir, 'flow.json'), JSON.stringify({ states: [{ name: 'typed', actions: [{ type: { selector: '#name', text: 'Ann' } }] }] }));
+    fs.writeFileSync(
+      path.join(dir, 'flow.json'),
+      JSON.stringify({
+        states: [{ name: 'typed', actions: [{ type: { selector: '#name', text: 'Ann' } }] }],
+      }),
+    );
     spawnSync(process.execPath, [script, path.join(dir, 'flow.json'), out], {
       encoding: 'utf8',
       env: {
@@ -202,7 +210,13 @@ describe('Android capture script', () => {
       },
     });
     const sent = fs.readFileSync(log, 'utf8').split('\n');
-    assert.ok(sent.some((l) => l.startsWith('shell input swipe')), 'a swipe brings the field into view');
-    assert.ok(!sent.some((l) => l.startsWith('shell input text')), 'nothing is typed into a field that never came into view');
+    assert.ok(
+      sent.some((l) => l.startsWith('shell input swipe')),
+      'a swipe brings the field into view',
+    );
+    assert.ok(
+      !sent.some((l) => l.startsWith('shell input text')),
+      'nothing is typed into a field that never came into view',
+    );
   });
 });
