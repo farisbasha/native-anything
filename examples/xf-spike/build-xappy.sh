@@ -24,8 +24,10 @@ NDK="$SDK/ndk/21.4.7075529"
 L="$XA/xbuild/Xamarin/Android/Linux"; mkdir -p "$L/ndk"
 cp "$SDK/build-tools/29.0.2/aapt2" "$L/aapt2" || true
 for a in x86_64-linux-android i686-linux-android aarch64-linux-android arm-linux-androideabi; do
-  tc=$(ls -d "$NDK"/toolchains/*/prebuilt/linux-x86_64/bin | while read d; do [ -x "$d/$a-as" ] && echo "$d"; done | head -1)
-  for t in as ld strip; do cp "$tc/$a-$t" "$L/ndk/$a-$t"; done
+  for t in as ld strip; do
+    f=$(find "$NDK/toolchains" -path '*prebuilt/linux-x86_64/bin/*' -name "$a-$t" | sort | head -1)
+    echo "$a-$t <- $f"; cp "$f" "$L/ndk/$a-$t"
+  done
 done
 ls -la "$L" "$L/ndk"
 
