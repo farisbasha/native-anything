@@ -51,10 +51,10 @@ index a4fc33ad..2b6169e6 100644
      this.listenForLoginEvents();
 diff --git a/src/app/rwa-route.ts b/src/app/rwa-route.ts
 new file mode 100644
-index 00000000..749adb0c
+index 00000000..ee48de1d
 --- /dev/null
 +++ b/src/app/rwa-route.ts
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,60 @@
 +// rewrite-anything proof hook, added at build time (examples/ionic-conference-expo/original/original.patch). Not part of
 +// the application: on a cold start from an ionicconf://<screen> link it opens that screen with the router, and for the
 +// states that are not routes (the filter modal, the about popover, the side menu) it presses the same button a user
@@ -78,11 +78,12 @@ index 00000000..749adb0c
 +  account: '/account',
 +};
 +
-+/** The button pressed after the route is open (a selector inside the page on screen). */
++/** The button pressed after the route is open (a selector inside the page on screen). Ionic moves aria-label from an
++ * ion-button to its inner native button, so a button is found by its icon. */
 +const PRESS: Record<string, string> = {
-+  'schedule-filter': 'ion-button[aria-label="Filter"]',
++  'schedule-filter': 'ion-toolbar ion-button:has(ion-icon[name="options"])',
 +  menu: 'ion-menu-button',
-+  'about-popover': 'ion-button[aria-label="More options"]',
++  'about-popover': 'ion-toolbar ion-button:has(ion-icon[md="ellipsis-vertical"])',
 +};
 +
 +const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Builds the ionic-conference-app original (Ionic Angular 9 + Capacitor 8.7) for the proof: clones the pinned commit,
 # applies original.patch (route hook, ionicconf:// intent filter, debug-signed debuggable Release; see
-# packs/ionic-to-expo/proof/PREREG.md), installs the dependencies from the original's own lockfile, builds the web app with
-# its production configuration (`ng build --configuration production`), copies it into the Capacitor Android project
-# (`cap sync android`) and leaves $ORIG_OUT/original.apk (no native code of its own: one APK for every ABI).
+# packs/ionic-to-expo/proof/PREREG.md), installs the dependencies from the original's own lockfile, builds the web app and
+# copies it into the Capacitor Android project with the original's own native-build commands (`npm run build`, then
+# `npx cap sync`, as its .github/workflows/capacitor-sync.yml does; the production configuration of its web CI adds a
+# service worker, which a native build does not use) and leaves $ORIG_OUT/original.apk (no native code of its own: one APK
+# for every ABI).
 # Toolchain: Node 22 (the original's engines field) and JDK 21 (Capacitor 8). Needs the Android SDK. Run from the repo root.
 set -euo pipefail
 : "${ORIG_OUT:?set ORIG_OUT}"
@@ -31,7 +33,7 @@ fi
 
 cd "$SRC"
 npm ci --no-audit --no-fund
-npx ng build --configuration production
+npm run build
 npx cap sync android
 cd android
 printf 'sdk.dir=%s\n' "$SDK" > local.properties
