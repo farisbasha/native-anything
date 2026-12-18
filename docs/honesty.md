@@ -27,8 +27,8 @@ itself, showed no differing header. They were real differences a user could hit,
 
 The full table, pack by pack with the headers and request counts, is in the description of #502. Two packs kept passing
 (express-to-axum and express-to-go), because their proof configuration already compared CORS headers. Our policy for a
-stricter judge ([judge changes](policies/judge-changes.md), rule 4) is that it must list every pack it turns red, and that
-a red verified pack gets an issue for its maintainers.
+stricter judge ([judge changes](policies/judge-changes.md), rules 4 and 5) is that it must list every pack it turns red,
+and that a red verified pack gets an issue for its maintainers.
 
 **What we did not do.** We did not loosen the check, add exceptions per pack, or keep the old verdicts. The ledger only
 counts runs made from `main`, so each pack had to earn its status again with a new run.
@@ -47,19 +47,20 @@ flask-to-axum, flask-to-fastapi, laravel-to-axum, laravel-to-express, rails-to-a
 spring-to-go, spring-to-nestjs and symfony-to-laravel. The two Rails ports first recorded a failing ledger run, were demoted, and were
 restored by the next passing one.
 
-**The other five failed their new ledger runs and are experimental now**
+**The other five failed their new ledger runs and were experimental on 19 December 2026**
 ([#663](https://github.com/farisbasha/rewrite-anything/pull/663)): nextjs-api-to-express, nextjs-api-to-fastify,
 nextjs-api-to-hono, nextjs-to-laravel and wordpress-to-nextjs. Their failing reports are the ones shown on their pages,
 with a "Known difference" note. They stay experimental until the difference is fixed, not until it is explained.
 
-**Still to do.** Four verified surfaces have a newest API ledger run made before #502: express-to-axum and express-to-go
+**Still to do (as of 19 December 2026).** Four verified surfaces had a newest API ledger run made before #502: express-to-axum and express-to-go
 (which passed the re-judge), and the API proofs of codeigniter-to-laravel and gatsby-to-nextjs (proved the same morning,
 before the merge, and not part of the re-judge). Their next ledger runs will be judged with the stricter check.
 
 ## 3. Planted defects: a crash is not a catch
 
-Every verified pack is also tested the other way round: we plant mistakes in the port on purpose, write down beforehand
-which check should notice each one, and count how many the proof flags. A high number means the judge has teeth.
+Most verified packs are also tested the other way round: we plant mistakes in the port on purpose, write down beforehand
+which check should notice each one, and count how many the proof flags. A high number means the judge has teeth. Packs
+with no scored list yet are named on the docs site's "What's verified" page.
 
 In December we found that the scoring could count a defect as "caught" when nothing was actually compared:
 
@@ -114,8 +115,8 @@ hide them, and the judge still counts them, so the pack stays experimental while
 - **`Vary` on every Next.js App Router response**
   ([#638](https://github.com/farisbasha/rewrite-anything/issues/638), open). Next.js adds
   `Vary: rsc, next-router-state-tree, ...` to every App Router response, API route handlers included. Caches act on it,
-  so the judge compares it and makes no exception for a header the framework imposes. This is why
-  nextjs-pages-to-app-router and the Next.js API packs are experimental.
+  so the judge compares it and makes no exception for a header the framework imposes. It is the main reason
+  nextjs-pages-to-app-router and the Next.js API packs are experimental (the first also has one web state open).
 - **Text width between React Native 0.63 and 0.88**
   ([#639](https://github.com/farisbasha/rewrite-anything/issues/639), open, undecided). The old engine rounds each glyph's
   width to a whole pixel, the new one does not, so every text element of the react-native-to-expo port is 1 to 2 dp
