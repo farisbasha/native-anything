@@ -89,6 +89,14 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
     keyboard inset that the modal's `KeyboardAvoidingView` pads by. Change: in the vendored modal, a bottom margin of the bar's
     inset and a black bar drawn under it; with the sheet ending above the bar, the keyboard inset no longer overlaps it.
     Everything else that fails is text drawn 1.2 to 2.3 dp wider (entry 14); no change made for it.
+18. Run 3 (runs 50299041965 light, 50299054708 dark): screens as in run 2; flows 0 of 13. `02-new-person` 19.12 % -> 94.57 %
+    (only text left): the navigation-bar strip of entry 17 holds. Measured on what is left of the flows:
+    - `02-select-location`: the sheet's title at y 256.8 dp on the original, 230.1 on the port, 26.7 dp higher. The sheet is
+      `vh(55)`; 26.7 / 0.55 = 48.5 dp, the status bar (48.76 dp). So 0.63's window height also left out the status bar; entry 13
+      subtracted only the navigation bar. Change: subtract both insets (system-bars.03).
+    - `03-name-typed`: after typing, the port's sheet rises 24.0 dp (`new person` 455.2 -> 431.2), the original's stays. 0.63's
+      `ReactRootView` reports a keyboard only above 60 dp (`mMinKeyboardHeightDetected`); with the emulator's hardware keyboard the
+      IME shows only a bar, which 0.88 reports. Not changed: a known difference (system-bars.05), not something a port emulates.
 
 ## Turned into rules
 
@@ -104,6 +112,8 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
 - text.01: from entries 14 and 17 (a known difference, not a fix; main decided against emulating the old engine)
 - modules.12: from entry 16
 - system-bars.02: from entry 17 (modals)
+- system-bars.03: corrected by entry 18
+- system-bars.05: from entry 18 (known difference)
 
 ## Not turned into rules
 

@@ -101,7 +101,8 @@ const InitialNavigator = () => (
   </Tab.Navigator>
 );
 
-const navigationBarHeight = () => initialWindowMetrics?.insets?.bottom ?? 0;
+// both bars: 0.63's resource metrics ended below the status bar and above the navigation bar (system-bars.03)
+const systemBarsHeight = () => (initialWindowMetrics?.insets?.top ?? 0) + (initialWindowMetrics?.insets?.bottom ?? 0);
 
 const Loading = () => <View style={styles.loading} />;
 
@@ -128,9 +129,9 @@ class AppContainer extends React.PureComponent {
     dispatch(setColorSchemeApp(scheme));
 
     /* determine screen dimensions */
-    // React Native 0.63 read the window size from the app's resource metrics, which end above the navigation bar;
+    // React Native 0.63 read the window size from the app's resource metrics, which leave out both system bars;
     // 0.88 reports the whole edge-to-edge window. The modals size themselves in vh() of this height (system-bars.03).
-    const screenHeight = Dimensions.get('window').height - navigationBarHeight();
+    const screenHeight = Dimensions.get('window').height - systemBarsHeight();
     const screenWidth = Dimensions.get('window').width;
 
     dispatch(setScreenDimensions(screenHeight, screenWidth));
@@ -147,7 +148,7 @@ class AppContainer extends React.PureComponent {
     this.dimensionsSubscription = Dimensions.addEventListener('change', (newDimensions) => {
       const { dispatch } = this.store;
 
-      const screenHeight = newDimensions.window.height - navigationBarHeight();
+      const screenHeight = newDimensions.window.height - systemBarsHeight();
       const screenWidth = newDimensions.window.width;
 
       dispatch(setScreenDimensions(screenHeight, screenWidth));
