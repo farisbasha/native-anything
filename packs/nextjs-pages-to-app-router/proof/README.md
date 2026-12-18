@@ -33,6 +33,16 @@ those of the latest ledger runs.
 
 Endpoints 8 of 10 caught with defect-specific evidence, pages 8 of 12 (control clean); details and every miss in [DEFECTS.md](DEFECTS.md).
 
+## Known difference: Vary on every App Router response (issue #638)
+
+Next.js 15.5 appends `Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch` to every App Router
+response, route handlers included, and a handler's own `Vary` is added to it, never replacing it. The Pages Router original
+sends `Accept-Encoding` or no `Vary`. Caches act on `Vary`, so the judge compares it (#502) and makes no exception for a header
+the framework imposes: the API proof fails on `Vary` alone (ledger run
+[50265450846](https://github.com/farisbasha/rewrite-anything/actions/runs/50265450846); no body, status or row differs) and the
+pack stays experimental. It stays so until Next.js lets a handler control `Vary`, or a separately pre-registered variant keeps
+the API routes in `pages/api` ([issue #638](https://github.com/farisbasha/rewrite-anything/issues/638)).
+
 ## Not covered
 
 - Everything listed under "Not compared" in [PREREG.md](PREREG.md): OAuth, magic link, email verification, SAML SSO, directory sync,
