@@ -1,0 +1,11 @@
+{
+  "judgeRef": "c7485ca9af3b2884f058f205ab4bdfb24130a94c",
+  "judgeCommit": "c7485ca9af3b2884f058f205ab4bdfb24130a94c",
+  "runCommit": "60be25b78196f0e02ff2240a881fe8cd2ac16d0d",
+  "fromTheRun": ["packs/react-web-to-expo/examples/fitpulse-expo", "packs/react-web-to-expo/proof/fitpulse"],
+  "outsideEqualsJudge": true,
+  "walkerSha256": "a5eb52f652147b30a2e2f623ce5f6ba62ba2768f5b78943c634c0c2367901714",
+  "walkerEqualsJudgeSnippet": true,
+  "flowSha256": "5559747eead0dba2248a0246dc1968ac9e525d321fb901efc9e123a093ae8bd5",
+  "workflowSameAsJudge": true
+}

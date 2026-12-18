@@ -1,0 +1,948 @@
+FAIL register-mismatch  not captured
+     not-captured: state "register-mismatch" was not captured in the port (native-a) and the noise capture native-b: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL body  [text frames: lines]  coverage 87%  matched 27/31  worst: position 10.2 dp, text size 45%, colour dE 2
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "76.8" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="76.8" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Sex" is lower by 8.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=693 x=39.
+     position: "Activity" is lower by 8.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=693 x=196.
+     position: "Goal weight (kg)" is lower by 10.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=766 x=39.
+     style: the box behind "Log today" has corners of 14 dp in the port, 9.8 dp in the original
+       fix: Use borderRadius: 9.8.
+     style: the box behind "Log today": border is 1 dp #e3e5f0 in the port, none in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "Log today" is at (16, 184) in the port, (238, 481) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "Log today" is 352x365 dp in the port, 107x45 dp in the original
+       fix: Check its padding, width and what is inside it.
+     role: "" is a textbox in the original and a button in the port
+       fix: Match the semantic role (textbox) of the original.
+     text: field "" shows nothing in the port, "Male" in the original
+       fix: The field shows its value "Male".
+     extra: text "Male" on textbox "" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "▼" on textbox "" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     role: "" is a textbox in the original and a button in the port
+       fix: Match the semantic role (textbox) of the original.
+     text: field "" shows nothing in the port, "Moderate" in the original
+       fix: The field shows its value "Moderate".
+     extra: text "Moderate" on textbox "" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "▼" on textbox "" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL challenges  [text frames: lines]  coverage 87%  matched 27/31  worst: position 12.1 dp, text size 45%, colour dE 1
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Joined" is higher by 12.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=223 x=289.
+     position: the box behind "Joined" is at (289, 210) in the port, (289, 223) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Joined" is higher by 11.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=470 x=289.
+     position: the box behind "Joined" is at (289, 458) in the port, (289, 470) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "14 days" is higher by 10.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=717 x=283.
+     position: the box behind "14 days" is at (283, 706) in the port, (283, 717) in the original
+       fix: Check margin, padding and gap of the views around it.
+     order: "👟" appears in a different reading order
+       fix: Original order index 3, port 4. Reorder the sibling views to match the web DOM order.
+     order: "🏋" appears in a different reading order
+       fix: Original order index 8, port 9. Reorder the sibling views to match the web DOM order.
+     order: "💧" appears in a different reading order
+       fix: Original order index 13, port 14. Reorder the sibling views to match the web DOM order.
+     style: the box behind "Leave" has corners of 14 dp in the port, 9.8 dp in the original
+       fix: Use borderRadius: 9.8.
+     style: the box behind "Leave": top border is 4 dp #0ea5e9 in the port, 1 dp #e3e5f0 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "Leave" is at (16, 184) in the port, (39, 355) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "Leave" is 352x230 dp in the port, 61x34 dp in the original
+       fix: Check its padding, width and what is inside it.
+     style: the box behind "Leave" has corners of 14 dp in the port, 9.8 dp in the original
+       fix: Use borderRadius: 9.8.
+     style: the box behind "Leave": top border is 4 dp #e11d48 in the port, 1 dp #e3e5f0 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "Leave" is at (16, 432) in the port, (39, 602) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "Leave" is 352x230 dp in the port, 61x34 dp in the original
+       fix: Check its padding, width and what is inside it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Joined" is beside "👟" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Joined" is beside "🏋" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "14 days" is beside "💧" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL exercises  [text frames: lines]  coverage 88%  matched 29/33  worst: position 10.5 dp, text size 45%, colour dE 2
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "front" is higher by 8.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=449 x=92.
+     position: "back" is higher by 8.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=449 x=253.
+     position: "🏋 Chest" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=480 x=41.
+     position: the box behind "🏋 Chest" is at (41, 470) in the port, (41, 480) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🏋Chest" on button "🏋 Chest" is at (56, 477) in the port, (56, 488) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🧗 Back" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=480 x=140.
+     position: the box behind "🧗 Back" is at (141, 470) in the port, (140, 480) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧗Back" on button "🧗 Back" is at (156, 477) in the port, (155, 488) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🙆 Shoulders" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=525 x=41.
+     position: the box behind "🙆 Shoulders" is at (41, 515) in the port, (41, 525) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🙆Shoulders" on button "🙆 Shoulders" is at (56, 522) in the port, (56, 533) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "💪 Biceps" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=525 x=168.
+     position: the box behind "💪 Biceps" is at (169, 515) in the port, (168, 525) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "💪Biceps" on button "💪 Biceps" is at (184, 522) in the port, (183, 533) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🦾 Triceps" is higher by 10.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=570 x=41.
+     position: the box behind "🦾 Triceps" is at (41, 560) in the port, (41, 570) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🦾Triceps" on button "🦾 Triceps" is at (56, 568) in the port, (56, 578) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🧘 Core" is higher by 10.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=570 x=148.
+     position: the box behind "🧘 Core" is at (149, 560) in the port, (148, 570) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧘Core" on button "🧘 Core" is at (164, 568) in the port, (163, 578) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🦵 Quads" is higher by 10.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=570 x=240.
+     position: the box behind "🦵 Quads" is at (241, 560) in the port, (240, 570) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🦵Quads" on button "🦵 Quads" is at (256, 568) in the port, (255, 578) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🏃 Hamstrings" is higher by 10 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=615 x=41.
+     position: the box behind "🏃 Hamstrings" is at (41, 605) in the port, (41, 615) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🏃Hamstrings" on button "🏃 Hamstrings" is at (56, 613) in the port, (56, 623) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🤸 Glutes" is higher by 10 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=615 x=177.
+     position: the box behind "🤸 Glutes" is at (178, 605) in the port, (177, 615) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🤸Glutes" on button "🤸 Glutes" is at (193, 613) in the port, (192, 623) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🦶 Calves" is higher by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=661 x=41.
+     position: the box behind "🦶 Calves" is at (41, 651) in the port, (41, 661) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🦶Calves" on button "🦶 Calves" is at (56, 659) in the port, (56, 668) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "❤ Cardio" is higher by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=661 x=145.
+     position: the box behind "❤ Cardio" is at (146, 651) in the port, (145, 661) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "❤Cardio" on button "❤ Cardio" is at (161, 659) in the port, (160, 668) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Search exercises" is higher by 9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=760 x=29.
+     position: the box behind "Search exercises" is at (29, 750) in the port, (29, 760) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "image" is higher by 9.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=774 x=41.
+     position: the box behind "image" is at (16, 737) in the port, (16, 747) in the original
+       fix: Check margin, padding and gap of the views around it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL exercises-chest  [text frames: lines]  coverage 88%  matched 29/33  worst: position 10.5 dp, text size 45%, colour dE 2
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "front" is higher by 8.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=449 x=92.
+     position: "back" is higher by 8.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=449 x=253.
+     position: "🏋 Chest" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=480 x=41.
+     position: the box behind "🏋 Chest" is at (41, 470) in the port, (41, 480) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🏋Chest" on button "🏋 Chest" is at (56, 477) in the port, (56, 488) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🧗 Back" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=480 x=140.
+     position: the box behind "🧗 Back" is at (141, 470) in the port, (140, 480) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧗Back" on button "🧗 Back" is at (156, 477) in the port, (155, 488) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🙆 Shoulders" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=525 x=41.
+     position: the box behind "🙆 Shoulders" is at (41, 515) in the port, (41, 525) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🙆Shoulders" on button "🙆 Shoulders" is at (56, 522) in the port, (56, 533) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "💪 Biceps" is higher by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=525 x=168.
+     position: the box behind "💪 Biceps" is at (169, 515) in the port, (168, 525) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "💪Biceps" on button "💪 Biceps" is at (184, 522) in the port, (183, 533) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🦾 Triceps" is higher by 10.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=570 x=41.
+     position: the box behind "🦾 Triceps" is at (41, 560) in the port, (41, 570) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🦾Triceps" on button "🦾 Triceps" is at (56, 568) in the port, (56, 578) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🧘 Core" is higher by 10.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=570 x=148.
+     position: the box behind "🧘 Core" is at (149, 560) in the port, (148, 570) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧘Core" on button "🧘 Core" is at (164, 568) in the port, (163, 578) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🦵 Quads" is higher by 10.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=570 x=240.
+     position: the box behind "🦵 Quads" is at (241, 560) in the port, (240, 570) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🦵Quads" on button "🦵 Quads" is at (256, 568) in the port, (255, 578) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🏃 Hamstrings" is higher by 10 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=615 x=41.
+     position: the box behind "🏃 Hamstrings" is at (41, 605) in the port, (41, 615) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🏃Hamstrings" on button "🏃 Hamstrings" is at (56, 613) in the port, (56, 623) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🤸 Glutes" is higher by 10 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=615 x=177.
+     position: the box behind "🤸 Glutes" is at (178, 605) in the port, (177, 615) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🤸Glutes" on button "🤸 Glutes" is at (193, 613) in the port, (192, 623) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "🦶 Calves" is higher by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=661 x=41.
+     position: the box behind "🦶 Calves" is at (41, 651) in the port, (41, 661) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🦶Calves" on button "🦶 Calves" is at (56, 659) in the port, (56, 668) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "❤ Cardio" is higher by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=661 x=145.
+     position: the box behind "❤ Cardio" is at (146, 651) in the port, (145, 661) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "❤Cardio" on button "❤ Cardio" is at (161, 659) in the port, (160, 668) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Search exercises" is higher by 9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=760 x=29.
+     position: the box behind "Search exercises" is at (29, 750) in the port, (29, 760) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "image" is higher by 9.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=774 x=41.
+     position: the box behind "image" is at (16, 737) in the port, (16, 747) in the original
+       fix: Check margin, padding and gap of the views around it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL history  [text frames: lines]  coverage 94%  matched 59/63  worst: position 8.7 dp, text size 45%, colour dE 1
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     background: the box behind "Export CSV" (141x45 dp, #f2d7e2) is not painted in the port
+       fix: Give the view around it backgroundColor: '#f2d7e2', its border and borderRadius: 9.8.
+     role: "" is a textbox in the original and a button in the port
+       fix: Match the semantic role (textbox) of the original.
+     text: field "" shows nothing in the port, "Back Squat" in the original
+       fix: The field shows its value "Back Squat".
+     extra: text "Back Squat" on textbox "" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "▼" on textbox "" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL login  [text frames: lines]  coverage 71%  matched 12/17  worst: position 12.3 dp, text size 13%, colour dE 0
+     missing: text "✓" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=319 (check it is not clipped, hidden or split differently).
+     missing: text "✓" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=374 (check it is not clipped, hidden or split differently).
+     missing: text "✓" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=429 (check it is not clipped, hidden or split differently).
+     missing: image is in the original but not in the port
+       fix: Add the image near (65, 788).
+     missing: image is in the original but not in the port
+       fix: Add the image near (301, 788).
+     background: the box behind "Train smarter. Track everything." (384x521 dp, image) is not painted in the port
+       fix: Give the view around it the original background, its border and borderRadius: 0.
+     position: "Welcome back" is lower by 11 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=586 x=53.
+     position: the box behind "Welcome back" is at (20, 563) in the port, (20, 553) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Log in to continue to FitPulse" is lower by 11.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=622 x=53.
+     position: "Email" is lower by 11.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=659 x=53.
+     position: "Password" is lower by 11.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=746 x=53.
+     text: text differs: original "Live sessions with rest timers & auto...", port "✓ Live sessions with rest timers & au..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "Live sessions with rest timers & auto..." is lower by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=308 x=24.
+     text: text differs: original "48-exercise library with an interacti...", port "✓ 48-exercise library with an interac..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "48-exercise library with an interacti..." is lower by 10 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=363 x=24.
+     text: text differs: original "Programs, streaks, challenges and bod...", port "✓ Programs, streaks, challenges and b..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "Programs, streaks, challenges and bod..." is lower by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=418 x=24.
+     position: "you@example.com" is lower by 11.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=687 x=53.
+     position: the box behind "you@example.com" is at (53, 698) in the port, (53, 687) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "image" is lower by 10.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=702 x=65.
+FAIL menu  [text frames: lines]  coverage 90%  matched 46/51  worst: position 8.7 dp, text size 69%, colour dE 117
+     missing: accessibility label "0" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="0" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "💪" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=26 (check it is not clipped, hidden or split differently).
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     extra: text "🏋 Push · Pull · Legs" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     color: "● Move" text colour #e11d48 vs #171a2b in the original (dE 88)
+       fix: Use color: '#171a2b'.
+     color: "● Exercise" text colour #84cc16 vs #171a2b in the original (dE 117)
+       fix: Use color: '#171a2b'.
+     color: "● Steps" text colour #06b6d4 vs #171a2b in the original (dE 68)
+       fix: Use color: '#171a2b'.
+     background: the box behind "Up next: Push" (352x201 dp, image) is not painted in the port
+       fix: Give the view around it the original background, its border and borderRadius: 14.
+     text: text differs: original "FitPulse", port "💪 FitPulse"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "FitPulse" is 110x39 dp, original 65x26 dp (+69% wide, +47% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 17.6px: use fontSize: 17.6.
+     background: the box behind "Start Push day" (162x45 dp, image) is not painted in the port
+       fix: Give the view around it the original background, its border and borderRadius: 9.8.
+     order: "Sync steps" appears in a different reading order
+       fix: Original order index 27, port 27. Reorder the sibling views to match the web DOM order.
+     background: the box behind "Sync steps" is #ffffff in the port, #fbdfe5 in the original (dE 14)
+       fix: Use backgroundColor: '#fbdfe5'.
+     style: the box behind "Sync steps" has corners of 14 dp in the port, 9.8 dp in the original
+       fix: Use borderRadius: 9.8.
+     style: the box behind "Sync steps": border is 1 dp #e3e5f0 in the port, none in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "Sync steps" is at (16, 222) in the port, (39, 650) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "Sync steps" is 352x481 dp in the port, 122x34 dp in the original
+       fix: Check its padding, width and what is inside it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Today" is below "Let’s go, Bharath! ⚡" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Profile" is below "Sync steps" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Up next: Push" is below "Log out" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL register  [text frames: lines]  coverage 75%  matched 12/16  worst: position 12.3 dp, text size 13%, colour dE 0
+     missing: text "✓" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=319 (check it is not clipped, hidden or split differently).
+     missing: text "✓" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=374 (check it is not clipped, hidden or split differently).
+     missing: text "✓" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=429 (check it is not clipped, hidden or split differently).
+     missing: image is in the original but not in the port
+       fix: Add the image near (65, 788).
+     background: the box behind "Train smarter. Track everything." (384x521 dp, image) is not painted in the port
+       fix: Give the view around it the original background, its border and borderRadius: 0.
+     position: "Create your account" is lower by 11 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=586 x=53.
+     position: the box behind "Create your account" is at (20, 563) in the port, (20, 553) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "It takes less than a minute" is lower by 11.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=622 x=53.
+     position: "Full name" is lower by 11.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=659 x=53.
+     position: "Email" is lower by 11.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=746 x=53.
+     text: text differs: original "Live sessions with rest timers & auto...", port "✓ Live sessions with rest timers & au..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "Live sessions with rest timers & auto..." is lower by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=308 x=24.
+     text: text differs: original "48-exercise library with an interacti...", port "✓ 48-exercise library with an interac..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "48-exercise library with an interacti..." is lower by 10 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=363 x=24.
+     text: text differs: original "Programs, streaks, challenges and bod...", port "✓ Programs, streaks, challenges and b..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "Programs, streaks, challenges and bod..." is lower by 10.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=418 x=24.
+     position: "Your name" is lower by 11.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=687 x=53.
+     position: the box behind "Your name" is at (53, 698) in the port, (53, 687) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "image" is lower by 10.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=702 x=65.
+FAIL session  [text frames: lines]  coverage 82%  matched 18/22  worst: position 8.7 dp, text size 45%, colour dE 1
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL session-add  [text frames: lines]  coverage 66%  matched 27/41  worst: position 100.8 dp, text size 45%, colour dE 6
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Start a workout" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=80 (check it is not clipped, hidden or split differently).
+     missing: text "Pick a program day, a quick template ..." is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=112 (check it is not clipped, hidden or split differently).
+     missing: text "From your programs" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=183 (check it is not clipped, hidden or split differently).
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: text "Face Pull" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=787 (check it is not clipped, hidden or split differently).
+     missing: text "Shoulders · Cable" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=788 (check it is not clipped, hidden or split differently).
+     missing: button "🏋 Push Push · Pull · Legs · 5 exercises" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "🏋 Push Push · Pull · Legs · 5 exercises" at about y=228.
+     missing: button "🏋 Pull Push · Pull · Legs · 5 exercises" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "🏋 Pull Push · Pull · Legs · 5 exercises" at about y=340.
+     missing: button "🏋 Legs Push · Pull · Legs · 5 exercises" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "🏋 Legs Push · Pull · Legs · 5 exercises" at about y=452.
+     missing: button "🌱 Day A Full-body Foundations · 4 ex..." is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "🌱 Day A Full-body Foundations · 4 ex..." at about y=564.
+     missing: button "🌱 Day B Full-body Foundations · 4 ex..." is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "🌱 Day B Full-body Foundations · 4 ex..." at about y=676.
+     missing: button "Lateral Raise Shoulders · Dumbbell" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Lateral Raise Shoulders · Dumbbell" at about y=736.
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     extra: text "Quick templates" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Build your own" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "🔥 Circuit 1 HIIT Fat Burn · 4 exercises" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "🔥 Circuit 2 HIIT Fat Burn · 4 exercises" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "🦍 Workout A Strength 5×5 · 3 exercises" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "💪 Quick upper body Push-ups · Lat Pu..." is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "🦵 Leg day blast Back Squat · Walking..." is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "⚡ 20-min HIIT Burpees · Mountain Clim..." is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "Add exercise" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     missing: text "🏋" on button "Push-ups Chest · Bodyweight" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     missing: text "Pull" on button "Push-ups Chest · Bodyweight" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     missing: text "Chest · Bodyweight" on button "Push-ups Chest · Bodyweight" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     missing: text "Push · Pull · Legs · 5 exercises" on button "Push-ups Chest · Bodyweight" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     extra: text "Quick upper body Chest · Bodyweight" on button "Push-ups Chest · Bodyweight" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "💪" on button "Push-ups Chest · Bodyweight" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     position: "Cable Fly Chest · Cable" is lower by 14.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=408 x=37.
+     position: the box behind "Cable Fly Chest · Cable" is at (37, 420) in the port, (37, 408) in the original
+       fix: Check margin, padding and gap of the views around it.
+     extra: text "Push-ups · Lat Pulldown · Lateral Rai..." on button "Cable Fly Chest · Cable" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     position: "Cable Fly" on button "Cable Fly Chest · Cable" is at (49, 430) in the port, (49, 418) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Chest · Cable" on button "Cable Fly Chest · Cable" is at (262, 432) in the port, (264, 419) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Chest Dips Chest · Bodyweight" is lower by 17.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=449 x=37.
+     position: the box behind "Chest Dips Chest · Bodyweight" is at (37, 465) in the port, (37, 449) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Chest Dips" on button "Chest Dips Chest · Bodyweight" is at (49, 474) in the port, (49, 459) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Chest · Bodyweight" on button "Chest Dips Chest · Bodyweight" is at (229, 477) in the port, (232, 460) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Deadlift Back · Barbell" is lower by 22.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=490 x=37.
+     position: the box behind "Deadlift Back · Barbell" is at (37, 510) in the port, (37, 490) in the original
+       fix: Check margin, padding and gap of the views around it.
+     missing: text "🏋 Legs" on button "Deadlift Back · Barbell" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     missing: text "DeadliftPush · Pull · Legs · 5 exerci..." on button "Deadlift Back · Barbell" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     extra: text "Leg day blast" on button "Deadlift Back · Barbell" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "🦵" on button "Deadlift Back · Barbell" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "Deadlift" on button "Deadlift Back · Barbell" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "Back Squat · Walking Lunges · Leg Cur..." on button "Deadlift Back · Barbell" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     extra: text "Back · Barbell" on button "Deadlift Back · Barbell" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     position: "Pull-ups Back · Bodyweight" is lower by 25.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=531 x=37.
+     position: the box behind "Pull-ups Back · Bodyweight" is at (37, 554) in the port, (37, 531) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Pull-ups" on button "Pull-ups Back · Bodyweight" is at (49, 564) in the port, (49, 541) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Back · Bodyweight" on button "Pull-ups Back · Bodyweight" is at (234, 567) in the port, (237, 542) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Barbell Row Back · Barbell" is lower by 30 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=37.
+     position: the box behind "Barbell Row Back · Barbell" is at (37, 600) in the port, (37, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     missing: text "Day A" on button "Barbell Row Back · Barbell" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     extra: text "20-min HIIT" on button "Barbell Row Back · Barbell" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     position: "Barbell Row" on button "Barbell Row Back · Barbell" is at (49, 610) in the port, (49, 582) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Back · Barbell" on button "Barbell Row Back · Barbell" is at (262, 612) in the port, (264, 583) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Lat Pulldown Back · Machine" is lower by 33.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=613 x=37.
+     position: the box behind "Lat Pulldown Back · Machine" is at (37, 644) in the port, (37, 613) in the original
+       fix: Check margin, padding and gap of the views around it.
+     missing: text "Full-body Foundations · 4 exercises" on button "Lat Pulldown Back · Machine" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     extra: text "⚡ Burpees · Mountain Climbers · Jump ..." on button "Lat Pulldown Back · Machine" is in the port but not in the original
+       fix: The original does not draw this on the control: remove it or correct it.
+     position: "Lat Pulldown" on button "Lat Pulldown Back · Machine" is at (49, 654) in the port, (49, 623) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Back · Machine" on button "Lat Pulldown Back · Machine" is at (255, 657) in the port, (257, 624) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Seated Cable Row Back · Cable" is lower by 38 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=654 x=37.
+     position: the box behind "Seated Cable Row Back · Cable" is at (37, 690) in the port, (37, 654) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Seated Cable Row" on button "Seated Cable Row Back · Cable" is at (49, 700) in the port, (49, 664) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Back · Cable" on button "Seated Cable Row Back · Cable" is at (268, 702) in the port, (270, 665) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Overhead Press Shoulders · Barbell" is lower by 41.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=695 x=37.
+     position: the box behind "Overhead Press Shoulders · Barbell" is at (37, 734) in the port, (37, 695) in the original
+       fix: Check margin, padding and gap of the views around it.
+     missing: text "Day B" on button "Overhead Press Shoulders · Barbell" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     missing: text "Shoulders · Barbell" on button "Overhead Press Shoulders · Barbell" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     missing: text "🌱" on button "Overhead Press Shoulders · Barbell" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     missing: text "Full-body Foundations · 4 exercises" on button "Overhead Press Shoulders · Barbell" is in the original but not in the port
+       fix: Draw this string on the control: an accessibility label is read, not seen.
+     position: "Overhead Press" on button "Overhead Press Shoulders · Barbell" is at (49, 744) in the port, (49, 705) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "image" is left by 100.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=752 x=326.
+     color: icon "image" is #e11d48 in the port, #10b981 in the original (dE 125)
+       fix: Give the icon color="#10b981".
+     background: the box behind "image" is #fbdfe5 in the port, #ffffff in the original (dE 14)
+       fix: Use backgroundColor: '#ffffff'.
+     style: the box behind "image" has corners of 9.8 dp in the port, 12 dp in the original
+       fix: Use borderRadius: 12.
+     style: the box behind "image": border is none in the port, 1 dp #e3e5f0, 4 dp #10b981 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "image" is at (214, 734) in the port, (74, 730) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "image" is 130x34 dp in the port, 290x58 dp in the original
+       fix: Check its padding, width and what is inside it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL settings  [text frames: lines]  coverage 89%  matched 34/38  worst: position 8.7 dp, text size 45%, colour dE 1
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     extra: text "Corner radius: 14px" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     background: the box behind "Reset" (100x45 dp, #f2d7e2) is not painted in the port
+       fix: Give the view around it backgroundColor: '#f2d7e2', its border and borderRadius: 9.8.
+     role: "14" is a textbox in the original and a button in the port
+       fix: Match the semantic role (textbox) of the original.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL today  [text frames: lines]  coverage 86%  matched 24/28  worst: position 8.7 dp, text size 45%, colour dE 117
+     missing: accessibility label "💪" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="💪" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "FitPulse" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="FitPulse" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Workout tracker" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Workout tracker" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Today" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Today" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Start workout" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Start workout" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Exercise library" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Exercise library" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Programs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Programs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "History & PRs" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="History & PRs" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Body & nutrition" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Body & nutrition" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Challenges" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Challenges" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Profile" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Profile" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Settings" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Settings" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "Log out" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="Log out" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: accessibility label "0" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="0" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     missing: text "Welcome back, Bharath! 👋" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=748 (check it is not clipped, hidden or split differently).
+     missing: button "Dismiss" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Dismiss" at about y=741.
+     missing: image is in the original but not in the port
+       fix: Add the image near (90, 750).
+     missing: image is in the original but not in the port
+       fix: Add the image near (326, 752).
+     extra: text "🏋 Push · Pull · Legs" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "🔥 9 days" is higher by 8.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=19 x=163.
+     position: the box behind "🔥 9 days" is at (162, 10) in the port, (163, 19) in the original
+       fix: Check margin, padding and gap of the views around it.
+     color: "● Move" text colour #e11d48 vs #171a2b in the original (dE 88)
+       fix: Use color: '#171a2b'.
+     color: "● Exercise" text colour #84cc16 vs #171a2b in the original (dE 117)
+       fix: Use color: '#171a2b'.
+     color: "● Steps" text colour #06b6d4 vs #171a2b in the original (dE 68)
+       fix: Use color: '#171a2b'.
+     background: the box behind "Up next: Push" (352x201 dp, image) is not painted in the port
+       fix: Give the view around it the original background, its border and borderRadius: 14.
+     background: the box behind "Start Push day" (162x45 dp, image) is not painted in the port
+       fix: Give the view around it the original background, its border and borderRadius: 9.8.
+     background: the box behind "Sync steps" is #ffffff in the port, #fbdfe5 in the original (dE 14)
+       fix: Use backgroundColor: '#fbdfe5'.
+     style: the box behind "Sync steps" has corners of 14 dp in the port, 9.8 dp in the original
+       fix: Use borderRadius: 9.8.
+     style: the box behind "Sync steps": border is 1 dp #e3e5f0 in the port, none in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "Sync steps" is at (16, 222) in the port, (39, 650) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "Sync steps" is 352x481 dp in the port, 122x34 dp in the original
+       fix: Check its padding, width and what is inside it.
+     relation: "🔥 9 days" is beside "Search exercises..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Notifications" is beside "🔥 9 days" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+13 of 13 states fail
