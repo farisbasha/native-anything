@@ -103,3 +103,7 @@ built for the port, nothing was captured and nothing was compared. The install c
 --no-audit --no-fund` (what the pre-check used); without a lockfile the original's dependencies resolve to the newest versions within its ranges on the
 day of the run, which the web pre-check also did. Nothing else changes: judge commit, flow hash, states, criteria. The run is dispatched once more and
 that run is the verdict.
+
+Judge commit ID after the history rewrite of 18 December 2026 (`docs/trust/history-rewrite-2026-12-18.md`): the registered judge
+`ad0869207e9dd3512191069bb5f543d3f1fe1a20` is now `c7485ca9af3b2884f058f205ab4bdfb24130a94c` on main, with the same tree, so the judge is
+identical. The run is dispatched with `judge_ref` `c7485ca9af3b2884f058f205ab4bdfb24130a94c`.
