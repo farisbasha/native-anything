@@ -175,20 +175,27 @@ const center = (hit) => [Math.round((hit.rect.x + hit.rect.w / 2) * scale), Math
  * which does not call a pressable Text clickable), scrolled into view first with a swipe, as a person would.
  */
 async function tapName(label, nth = 0) {
+  const plan = await reach(label, nth, (items) => items);
+  adb('shell', 'input', 'tap', ...plan.tap.map(String));
+}
+
+/** The control with this name, scrolled into view: its tap point, and the item. `pick` narrows the items (fields only for typing). */
+async function reach(label, nth, pick) {
   for (let tries = 0; tries < 12; tries++) {
     const tree = collector ? await inAppTree() : treeNow();
     const visible = { top: tree.contentTop, bottom: tree.contentBottom, scale };
-    let plan = planTap(tree.items, label, nth, visible);
+    let plan = planTap(pick(tree.items), label, nth, visible);
+    let items = tree.items;
     if ('error' in plan && collector) {
       const uia = treeNow();
-      const p2 = planTap(uia.items, label, nth, { top: uia.contentTop, bottom: uia.contentBottom, scale });
-      if (!('error' in p2)) plan = p2;
+      const p2 = planTap(pick(uia.items), label, nth, { top: uia.contentTop, bottom: uia.contentBottom, scale });
+      if (!('error' in p2)) {
+        plan = p2;
+        items = uia.items;
+      }
     }
     if ('error' in plan) throw new Error(plan.error);
-    if ('tap' in plan) {
-      adb('shell', 'input', 'tap', ...plan.tap.map(String));
-      return;
-    }
+    if ('tap' in plan) return { ...plan, items };
     // a swipe over the middle of the app area, 40 % of its height: down = the content moves up
     const x = Math.round(size[0] / 2);
     const top = Math.round((visible.top + (visible.bottom - visible.top) * 0.3) * scale);
@@ -225,8 +232,10 @@ function shellText(text) {
 async function typeInto(tree, selector, text) {
   const label = FIELD_NAMES[selector];
   if (!label) throw new Error(`no field name for selector ${selector}: add it to FIELD_NAMES`);
-  const hit = find(tree, label, 0, (i) => i.role === 'textbox');
-  adb('shell', 'input', 'tap', ...center(hit).map(String));
+  // brought into view first, as a tap is: a field below the fold cannot be typed into from where it is
+  const plan = await reach(label, 0, (items) => items.filter((i) => i.role === 'textbox'));
+  const hit = find(treeNow(), label, 0, (i) => i.role === 'textbox');
+  adb('shell', 'input', 'tap', ...plan.tap.map(String));
   await sleep(700);
   // the web side sets the value: what was in the field goes first
   const old = hit.text?.length ?? 0;
@@ -234,7 +243,7 @@ async function typeInto(tree, selector, text) {
   adb('shell', `input text ${shellText(text)}`);
   // typing is key events, which take the device out of touch mode; the next launch would then give focus to a scroll view and scroll
   // the page. A tap on the field just typed into brings touch mode back and changes nothing else.
-  adb('shell', 'input', 'tap', ...center(hit).map(String));
+  adb('shell', 'input', 'tap', ...plan.tap.map(String));
   await sleep(500);
   await hideKeyboard();
 }

@@ -179,4 +179,44 @@ describe('Android capture script', () => {
     );
     assert.match(fs.readFileSync(path.join(out, 'opens.md'), 'utf8'), /not found/);
   });
+
+  it('types into a field below the fold after scrolling to it, as a tap does', () => {
+    const { dir, log } = setup();
+    const xml = path.join(dir, 'ui.xml');
+    // the field "Name" moved far below the visible area
+    fs.writeFileSync(
+      xml,
+      fs.readFileSync(xml, 'utf8').replace('bounds="[0,300][400,360]"', 'bounds="[0,5000][400,5060]"'),
+    );
+    const out = path.join(dir, 'out');
+    fs.mkdirSync(out);
+    fs.writeFileSync(
+      path.join(dir, 'flow.json'),
+      JSON.stringify({
+        states: [{ name: 'typed', actions: [{ type: { selector: '#name', text: 'Ann' } }] }],
+      }),
+    );
+    spawnSync(process.execPath, [script, path.join(dir, 'flow.json'), out], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH}`,
+        ANDROID_SERIAL: 'fake',
+        RWA_DIST: path.join(repo, 'dist'),
+        RWA_TREE: '0',
+        RWA_FIELD_NAMES: '{"#name":"Name"}',
+        RWA_APP_PACKAGE: 'dev.test',
+        RWA_APP_SCHEME: 'test',
+      },
+    });
+    const sent = fs.readFileSync(log, 'utf8').split('\n');
+    assert.ok(
+      sent.some((l) => l.startsWith('shell input swipe')),
+      'a swipe brings the field into view',
+    );
+    assert.ok(
+      !sent.some((l) => l.startsWith('shell input text')),
+      'nothing is typed into a field that never came into view',
+    );
+  });
 });
