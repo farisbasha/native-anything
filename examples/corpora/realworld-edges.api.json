@@ -1,6 +1,6 @@
 {
   "title": "Shared RealWorld (Conduit) edge corpus",
-  "about": "Requests every RealWorld proof replays after its own flow (examples/adapters/config-requests, options.pathPrefix). Each block separates a correct port from a realistic porting mistake that the RealWorld collection and the older flows could not tell apart (issue 468): credentials with upper-case letters, a feed and list of three articles in a known order, a tag that is a prefix of another, an unfavourite of an article that is favourited, and two protocol answers (a method the route does not allow: 405 with Allow; a JSON body sent as text/plain: 415 with Accept), so they are reached even when a run switches the probes off. Self-contained: its own users and articles, names with {{uid}}, captures under their own names. Paths have no /api prefix.",
+  "about": "Requests every RealWorld proof replays after its own flow (examples/adapters/config-requests, options.pathPrefix). Each block separates a correct port from a realistic porting mistake that the RealWorld collection and the older flows could not tell apart (issue 468): credentials with upper-case letters, a feed and list of three articles in a known order, a tag that is a prefix of another, an unfavourite of an article that is favourited, and two protocol answers (a method the route does not allow: 405 with Allow; a JSON body sent as text/plain: 415 with Accept), so they are reached even when a run switches the probes off. Self-contained: its own users and articles, names with {{uid}}, captures under their own names. Paths have no /api prefix. Email addresses use example.com subdomains, not the .test top-level domain: email-validator (behind pydantic EmailStr in the Django Ninja original) refuses special-use domains such as .test, and a refused registration leaves every later request of its block without a token.",
   "corpus": [
     {
       "kind": "requests",
@@ -12,7 +12,7 @@
           "json": {
             "user": {
               "username": "casey_{{uid}}",
-              "email": "Casey_{{uid}}@Mixed.Test",
+              "email": "Casey_{{uid}}@Mixed.Example.com",
               "password": "PassWord_123"
             }
           },
@@ -29,7 +29,7 @@
           "path": "/users/login",
           "json": {
             "user": {
-              "email": "Casey_{{uid}}@Mixed.Test",
+              "email": "Casey_{{uid}}@Mixed.Example.com",
               "password": "PassWord_123"
             }
           }
@@ -40,7 +40,7 @@
           "path": "/users/login",
           "json": {
             "user": {
-              "email": "casey_{{uid}}@mixed.test",
+              "email": "casey_{{uid}}@mixed.example.com",
               "password": "PassWord_123"
             }
           }
@@ -51,7 +51,7 @@
           "path": "/users/login",
           "json": {
             "user": {
-              "email": "CASEY_{{uid}}@MIXED.TEST",
+              "email": "CASEY_{{uid}}@MIXED.EXAMPLE.COM",
               "password": "PassWord_123"
             }
           }
@@ -62,7 +62,7 @@
           "path": "/users/login",
           "json": {
             "user": {
-              "email": "Casey_{{uid}}@Mixed.Test",
+              "email": "Casey_{{uid}}@Mixed.Example.com",
               "password": "password_123"
             }
           }
@@ -73,7 +73,7 @@
           "path": "/users/login",
           "json": {
             "user": {
-              "email": "Casey_{{uid}}@Mixed.Test",
+              "email": "Casey_{{uid}}@Mixed.Example.com",
               "password": "PASSWORD_123"
             }
           }
@@ -93,7 +93,7 @@
           "json": {
             "user": {
               "username": "casey2_{{uid}}",
-              "email": "casey_{{uid}}@mixed.test",
+              "email": "casey_{{uid}}@mixed.example.com",
               "password": "PassWord_123"
             }
           }
@@ -105,7 +105,7 @@
           "json": {
             "user": {
               "username": "wren_{{uid}}",
-              "email": "wren_{{uid}}@edges.test",
+              "email": "wren_{{uid}}@edges.example.com",
               "password": "password123"
             }
           },
@@ -123,7 +123,7 @@
           "json": {
             "user": {
               "username": "rory_{{uid}}",
-              "email": "rory_{{uid}}@edges.test",
+              "email": "rory_{{uid}}@edges.example.com",
               "password": "password123"
             }
           },
@@ -305,7 +305,7 @@
           "json": {
             "user": {
               "username": "x_{{uid}}",
-              "email": "x_{{uid}}@edges.test",
+              "email": "x_{{uid}}@edges.example.com",
               "password": "password123"
             }
           }
@@ -315,14 +315,14 @@
           "method": "POST",
           "path": "/users",
           "contentType": "text/plain",
-          "body": "{\"user\":{\"username\":\"tp_{{uid}}\",\"email\":\"tp_{{uid}}@edges.test\",\"password\":\"password123\"}}"
+          "body": "{\"user\":{\"username\":\"tp_{{uid}}\",\"email\":\"tp_{{uid}}@edges.example.com\",\"password\":\"password123\"}}"
         },
         {
           "id": "edges/proto-04-login-as-text-plain",
           "method": "POST",
           "path": "/users/login",
           "contentType": "text/plain",
-          "body": "{\"user\":{\"email\":\"wren_{{uid}}@edges.test\",\"password\":\"password123\"}}"
+          "body": "{\"user\":{\"email\":\"wren_{{uid}}@edges.example.com\",\"password\":\"password123\"}}"
         }
       ]
     }
