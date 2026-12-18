@@ -31,11 +31,23 @@ class CacheHeaders
             $response->setSharedMaxAge((int) $smaxage);
         }
         if ($ctx->firewallRan && $ctx->sessionUsed) {
-            $response->setPrivate();
-            $response->setMaxAge(0);
-            $response->headers->addCacheControlDirective('must-revalidate');
+            self::sessionUsed($response);
         }
 
         return $response;
+    }
+
+    /**
+     * Symfony's AbstractSessionListener::onKernelResponse with auto cache control (symfony/http-kernel 7.x): max age 0
+     * (the response's own, unless it is public), `Expires` set to now plus that age, private, must-revalidate. Rule
+     * headers.01 of packs/symfony-to-laravel.
+     */
+    public static function sessionUsed(Response $response): void
+    {
+        $maxAge = $response->headers->hasCacheControlDirective('public') ? 0 : (int) $response->getMaxAge();
+        $response->setExpires(new \DateTimeImmutable('+'.$maxAge.' seconds'));
+        $response->setPrivate();
+        $response->setMaxAge($maxAge);
+        $response->headers->addCacheControlDirective('must-revalidate');
     }
 }

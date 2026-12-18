@@ -36,9 +36,7 @@ final class Errors
                 $response = response()->view($view, ['status_code' => $status], $status, $headers + ['Content-Type' => 'text/html; charset=UTF-8']);
                 // observed on the original: a 405 answer is private (max-age=0, must-revalidate) while a 404 from routing is not
                 if (405 === $status) {
-                    $response->setPrivate();
-                    $response->setMaxAge(0);
-                    $response->headers->addCacheControlDirective('must-revalidate');
+                    \App\Http\Middleware\CacheHeaders::sessionUsed($response);
                 }
 
                 return $response;
