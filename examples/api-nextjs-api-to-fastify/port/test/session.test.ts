@@ -18,7 +18,16 @@ describe('NextAuth v4 session compatibility', () => {
 
   it('rejects a token signed with another secret or tampered with', async () => {
     const jwt = await encodeSession({ email: 'a@x.com' });
-    assert.equal(await decodeSession(`${jwt.slice(0, -2)}xx`), null);
+    // Tamper with a character in the middle of the ciphertext (part 4 of the JWE). Replacing the last characters of the
+    // token is not enough: the last base64url character of the tag carries padding bits a decoder ignores, so "xx" can
+    // decode to the same tag and leave the token valid (issue 644).
+    const parts = jwt.split('.');
+    const ct = parts[3] ?? '';
+    const i = Math.floor(ct.length / 2);
+    parts[3] = `${ct.slice(0, i)}${ct[i] === 'A' ? 'B' : 'A'}${ct.slice(i + 1)}`;
+    const tampered = parts.join('.');
+    assert.notEqual(tampered, jwt);
+    assert.equal(await decodeSession(tampered), null);
     assert.equal(await decodeSession('garbage'), null);
   });
 
