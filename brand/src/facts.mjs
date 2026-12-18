@@ -33,6 +33,7 @@ export const TECH = {
   'jetpack-compose': 'jetpack-compose',
   'android-views': 'android',
   codeigniter: 'codeigniter',
+  gatsby: 'gatsby',
   swiftui: 'swiftui',
   vue: 'vue',
   rails: 'rails',

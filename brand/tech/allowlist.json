@@ -578,6 +578,17 @@
       "owner": "CodeIgniter Foundation",
       "clause": "\"CodeIgniter® is a registered trademark of the CodeIgniter Foundation\"; \"Use the ® trademark registration symbol when you use the CodeIgniter registered trademark\"; \"Do not make unauthorized or confusing use of the CodeIgniter trademark ... including creating the impression that the Foundation sponsors or endorses your website, products, or services\"",
       "legend": "The CodeIgniter mark is owned and may be registered by the CodeIgniter Foundation. rewrite-anything is an independent open source project and has not been authorized, sponsored, or otherwise approved by the CodeIgniter Foundation."
+    },
+    {
+      "id": "gatsby",
+      "name": "Gatsby",
+      "category": "web",
+      "decision": "text",
+      "guidelineUrl": "https://www.gatsbyjs.com/guidelines/logo",
+      "checked": "2026-12-18",
+      "reason": "Text only, no logo: the guideline lists the uses the logo may have (a link to Gatsby, built-in integration, a post about Gatsby), and a poster comparing migrations is not one of them; other uses need permission. The guideline asks for no legend.",
+      "owner": "Gatsby, Inc.",
+      "clause": "\"Use the Gatsby logo or monogram to link to gatsbyjs.org or gatsbyjs.com\"; \"Use the Gatsby logo or monogram in a blog post or news article about Gatsby\"; \"If you find your needs are not covered by the logo and its recommended usage, please get in touch.\""
     }
   ]
 }
