@@ -13,16 +13,18 @@ One sample, one run, 16 Dec 2026, Linux box (Docker, PostgreSQL 17), same corpus
 Not shown by the run: the same list as the Express pack (server actions that mutate, uploads, edge runtime,
 revalidation, cookie attributes, a second app). Status: see `rwa pack check` (computed from the proof ledger).
 
-## Known difference (ledger run 50351036390, 18 Dec 2026: 19 of 199, fail)
+## Known difference (ledger run 50379376260, 19 Dec 2026: 19 of 199, fail)
 
-The committed report is a copy of ledger run 50351036390 from `main` under the response-header comparison of #502. Most of
-its findings are `Vary: next-router-prefetch, next-router-state-tree, next-url, rsc`: the Next.js App Router adds this to
-every response, API route handlers included, because its own router asks for RSC payloads with those request headers
-(issue [#638](https://github.com/farisbasha/rewrite-anything/issues/638)). Hono serves no RSC payload, so sending that
-`Vary` would copy a framework detail without its behaviour; this port does not, and the pack stays `experimental` until
-the judge or the corpus treats it as the framework difference it is.
+The committed report is a copy of ledger run 50379376260 from `main`, after #676, under the response-header comparison of #502.
+Every finding left is one header: `Vary: next-router-prefetch, next-router-state-tree, next-url, rsc` on the Next.js original
+(180 items, all `close`, none `fail`). Next.js 14.0.3 sets it on every App Router response before the route handler runs
+(`base-server.ts`, `if (isAppPath) res.setHeader('vary', RSC_VARY_HEADER)`), whatever the request carries, and a handler can only
+add to it. The answers themselves do not change with those request headers: experiment run 50368657023 sent every GET of the
+corpus again with `RSC`, `Next-Router-State-Tree`, `Next-Url` and `Next-Router-Prefetch`, and the original and the port still differed in `Vary` only (details and
+limits in issue [#638](https://github.com/farisbasha/rewrite-anything/issues/638)). Hono serves no RSC payload, so sending
+that `Vary` would claim variants that do not exist; this port does not, and the pack stays `experimental` until main decides
+#638.
 
-Port differences that are real and not yet fixed (they do not come from the framework): `Cache-Control:
-no-store, max-age=0` that the port sends on the NextAuth csrf and session answers and the original does not, and the
-415 probe of #503 on the two NextAuth POST routes (the original answers 302 without a cookie, the port 200 with one).
-
+The two real port differences the first run under #502 found are fixed (#676): the NextAuth answers carry no `Cache-Control`
+(`auth.15`), and a NextAuth POST body is read only when its content type is JSON or a form (`auth.14`: the 415 probe of #503
+now gets the original's 302 to `?csrf=true`).

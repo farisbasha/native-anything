@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T17:39:58.644Z",
+  "generated": "2026-12-18T20:35:58.297Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.12"
+    "version": "0.4.0-alpha.13"
   },
   "title": "Next.js app to Hono: likui628/next-fullstack-realworld-app",
   "mode": "api",
@@ -1088,12 +1088,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:auth/session-anonymous:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/session: header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:auth/session-anonymous:header:vary",
             "severity": "low",
             "category": "header",
@@ -1102,7 +1096,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -1115,12 +1108,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:auth/providers:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/providers: header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:auth/providers:header:vary",
             "severity": "low",
             "category": "header",
@@ -1129,7 +1116,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -1142,12 +1128,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:auth/csrf-alice:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/csrf: header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:auth/csrf-alice:header:vary",
             "severity": "low",
             "category": "header",
@@ -1156,7 +1136,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -1189,12 +1168,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:auth/csrf-bob:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/csrf: header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:auth/csrf-bob:header:vary",
             "severity": "low",
             "category": "header",
@@ -1203,7 +1176,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -1276,12 +1248,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:auth/session-alice:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/session: header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:auth/session-alice:header:vary",
             "severity": "low",
             "category": "header",
@@ -1290,7 +1256,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2203,12 +2168,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-session-anonymous/pagination-limit-0:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/session (limit=0): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-session-anonymous/pagination-limit-0:header:vary",
             "severity": "low",
             "category": "header",
@@ -2217,7 +2176,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2230,12 +2188,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-session-anonymous/pagination-limit-1:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/session (limit=-1): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-session-anonymous/pagination-limit-1:header:vary",
             "severity": "low",
             "category": "header",
@@ -2244,7 +2196,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2257,12 +2208,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-session-anonymous/pagination-limit-abc:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/session (limit=abc): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-session-anonymous/pagination-limit-abc:header:vary",
             "severity": "low",
             "category": "header",
@@ -2271,7 +2216,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2284,12 +2228,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-session-anonymous/pagination-limit-1000000:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/session (limit=1000000): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-session-anonymous/pagination-limit-1000000:header:vary",
             "severity": "low",
             "category": "header",
@@ -2298,7 +2236,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2311,12 +2248,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-session-anonymous/pagination-offset-1:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/session (offset=-1): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-session-anonymous/pagination-offset-1:header:vary",
             "severity": "low",
             "category": "header",
@@ -2325,7 +2256,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2358,12 +2288,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-providers/pagination-limit-0:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/providers (limit=0): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-providers/pagination-limit-0:header:vary",
             "severity": "low",
             "category": "header",
@@ -2372,7 +2296,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2385,12 +2308,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-providers/pagination-limit-1:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/providers (limit=-1): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-providers/pagination-limit-1:header:vary",
             "severity": "low",
             "category": "header",
@@ -2399,7 +2316,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2412,12 +2328,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-providers/pagination-limit-abc:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/providers (limit=abc): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-providers/pagination-limit-abc:header:vary",
             "severity": "low",
             "category": "header",
@@ -2426,7 +2336,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2439,12 +2348,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-providers/pagination-limit-1000000:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/providers (limit=1000000): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-providers/pagination-limit-1000000:header:vary",
             "severity": "low",
             "category": "header",
@@ -2453,7 +2356,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2466,12 +2368,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-providers/pagination-offset-1:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/providers (offset=-1): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-providers/pagination-offset-1:header:vary",
             "severity": "low",
             "category": "header",
@@ -2480,7 +2376,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2513,12 +2408,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-csrf-alice/pagination-limit-0:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/csrf (limit=0): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-csrf-alice/pagination-limit-0:header:vary",
             "severity": "low",
             "category": "header",
@@ -2527,7 +2416,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2540,12 +2428,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-csrf-alice/pagination-limit-1:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/csrf (limit=-1): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-csrf-alice/pagination-limit-1:header:vary",
             "severity": "low",
             "category": "header",
@@ -2554,7 +2436,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2567,12 +2448,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-csrf-alice/pagination-limit-abc:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/csrf (limit=abc): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-csrf-alice/pagination-limit-abc:header:vary",
             "severity": "low",
             "category": "header",
@@ -2581,7 +2456,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2594,12 +2468,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-csrf-alice/pagination-limit-1000000:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/csrf (limit=1000000): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-csrf-alice/pagination-limit-1000000:header:vary",
             "severity": "low",
             "category": "header",
@@ -2608,7 +2476,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2621,12 +2488,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:probe/auth-csrf-alice/pagination-offset-1:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/auth/csrf (offset=-1): header cache-control is \"max-age=0, no-store\" on hono, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:probe/auth-csrf-alice/pagination-offset-1:header:vary",
             "severity": "low",
             "category": "header",
@@ -2635,7 +2496,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on hono for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
@@ -2781,50 +2641,22 @@
     },
     {
       "id": "probe/auth-login-alice/media-type-unsupported-json-body-sent-as-text-plain",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
       "metrics": {
         "oldStatus": 302,
-        "newStatus": 200,
+        "newStatus": 302,
         "findings": [
-          {
-            "id": "response:probe/auth-login-alice/media-type-unsupported-json-body-sent-as-text-plain:status",
-            "severity": "high",
-            "category": "status",
-            "summary": "POST /api/auth/callback/credentials (JSON body sent as text/plain) returns 200 on hono; nextjs returns 302"
-          },
-          {
-            "id": "response:probe/auth-login-alice/media-type-unsupported-json-body-sent-as-text-plain:content-type",
-            "severity": "medium",
-            "category": "content-type",
-            "summary": "POST /api/auth/callback/credentials (JSON body sent as text/plain): content type is \"application/json\" on hono, \"none\" on nextjs"
-          },
-          {
-            "id": "response:probe/auth-login-alice/media-type-unsupported-json-body-sent-as-text-plain:header:location",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /api/auth/callback/credentials (JSON body sent as text/plain): header location is \"(absent)\" on hono, \"http://app.rwa.test/api/auth/signin?csrf=true\" on nextjs"
-          },
           {
             "id": "response:probe/auth-login-alice/media-type-unsupported-json-body-sent-as-text-plain:header:vary",
             "severity": "low",
             "category": "header",
             "summary": "POST /api/auth/callback/credentials (JSON body sent as text/plain): header vary is \"(absent)\" on hono, \"next-router-prefetch, next-router-state-tree, next-url, rsc\" on nextjs"
-          },
-          {
-            "id": "response:probe/auth-login-alice/media-type-unsupported-json-body-sent-as-text-plain:cookie:next-auth.session-token",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /api/auth/callback/credentials (JSON body sent as text/plain): hono sets cookie next-auth.session-token ([HttpOnly; SameSite=lax; Path=/; Expires=+43200min]), nextjs does not"
           }
         ]
       },
       "reasons": [
-        "POST /api/auth/callback/credentials (JSON body sent as text/plain) returns 200 on hono; nextjs returns 302. Make hono return 302 here.",
-        "Send Content-Type (none) from hono for this request.",
-        "Set header location: http://app.rwa.test/api/auth/signin?csrf=true on hono for this request (the client follows it (redirects, created resources)).",
-        "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer).",
-        "Send the cookie next-auth.session-token from hono with the attributes nextjs uses: not set."
+        "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
     {
@@ -4729,50 +4561,22 @@
     },
     {
       "id": "probe/auth-signout-alice/media-type-unsupported-json-body-sent-as-text-plain",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
       "metrics": {
         "oldStatus": 302,
-        "newStatus": 200,
+        "newStatus": 302,
         "findings": [
-          {
-            "id": "response:probe/auth-signout-alice/media-type-unsupported-json-body-sent-as-text-plain:status",
-            "severity": "high",
-            "category": "status",
-            "summary": "POST /api/auth/signout (JSON body sent as text/plain) returns 200 on hono; nextjs returns 302"
-          },
-          {
-            "id": "response:probe/auth-signout-alice/media-type-unsupported-json-body-sent-as-text-plain:content-type",
-            "severity": "medium",
-            "category": "content-type",
-            "summary": "POST /api/auth/signout (JSON body sent as text/plain): content type is \"application/json\" on hono, \"none\" on nextjs"
-          },
-          {
-            "id": "response:probe/auth-signout-alice/media-type-unsupported-json-body-sent-as-text-plain:header:location",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /api/auth/signout (JSON body sent as text/plain): header location is \"(absent)\" on hono, \"http://app.rwa.test/api/auth/signout?csrf=true\" on nextjs"
-          },
           {
             "id": "response:probe/auth-signout-alice/media-type-unsupported-json-body-sent-as-text-plain:header:vary",
             "severity": "low",
             "category": "header",
             "summary": "POST /api/auth/signout (JSON body sent as text/plain): header vary is \"(absent)\" on hono, \"next-router-prefetch, next-router-state-tree, next-url, rsc\" on nextjs"
-          },
-          {
-            "id": "response:probe/auth-signout-alice/media-type-unsupported-json-body-sent-as-text-plain:cookie:next-auth.session-token",
-            "severity": "medium",
-            "category": "cookie",
-            "summary": "POST /api/auth/signout (JSON body sent as text/plain): hono sets cookie next-auth.session-token ([HttpOnly; SameSite=lax; Path=/; Max-Age=0]), nextjs does not"
           }
         ]
       },
       "reasons": [
-        "POST /api/auth/signout (JSON body sent as text/plain) returns 200 on hono; nextjs returns 302. Make hono return 302 here.",
-        "Send Content-Type (none) from hono for this request.",
-        "Set header location: http://app.rwa.test/api/auth/signout?csrf=true on hono for this request (the client follows it (redirects, created resources)).",
-        "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer).",
-        "Send the cookie next-auth.session-token from hono with the attributes nextjs uses: not set."
+        "Set header vary: next-router-prefetch, next-router-state-tree, next-url, rsc on hono for this request (which request headers select a cached answer)."
       ]
     },
     {
@@ -5210,8 +5014,8 @@
     "total": 199,
     "pass": 19,
     "candidate": 0,
-    "close": 178,
-    "fail": 2,
+    "close": 180,
+    "fail": 0,
     "verdict": "fail"
   },
   "waivers": [
@@ -5225,7 +5029,7 @@
   "environment": {
     "tools": {
       "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.12",
+      "rewrite-anything": "0.4.0-alpha.13",
       "old": "nextjs (http://127.0.0.1:18093)",
       "new": "hono (http://127.0.0.1:18094)"
     }
