@@ -1,0 +1,187 @@
+{
+  "start": "/news",
+  "now": "2026-03-02T12:00:00Z",
+  "clock": "running",
+  "states": [
+    {
+      "name": "root-redirect",
+      "start": "/",
+      "note": "open / : the index page's legacy fetch({ redirect }) sends the server to /news (302)"
+    },
+    {
+      "name": "news",
+      "start": "/news",
+      "note": "server-rendered news feed page 1: stories 40011 to 40020 (the original slices from page * 10), host and timeAgo filters, News active in the header"
+    },
+    {
+      "name": "news-more",
+      "start": "/news",
+      "actions": [
+        {
+          "tap": "more >"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "client navigation to /news/2: the store's feed for page 2 and the next-page prefetch"
+    },
+    {
+      "name": "news-prev",
+      "start": "/news/3",
+      "actions": [
+        {
+          "tap": "< prev"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the page watch: back to /news/2"
+    },
+    {
+      "name": "news-last",
+      "start": "/news/10",
+      "note": "last page: 'more >' disabled, 10/10"
+    },
+    {
+      "name": "news-out-of-range",
+      "start": "/news/11",
+      "actions": [
+        {
+          "wait": 800
+        }
+      ],
+      "note": "page past the last: the page replaces itself with /news/1 after mounting"
+    },
+    {
+      "name": "newest",
+      "start": "/news",
+      "actions": [
+        {
+          "tap": "Newest"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "feed change in the browser: watch feed -> $fetch, Newest active"
+    },
+    {
+      "name": "ask-last",
+      "start": "/ask/2",
+      "note": "Ask HN items without url (title links to the item), page 2 of 2"
+    },
+    {
+      "name": "show-empty",
+      "start": "/show",
+      "note": "8 stories and the slice from 10: the spinner and no item"
+    },
+    {
+      "name": "jobs",
+      "start": "/jobs",
+      "note": "job items: no author, no comment link"
+    },
+    {
+      "name": "invalid-feed",
+      "start": "/nope",
+      "note": "validate() is false: Nuxt 2's built-in 404 page"
+    },
+    {
+      "name": "item",
+      "start": "/item/40011",
+      "note": "story with host, nested comments, a deleted comment, v-html texts"
+    },
+    {
+      "name": "item-collapse",
+      "start": "/item/40011",
+      "actions": [
+        {
+          "tap": "[-]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the first comment collapses its two replies"
+    },
+    {
+      "name": "item-reopen",
+      "start": "/item/40011",
+      "actions": [
+        {
+          "tap": "[-]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "tap": "[+] 2 replies collapsed"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "collapse, then open again"
+    },
+    {
+      "name": "item-from-list",
+      "start": "/news",
+      "actions": [
+        {
+          "tap": "4 comments"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the optimistic item from the list, then its comments loaded in the browser"
+    },
+    {
+      "name": "item-ask",
+      "start": "/item/41021",
+      "note": "an item without url: the title is not a link, 0 comments"
+    },
+    {
+      "name": "item-job",
+      "start": "/item/43011",
+      "note": "a job item"
+    },
+    {
+      "name": "user",
+      "start": "/user/ada_l",
+      "note": "user page with about HTML"
+    },
+    {
+      "name": "user-plain",
+      "start": "/user/plain_user",
+      "note": "no about, karma 0 shown as -"
+    },
+    {
+      "name": "user-from-item",
+      "start": "/item/40011",
+      "actions": [
+        {
+          "tap": "ada_l"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the author link: the user loaded in the browser"
+    },
+    {
+      "name": "logo-home",
+      "start": "/ask/2",
+      "actions": [
+        {
+          "click": ".logo"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "note": "the logo links to /: the index page's redirect runs in the browser, back to /news"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# The original: nuxt/hackernews at its pin (pins.env), built with its own yarn.lock under node 16 (webpack 4 and @nuxt/vue-app
+# 2.15.6), install scripts off, then `nuxt start`. One line changes: the Hacker News Firebase address in server/api/hn/index.ts
+# becomes the offline mock (rig/mock, network alias hn-mock). The build fails if that line is not exactly as pinned.
+FROM mirror.gcr.io/library/node:16.20.2-bullseye-slim
+WORKDIR /app
+COPY . ./
+RUN grep -qx "export const baseURL = 'https://hacker-news.firebaseio.com/v0'" server/api/hn/index.ts \
+ && sed -i "s#^export const baseURL = .*#export const baseURL = 'http://hn-mock:18421/v0'#" server/api/hn/index.ts
+RUN npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts --non-interactive --network-timeout 600000
+ENV NUXT_TELEMETRY_DISABLED=1 NODE_ENV=production TZ=UTC
+RUN node node_modules/nuxt/bin/nuxt.js build
+EXPOSE 3000
+# The original's server renders by calling its own API at http://localhost:3000/api/hn (nuxt.config.js, axios.baseURL).
+CMD ["node", "node_modules/nuxt/bin/nuxt.js", "start", "--hostname", "0.0.0.0", "--port", "3000"]

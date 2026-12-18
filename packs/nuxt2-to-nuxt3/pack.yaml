@@ -1,0 +1,33 @@
+# From the wanted catalogue (packs/wanted.yaml, entry nuxt2-to-nuxt3): Nuxt 2 reached end of life on 30 June 2024.
+# Proof: web. Difficulty L: Vue 2 to 3 plus a new server engine (Nitro), new data fetching and new module APIs.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/nuxt2-to-nuxt3` after every change. Each unfinished marker is a warning until you remove it.
+schema_version: 0
+id: nuxt2-to-nuxt3
+title: "Nuxt 2 to Nuxt 3"
+mode: app
+from:
+  framework: nuxt2
+  tested_versions: ["Nuxt 2.15.6 (@nuxt/vue-app 2.15.6, Vue 2.6.12, Vuex 3, webpack 4, h3 0.2.10, @nuxtjs/axios 5.13, @nuxtjs/pwa 3.3.5) on node 16.20.2", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
+to:
+  framework: nuxt
+  platform: web
+  tested_versions: ["Nuxt 3.21 (Vue 3.5, Nitro, Pinia 3 with @pinia/nuxt) on node 22", "headless Chrome (same build as the original)"]
+profiles: []
+driver: web
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/nuxt/hackernews
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}

@@ -1,0 +1,7 @@
+{
+  "title": "Nuxt 2 to Nuxt 3",
+  "subtitle": "Same browser on both sides, with and without JavaScript. Server routes replayed on both.",
+  "from": { "label": "Nuxt 2" },
+  "to": { "label": "Nuxt 3" },
+  "example": "Nuxt Hacker News"
+}
