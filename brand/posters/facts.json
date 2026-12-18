@@ -93,6 +93,14 @@
           "total": 454,
           "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49886609476",
           "date": "2026-12-16"
+        },
+        {
+          "name": "babybuddy",
+          "result": "pass",
+          "pass": 1024,
+          "total": 1024,
+          "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/50188302219",
+          "date": "2026-12-18"
         }
       ],
       "run": {
