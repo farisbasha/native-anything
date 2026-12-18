@@ -41,3 +41,14 @@ Express matches `/users/` and `/Users` to `/users` unless `strict routing` or `c
 - check: review
 
 Express parses `?a[b]=1` with `qs` into `{a: {b: "1"}}` (`query parser: extended`). Repeated keys become arrays.
+
+## keep.06 Keep finalhandler's protection headers and res.json's charset
+- level: must
+- check: G16
+
+finalhandler's `Cannot METHOD /path` page (no route answered) carries `Content-Security-Policy: default-src 'none'`
+and `X-Content-Type-Options: nosniff`. `res.json` always sends `application/json; charset=utf-8`.
+Do: send both headers with the port's copy of that page; add the charset where the target omits it (Hono 4 `c.json`).
+Don't: assume the target's not-found handler sends them; Fastify's, Hono's and Nest's do not.
+Evidence: finalhandler `index.js` (`send`), express `lib/response.js` (`res.send`); packs/express-to-fastify
+mappings/headers.md.

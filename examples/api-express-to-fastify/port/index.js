@@ -4,7 +4,7 @@ const PORT = process.env.PORT || 3001;
 const querystring = require("node:querystring");
 const Fastify = require("fastify");
 const { sequelize } = require("./models");
-const { NotFoundHtml, errorHandler } = require("./middleware/errorHandler");
+const { FinalhandlerHeaders, NotFoundHtml, errorHandler } = require("./middleware/errorHandler");
 const verifyToken = require("./middleware/authentication");
 const { parseJson } = require("./middleware/body");
 const users = require("./controllers/users");
@@ -84,7 +84,12 @@ app.get("/api/tags", async () => {
 
 app.setNotFoundHandler((request, reply) => {
   if (request.method === "GET") return reply.code(404).send({ errors: { body: ["Not found"] } });
-  return reply.code(404).type("text/html; charset=utf-8").send(NotFoundHtml(request));
+  // finalhandler's page also carries its two protection headers (rule headers.01 of packs/express-to-fastify)
+  return reply
+    .code(404)
+    .headers(FinalhandlerHeaders)
+    .type("text/html; charset=utf-8")
+    .send(NotFoundHtml(request));
 });
 app.setErrorHandler(errorHandler);
 
