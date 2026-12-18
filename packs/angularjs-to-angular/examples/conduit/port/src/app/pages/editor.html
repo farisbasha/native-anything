@@ -1,0 +1,59 @@
+<div class="editor-page">
+  <div class="container page">
+    <div class="row">
+      <div class="col-md-10 offset-md-1 col-xs-12">
+
+        <list-errors [errors]="errors()"></list-errors>
+
+        <form ngNativeValidate>
+          <fieldset [disabled]="isSubmitting()">
+
+            <fieldset class="form-group">
+              <input class="form-control form-control-lg"
+                name="title" [ngModel]="view.title" (ngModelChange)="set('title', $event)"
+                type="text"
+                placeholder="Article Title" />
+            </fieldset>
+
+            <fieldset class="form-group">
+              <input class="form-control"
+                name="description" [ngModel]="view.description" (ngModelChange)="set('description', $event)"
+                type="text"
+                placeholder="What's this article about?" />
+            </fieldset>
+
+            <fieldset class="form-group">
+              <textarea class="form-control"
+                rows="8"
+                name="body" [ngModel]="view.body" (ngModelChange)="set('body', $event)"
+                placeholder="Write your article (in markdown)">
+              </textarea>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <input class="form-control"
+                type="text"
+                placeholder="Enter tags"
+                name="tagField" [(ngModel)]="tagField"
+                (keyup.enter)="addTag()" />
+
+              <div class="tag-list">
+                @for (tag of article().tagList; track $index) {<span
+                  class="tag-default tag-pill">
+                  <i class="ion-close-round" (click)="removeTag(tag)"></i>
+                  {{ tag }}
+                </span>}
+              </div>
+            </fieldset>
+
+            <button class="btn btn-lg pull-xs-right btn-primary" type="button" (click)="submit()">
+              Publish Article
+            </button>
+
+          </fieldset>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>

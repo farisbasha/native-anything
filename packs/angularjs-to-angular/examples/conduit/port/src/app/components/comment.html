@@ -1,0 +1,16 @@
+<div class="card">
+  <div class="card-block">
+    <p class="card-text">{{ data().body }}</p>
+  </div>
+  <div class="card-footer">
+    <a class="comment-author" [routerLink]="['/@' + data().author.username]">
+      <img [attr.src]="data().author.image" class="comment-author-img" />
+    </a>
+    &nbsp;
+    <a class="comment-author" [routerLink]="['/@' + data().author.username]">{{ data().author.username }}</a>
+    <span class="date-posted">{{ data().createdAt | date: 'longDate' }}</span>
+    <span class="mod-options" [class.ng-hide]="!canModify">
+      <i class="ion-trash-a" (click)="deleteCb.emit()"></i>
+    </span>
+  </div>
+</div>

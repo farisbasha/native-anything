@@ -1,0 +1,89 @@
+<div class="article-page">
+
+  <!-- Banner for article title, action buttons -->
+  <div class="banner">
+    <div class="container">
+
+      <h1>{{ article().title }}</h1>
+
+      <div class="article-meta">
+        <!-- Show author info + favorite & follow buttons -->
+        <article-actions [article]="article()"></article-actions>
+
+      </div>
+
+    </div>
+  </div>
+
+
+
+  <!-- Main view. Contains article html and comments -->
+  <div class="container page">
+
+    <!-- Article's HTML & tags rendered here -->
+    <div class="row article-content">
+      <div class="col-xs-12">
+
+        <div [innerHTML]="body"></div>
+
+        <ul class="tag-list">
+          @for (tag of article().tagList; track $index) {<li class="tag-default tag-pill tag-outline">
+            {{ tag }}
+          </li>}
+        </ul>
+
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="article-actions">
+
+      <!-- Show author info + favorite & follow buttons -->
+      <article-actions [article]="article()"></article-actions>
+
+    </div>
+
+    <!-- Comments section -->
+    <div class="row">
+      <div class="col-xs-12 col-md-8 offset-md-2">
+
+        <div show-authed="true">
+          <!-- The original binds `from`, which the component does not have: the comment form never shows its errors. Kept. -->
+          <list-errors from="$ctrl.commentForm.errors"></list-errors>
+          <form ngNativeValidate class="card comment-form" (ngSubmit)="addComment()">
+            <fieldset [disabled]="commentForm().isSubmitting">
+              <div class="card-block">
+                <textarea class="form-control"
+                  placeholder="Write a comment..."
+                  rows="3"
+                  name="body" [ngModel]="commentForm().body" (ngModelChange)="setBody($event)"></textarea>
+              </div>
+              <div class="card-footer">
+                <img [attr.src]="currentUser?.image" class="comment-author-img" />
+                <button class="btn btn-sm btn-primary" type="submit">
+                 Post Comment
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+
+        <div show-authed="false">
+          <a routerLink="/login">Sign in</a> or <a routerLink="/register">sign up</a> to add comments on this article.
+        </div>
+
+        @for (cmt of comments() ?? []; track cmt.id) {<comment
+          [data]="cmt"
+          (deleteCb)="deleteComment(cmt.id, $index)">
+        </comment>}
+
+
+      </div>
+    </div>
+
+  </div>
+
+
+
+</div>

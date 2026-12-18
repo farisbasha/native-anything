@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "angularjs-to-angular-conduit",
+  "title": "RealWorld (Conduit): AngularJS 1.5 to Angular 22",
+  "pack": "angularjs-to-angular",
+  "from": { "framework": "angularjs", "version": "1.5" },
+  "to": { "framework": "angular", "version": "22" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "mockApi": { "script": "mock-api/server.mjs", "port": 18095 },
+  "pageChecks": { "console": true },
+  "original": { "repo": "https://github.com/gothinkster/angularjs-realworld-example-app", "sha": "08755ca543e13cb26bc7086d0596ad58567a6f78" },
+  "stack": [
+    { "id": "angular", "version": "22", "package": "@angular/core" },
+    { "id": "angular-router", "version": "22", "package": "@angular/router" },
+    { "id": "angular-build", "version": "22", "package": "@angular/build" },
+    { "id": "typescript", "version": "6.0", "package": "typescript" }
+  ],
+  "failOn": "any"
+}

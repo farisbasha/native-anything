@@ -1,0 +1,78 @@
+ <div class="home-page">
+
+  <!-- Splash banner that only shows when not logged in -->
+  <div class="banner" show-authed="false">
+    <div class="container">
+      <h1 class="logo-font">{{ appName | lowercase }}</h1>
+      <p>A place to share your knowledge.</p>
+    </div>
+  </div>
+
+  <div class="container page">
+    <div class="row">
+
+
+      <!-- Main view - contains tabs & article list -->
+      <div class="col-md-9">
+        <!-- Tabs for toggling between feed, article lists -->
+        <div class="feed-toggle">
+          <ul class="nav nav-pills outline-active">
+
+            <li class="nav-item" show-authed="true">
+              <a href="" class="nav-link"
+                [class.active]="listConfig().type === 'feed'"
+                (click)="changeList($event, { type: 'feed' })">
+                Your Feed
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="" class="nav-link"
+                [class.active]="listConfig().type === 'all' && !listConfig().filters"
+                (click)="changeList($event, { type: 'all' })">
+                Global Feed
+              </a>
+            </li>
+
+            <li class="nav-item" [class.ng-hide]="!listConfig().filters?.tag">
+              <a href="" class="nav-link active">
+                <i class="ion-pound"></i> {{listConfig().filters?.tag}}
+              </a>
+            </li>
+
+          </ul>
+        </div>
+
+        <!-- List the current articles -->
+        <article-list [limit]="10" [listConfig]="listConfig()"></article-list>
+
+      </div>
+
+      <!-- Sidebar where popular tags are listed -->
+      <div class="col-md-3">
+        <div class="sidebar">
+
+          <p>Popular Tags</p>
+
+          <div class="tag-list" [class.ng-hide]="!tags()">
+            @for (tagName of tags() ?? []; track $index) {<a href="" class="tag-default tag-pill"
+              (click)="changeList($event, { type: 'all', filters: { tag: tagName } })">{{ tagName }}</a>}
+          </div>
+
+          <div [class.ng-hide]="tagsLoaded()">
+            Loading tags...
+          </div>
+
+          <div class="post-preview"
+            [class.ng-hide]="!(tagsLoaded() && !tags()?.length)">
+            No tags are here... yet.
+          </div>
+
+        </div>
+      </div>
+
+      <!-- End the row & container divs -->
+    </div>
+  </div>
+
+</div>

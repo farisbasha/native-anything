@@ -1,0 +1,53 @@
+<div class="auth-page">
+  <div class="container page">
+    <div class="row">
+
+      <div class="col-md-6 offset-md-3 col-xs-12">
+        <h1 class="text-xs-center">{{ title }}</h1>
+        <p class="text-xs-center">
+          <a routerLink="/login"
+            [class.ng-hide]="authType !== 'register'">
+            Have an account?
+          </a>
+          <a routerLink="/register"
+            [class.ng-hide]="authType !== 'login'">
+            Need an account?
+          </a>
+        </p>
+
+        <list-errors [errors]="errors()"></list-errors>
+
+        <form ngNativeValidate (ngSubmit)="submitForm()">
+          <fieldset [disabled]="isSubmitting()">
+
+            <fieldset class="form-group" [class.ng-hide]="authType !== 'register'">
+              <input class="form-control form-control-lg"
+                type="text"
+                placeholder="Username"
+                name="username" [ngModel]="view.username" (ngModelChange)="set('username', 'text', $event)" />
+            </fieldset>
+
+            <fieldset class="form-group">
+              <input class="form-control form-control-lg"
+                type="email"
+                placeholder="Email"
+                name="email" [ngModel]="view.email" (ngModelChange)="set('email', 'email', $event)" />
+            </fieldset>
+
+            <fieldset class="form-group">
+              <input class="form-control form-control-lg"
+                type="password"
+                placeholder="Password"
+                name="password" [ngModel]="view.password" (ngModelChange)="set('password', 'password', $event)" />
+            </fieldset>
+
+            <button class="btn btn-lg btn-primary pull-xs-right"
+              type="submit">{{ title }}</button>
+
+          </fieldset>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

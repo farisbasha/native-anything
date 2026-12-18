@@ -1,0 +1,20 @@
+@for (article of list(); track $index) {<article-preview
+  [article]="article">
+</article-preview>}
+
+<div class="article-preview"
+  [class.ng-hide]="!loading()">
+  Loading articles...
+</div>
+
+<div class="article-preview"
+  [class.ng-hide]="!(!loading() && !list().length)">
+  No articles are here... yet.
+</div>
+
+<list-pagination
+ [totalPages]="totalPages()"
+ [currentPage]="currentPage()"
+ (setPageTo)="setPageTo($event)"
+ [class.ng-hide]="hidePagination()">
+</list-pagination>

@@ -1,0 +1,7 @@
+<ul class="error-messages" [class.ng-hide]="!errors()">
+  @for (entry of entries(); track entry[0]) {<div>
+    @for (error of entry[1]; track $index) {<li>
+      {{entry[0]}} {{error}}
+    </li>}
+  </div>}
+</ul>

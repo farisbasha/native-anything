@@ -1,0 +1,65 @@
+<div class="profile-page">
+
+  <!-- User's basic info & action buttons -->
+  <div class="user-info">
+    <div class="container">
+      <div class="row">
+        <div class="col-xs-12 col-md-10 offset-md-1">
+
+          <img [attr.src]="profile().image" class="user-img" />
+          <h4>{{ profile().username }}</h4>
+          <p>{{ profile().bio }}</p>
+
+          <a routerLink="/settings"
+            class="btn btn-sm btn-outline-secondary action-btn"
+            [class.ng-hide]="!isUser">
+            <i class="ion-gear-a"></i> Edit Profile Settings
+          </a>
+
+          <follow-btn [user]="profile()" [class.ng-hide]="isUser"></follow-btn>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container where User's posts & favs are list w/ toggle tabs -->
+  <div class="container">
+    <div class="row">
+
+      <div class="col-xs-12 col-md-10 offset-md-1">
+
+        <!-- Tabs for switching between author articles & favorites -->
+        <div class="articles-toggle">
+          <ul class="nav nav-pills outline-active">
+
+            <li class="nav-item">
+              <a class="nav-link active"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                [routerLink]="['/@' + profile().username]">
+                My Articles
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                [routerLink]="['/@' + profile().username, 'favorites']">
+                Favorited Articles
+              </a>
+            </li>
+
+          </ul>
+        </div>
+
+        <!-- List of articles -->
+        <router-outlet></router-outlet>
+
+
+      </div>
+
+    <!-- End row & container divs -->
+    </div>
+  </div>
+
+</div>

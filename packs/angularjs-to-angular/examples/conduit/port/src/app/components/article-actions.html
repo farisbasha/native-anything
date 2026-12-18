@@ -1,0 +1,23 @@
+<article-meta [article]="article()">
+
+  <span [class.ng-hide]="!canModify">
+    <a class="btn btn-sm btn-outline-secondary"
+      [routerLink]="['/editor', article().slug]">
+      <i class="ion-edit"></i> Edit Article
+    </a>
+
+    <button class="btn btn-sm btn-outline-danger"
+      [class.disabled]="isDeleting()"
+      (click)="deleteArticle()">
+      <i class="ion-trash-a"></i> Delete Article
+    </button>
+  </span>
+
+  <span [class.ng-hide]="canModify">
+    <follow-btn [user]="article().author"></follow-btn>
+    <favorite-btn [article]="article()"><span class="ng-scope">
+      {{ article().favorited ? 'Unfavorite' : 'Favorite' }} Article </span><span class="counter">({{article().favoritesCount}})</span>
+    </favorite-btn>
+  </span>
+
+</article-meta>
