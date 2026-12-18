@@ -35,12 +35,20 @@ describe('plan', () => {
     const ids = new Set(DETECTORS.list().map((d) => d.frameworkId));
     const fake = (frameworkId: string, features: string[] = []) =>
       ({ frameworkId, features }) as unknown as Stack;
-    const reachable = new Set([...ids].flatMap((id) => packSources(fake(id, ['api-routes']))));
+    const reachable = new Set(
+      [...ids].flatMap((id) => packSources(fake(id, ['api-routes', 'create-react-app']))),
+    );
     for (const p of loadPackIndex())
       assert.ok(
         reachable.has(p.from.framework),
         `pack ${p.id} starts from "${p.from.framework}", which no detector reaches`,
       );
+  });
+
+  it('only a React app built with react-scripts is offered the cra pack', () => {
+    const fake = (frameworkId: string, features: string[]) => ({ frameworkId, features }) as unknown as Stack;
+    assert.ok(packSources(fake('react-web', ['create-react-app'])).includes('cra'));
+    assert.ok(!packSources(fake('react-web', ['vite'])).includes('cra'));
   });
 
   it('a Next.js app with API routes gets app, web and api targets with packs and exact commands', () => {
