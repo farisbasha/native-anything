@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-17T23:19:28.067Z",
+  "generated": "2026-12-18T20:58:07.823Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.8"
+    "version": "0.4.0-alpha.13"
   },
   "title": "An invoicing application: CodeIgniter 3 to Laravel 13",
   "mode": "api",
@@ -18,7 +18,7 @@
   "boundary": {
     "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
     "covers": [
-      "Status code, content type and these headers: content-type, location, cache-control, pragma, expires, x-frame-options, x-content-type-options, referrer-policy",
+      "Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy",
       "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
       "114 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset",
       "Database state after the run, through the logical mapping: tables schema, indexes, users, clients, client_notes, invoices, invoice_items, payments, quotes, login_log",
@@ -4215,7 +4215,7 @@
   "environment": {
     "tools": {
       "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.8",
+      "rewrite-anything": "0.4.0-alpha.13",
       "old": "original (http://127.0.0.1:18150)",
       "new": "port (http://127.0.0.1:18152)"
     }

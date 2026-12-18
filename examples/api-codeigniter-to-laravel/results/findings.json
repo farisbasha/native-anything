@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T23:19:28.067Z",
+  "generated": "2026-12-18T20:58:07.823Z",
   "title": "An invoicing application: CodeIgniter 3 to Laravel 13",
   "verdict": "pass",
   "old": {

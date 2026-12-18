@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T02:54:32.140Z",
+  "generated": "2026-12-18T20:50:56.906Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.9"
+    "version": "0.4.0-alpha.13"
   },
   "title": "Lumen blog: Gatsby 5 to Next.js 16, every address",
   "mode": "api",
@@ -18,7 +18,7 @@
   "boundary": {
     "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
     "covers": [
-      "Status code, content type and these headers: content-type, location",
+      "Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy",
       "JSON bodies after normalisation (; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
       "103 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset"
     ],
@@ -1514,7 +1514,7 @@
   "environment": {
     "tools": {
       "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.9",
+      "rewrite-anything": "0.4.0-alpha.13",
       "old": "gatsby (http://127.0.0.1:18121)",
       "new": "nextjs (http://127.0.0.1:18122)",
       "normaliser page-facts": "gatsby-page-facts 0.1.0 (`node ./page-facts.mjs`), 309 bodies"

@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-18T02:54:32.140Z",
+  "generated": "2026-12-18T20:50:56.906Z",
   "title": "Lumen blog: Gatsby 5 to Next.js 16, every address",
   "verdict": "pass",
   "old": {
