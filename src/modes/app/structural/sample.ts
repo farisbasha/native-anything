@@ -110,7 +110,8 @@ export function textBoxMode(a: ElementTree, b: ElementTree, override?: TextBoxMo
 /**
  * Fills `style.fg` / `style.bg` of every item from the screenshot (source `pixels`). The screenshot
  * must show the same frame the tree was read from; `scale` is pixels per dp. With `keepDeclaredText`
- * a text item that already has a declared colour keeps it (and is not sampled at all).
+ * a text item that already has a declared colour keeps it, and its sampled ink goes to `inkFg` (and every sampled text item
+ * gets `inkFg` too), so a pair can be compared the same way on both sides.
  */
 export function sampleStyles(
   tree: ElementTree,
@@ -120,7 +121,7 @@ export function sampleStyles(
 ): ElementTree {
   const img = typeof png === 'string' ? PNG.sync.read(fs.readFileSync(png)) : png;
   const items = tree.items.map((item) => {
-    if (opts.keepDeclaredText && item.text && !item.interactive && item.style?.fg) return item;
+    const keep = opts.keepDeclaredText && item.text && !item.interactive && item.style?.fg;
     // Text with a measured ink box: sample the ink plus 3 px of margin, background from the outer
     // ring of that frame (the inside is mostly glyph). Everything else: the whole frame.
     const m = 3;
@@ -136,6 +137,9 @@ export function sampleStyles(
         )
       : sampleRegion(img, item.rect.x * scale, item.rect.y * scale, item.rect.w * scale, item.rect.h * scale);
     if (!s) return item;
+    // a declared text colour is kept; the ink is recorded next to it, so that a pair whose other side is only sampled (an
+    // interactive element) can be read the same way on both sides (compare.ts, #729)
+    if (keep) return s.fg ? { ...item, style: { ...item.style, inkFg: s.fg } } : item;
     const isText = item.text.length > 0 || item.interactive;
     return {
       ...item,
@@ -143,6 +147,7 @@ export function sampleStyles(
         ...item.style,
         bg: s.bg,
         fg: isText ? (s.fg ?? item.style?.fg) : item.style?.fg,
+        ...(opts.keepDeclaredText && isText && s.fg ? { inkFg: s.fg } : {}),
         source: 'pixels' as const,
       },
     };

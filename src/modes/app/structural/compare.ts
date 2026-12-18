@@ -1107,8 +1107,11 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     // on 258 colours, web twice, docs/trust/expo-blur-noise.md), so a port that draws them differently (no blur, another scrim)
     // looks different and is reported.
     if (!opts.skipColors) {
-      const rs = r.item.style;
-      const cs = c.item.style;
+      // A pair is read the same way on both sides: when either element is interactive (its colour is only sampled), the ink
+      // sampled on both sides is compared, not a declared colour against a sampled one (#729).
+      const ink = (r.item.interactive || c.item.interactive) && r.item.style?.inkFg && c.item.style?.inkFg;
+      const rs = ink ? { ...r.item.style, fg: r.item.style?.inkFg } : r.item.style;
+      const cs = ink ? { ...c.item.style, fg: c.item.style?.inkFg } : c.item.style;
       if (r.kind === 'text' && rs?.fg && cs?.fg) {
         const d = deltaE(rs.fg, cs.fg);
         pair.colorDelta = d;

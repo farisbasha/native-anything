@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { PNG } from 'pngjs';
 
-import { compareTrees } from '../src/modes/app/structural/compare.js';
+import { compareTrees, toleranceFloor } from '../src/modes/app/structural/compare.js';
 import { inkRects, sampleStyles } from '../src/modes/app/structural/sample.js';
 import {
   type ElementTree,
@@ -137,5 +137,69 @@ describe('structural: position by anchor, symbols, thin glyphs', () => {
       tree([item('a', '☀︎', { x: 5, y: 5, w: 20, h: 20 })]),
     );
     assert.equal(sun.verdict, 'pass');
+  });
+});
+
+/**
+ * #729: a web pair in `lines` mode keeps the declared colour of a text item and samples an interactive one (whose text box is not
+ * measured). When only one side's element is interactive (an `onclick` attribute on the original, a React listener the tree cannot
+ * see on the port), the same pixels were compared as declared on one side and sampled on the other. Now the pair is read the same
+ * way: when either side is interactive, the ink sampled on both sides is compared.
+ */
+describe('structural: a text pair is read the same way on both sides (#729)', () => {
+  const glyph = (png: PNG, c: [number, number, number]) => fill(png, 40, 20, 8, 12, c);
+  const side = (interactive: boolean, declared: string): ElementTree => ({
+    ...tree(
+      [
+        item(
+          'p',
+          '✏',
+          { x: 37, y: 18, w: 14, h: 16 },
+          { interactive, style: { fg: declared, bg: '#f9f9f9', source: 'css' } },
+        ),
+      ],
+      100,
+      60,
+    ),
+    source: 'web',
+  });
+  const sampled = (t: ElementTree, png: PNG) => sampleStyles(t, png, 1, { keepDeclaredText: true });
+  // web pairs are judged at the same-browser floor (web-cli.ts)
+  const cmp = (x: ElementTree, y: ElementTree) => compareTrees(x, y, { tolerances: toleranceFloor(x, y) });
+
+  it('identical pixels pass when only the original is interactive', () => {
+    const a = canvas(100, 60, [249, 249, 249]);
+    glyph(a, [25, 25, 25]);
+    const b = canvas(100, 60, [249, 249, 249]);
+    glyph(b, [25, 25, 25]);
+    const r = cmp(sampled(side(true, '#333333'), a), sampled(side(false, '#333333'), b));
+    assert.equal(r.findings.filter((f) => f.kind === 'color').length, 0, JSON.stringify(r.findings));
+  });
+
+  it('a real colour difference on interactive text still fails', () => {
+    const a = canvas(100, 60, [249, 249, 249]);
+    glyph(a, [25, 25, 25]);
+    const b = canvas(100, 60, [249, 249, 249]);
+    glyph(b, [200, 30, 30]);
+    const r = cmp(sampled(side(true, '#333333'), a), sampled(side(false, '#333333'), b));
+    assert.ok(
+      r.findings.some((f) => f.kind === 'color'),
+      'the drawn colour differs',
+    );
+    const both = cmp(sampled(side(true, '#333333'), a), sampled(side(true, '#333333'), b));
+    assert.ok(
+      both.findings.some((f) => f.kind === 'color'),
+      'both interactive, as before',
+    );
+  });
+
+  it('a non-interactive pair still compares the declared colours', () => {
+    const a = canvas(100, 60, [249, 249, 249]);
+    glyph(a, [25, 25, 25]);
+    const r = cmp(sampled(side(false, '#333333'), a), sampled(side(false, '#cc0000'), a));
+    assert.ok(
+      r.findings.some((f) => f.kind === 'color'),
+      'declared colours differ',
+    );
   });
 });

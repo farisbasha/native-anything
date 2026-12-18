@@ -38,6 +38,11 @@ export interface ItemStyle {
   /** Where the colours came from: `css` (computed style) or `pixels` (sampled from the screenshot). */
   source?: 'css' | 'pixels';
   /**
+   * The text colour sampled from the screenshot when `fg` is the declared one (`sampleStyles` with `keepDeclaredText`): a pair
+   * where either side's element is interactive (and so only sampled) compares these on both sides (#729).
+   */
+  inkFg?: string;
+  /**
    * Painted borders, by side, as `<width in px> #rrggbb` (a side with no border is absent). Computed style, web driver only
    * (`capabilities.state`): the underline of the active tab and a focus ring are a border, not a colour of the text.
    */
