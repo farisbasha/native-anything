@@ -114,6 +114,12 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
 22. Defects, third run (50333197996, the .js switch): every defect build differs from the faithful one (inks move: d06 59.77 %,
     d15 82.92 %, d13 98.80 % with the colour finding on `export now`). 14 of 16 caught; d07 (no-op, amendment 1) and d12 (outside
     its region) scored *other finding only*, recorded as missed with the reason.
+23. Security updates of the port's runtime dependencies (Dependabot on `examples/coronika-expo`; the pinned original is unchanged):
+    moment 2.29.1 -> 2.29.4 (GHSA-wc69-rhjr-hc9g ReDoS, GHSA-8hfj-j24r-96c4 locale path traversal; patch release, same formats),
+    lodash 4.17.20 -> 4.18.1 (GHSA-r5fr-rjxr-66jc, GHSA-xxjr-mmjv-4gpg, GHSA-29mw-wpgm-hmr9; the app uses `cloneDeep` only),
+    uuid 8.3.2 -> 11.1.1 (GHSA-w5hq-g745-h8pq, bounds check when `buf` is passed; a major, taken because the app calls only
+    `v4()` with no arguments, whose output is the same, and `crypto.getRandomValues` comes from `src/polyfills.js` as before),
+    overrides css-what ^8.1.0 and minimatch ^11.0.8 (build-time packages, as `examples/streaks-expo` does). Proved by the ledger run.
 
 ## Turned into rules
 
