@@ -98,6 +98,12 @@ found a difference, add one entry. Then turn the entries that will happen again 
   sides before the status line the defect changes. Cause: Svix configured with the key "undefined" (entry 22). Fixed in the setup
   (`FEATURE_TEAM_WEBHOOK=false`, PREREG amendment). A3 and A6 did not build: their patches left an import unused and the port's
   lint failed the build; the patches now keep the import referenced. Not rules: the defect table and the setup.
+- 26. After the merge, Dependabot flagged five transitive packages of the port's lockfile; a proof port's dependencies change only in
+  its own pull request, so they were updated here with `npm update <names> --package-lock-only` (no `package.json` change), each to
+  the patched version Dependabot named: `cross-spawn` 7.0.6 to 7.1.2; `fast-xml-parser` (through `@aws-sdk/xml-builder` and
+  `@aws-sdk/client-sesv2`, pulled in by the embedded SAML Jackson) 5.5.8 to none: the newer `@aws-sdk/xml-builder` 3.972.45 no longer
+  depends on it; `semver` 6.3.1 to 6.3.2 (Babel and ESLint plugins, build only); `engine.io` 6.6.4 to 6.6.13 (with `ws` 8.23.3);
+  `terser` 5.47.1 to 5.51.4 (build only). None is loaded by a page or route the proofs compare; both proofs run again on `main`.
 
 ## Turned into rules
 
