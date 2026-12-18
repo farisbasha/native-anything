@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-17T00:56:13.938Z",
+  "generated": "2026-12-18T13:57:49.315Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.4"
+    "version": "0.4.0-alpha.12"
   },
   "title": "Ruby China: Rails to Express",
   "mode": "api",
@@ -18,7 +18,7 @@
   "boundary": {
     "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
     "covers": [
-      "Status code, content type and these headers: content-type, www-authenticate, allow, location",
+      "Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy",
       "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 1 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
       "277 corpus request(s) and 541 generated edge probe(s), replayed on both sides from a clean reset",
       "Database state after the run, through the logical mapping: tables users, topics, replies, notifications, actions, devices, tokens, nodes",
@@ -4403,153 +4403,303 @@
   "results": [
     {
       "id": "oauth-token-alice",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-alice:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-bob",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-bob:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-carol",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-carol:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-dave",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-dave:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-erin",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-erin:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-admin",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-admin:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-form",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-form:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-email-login",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-email-login:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-upper-login",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-upper-login:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-wrong-password",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-wrong-password:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-unknown-user",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-unknown-user:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-deleted-user",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-deleted-user:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-bad-client",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 401,
         "newStatus": 401,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-bad-client:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-bad-secret",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 401,
         "newStatus": 401,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-bad-secret:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-no-client",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 401,
         "newStatus": 401,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-token-no-client:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-token-no-grant",
@@ -7103,53 +7253,103 @@
     },
     {
       "id": "oauth-lock-attempt-1",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-lock-attempt-1:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-lock-attempt-2",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-lock-attempt-2:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-lock-attempt-3",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-lock-attempt-3:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-lock-attempt-4",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 400,
         "newStatus": 400,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-lock-attempt-4:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "oauth-lock-right-password",
-      "status": "pass",
+      "status": "fail",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
-        "findings": []
-      }
+        "findings": [
+          {
+            "id": "response:oauth-lock-right-password:cookie:_homeland_session",
+            "severity": "medium",
+            "category": "cookie",
+            "summary": "POST /oauth/token: cookie _homeland_session attributes differ: express [HttpOnly; SameSite=lax; Path=/; Expires=+129600min], rails [HttpOnly; SameSite=lax; Path=/; Expires]"
+          }
+        ]
+      },
+      "reasons": [
+        "Send the cookie _homeland_session from express with the attributes rails uses: [HttpOnly; SameSite=lax; Path=/; Expires] (missing: Expires)."
+      ]
     },
     {
       "id": "hello-after-lock",
@@ -14906,17 +15106,17 @@
   ],
   "summary": {
     "total": 925,
-    "pass": 925,
+    "pass": 905,
     "candidate": 0,
     "close": 0,
-    "fail": 0,
-    "verdict": "pass"
+    "fail": 20,
+    "verdict": "fail"
   },
   "waivers": [],
   "environment": {
     "tools": {
       "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.4",
+      "rewrite-anything": "0.4.0-alpha.12",
       "old": "rails (http://127.0.0.1:18231)",
       "new": "express (http://127.0.0.1:18232)"
     }

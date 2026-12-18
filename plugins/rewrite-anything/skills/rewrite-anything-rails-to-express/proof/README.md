@@ -14,5 +14,14 @@ to eight logical tables, an anonymous and a second-user role with isolated write
   example `patches/README.md`.
 - One corpus, one pair, JSON only; the Markdown renderer is a documented subset. The limits are written in the example README.
 
+## Under the stricter header comparison (#502)
+
+Ledger run 50304892644 from `main` (entry `rails-to-express/2026-12-18-50304892644`): 905 of 925, **fail**, and the committed
+report is now a copy of it (the numbers above are the 17 Dec run). The re-judge of #502 (hosted run 50185308964) had failed the
+port on 818 items; the port now sends the headers of [mappings/headers.md](../mappings/headers.md). The 20 findings left are one
+judge issue, #612: Puma sends no `Date`, so the cookie comparison reads the original's `_homeland_session` `Expires` as presence
+only and the port's (Node always sends `Date`) as a lifetime of 90 days, the same lifetime as the original's `expire_after`.
+The port keeps Node's `Date`. Until the judge compares the two alike, this pack is `experimental`.
+
 Status comes from the proof ledger, not from this file: `rwa ledger pull`, then `rwa pack check packs/rails-to-express`.
 See [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
