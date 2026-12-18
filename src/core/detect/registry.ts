@@ -28,6 +28,7 @@ import { nestjs } from './detectors/nestjs.js';
 import { nextjs } from './detectors/nextjs.js';
 import { node } from './detectors/node.js';
 import { nuxt } from './detectors/nuxt.js';
+import { nuxt2 } from './detectors/nuxt2.js';
 import { php } from './detectors/php.js';
 import { python } from './detectors/python.js';
 import { rails } from './detectors/rails.js';
@@ -64,6 +65,7 @@ for (const d of [
   // web
   nextjs,
   nuxt,
+  nuxt2,
   gatsby,
   sveltekit,
   angular,
