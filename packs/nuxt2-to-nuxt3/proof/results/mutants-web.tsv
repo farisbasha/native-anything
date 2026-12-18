@@ -1,0 +1,17 @@
+control-unchanged	root-redirect news newest invalid-feed news-out-of-range item item-collapse item-from-list jobs user logo-home show-empty	pass	-
+ssr-data-skipped	news	fail	news@desktop-1280,news@galaxy-a22-5g
+validate-dropped	invalid-feed	fail	invalid-feed@desktop-1280,invalid-feed@galaxy-a22-5g
+index-redirect-dropped	root-redirect logo-home	fail	logo-home@desktop-1280,root-redirect@desktop-1280,logo-home@galaxy-a22-5g,root-redirect@galaxy-a22-5g
+page-offset-fixed	news show-empty	fail	news@desktop-1280,show-empty@desktop-1280,news@galaxy-a22-5g,show-empty@galaxy-a22-5g
+out-of-range-kept	news-out-of-range	fail	news-out-of-range@desktop-1280,news-out-of-range@galaxy-a22-5g
+host-keeps-www	news	fail	news@desktop-1280,news@galaxy-a22-5g
+timeago-singular	news	fail	news@desktop-1280,news@galaxy-a22-5g
+toggle-dead	item-collapse	fail	item-collapse@desktop-1280,item-collapse@galaxy-a22-5g
+deleted-comment-shown	item	fail	item@desktop-1280,item@galaxy-a22-5g
+job-meta-shown	jobs	fail	jobs@desktop-1280,jobs@galaxy-a22-5g
+active-class-nuxt2	news	fail	news@desktop-1280,news@galaxy-a22-5g
+feed-watch-dropped	newest	fail	newest@desktop-1280,newest@galaxy-a22-5g
+comments-one-level	item	fail	item@desktop-1280,item@galaxy-a22-5g
+user-client-only	user	fail	user@desktop-1280,user@galaxy-a22-5g
+lazy-nav-awaited	item-from-list	pass	-
+title-template-dropped	news	pass	-

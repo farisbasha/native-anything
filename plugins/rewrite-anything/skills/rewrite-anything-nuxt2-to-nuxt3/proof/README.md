@@ -46,7 +46,9 @@ and server islands, none of which the built port uses.
 
 ## Planted defects
 
-[DEFECTS.md](DEFECTS.md): 20 pre-registered (16 pages, 5 server routes, `page-offset-fixed` in both); pending their hosted runs.
+[DEFECTS.md](DEFECTS.md): **18 of 20 caught** on hosted runners (14 of 16 page defects, 5 of 5 server-route defects,
+`page-offset-fixed` in both runs); the unchanged controls pass. The two misses are the two the pre-registration expected:
+an awaited client navigation (the settled page is the same) and a dropped `titleTemplate` (the head is not compared).
 
 ## Not covered
 
