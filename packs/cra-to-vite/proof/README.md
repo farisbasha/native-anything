@@ -41,6 +41,9 @@ GitHub-hosted ubuntu, Chrome 158, run 50235015187, judge and port at the merge c
 waiver, attested ledger entry `cra-to-vite/2026-12-18-50235015187`. That run used the port before the dependency update (axios
 0.19.2, uuid 7.0.3).
 
+After the dependency update (#586), run 50242540813 from main (judge `1db48245`, port tree `ace8c5c5`, Chrome 159): **60 of 60
+pass**, no waiver, attested ledger entry `cra-to-vite/2026-12-18-50242540813`.
+
 ## Seeded defects
 
 [DEFECTS.md](DEFECTS.md): **10 of 15 caught** on a hosted runner (9 on screen, 1 by the type check in the build), the unchanged
