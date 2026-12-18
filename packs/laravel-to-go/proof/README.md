@@ -15,7 +15,7 @@ Hosted branch run 50380086830: 471 of 471 items, 0 findings, noise floor 0 of 41
 12 webhook calls) captured on each side, the two waivers inherited from the laravel-to-axum config (`json-only`,
 `no-duplicate-titles`; 6 findings waived). An earlier hosted run 50377003916 (before the last rebase) gave the same
 numbers. Local runs (a Mac, the original on PHP 8.1, no Docker): see [PORT-LOG.md](PORT-LOG.md) entries 9 and 10.
-Planted defects: see [DEFECTS.md](DEFECTS.md).
+Planted defects (hosted run 50380093845): 15 of 17 caught, both misses predicted; see [DEFECTS.md](DEFECTS.md).
 
 ## Not covered
 

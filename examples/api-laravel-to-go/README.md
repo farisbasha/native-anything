@@ -38,8 +38,12 @@ log says what each local run found.
 
 ## Can the proof fail? Seeded defects
 
-Seventeen planted Go porting mistakes, one at a time: see
-[packs/laravel-to-go/proof/DEFECTS.md](../../packs/laravel-to-go/proof/DEFECTS.md).
+Seventeen planted Go porting mistakes, one at a time (hosted run 50380093845): 15 caught, including two missing policy
+checks, a hard delete of a soft-deleted comment, an extra mail, a mail on every follow, a webhook without its author,
+`favorited` shown to anonymous readers, a nil slice encoded as `null`, a `charset` on JSON, `HandleCors` missing from
+the router's own answers, no default `Cache-Control`, a weaker bcrypt cost and Go's RFC 3339 timestamps. Missed, as
+predicted: the 422 `errors` keys in Go's sorted map order and `encoding/json`'s `\u003c` escaping, because the judge
+compares parsed bodies. Table: [packs/laravel-to-go/proof/DEFECTS.md](../../packs/laravel-to-go/proof/DEFECTS.md).
 
 ## Reproduce
 
