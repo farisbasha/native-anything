@@ -3,9 +3,9 @@ import { canonRelativeDate } from './headers.js';
 /**
  * Set-Cookie comparison (opt-in: `normalise.cookies`). A cookie is reduced to its name and the SET of its
  * attributes; the value is never compared (it is a session token, a signature or a date). The lifetime is: `Max-Age`
- * by its number of seconds, `Expires` by its distance from the response's own `Date` header in whole minutes (the
- * absolute date changes per run, the lifetime it gives does not). Without a `Date` header only the presence of
- * `Expires` is kept. A deletion (`Max-Age` <= 0, `Expires` at the epoch or in the past) is its own token.
+ * by its number of seconds, `Expires` by its distance from the response's reference date in whole minutes (its own
+ * `Date` header, else the time the harness received it: headers.ts `referenceDate`; the absolute date changes per run,
+ * the lifetime it gives does not). Only without any reference (old recorded exchanges) is the presence of `Expires` kept. A deletion (`Max-Age` <= 0, `Expires` at the epoch or in the past) is its own token.
  * Deterministic and generic: nothing here knows an application or a framework.
  */
 
@@ -109,7 +109,7 @@ const SECURITY = /^(HttpOnly|Secure|SameSite=(strict|lax))/;
 /** True when NEW dropped a protection OLD had (HttpOnly, Secure, a SameSite that is not `none`). */
 export const weakens = (d: CookieDiff): boolean => d.kind === 'attrs' && d.lost.some((a) => SECURITY.test(a));
 
-/** `oDate`/`nDate`: each response's `Date` header, so an `Expires` reads as a lifetime. */
+/** `oDate`/`nDate`: each response's reference date (`referenceDate`), so an `Expires` reads as a lifetime. */
 export function diffCookies(
   o: string[] | undefined,
   n: string[] | undefined,

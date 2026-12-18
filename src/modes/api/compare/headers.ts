@@ -27,8 +27,21 @@ export interface BehaviourHeader {
 }
 
 export interface HeaderContext {
-  /** The response's own `Date` header, if it sent one (absolute dates are compared relative to it). */
+  /** The reference for absolute dates: the response's own `Date` header, or, when it sent none, the time the harness
+   * received it (`referenceDate`). Absent only for exchanges recorded before the receive time was kept. */
   date?: string;
+}
+
+/**
+ * The reference an absolute date of a response is measured from: its `Date` header when it has a valid one, else the
+ * time the harness received the response (RFC 9110 8.6.2: a recipient with a clock takes its receipt time for a missing
+ * `Date`). Both carry whole seconds, so the same lifetime reads the same whatever the side sent (issue 612).
+ */
+export function referenceDate(headers: Record<string, string>, receivedAt?: number): string | undefined {
+  const own = headers.date;
+  if (own && Number.isFinite(Date.parse(own))) return own;
+  if (receivedAt !== undefined && Number.isFinite(receivedAt)) return new Date(receivedAt).toUTCString();
+  return own;
 }
 
 const trim = (v: string) => v.trim();
@@ -76,10 +89,11 @@ export function canonCacheControl(v: string): string {
 }
 
 /**
- * An absolute date header (`Expires`, `Retry-After` as a date) as its distance from the response's `Date`, in whole
- * minutes: the absolute time changes on every run, the lifetime it gives is behaviour. A value that is not a date
- * (RFC 9111: an invalid `Expires` means "already expired") or not after `Date` is `expired`. Without a `Date` the
- * distance cannot be measured and only `date` is kept.
+ * An absolute date header (`Expires`, `Retry-After` as a date) as its distance from the response's reference date
+ * (`referenceDate`: its `Date`, else the time it was received), in whole minutes: the absolute time changes on every run,
+ * the lifetime it gives is behaviour. A value that is not a date (RFC 9111: an invalid `Expires` means "already
+ * expired") or not after the reference is `expired`. Without any reference (an exchange recorded before receive times
+ * were kept) only `date` is kept.
  */
 export function canonRelativeDate(v: string, res: HeaderContext): string {
   const t = Date.parse(v);

@@ -17,6 +17,9 @@ export interface WireResponse {
   /** Every `Set-Cookie` header, one entry each (the merged `headers['set-cookie']` is only for display). */
   setCookies?: string[];
   ms: number;
+  /** When the response's status line and headers arrived (epoch ms): the reference for absolute dates of a response
+   * that sends no `Date` header (compare/headers.ts `referenceDate`). */
+  receivedAt?: number;
   error?: string;
 }
 
@@ -37,6 +40,7 @@ export async function send(baseUrl: string, req: WireRequest, timeoutMs: number)
     if (req.body !== undefined && req.method !== 'GET' && req.method !== 'HEAD')
       init.body = req.body as BodyInit;
     const res = await fetch(url, init);
+    const receivedAt = Date.now();
     const bodyText = await res.text();
     const headers: Record<string, string> = {};
     res.headers.forEach((v, k) => {
@@ -49,6 +53,7 @@ export async function send(baseUrl: string, req: WireRequest, timeoutMs: number)
       json: parseJson(bodyText, headers['content-type']),
       setCookies: res.headers.getSetCookie?.() ?? [],
       ms: Date.now() - t0,
+      receivedAt,
     };
   } catch (e) {
     const err =

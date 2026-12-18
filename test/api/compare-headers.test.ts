@@ -27,7 +27,12 @@ const cfgOf = (normalise?: Record<string, unknown>): ApiConfig =>
     os.tmpdir(),
   );
 
-const ex = (headers: Record<string, string>, status: number, setCookies?: string[]): Exchange => ({
+const ex = (
+  headers: Record<string, string>,
+  status: number,
+  setCookies?: string[],
+  receivedAt?: string,
+): Exchange => ({
   id: 'r/1',
   side: 'old',
   run: 'old',
@@ -42,11 +47,12 @@ const ex = (headers: Record<string, string>, status: number, setCookies?: string
   unresolved: [],
   captured: {},
   setCookies,
+  ...(receivedAt ? { receivedAt: Date.parse(receivedAt) } : {}),
 });
 
 export function judgeCase(c: HeaderCase, cfg: ApiConfig = cfgOf()) {
   const s = c.status ?? 200;
-  return compareExchanges(ex(c.old, s, c.oldCookies), ex(c.new, s, c.newCookies), {
+  return compareExchanges(ex(c.old, s, c.oldCookies, c.oldReceivedAt), ex(c.new, s, c.newCookies, c.newReceivedAt), {
     cfg,
     oldName: 'old',
     newName: 'new',

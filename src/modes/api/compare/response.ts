@@ -2,7 +2,7 @@ import type { Finding, Severity } from '../findings.js';
 import { decodeBody } from '../normalisers/registry.js';
 import type { ApiConfig, CorpusRequest, Exchange } from '../types.js';
 import { diffCookies, weakens } from './cookies.js';
-import { BEHAVIOUR_BY_NAME, contentTypeParams, severityOf } from './headers.js';
+import { BEHAVIOUR_BY_NAME, contentTypeParams, referenceDate, severityOf } from './headers.js';
 import { diffJson, type JsonDiff, shapeOf, stable } from './json.js';
 import { type CapturedValues, normaliseJson, normaliseText } from './normalise.js';
 
@@ -162,7 +162,7 @@ export function compareExchanges(o: Exchange, n: Exchange, ctx: CompareCtx): Fin
     );
 
   // 5. headers: the behaviour headers (compare/headers.ts) plus the config's own, each in its canonical form
-  const hctx = (e: Exchange) => ({ date: e.headers.date });
+  const hctx = (e: Exchange) => ({ date: referenceDate(e.headers, e.receivedAt) });
   for (const h of ctx.cfg.normalise.headers) {
     if (h === 'content-type') continue;
     // Set-Cookie is compared by 5b; a config that lists it by name keeps its text comparison too (stricter only)
@@ -213,7 +213,7 @@ export function compareExchanges(o: Exchange, n: Exchange, ctx: CompareCtx): Fin
 
   // 5b. Set-Cookie: names, attribute sets and lifetimes (on by default; values masked)
   if (ctx.cfg.normalise.cookies)
-    for (const d of diffCookies(o.setCookies, n.setCookies, o.headers.date, n.headers.date)) {
+    for (const d of diffCookies(o.setCookies, n.setCookies, hctx(o).date, hctx(n).date)) {
       const fmt = (l: string[]) =>
         l.length ? l.map((a) => `[${a || 'no attributes'}]`).join(' then ') : 'not set';
       const what =

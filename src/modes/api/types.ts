@@ -359,6 +359,8 @@ export interface Exchange {
   /** Parsed body when it is JSON. */
   json?: unknown;
   ms: number;
+  /** When the response's headers arrived (epoch ms); the reference for absolute dates when it sent no `Date`. */
+  receivedAt?: number;
   error?: string;
   /** Variables this request needed but had no value for on this side (the request is a cascade). */
   unresolved: string[];

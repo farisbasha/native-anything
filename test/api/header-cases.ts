@@ -13,6 +13,9 @@ export interface HeaderCase {
   oldCookies?: string[];
   newCookies?: string[];
   status?: number;
+  /** When the harness received each response (an HTTP date): the reference for absolute dates of a response without `Date`. */
+  oldReceivedAt?: string;
+  newReceivedAt?: string;
 }
 
 const json = { 'content-type': 'application/json; charset=utf-8' };
@@ -137,6 +140,24 @@ export const PLANTED: HeaderCase[] = [
     ],
   },
   {
+    id: 'cookie-lifetime-without-date',
+    what: 'the original sends no Date (Puma); its session cookie lasts 90 days, the port\'s 7 days (issue 612)',
+    old: { ...json },
+    new: { ...json, date: D1 },
+    oldReceivedAt: D1,
+    oldCookies: ['_app_session=abc; path=/; expires=Wed, 18 Mar 2027 10:00:00 GMT; httponly; samesite=lax'],
+    newCookies: ['_app_session=xyz; path=/; expires=Fri, 25 Dec 2026 10:00:00 GMT; httponly; samesite=lax'],
+  },
+  {
+    id: 'cookie-expires-dropped',
+    what: 'the session cookie lost its Expires (a session cookie instead of 90 days), the original without Date',
+    old: { ...json },
+    new: { ...json, date: D1 },
+    oldReceivedAt: D1,
+    oldCookies: ['_app_session=abc; path=/; expires=Wed, 18 Mar 2027 10:00:00 GMT; httponly; samesite=lax'],
+    newCookies: ['_app_session=xyz; path=/; httponly; samesite=lax'],
+  },
+  {
     id: 'cookie-max-age',
     what: 'Max-Age of a cookie changed',
     old: { ...json },
@@ -249,6 +270,26 @@ export const BENIGN: HeaderCase[] = [
     new: { ...json, date: D2 },
     oldCookies: ['session=abc; Path=/; Expires=Fri, 19 Dec 2026 10:00:00 GMT; HttpOnly'],
     newCookies: ['session=xyz; HttpOnly; Expires=Sat, 20 Dec 2026 11:30:07 GMT; Path=/'],
+  },
+  {
+    id: 'cookie-same-lifetime-without-date',
+    what: 'the original sends no Date (Puma), the port does; the session cookie lasts 90 days on both (issue 612)',
+    old: { ...json },
+    new: { ...json, date: D2 },
+    oldReceivedAt: D1,
+    newReceivedAt: D2,
+    oldCookies: ['_app_session=abc; path=/; expires=Wed, 18 Mar 2027 10:00:00 GMT; httponly; samesite=lax'],
+    newCookies: ['_app_session=xyz; path=/; expires=Thu, 19 Mar 2027 11:30:07 GMT; httponly; samesite=lax'],
+  },
+  {
+    id: 'cookie-same-lifetime-clock-skew',
+    what: 'neither side sends Date; the cookie is set 3 seconds before the harness received the answer on one side',
+    old: { ...json },
+    new: { ...json },
+    oldReceivedAt: 'Thu, 18 Dec 2026 10:00:03 GMT',
+    newReceivedAt: D2,
+    oldCookies: ['_app_session=abc; path=/; expires=Wed, 18 Mar 2027 10:00:00 GMT; httponly; samesite=lax'],
+    newCookies: ['_app_session=xyz; path=/; expires=Thu, 19 Mar 2027 11:30:07 GMT; httponly; samesite=lax'],
   },
   {
     id: 'retry-after-date',

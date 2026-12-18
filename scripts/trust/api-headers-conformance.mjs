@@ -16,12 +16,13 @@ const cfg = parseApiConfig(
   { old: { name: 'old', baseUrl: 'http://a:1' }, new: { name: 'new', baseUrl: 'http://b:2' }, corpus: [{ kind: 'bruno', path: 'x' }] },
   os.tmpdir(),
 );
-const ex = (headers, status, setCookies) => ({
+const ex = (headers, status, setCookies, receivedAt) => ({
   id: 'r/1', side: 'old', run: 'old', method: 'GET', path: '/api/x', reqHeaders: {}, status, headers, bodyText: '{}',
   json: (headers['content-type'] ?? '').includes('json') ? {} : undefined, ms: 1, unresolved: [], captured: {}, setCookies,
+  ...(receivedAt ? { receivedAt: Date.parse(receivedAt) } : {}),
 });
 const judge = (c) =>
-  compareExchanges(ex(c.old, c.status ?? 200, c.oldCookies), ex(c.new, c.status ?? 200, c.newCookies), {
+  compareExchanges(ex(c.old, c.status ?? 200, c.oldCookies, c.oldReceivedAt), ex(c.new, c.status ?? 200, c.newCookies, c.newReceivedAt), {
     cfg, oldName: 'old', newName: 'new', oldCaptured: { list: [] }, newCaptured: { list: [] },
   });
 

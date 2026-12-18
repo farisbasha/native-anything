@@ -187,6 +187,7 @@ export async function execute(
     bodyText: res.bodyText,
     json: res.json,
     ms: res.ms,
+    receivedAt: res.receivedAt,
     error: res.error,
     unresolved: r.unresolved,
     captured,
