@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T17:14:31.631Z",
+  "generated": "2026-12-17T23:45:29.203Z",
   "title": "Ruby China JSON API: Rails to Axum",
   "verdict": "pass",
   "old": {

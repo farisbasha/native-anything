@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-17T17:14:31.631Z",
+  "generated": "2026-12-17T23:45:29.203Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.7"
+    "version": "0.4.0-alpha.8"
   },
   "title": "Ruby China JSON API: Rails to Axum",
   "mode": "api",
@@ -14915,8 +14915,8 @@
   "waivers": [],
   "environment": {
     "tools": {
-      "node": "v22.23.5",
-      "rewrite-anything": "0.4.0-alpha.7",
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.8",
       "old": "rails (http://127.0.0.1:18291)",
       "new": "axum (http://127.0.0.1:18292)"
     }
