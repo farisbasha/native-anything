@@ -52,7 +52,14 @@ export function StatTile({ c, value, label, icon, color }: { c: Colors; value: s
 /** Round check button: 34 dp circle, 2 dp border, 6 dp of padding around it. */
 export function CheckCircle({ c, checked, color, enabled, onPress }: { c: Colors; checked: boolean; color: string; enabled: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={enabled ? onPress : undefined} style={{ padding: 6 }}>
+    <Pressable
+      onPress={enabled ? onPress : undefined}
+      style={{ padding: 6 }}
+      // The original wraps the circle in Semantics(button: true, checked:, enabled:). On iOS Flutter exposes a checked node as a native
+      // switch (FlutterSwitchSemanticsObject in SemanticsObject.mm: UISwitch traits, value "1" or "0"); React Native gives role "switch"
+      // with a checked state the same traits and value (RCTViewComponentView.mm). Android keeps its own mapping (proved as it is).
+      {...(Platform.OS === 'ios' ? { role: 'switch' as const, accessibilityState: { checked, disabled: !enabled } } : {})}
+    >
       <View
         style={{
           width: 34,
