@@ -15,6 +15,8 @@ const VIEWS_PACKS = new Set(['android-views-to-compose']);
 const FLUTTER_PACKS = new Set(['expo-to-flutter', 'flutter-to-expo']);
 /** A bare React Native original ported to Expo: the original's React Native and the port's Expo and React Native. */
 const RN_TO_EXPO_PACKS = new Set(['react-native-to-expo']);
+/** An Ionic (Angular, Capacitor) original ported to Expo: the original's Ionic, Angular and Capacitor, the port's Expo and React Native. */
+const IONIC_PACKS = new Set(['ionic-to-expo']);
 
 /** First capture group of `re` in `text`, or 'unknown'. */
 const find = (text, re) => re.exec(text ?? '')?.[1] ?? 'unknown';
@@ -45,7 +47,15 @@ export function composePortStack(appGradle, rootGradle) {
 export function ledgerStack({ pack, dep = {}, portDep = {}, originalGradle, portAppGradle, portRootGradle, env = {} }) {
   const head = VIEWS_PACKS.has(pack)
     ? [...viewsOriginalStack(originalGradle), ...composePortStack(portAppGradle, portRootGradle)]
-    : RN_TO_EXPO_PACKS.has(pack)
+    : IONIC_PACKS.has(pack)
+      ? [
+          { id: 'ionic-angular', version: dep['@ionic/angular'] ?? 'unknown' },
+          { id: 'angular', version: dep['@angular/core'] ?? 'unknown' },
+          { id: 'capacitor', version: dep['@capacitor/android'] ?? dep['@capacitor/core'] ?? 'unknown' },
+          { id: 'expo', version: portDep.expo ?? 'unknown' },
+          { id: 'react-native-port', version: portDep['react-native'] ?? 'unknown' },
+        ]
+      : RN_TO_EXPO_PACKS.has(pack)
       ? [
           { id: 'react-native', version: dep['react-native'] ?? 'unknown' },
           { id: 'expo', version: portDep.expo ?? 'unknown' },
