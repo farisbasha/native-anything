@@ -1,0 +1,65 @@
+# Port log: angularjs-to-angular
+
+Written during the port of the AngularJS RealWorld application ([PREREG](PREREG.md)), from 18 December 2026. Entries are in the
+order they happened. Entries 1 to 3 came while writing the pre-registration; 4 to 11 while writing the rules and the port, before
+any capture of the port.
+
+## What I read
+
+- This repository: LANE-RULES, harness/contrib (pack, pack steps 1 to 6, pack-web, pull-request), docs/web-proofs.md,
+  docs/packs/WRITING-A-PACK.md, packs/angularjs-to-react (PREREG, mappings, checklists, PORT-LOG, DEFECTS, the conduit rig and
+  `mutants.sh`; its React port only for what it learned about the original's DOM: `Buttons.tsx`, `ArticleActions.tsx`,
+  `ListErrors.tsx`, `ArticleList.tsx`, `format.ts`), src/modes/app/drivers/web/capture.ts (settle, keys) and page-script.ts
+  (what the element tree holds).
+- The original at 08755ca5: every file under `src/` (65 files) and `package.json`.
+- Angular 22.3.4 packages, in `node_modules` of the port: `@angular/compiler` (the `preserveWhitespaces` default, `WS_CHARS`),
+  `@angular/common` (`KeyValuePipe`, `defaultComparator`), `@angular/forms` (the `novalidate` directive's selector, `NgForm`,
+  the `name` error of `ngModel`), `@angular/core` (`bootstrapApplication` and zoneless change detection,
+  `extractAttrsAndClassesFromSelector`, `HostAttributeToken`), `@angular/router` (`RedirectCommand`), `@angular/build`
+  (`normalize-optimization.js`). `npm view` for the peer ranges of 22.3.
+
+## Log
+
+1. The original, its lockfile (angular 1.5.11), the web archive's stylesheet and the offline mock are already proven clean by
+   `angularjs-to-react`; copied unchanged (the mock's comment line names both packs). Evidence: `packs/angularjs-to-react/examples/conduit/`.
+2. The React proof's defect `otherwise-missing` was missed because the profile route took the one-segment unknown address. An
+   Angular profile `matcher` takes it too, so the flow gets `unknown-route-deep` (`/#/no/such/page`). Evidence: angularjs-to-react DEFECTS.md.
+3. Angular 22.3 needs TypeScript `>=6.0 <6.1` and node `^22.22.3 || ^24.15.0`; taken from `npm view`, not from the React port.
+4. The Angular compiler drops whitespace-only text unless `preserveWhitespaces` is set (`preserveWhitespaces ?? false` in
+   `@angular/compiler`); AngularJS templates keep it. Set it in `angularCompilerOptions`. `&nbsp;` is outside `WS_CHARS`, so it stays.
+5. `KeyValuePipe` sorts by `defaultComparator` unless the compare function is `null` (`if (compareFn)` in `@angular/common`);
+   `ng-repeat` over an object keeps the API's order. The error list uses `Object.entries`.
+6. `FormsModule` puts `novalidate` on every `form:not([ngNoForm]):not([ngNativeValidate])`; the original's forms validate natively.
+   The port's forms carry `ngNativeValidate`, and `NgForm` still applies to them.
+7. `bootstrapApplication` provides zoneless change detection in 22 (`provideZonelessChangeDetectionInternal()` in `@angular/core`):
+   there is no digest after a request. Every field a template reads is a signal; the shared article object of the favourite
+   button is redrawn with `markForCheck`.
+8. A component created by the router gets the attributes of its selector (`extractAttrsAndClassesFromSelector` when there is no
+   host node). Routed components use `div[ui-view]`, which rebuilds ui-router's `<div ui-view>` wrapper.
+9. The application builder inlines Google Fonts and critical CSS by default (`normalizeOptimization(true)`), which would rewrite the
+   original's `<link>` tags; both are off in `angular.json`.
+10. ui-sref-active follows the state; `routerLinkActive` follows the address prefix, so `/` would be active everywhere. Every
+    `routerLinkActive` matches exactly.
+11. `<a href="">` with `ng-click`: AngularJS cancels the empty link; in Angular it reloads the page. The handlers call
+    `preventDefault()`.
+
+## Turned into rules
+
+- pre-port.05: from entry 2
+- check.01: from entry 4
+- check.02: from entry 4
+- components.15: from entry 4
+- components.16: from entry 5
+- forms.09: from entry 5
+- forms.05: from entry 6
+- state.01: from entry 7
+- components.04: from entry 7
+- check.05: from entry 8
+- pre-port.06: from entry 9
+- routing.10: from entry 10
+- forms.08: from entry 11
+
+## Not turned into rules
+
+- Entry 1: a choice of this proof, not of the pair.
+- Entry 3: versions change with every major; the pack's `tested_versions` carry them.
