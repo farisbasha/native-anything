@@ -265,6 +265,8 @@ const OVERVIEW_LABELS = {
   'android-views-to-compose': { from: 'Android Views', to: 'Compose' },
   // the owner's guideline asks for the registration symbol (brand/tech/allowlist.json)
   'codeigniter-to-laravel': { from: 'CodeIgniter®' },
+  // the Rust column is the narrowest; "experimental" needs the room the long names take
+  'rails-to-axum': { from: 'Rails', to: 'Axum' },
 };
 
 /** The overview: every verified migration by kind, in one poster. */
