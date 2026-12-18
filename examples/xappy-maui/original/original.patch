@@ -1,0 +1,76 @@
+diff --git a/Xappy/Xappy.Android/MainActivity.cs b/Xappy/Xappy.Android/MainActivity.cs
+index 467f328..1b31aad 100644
+--- a/Xappy/Xappy.Android/MainActivity.cs
++++ b/Xappy/Xappy.Android/MainActivity.cs
+@@ -20,6 +20,7 @@ namespace Xappy.Droid
+         Icon = "@mipmap/icon", 
+         Theme = "@style/MainTheme.Launcher",
+         ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
++    [IntentFilter(new[] { Android.Content.Intent.ActionView }, Categories = new[] { Android.Content.Intent.CategoryDefault, Android.Content.Intent.CategoryBrowsable }, DataScheme = "xappy")]
+     public class MainActivity : global::Xamarin.Forms.Platform.Android.FormsAppCompatActivity
+     {
+         internal static MainActivity Instance { get; private set; }
+@@ -39,6 +40,7 @@ namespace Xappy.Droid
+             Xamarin.FormsMaps.Init(this, savedInstanceState);
+             global::Xamarin.Forms.FormsMaterial.Init(this, savedInstanceState);
+             LoadApplication(new App());
++            RwaRoute.Open(Intent?.Data);
+         }
+ 
+         public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Android.Content.PM.Permission[] grantResults)
+diff --git a/Xappy/Xappy.Android/RwaRoute.cs b/Xappy/Xappy.Android/RwaRoute.cs
+new file mode 100644
+index 0000000..d925b99
+--- /dev/null
++++ b/Xappy/Xappy.Android/RwaRoute.cs
+@@ -0,0 +1,38 @@
++// Added for the rewrite-anything proof (not part of Xappy). Opens one screen from a launch link
++// xappy://<section>[/<page>][?query]: <section> picks the flyout item as a tap in the flyout does, <page> is pushed with
++// the same Shell.Current.GoToAsync call and query the app's own buttons use. Without a link nothing changes.
++using System;
++using System.Threading.Tasks;
++using Xamarin.Forms;
++
++namespace Xappy.Droid
++{
++    static class RwaRoute
++    {
++        static readonly string[] Sections = { "working-file", "latest-news", "controls", "scenarios", "resources", "about" };
++
++        public static void Open(Android.Net.Uri link)
++        {
++            if (link == null || link.Scheme != "xappy") return;
++            var section = link.Host ?? "";
++            var page = (link.Path ?? "").Trim('/');
++            var query = link.EncodedQuery;
++            Device.BeginInvokeOnMainThread(async () =>
++            {
++                var shell = Shell.Current;
++                for (var i = 0; shell == null && i < 50; i++) { await Task.Delay(100); shell = Shell.Current; }
++                if (shell == null) return;
++                var index = Array.IndexOf(Sections, section);
++                if (index < 0 && section != "about-contributors") return;
++                if (section == "about-contributors")
++                {
++                    shell.CurrentItem = shell.Items[5];
++                    shell.CurrentItem.CurrentItem.CurrentItem = shell.CurrentItem.CurrentItem.Items[1];
++                }
++                else if (index > 0) shell.CurrentItem = shell.Items[index];
++                if (page.Length > 0)
++                    await shell.GoToAsync(string.IsNullOrEmpty(query) ? page : $"{page}?{Uri.UnescapeDataString(query)}");
++            });
++        }
++    }
++}
+diff --git a/Xappy/Xappy.Android/Xappy.Android.csproj b/Xappy/Xappy.Android/Xappy.Android.csproj
+index b1daac8..89318cb 100644
+--- a/Xappy/Xappy.Android/Xappy.Android.csproj
++++ b/Xappy/Xappy.Android/Xappy.Android.csproj
+@@ -76,6 +76,7 @@
+   </ItemGroup>
+   <ItemGroup>
+     <Compile Include="MainActivity.cs" />
++    <Compile Include="RwaRoute.cs" />
+     <Compile Include="Resources\Resource.designer.cs" />
+     <Compile Include="Properties\AssemblyInfo.cs" />
+     <Compile Include="Renderers\PressableViewRenderer.cs" />
