@@ -31,9 +31,9 @@ difference, one entry. Card `harness/contrib/pack/3-port.md`.
 - 5. Dependabot (#708, 19 December 2026) proposed `showdown` 0.3.1 to 2.1.0 for the port. The three advisories it answers
   (GHSA-rmmh-p597-ppvv, GHSA-cr32-g25g-vxjj, GHSA-22g5-r2x5-97cx, all medium) list every version up to 2.1.0 as affected, and 2.1.0 is
   the newest release: no patched Showdown exists, so the bump fixes nothing and changes the HTML the proof compares (2.x adds heading
-  ids and other output). `npm audit` lists no other package of the port. The port stays on 0.3.1, the original stays pinned; the way
-  out (a maintained Markdown library with a sanitiser) is a separate, judged change, written as a known issue in `README.md`. Rule
-  `sync.09`.
+  ids and other output). `npm audit` lists no other package of the port. The port keeps 0.3.1 for the same Markdown HTML and passes
+  its output through DOMPurify 3.5 before rendering, so script-bearing Markdown cannot reach the page; the original stays pinned. The
+  proof is rerun on the branch to show the sanitiser leaves every compared state unchanged (result in entry 6). Rule `sync.09`.
 
 ## Turned into rules
 

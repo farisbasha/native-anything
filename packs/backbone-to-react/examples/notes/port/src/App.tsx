@@ -4,6 +4,7 @@
 //   App.Views.NoteNav                        -> NoteNav (the `active` item is state, set by the note pane: events.09)
 //   App.Views.Note, NoteView                 -> NotePanes (kept mounted for the same id: router.06)
 //   App.Routers.Router                       -> the route effect in App (react-router hash history, router.01 to router.05)
+import DOMPurify from 'dompurify';
 import { type FocusEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createHashRouter, matchPath, useLocation } from 'react-router';
 
@@ -12,7 +13,8 @@ import { createNote, destroyNote, listNotes, type Note, saveNote } from './api';
 type Region = 'none' | 'notes' | 'note';
 type Pane = string; // the route's action: "view", "edit" or anything else (no pane shown: view.07)
 
-// One converter for every note, as the original's `converter: new Showdown.converter()` on the view's prototype (view.04).
+// One converter for every note, as the original's `converter: new Showdown.converter()` on the view's prototype (view.04). Its
+// output goes through DOMPurify before it is rendered (sync.09): Showdown 0.3.1 has advisories with no patched release.
 const converter = new window.Showdown.converter();
 const hidden = { display: 'none' } as const;
 const shown = {} as const;
@@ -123,7 +125,7 @@ function NotePanes({ note, pane, onSave }: { note: Note; pane: Pane; onSave(titl
           <div className="well well-small">
             <h2 id="pane-title">{note.title}</h2>
           </div>
-          <div id="pane-text" dangerouslySetInnerHTML={{ __html: converter.makeHtml(note.text) }} />
+          <div id="pane-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(converter.makeHtml(note.text)) }} />
         </div>
       </div>
       <div id="note-pane-edit" className="pane" style={pane === 'edit' ? shown : hidden}>

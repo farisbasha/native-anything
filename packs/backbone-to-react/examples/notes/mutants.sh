@@ -114,7 +114,7 @@ mutate blur-not-saving note-edit-save \
 mutate save-not-sent notes-after-edit \
   $A "    saveNote(next).then((saved) => setNotes((list) => list.map((n) => (n.id === id ? saved : n))));" ""
 mutate markdown-as-text note-view \
-  $A '<div id="pane-text" dangerouslySetInnerHTML={{ __html: converter.makeHtml(note.text) }} />' '<div id="pane-text">{converter.makeHtml(note.text)}</div>'
+  $A '<div id="pane-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(converter.makeHtml(note.text)) }} />' '<div id="pane-text">{DOMPurify.sanitize(converter.makeHtml(note.text))}</div>'
 mutate nav-active-wrong note-edit \
   $A "    if (action === 'view' || action === 'edit') setNavActive(action);
     setRegion('note');" "    if (action === 'view' || action === 'edit') setNavActive('view');
