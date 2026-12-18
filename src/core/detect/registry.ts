@@ -5,6 +5,7 @@ import { angular } from './detectors/angular.js';
 import { angularjs } from './detectors/angularjs.js';
 import { aspnetCore } from './detectors/aspnet-core.js';
 import { axum } from './detectors/axum.js';
+import { backbone } from './detectors/backbone.js';
 import { codeigniter } from './detectors/codeigniter.js';
 import { django } from './detectors/django.js';
 import { echo } from './detectors/echo.js';
@@ -67,6 +68,7 @@ for (const d of [
   sveltekit,
   angular,
   angularjs,
+  backbone,
   vue,
   vue2,
   svelte,

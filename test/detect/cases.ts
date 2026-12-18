@@ -28,6 +28,16 @@ export const CASES: DetectCase[] = [
   { fixture: 'angular', about: 'Angular standalone routes', expect: ['. angular web-app'] },
   { fixture: 'jquery', about: 'jQuery page with no manifest (script tag)', expect: ['. jquery web-app'] },
   { fixture: 'jquery-npm', about: 'jQuery from package.json', expect: ['. jquery web-app'] },
+  {
+    fixture: 'backbone',
+    about: 'Backbone page in app/ next to a Node server (script tags)',
+    expect: ['. backbone web-app'],
+  },
+  {
+    fixture: 'backbone-npm',
+    about: 'Backbone and Marionette from package.json',
+    expect: ['. backbone web-app'],
+  },
   { fixture: 'angularjs', about: 'AngularJS 1.x + ui-router, gulp', expect: ['. angularjs web-app'] },
   {
     fixture: 'angularjs-bower',
