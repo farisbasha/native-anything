@@ -43,10 +43,11 @@ None changes what a screen shows or does once it is open. Each is listed again i
    `angular.json`), `npx cap sync android`, `./gradlew assembleRelease`, as its `.github/workflows/capacitor-sync.yml` builds
    the web assets for the native projects. Not `ng build --configuration production` (the configuration of its web CI): that one
    turns on Angular's service worker, which in the WebView shows an "Update available!" toast at the bottom of the screen on
-   some launches and not others (run 50367091401, light: a toast on 9 of 13 screens' captures, none on others). Apart from the
-   toast and the hook's navigation timing (item 1, found and fixed in the same runs), the screens of the two
-   configurations are identical where compared: signup, account, speaker and menu differ only in the toast band (rows 2146 to
-   2337) and in at most 143 pixels of photo rasterisation (run 50367091401 against run 50374600854).
+   some launches and not others (run 50367091401, light: on some screens in some captures, not in others). Compared with the
+   first capture of each screen in run 50374600854 (the native-build commands), outside the toast band (rows 2146 to 2337),
+   signup differs in 7 pixels, speaker in 6, menu in 143 and account in 10,078, every one of them by at most 8 of 255 in a
+   channel except one account pixel; session and support differ by the hook's navigation timing (item 1), not by the
+   configuration.
 4. **Toolchain**: Node 22 (the runner's; the original asks for `^22.22.3`), Temurin JDK 21 (Capacitor 8), the runner's
    Android SDK with platform 36. Dependencies from the original's own `package-lock.json` (`npm ci`).
 
@@ -68,16 +69,18 @@ None changes what a screen shows or does once it is open. Each is listed again i
 ## What the original's captures show (original against itself)
 
 Config: `examples/ionic-conference-expo/original-check/rewrite-anything.config.json` (the original on both sides), noise floor
-with 5 captures per screen.
+with 3 captures per screen in the first run, 5 in the later ones.
 
-- Run 50367091401 (light, production configuration): the service-worker toast (build-time edit 3) and, on login, signup,
-  support and session, the whole page 2 to 52 px lower in some captures than in others.
+- Run 50367091401 (light, production configuration, 3 captures): the service-worker toast (build-time edit 3) on some
+  captures, the filter modal and the popover not opened (the hook's selectors matched nothing), and pages that moved between
+  captures.
 - Runs 50374600854 (light) and 50374614638 (dark), the original's native-build commands: no toast. The filter modal and the
-  popover open (18 and 6 elements, not the 42 and 18 of the screens under them). Every screen's 5 captures score 100 % ink and
-  0 px largest cluster in dark; in light all but login, signup and support, where 1 capture of 5 shows the page 2 to 52 px
-  lower. Cause: the hook navigated while the start-up page (`/tutorial`) was still sliding in, and the second transition cut the
-  first one short. The hook now waits for the start-up page to enter (item 1). The photos (speaker, about) differ between
-  captures by at most 16 of 255 in a channel (image rasterisation); the judge scores those pairs 100 % ink, 0 px.
+  popover open (18 and 6 elements, not the 42 and 18 of the screens under them). In dark every screen's 5 captures score 100 %
+  ink and 0 px largest cluster, but signup's proof capture (taken separately from the 5) scored 49.69 % against its reference.
+  In light, login and signup showed the whole page lower in 1 capture of 5 and support in 2 of 5 (2 to 52 px). Cause: the hook
+  navigated while the start-up page (`/tutorial`) was still sliding in, and the second transition cut the first one short. The
+  hook now waits for the start-up page to enter (item 1). The photos (speaker, about) differ between captures by at most 16 of
+  255 in a channel (image rasterisation); the judge scores those pairs 100 % ink, 0 px.
 - Runs 50382248289 (light) and 50382263375 (dark), the hook waiting for the start-up page, plus the four flows on both sides:
   every screen's 5 captures 100 % ink, 0 px. Two problems left: in light the About popover opened over its button in the proof
   capture and under it in the 5 noise captures (the hook pressed while the page was still sliding in), and `logout-login` stopped
@@ -90,10 +93,15 @@ with 5 captures per screen.
   5): rasterisation of the same image, at most 16 of 255 in a channel. All four flows reach every checkpoint on both sides, and
   all 16 checkpoints pass original against original, in light and in dark (32 of 32).
 - **The About popover is not a registered screen.** Opened by the hook (a `click()` on the options button), its place still
-  varied in dark run 50393296410 (3 different places in 5 captures, 85.85 % ink between them), while a tap on the button in the
-  `about-popover` flow put it in the same place on every run (checkpoint 02-popover passes original against original in runs
-  50382248289, 50382263375, 50393282325 and 50393296410). So the popover is judged only as that flow checkpoint. The hook still
-  knows the `about-popover` link (the build is the one of these runs); no screen uses it.
+  varied in dark run 50393296410: in 2 of 5 captures its top edge is at row 265, in 3 at row 357 (85.85 % ink between them;
+  the other differences of those captures are in the photo band, rows 128 to 740). 92 px is 35 CSS px: inside the 40 px a
+  material design page slides up when it enters (`OFF_BOTTOM = '40px'`, 280 ms, `utils/transition/md.transition.js` of
+  `@ionic/core` 9.1.0). The popover is placed from the button's position at the press, and the hook's wait (no page marked
+  `ion-page-invisible`) ends when the transition starts, not when it ends; so the hook sometimes pressed a button still on its
+  way up. A tap in the `about-popover` flow comes after `waitForAnimationToEnd`, on the settled button: checkpoint 02-popover
+  passes original against original in runs 50382248289, 50382263375, 50393282325 and 50393296410. So the popover is judged
+  only as that flow checkpoint. The hook still knows the `about-popover` link (the build is the one of these runs); no screen
+  uses it.
 
 Facts of the original the port must keep (from its source and these captures):
 
