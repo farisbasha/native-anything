@@ -85,6 +85,9 @@ found a difference, add one entry. Then turn the entries that will happen again 
   where the image optimizer's request hangs, so the result depended on timing; now `127.0.0.1` (refused at once). The same run
   showed the invitation toast "HTTP-Code: 401" on both sides: the original calls Svix's live API with the key "undefined". Svix's
   hosts are now routed to `127.0.0.1` too. PREREG amendment of 18 Dec. Not a rule of the pair: setup (`pre-port.05` covers it).
+- 23. Second hosted API run (50215515481): **348 of 350, 0 findings counted**, noise 2 of 306: the two items left are the random
+  `data.apiKey` of a newly created key, which differs between two runs of the original. Masked in the config (PREREG amendment of
+  18 Dec). Not a rule: a property of this application's API.
 
 ## Turned into rules
 

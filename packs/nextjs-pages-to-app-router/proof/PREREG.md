@@ -200,3 +200,9 @@ other browsers, viewports between 384 and 1280 px, load and concurrency, the `/5
   so inviting a member called Svix's live API (both sides showed its 401 in a toast); and `192.0.2.1` made the logo request hang, so
   whether a capture showed the broken logo depended on timing. Both changes are to the setup of both sides; no state, request,
   threshold or defect changed.
+- 18 December 2026, after the second hosted API run (50215515481, 348 of 350, no finding counted): the body normaliser masks
+  `data.apiKey`, the secret that `POST /api/teams/[slug]/api-keys` returns once. It is 64 random hex characters
+  (`generateToken`, `lib/server-common.ts`), so it differs between two runs of the original itself (the noise run listed both
+  items); the default token masks do not recognise it. Fixed in the setup like a random id, the value only: the field must still
+  be present, a string, in the same place. No threshold, waiver, state or defect changed.
+

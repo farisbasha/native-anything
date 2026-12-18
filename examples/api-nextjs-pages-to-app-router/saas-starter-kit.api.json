@@ -903,7 +903,10 @@
       "timestamps": true,
       "tokens": true,
       "uuids": true,
-      "captured": true
+      "captured": true,
+      "mask": [
+        "data.apiKey"
+      ]
     }
   },
   "db": {
