@@ -1,0 +1,57 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "spring-to-axum",
+  "original": {
+    "repo": "https://github.com/gothinkster/spring-boot-realworld-example-app",
+    "sha": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T08:09:22.758Z",
+  "result": "pass",
+  "run": {
+    "id": "50253406433",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50253406433",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "e5f7ee71aeed66917ab72d80737f5a9acbbd75e9"
+  },
+  "port": {
+    "sha": "e5f7ee71aeed66917ab72d80737f5a9acbbd75e9",
+    "tree": "1520e2bb7c19832931948468328cd1b1c392437d"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "743ec4ac9e3aa9e1d1e9eae993731fb038caf9f05bd06662a7668983ee78fa15",
+    "verdict": "pass",
+    "generated": "2026-12-18T08:08:41.387Z"
+  },
+  "stack": [
+    {
+      "id": "rust",
+      "version": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    {
+      "id": "axum",
+      "version": "0.8.9"
+    },
+    {
+      "id": "sqlx-sqlite",
+      "version": "0.8.6"
+    },
+    {
+      "id": "tokio",
+      "version": "1.54.2"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:743ec4ac9e3aa9e1d1e9eae993731fb038caf9f05bd06662a7668983ee78fa15"
+  },
+  "waivers": 1
+}
