@@ -1,0 +1,26 @@
+appId: io.ionic.conference.angular
+name: Skip the tutorial, open a session from the schedule, mark it as a favourite, go back
+---
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Welcome to ICA"
+- takeScreenshot: 01-tutorial
+- tapOn: "(?i)skip"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Breakfast"
+- takeScreenshot: 02-schedule
+- tapOn: "Ionic Tooling"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Executive Ballroom"
+- takeScreenshot: 03-session
+- tapOn: "Add favorite"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 04-favorite
+- back
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 05-schedule-star

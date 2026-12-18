@@ -51,16 +51,18 @@ index a4fc33ad..2b6169e6 100644
      this.listenForLoginEvents();
 diff --git a/src/app/rwa-route.ts b/src/app/rwa-route.ts
 new file mode 100644
-index 00000000..ee48de1d
+index 00000000..1eb731f0
 --- /dev/null
 +++ b/src/app/rwa-route.ts
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,78 @@
 +// rewrite-anything proof hook, added at build time (examples/ionic-conference-expo/original/original.patch). Not part of
 +// the application: on a cold start from an ionicconf://<screen> link it opens that screen with the router, and for the
 +// states that are not routes (the filter modal, the about popover, the side menu) it presses the same button a user
 +// presses, so each screen can be captured on its own. A launch without such a link is left alone.
 +import type { Router } from '@angular/router';
++import { NavigationEnd } from '@angular/router';
 +import { App } from '@capacitor/app';
++import { filter, firstValueFrom } from 'rxjs';
 +
 +const ROUTES: Record<string, string> = {
 +  tutorial: '/tutorial',
@@ -101,13 +103,29 @@ index 00000000..ee48de1d
 +  return null;
 +}
 +
++/** Until no page is entering or leaving (Ionic marks a page in a transition with these classes). */
++async function pagesSettled(): Promise<void> {
++  for (let i = 0; i < 100; i++) {
++    if (!document.querySelector('.ion-page-invisible')) return;
++    await sleep(100);
++  }
++}
++
 +export async function openRwaRoute(router: Router): Promise<void> {
++  // Subscribe before the first await: the start-up navigation ('' to /tutorial) may end while the launch URL is read.
++  const firstNavigation = firstValueFrom(router.events.pipe(filter((e) => e instanceof NavigationEnd)));
 +  const launch = await App.getLaunchUrl();
 +  const url = launch?.url ?? '';
 +  if (!url.startsWith('ionicconf://')) return;
 +  const name = url.substring('ionicconf://'.length).replace(/^\/+/, '').replace(/[/?#].*$/, '');
 +  const route = ROUTES[name];
 +  if (!route) return;
++  // A second navigation started while the start-up page is still entering cuts its transition short and can leave the
++  // new page part-way through its slide (seen in runs 50374600854: login, signup and support moved down by 2 to 52 px in
++  // 1 of 5 captures). Navigate once the start-up page has entered, as a tap would.
++  await firstNavigation;
++  await pagesSettled();
++  await sleep(500);
 +  await router.navigateByUrl(route, { replaceUrl: true });
 +  const press = PRESS[name];
 +  if (press) {
