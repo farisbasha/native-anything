@@ -1,0 +1,57 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "flutter-to-expo",
+  "kind": "prove",
+  "mode": "app",
+  "surface": "android",
+  "recorded": "2026-12-18T19:38:54.982Z",
+  "result": "pass",
+  "run": {
+    "id": "50369384636",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50369384636",
+    "workflow": "Android proof (hosted emulator)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "012a9f9d4c93cadbb3630248cd0ad30d031c4181"
+  },
+  "port": {
+    "sha": "012a9f9d4c93cadbb3630248cd0ad30d031c4181",
+    "tree": "8b6e14bb83c1da29e08af8e9e9a490f532b4992c"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "ffeb1b5f567099086ad639368dd73bb3a089c153c109ac260744291b485e0b02",
+    "verdict": "pass",
+    "generated": "2026-12-18 19:37"
+  },
+  "stack": [
+    {
+      "id": "expo",
+      "version": "~58.1.3"
+    },
+    {
+      "id": "react-native",
+      "version": "0.88.2"
+    },
+    {
+      "id": "flutter",
+      "version": "3.50.3"
+    },
+    {
+      "id": "android",
+      "version": "API 34 google_apis x86_64 (emulator, pixel_6)"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:ffeb1b5f567099086ad639368dd73bb3a089c153c109ac260744291b485e0b02"
+  },
+  "waivers": 1
+}
