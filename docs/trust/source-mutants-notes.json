@@ -57,20 +57,10 @@
     }
   },
   "express-to-hono": {
-    "dropped-header-1": {
-      "file": "index.js",
-      "class": "comparator-gap",
-      "text": "The proof compares only content-type, www-authenticate, allow and location (DEFAULT_HEADERS in src/modes/api/config.ts) unless the config names more. The proof config names none, so a CORS header missing from every response is not looked at. Probe: compare the full response header set, minus a list of volatile ones (date, etag, content-length)."
-    },
     "dropped-header-2": {
       "file": "index.js",
       "class": "corpus-gap",
-      "text": "Both CORS preflight headers are only sent on an OPTIONS answer. The corpus has no OPTIONS request, and the matrix and probes issue none; the header is also outside the compared header list. Probe: an OPTIONS preflight per route plus the wider header comparison."
-    },
-    "dropped-header-3": {
-      "file": "index.js",
-      "class": "corpus-gap",
-      "text": "Content-Length on the 204 preflight answer: no OPTIONS request in the corpus, and the header is outside the compared list."
+      "text": "Both CORS preflight headers are only sent on an OPTIONS answer. The corpus has no OPTIONS request, and the matrix and probes issue none. Probe: an OPTIONS preflight per route."
     },
     "status-code-3": {
       "file": "index.js",

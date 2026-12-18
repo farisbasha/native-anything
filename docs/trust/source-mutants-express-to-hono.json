@@ -5,19 +5,19 @@
   "proof": "examples/api-express-to-hono",
   "proofArgs": [],
   "portDir": "examples/api-express-to-hono/port",
-  "portDigest": "1f1825135e882ceecc03e46d8649631f40e409d2ac38e027a0b4b9852136b75e",
+  "portDigest": "5af8e7399f671422e31405607275a9fd524bac41ef4745d2bfa563e4d7ea2168",
   "baseline": {
     "verdict": "pass",
     "summary": "436/436 items pass, 0 counted finding(s)",
-    "seconds": 23
+    "seconds": 25
   },
   "summary": {
     "planned": 27,
     "stillborn": 0,
     "judged": 27,
-    "caught": 20,
-    "missed": 7,
-    "catchRate": 74.1
+    "caught": 22,
+    "missed": 5,
+    "catchRate": 81.5
   },
   "operators": [
     {
@@ -65,8 +65,8 @@
     {
       "id": "dropped-header",
       "judged": 3,
-      "caught": 0,
-      "missed": 3
+      "caught": 2,
+      "missed": 1
     },
     {
       "id": "number-as-string",
@@ -101,7 +101,7 @@
         "flow/07-create-article",
         "probe/articles-02-create-article-with-tags/auth-wrong-scheme-authorization-uses-the-scheme-bearer"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "missing-field-1",
@@ -123,7 +123,7 @@
         "profiles/03-get-profile-without-auth",
         "profiles/04-get-profile-with-auth"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "null-vs-missing-1",
@@ -145,7 +145,7 @@
         "articles/08-list-articles-without-auth",
         "articles/09-get-single-article"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "pagination-off-by-one-1",
@@ -163,7 +163,7 @@
       "firstFailing": [
         "probe/articles-03-list-all-articles/pagination-limit-0"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "date-format-1",
@@ -185,7 +185,7 @@
         "articles/05-list-all-articles-with-auth",
         "articles/06-list-by-author-with-auth"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "missing-auth-1",
@@ -207,14 +207,14 @@
         "probe/errors-articles-03-update-no-auth/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
         "probe/errors-articles-03-update-no-auth/body-no-content-type-sent-without-content-type"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "error-body-1",
       "operator": "error-body",
       "rule": "error-envelope",
       "file": "index.js",
-      "line": 70,
+      "line": 75,
       "before": "{ errors: { body: [\"Not found\"] } }",
       "after": "{ error: \"Not found\" }",
       "outcome": "caught",
@@ -225,7 +225,7 @@
       "firstFailing": [
         "probe/unknown-route"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "dropped-header-1",
@@ -235,15 +235,19 @@
       "line": 33,
       "before": "  c.res.headers.set(\"Access-Control-Allow-Origin\", \"*\");\n",
       "after": "",
-      "outcome": "missed",
-      "firedBy": [],
-      "failing": 0,
-      "firstFailing": [],
-      "seconds": 23,
-      "why": {
-        "class": "comparator-gap",
-        "text": "The proof compares only content-type, www-authenticate, allow and location (DEFAULT_HEADERS in src/modes/api/config.ts) unless the config names more. The proof config names none, so a CORS header missing from every response is not looked at. Probe: compare the full response header set, minus a list of volatile ones (date, etag, content-length)."
-      }
+      "outcome": "caught",
+      "firedBy": [
+        "response:header"
+      ],
+      "failing": 397,
+      "firstFailing": [
+        "articles/01-setup-register",
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth"
+      ],
+      "seconds": 25
     },
     {
       "id": "number-as-string-1",
@@ -265,7 +269,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "sort-order-1",
@@ -279,7 +283,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 23,
+      "seconds": 25,
       "why": {
         "class": "corpus-gap",
         "text": "Article lists never hold two articles in the corpus: the original answers the plain list with 500 (flow/11 is 500 on both sides) and the flow creates one article. With one row, ascending and descending order are the same answer. Probe: seed two or more articles with distinct creation times before every list request."
@@ -290,7 +294,7 @@
       "operator": "status-code",
       "rule": "status-json-arg",
       "file": "index.js",
-      "line": 70,
+      "line": 75,
       "before": "c.json({ errors: { body: [\"Not found\"] } }, 404)",
       "after": "c.json({ errors: { body: [\"Not found\"] } }, 400)",
       "outcome": "caught",
@@ -301,7 +305,7 @@
       "firstFailing": [
         "probe/unknown-route"
       ],
-      "seconds": 23
+      "seconds": 26
     },
     {
       "id": "missing-field-2",
@@ -323,7 +327,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 23
+      "seconds": 26
     },
     {
       "id": "null-vs-missing-2",
@@ -345,7 +349,7 @@
         "articles/08-list-articles-without-auth",
         "articles/09-get-single-article"
       ],
-      "seconds": 24
+      "seconds": 26
     },
     {
       "id": "pagination-off-by-one-2",
@@ -363,7 +367,7 @@
       "firstFailing": [
         "flow/18-feed"
       ],
-      "seconds": 24
+      "seconds": 26
     },
     {
       "id": "date-format-2",
@@ -382,14 +386,14 @@
         "flow/19-comment",
         "flow/20-comments"
       ],
-      "seconds": 23
+      "seconds": 29
     },
     {
       "id": "missing-auth-2",
       "operator": "missing-auth",
       "rule": "auth-middleware",
       "file": "index.js",
-      "line": 58,
+      "line": 63,
       "before": "app.delete(\"/api/articles/:slug/comments/:commentId\", verifyToken, ",
       "after": "app.delete(\"/api/articles/:slug/comments/:commentId\", ",
       "outcome": "caught",
@@ -404,7 +408,7 @@
         "flow/22-delete-comment",
         "probe/comments-06-delete-comment/unknown-id-resource-id-that-does-not-exist"
       ],
-      "seconds": 23
+      "seconds": 29
     },
     {
       "id": "error-body-2",
@@ -426,7 +430,7 @@
         "auth/08-restore-bio-then-set-to-null",
         "auth/09-update-user-bio-to-null-should-accept-for-nullable-field"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "dropped-header-2",
@@ -440,10 +444,10 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 23,
+      "seconds": 25,
       "why": {
         "class": "corpus-gap",
-        "text": "Both CORS preflight headers are only sent on an OPTIONS answer. The corpus has no OPTIONS request, and the matrix and probes issue none; the header is also outside the compared header list. Probe: an OPTIONS preflight per route plus the wider header comparison."
+        "text": "Both CORS preflight headers are only sent on an OPTIONS answer. The corpus has no OPTIONS request, and the matrix and probes issue none. Probe: an OPTIONS preflight per route."
       }
     },
     {
@@ -466,7 +470,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "sort-order-2",
@@ -480,7 +484,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 23,
+      "seconds": 25,
       "why": {
         "class": "corpus-gap",
         "text": "The feed returns a single article in the flow (bob follows ann, who wrote one), so the order cannot show. Probe: seed several followed articles."
@@ -498,7 +502,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 24,
+      "seconds": 25,
       "why": {
         "class": "corpus-gap",
         "text": "The mutant answers a preflight with 200 instead of 204. No request of the corpus, matrix or probes uses OPTIONS. Probe: send OPTIONS to every route."
@@ -531,7 +535,7 @@
         "articles/04-list-by-author",
         "articles/05-list-all-articles-with-auth"
       ],
-      "seconds": 24
+      "seconds": 25
     },
     {
       "id": "null-vs-missing-3",
@@ -550,7 +554,7 @@
         "profiles/03-get-profile-without-auth",
         "probe/flow-17-profile-authed/auth-missing-no-authorization-header"
       ],
-      "seconds": 24
+      "seconds": 26
     },
     {
       "id": "pagination-off-by-one-3",
@@ -564,7 +568,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 24,
+      "seconds": 26,
       "why": {
         "class": "corpus-gap",
         "text": "The default page size of the feed changes from 3 to 4, but the feed never has more than three articles in the corpus, so both sizes return the same rows. Probe: seed more than the default page size and ask without a limit."
@@ -589,25 +593,29 @@
         "probe/auth-03-get-current-user/auth-missing-no-authorization-header",
         "permission:GET /api/user"
       ],
-      "seconds": 23
+      "seconds": 26
     },
     {
       "id": "dropped-header-3",
       "operator": "dropped-header",
-      "rule": "header-entry",
+      "rule": "header-call",
       "file": "index.js",
-      "line": 28,
-      "before": "        \"Content-Length\": \"0\",\n",
+      "line": 37,
+      "before": "    c.res.headers.set(\"Content-Type\", \"application/json; charset=utf-8\");\n",
       "after": "",
-      "outcome": "missed",
-      "firedBy": [],
-      "failing": 0,
-      "firstFailing": [],
-      "seconds": 23,
-      "why": {
-        "class": "corpus-gap",
-        "text": "Content-Length on the 204 preflight answer: no OPTIONS request in the corpus, and the header is outside the compared list."
-      }
+      "outcome": "caught",
+      "firedBy": [
+        "response:header"
+      ],
+      "failing": 393,
+      "firstFailing": [
+        "articles/01-setup-register",
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth"
+      ],
+      "seconds": 26
     },
     {
       "id": "number-as-string-3",
@@ -629,13 +637,13 @@
         "profiles/03-get-profile-without-auth",
         "profiles/04-get-profile-with-auth"
       ],
-      "seconds": 23
+      "seconds": 25
     }
   ],
   "environment": {
-    "node": "v22.23.5",
+    "node": "v22.24.0",
     "platform": "linux x64",
-    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49985708754",
-    "runner": "ubuntu26 20261129.15.1"
+    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/50255522115",
+    "runner": "ubuntu26 20261214.36.1"
   }
 }

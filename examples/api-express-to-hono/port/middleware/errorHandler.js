@@ -20,4 +20,11 @@ const errorHandler = (error, c) => {
 const NotFoundHtml = (c) =>
   `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot ${c.req.method} ${new URL(c.req.url).pathname}</pre>\n</body>\n</html>\n`;
 
-module.exports = { errorHandler, NotFoundHtml };
+// finalhandler (Express 4) sends its page with `Content-Security-Policy: default-src 'none'` and
+// `X-Content-Type-Options: nosniff`, so a browser never runs or sniffs anything in it
+const FinalhandlerHeaders = {
+  "Content-Security-Policy": "default-src 'none'",
+  "X-Content-Type-Options": "nosniff",
+};
+
+module.exports = { errorHandler, FinalhandlerHeaders, NotFoundHtml };

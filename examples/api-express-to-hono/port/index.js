@@ -4,7 +4,7 @@ const PORT = process.env.PORT || 3001;
 const { serve } = require("@hono/node-server");
 const { Hono } = require("hono");
 const { sequelize, Tag } = require("./models");
-const { NotFoundHtml, errorHandler } = require("./middleware/errorHandler");
+const { FinalhandlerHeaders, NotFoundHtml, errorHandler } = require("./middleware/errorHandler");
 const verifyToken = require("./middleware/authentication");
 const { bodyParser } = require("./middleware/body");
 const users = require("./controllers/users");
@@ -31,6 +31,11 @@ app.use("*", async (c, next) => {
   }
   await next();
   c.res.headers.set("Access-Control-Allow-Origin", "*");
+  // Express's res.json always sends `application/json; charset=utf-8`; Hono 4's c.json sends no charset.
+  // One place for every JSON answer, error handler included (rule headers.02 of packs/express-to-hono).
+  if (c.res.headers.get("Content-Type") === "application/json") {
+    c.res.headers.set("Content-Type", "application/json; charset=utf-8");
+  }
 });
 app.use("*", bodyParser);
 
@@ -68,7 +73,8 @@ app.get("/api/tags", async (c) => {
 
 app.notFound((c) => {
   if (c.req.method === "GET") return c.json({ errors: { body: ["Not found"] } }, 404);
-  return c.html(NotFoundHtml(c), 404);
+  // finalhandler's page also carries its two protection headers (rule headers.01 of packs/express-to-hono)
+  return c.html(NotFoundHtml(c), 404, FinalhandlerHeaders);
 });
 app.onError(errorHandler);
 
