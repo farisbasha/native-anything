@@ -1089,7 +1089,7 @@
     },
     "android-views-to-compose": {
       "title": "Android Views (XML layouts, Activities, Fragments) to Jetpack Compose",
-      "from": "Android Views (XML layouts, Activities, Fragments)",
+      "from": "Android Views",
       "to": "Jetpack Compose",
       "fromTech": "android",
       "toTech": "jetpack-compose",

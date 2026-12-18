@@ -44,7 +44,8 @@ export const TECH = {
   go: 'go',
 };
 
-const short = (s) => s.replace(/^React Native \/ Expo$/, 'Expo');
+// poster names: the framework, not its parts ("Android Views (XML layouts, Activities, Fragments)" is "Android Views")
+const short = (s) => s.replace(/^React Native \/ Expo$/, 'Expo').replace(/^Android Views \(.*\)$/, 'Android Views');
 
 /** Build the snapshot from the ledger model. Fails without a ledger: posters must never be built from nothing. */
 export async function buildFacts() {
