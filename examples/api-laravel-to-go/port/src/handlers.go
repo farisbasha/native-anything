@@ -727,7 +727,7 @@ func unfavorite(c *call) *reply {
 }
 
 func tags(c *call) *reply {
-	names, err := stringList(c.ctx, db, `select "name" from "tags"`)
+	names, err := tagNames(c.ctx, db, `select * from "tags"`) // Tag::all()
 	if err != nil {
 		return serverError(err)
 	}

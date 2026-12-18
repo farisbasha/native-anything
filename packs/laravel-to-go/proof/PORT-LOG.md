@@ -17,6 +17,9 @@ difference, one entry. Entries that will happen again become rules (card `harnes
   `Validation/Concerns/ValidatesAttributes.php` (the `validateUrl` pattern was copied from here),
   `Validation/ValidationException.php`, `Foundation/Http/Middleware/TrimStrings.php` and `TransformsRequest.php`,
   `Foundation/Exceptions/Handler.php`, `Http/Middleware/HandleCors.php`, fruitcake/php-cors 1.2.0 `CorsService.php`.
+- `examples/api-laravel-to-axum/port/src/*` (the Axum port of the same original, 455 of 455 on the ledger): the map
+  for the order of each handler and for the SQL statements; every decision was then checked in the original's source
+  or its vendor folder above, and the SQL against the original's own statement log (entry 11).
 - `packs/laravel-to-axum` and `packs/laravel-to-express` (the same original, proven), `packs/express-to-go` and
   `packs/spring-to-go` (Go targets), `stacks/go/ARRIVING.md`, `docs/api-proofs.md`, `docs/api-mode.md`.
 
@@ -53,6 +56,18 @@ difference, one entry. Entries that will happen again become rules (card `harnes
    container, so it cannot happen there). Checklist `pre-port.04`.
 10. **Second local run (fast loop, no probes, no noise run): 220 of 220**, mails and webhooks the same on both sides.
 
+11. **The SQL, from the original's statement log in this lane.** With `log_statement = all` on the private
+    PostgreSQL, a register, two articles with tags and `GET /api/tags` on the original logged `select * from "tags"`
+    for `Tag::all()` and `select "tags".*, "article_tag"."article_id" as "pivot_article_id", ...` for an article's
+    tags. The first port had narrowed both to `select "name" ...`, which PostgreSQL may answer from the
+    `tags_name_unique` index alone, in name order. Changed both to Eloquent's select lists (`tagNames`); the tag order
+    was then the same as the original's for `["zz","aa","mm"]` then `["mm","bb"]`. The single-row lookups
+    (`... where "name" = $1 limit 1`) keep a narrower column list: one row by a unique key has no order. Rule `data.03`.
+12. **A token whose header is a JSON scalar is a 500 in the original.** `Token::__construct(array $headers)` gets a
+    string, a `TypeError` the guard does not catch. Measured on the local original: `Authorization: Token
+    base64("abc").base64(claims).x` on `GET /api/tags` and a claims scalar on `GET /api/user` both answer 500
+    `Server Error`; the port the same (`errTypeError` in `jwt.go`). Rule `auth.03`.
+
 ## Turned into rules
 
 - `json.01`, `json.03`, `valid.08`: from entry 1
@@ -63,6 +78,8 @@ difference, one entry. Entries that will happen again become rules (card `harnes
 - `routing.01`, `routing.02`, `routing.03`, `routing.04`: from entry 7
 - `headers.03`: from entry 8
 - `pre-port.04`: from entry 9
+- `data.03`: from entry 11
+- `auth.03`: from entry 12
 
 ## Not turned into rules
 

@@ -6,8 +6,7 @@ evidence: examples/api-laravel-to-go/port/src/db.go
 ---
 # Eloquent to database/sql
 
-Send the statements Eloquent sends (`log_statement = all` on the original's PostgreSQL shows them; packs/laravel-to-axum
-`data.*` lists the ones of this original). Use `database/sql` with the `pgx/v5/stdlib` driver and SQL written by hand:
+Send the statements Eloquent sends: `log_statement = all` on the original's PostgreSQL shows them (port log entry 11). Use `database/sql` with the `pgx/v5/stdlib` driver and SQL written by hand:
 Eloquent builds the dirty-column `UPDATE` and variable `IN` lists at run time, which a generator of fixed queries
 (sqlc) cannot express.
 
@@ -15,7 +14,7 @@ Eloquent builds the dirty-column `UPDATE` and variable `IN` lists at run time, w
 |---|---|---|---|
 | data.01 | the migrations, the fixture's `comments.deleted_at` included | the tables as `pg_dump --schema-only` prints them, foreign keys with `ON DELETE CASCADE`, created at start | Deleting an article removes its comments, tag links and favorites in the database. |
 | data.02 | `author_follower`: `followers()` uses `follower_id` for the followed user and `author_id` for the follower | the same columns | Backwards, every follow and the feed are inverted. |
-| data.03 | relations without `orderBy` (`$article->tags`, `$article->comments`, `Tag::all()`) | the same query, no `ORDER BY` added | PostgreSQL's plan decides the order on both sides. |
+| data.03 | relations without `orderBy` (`$article->tags`, `$article->comments`, `Tag::all()`): `select * from "tags"`, `select "tags".*, ... pivot columns` | the same statement with the same select list, no `ORDER BY` added | PostgreSQL's plan decides the order; `select "name" from "tags"` may be read from the unique index, in name order. |
 | data.04 | `syncWithoutDetaching`: read the pivot rows, insert the missing one; the event only when a row was attached | the same two statements; the mail only after an insert | Planted defect `follow-mail-every-time`. |
 | data.05 | `whereIn('id', [])` writes `0 = 1` | build the `IN` list at run time and write `0 = 1` when it is empty | `in ()` is a syntax error in PostgreSQL. |
 | data.06 | `timestamps()` are `timestamp(0)`; a resource prints Carbon as `2026-12-16T10:00:00.000000Z` | write `2006-01-02 15:04:05` in UTC, print `2006-01-02T15:04:05.000000Z` from `sql.NullTime` | `time.RFC3339` drops the fraction (planted defect `timestamps-rfc3339`). |

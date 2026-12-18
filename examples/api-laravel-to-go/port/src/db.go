@@ -193,20 +193,33 @@ func articleList(ctx context.Context, db *sql.DB, q string, args ...any) ([]*art
 	return out, rows.Err()
 }
 
-// strings runs a query of one text column.
-func stringList(ctx context.Context, db *sql.DB, q string, args ...any) ([]any, error) {
+// tagNames runs Eloquent's own select of tag rows (`tags`.* first) and keeps the names. The full select list matters:
+// `select "name" from "tags"` can be answered from the unique index alone, in name order (data.03).
+func tagNames(ctx context.Context, db *sql.DB, q string, args ...any) ([]any, error) {
 	rows, err := db.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
+	cols, err := rows.Columns()
+	if err != nil {
+		return nil, err
+	}
 	out := []any{} // an empty relation is `[]`, never null
 	for rows.Next() {
-		var s string
-		if err := rows.Scan(&s); err != nil {
+		vals := make([]any, len(cols))
+		ptrs := make([]any, len(cols))
+		for i := range vals {
+			ptrs[i] = &vals[i]
+		}
+		if err := rows.Scan(ptrs...); err != nil {
 			return nil, err
 		}
-		out = append(out, s)
+		for i, c := range cols {
+			if c == "name" {
+				out = append(out, vals[i].(string))
+			}
+		}
 	}
 	return out, rows.Err()
 }
@@ -230,7 +243,7 @@ func int64List(ctx context.Context, db *sql.DB, q string, args ...any) ([]int64,
 
 // articleJSON is `ArticleResource` without its wrapper.
 func articleJSON(ctx context.Context, db *sql.DB, a *article, viewer *user) (*Obj, error) {
-	tags, err := stringList(ctx, db, `select "tags"."name" from "tags" inner join "article_tag" on "tags"."id" = "article_tag"."tag_id" where "article_tag"."article_id" = $1`, a.ID)
+	tags, err := tagNames(ctx, db, `select "tags".*, "article_tag"."article_id" as "pivot_article_id", "article_tag"."tag_id" as "pivot_tag_id" from "tags" inner join "article_tag" on "tags"."id" = "article_tag"."tag_id" where "article_tag"."article_id" = $1`, a.ID)
 	if err != nil {
 		return nil, err
 	}

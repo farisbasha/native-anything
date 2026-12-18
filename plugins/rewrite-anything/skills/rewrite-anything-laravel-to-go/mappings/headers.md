@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=global|headers
 level: must
 check: G16
-evidence: packs/laravel-to-axum/mappings/headers.md
+evidence: examples/api-laravel-to-go/port/src/headers.go
 ---
 # Response headers: HandleCors and Symfony's defaults in a Go front handler
 
