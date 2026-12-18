@@ -83,7 +83,7 @@ The flows were run on the original on both sides before this file was written: r
 checkpoint of `open-day` and `add-encounter`; `new-person` stopped at its third step (the name field is labelled `name *`, the
 selector said `name`). The selector was corrected and the `rwa-settle-insets` tag removed from the two flows whose checkpoints
 are modal windows (a modal's content root never starts below the status bar, so the tag only waited 10 s and recorded
-`settled: false`). Run 50249052426 (dark) checks the corrected flows. Facts of the original the port must keep:
+`settled: false`). Run 50249052426 (dark) ran the corrected flows: every checkpoint of all three on both sides. Facts of the original the port must keep:
 
 - The diary list opens scrolled to its end (today at the bottom, the first row cut by the header).
 - A new encounter starts at 12:00 AM to 12:00 AM (times 0), and the save button is drawn faded until a person or place is set.

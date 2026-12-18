@@ -7,7 +7,7 @@ id: react-native-to-expo
 title: "bare React Native to Expo"
 mode: app
 from:
-  framework: react-native
+  framework: react-native-cli
   tested_versions: ["React Native 0.63.4 (coronika original, JSC, React Navigation 5; built on the hosted runner with its 2020 toolchain)"]
 to:
   framework: expo
