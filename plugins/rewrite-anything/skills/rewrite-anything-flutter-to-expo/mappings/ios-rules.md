@@ -39,13 +39,12 @@ thickness), so the port draws the bar as a `View`.
 
 ## 3. Elevation shadows
 
-Flutter 3.50 draws iOS with Impeller only. `DlDispatcherBase::drawShadow` (`impeller/display_list/dl_dispatcher.cc`) draws ONE
-gaussian of the shape: colour = the shadow colour with alpha × 0.25 through SkShadowUtils' tonal formula (black stays black at
-0.25), sigma = `kLightRadius × dpr × elevation / scale` = the elevation in logical pixels (`kLightRadius` is the integer division
-800 / 600 = 1), moved down by `dpr × elevation` logical pixels (the offset is not divided by the transform scale). React Native
-draws an iOS `boxShadow` as a `CALayer` shadow with `shadowRadius = blurRadius / 2` (`RCTBoxShadow.mm`), so
-`blurRadius = 2 × elevation`, `offsetY = dpr × elevation`, colour `rgba(0, 0, 0, 0.25)`, no spread
-(`elevationShadow` in `src/widgets.tsx`). The Android rule (Skia on the emulator) is different and stays fitted.
+Impeller's `drawShadow` (`impeller/display_list/dl_dispatcher.cc`) draws one gaussian of the shape: shadow colour × 0.25 alpha, moved down
+by `dpr × elevation`, kernel radius `dpr × elevation` (`kLightRadius` is the integer 800 / 600 = 1), sigma = radius / √3 + 0.5
+(`geometry/sigma.h`). A platform probe (`examples/streaks-expo/probe/shadow`: elevations 2, 6 and 12 on the iPhone 16 simulator, the
+same with and without the route hook) measured alpha 0.25, offset = elevation pt, sigma = elevation / √3 + 0.5 pt (1.6, 4.0, 7.4), so
+it behaves as dpr = 1 (`Canvas::drawShadow` falls back to 1 without metrics for view 0). React Native's iOS `boxShadow` blurs with
+`shadowRadius = blurRadius / 2` (`RCTBoxShadow.mm`): `offsetY = elevation`, `blurRadius = 2 × sigma`, `rgba(0, 0, 0, 0.25)`.
 
 ## 4. Material geometry that does not depend on the platform
 

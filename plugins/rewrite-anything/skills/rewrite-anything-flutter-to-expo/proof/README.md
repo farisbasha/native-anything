@@ -33,3 +33,21 @@ exact fractional text boxes, the strikethrough, the fitted FAB shadow, the Yoga 
 New habit sheet (first draft ink 9.8 %). Rules: [`mappings/measured-on-emulator.md`](../mappings/measured-on-emulator.md).
 
 Reproduce: the command in [`examples/streaks-expo/MAPPING.md`](../../../examples/streaks-expo/MAPPING.md) (also run with `screens` empty for all four).
+
+## iOS (in progress, branch only; no ledger entry yet)
+
+The iOS surface is proved with `ios-proof.yml` on a hosted macOS runner (iPhone 16 simulator, iOS 26.5). The config is
+`examples/streaks-expo/rewrite-anything.ios.config.json`, and what it covers was written down before the runs in
+`examples/streaks-expo/PREREG-IOS.md`. The Flutter original is a debug build, because Flutter cannot build a release app for the
+simulator. Both apps run in capture mode: a steady caret, and no keyboard introduction or suggestions. With that, the original
+measured 0 px² of noise against itself on all three screens (3 captures per screen, branch run 50207581006).
+
+Not covered on iOS:
+
+- **stats.** The original can only be captured as a debug build, which paints an overflow indicator that a release build does not
+  (the 7-day bars overflow their box by 14 dp). Android, a release build, covers stats.
+- **The blinking caret.** Both sides show a steady caret in capture mode (`PREREG-IOS.md`).
+- Planted defects d6 and d7, which are on stats: not run on iOS.
+
+Rules for iOS: [`mappings/ios-rules.md`](../mappings/ios-rules.md) and [`mappings/ios-original.md`](../mappings/ios-original.md).
+

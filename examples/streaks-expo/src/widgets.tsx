@@ -1,6 +1,6 @@
 // lib/core/widgets.dart plus the Material 3 pieces the screens use (Card, large app bar, navigation bar, FAB), sized as Flutter sizes them.
 import type { ReactNode } from 'react';
-import { PixelRatio, Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './icons';
 import type { IconName } from './icon-paths';
@@ -86,18 +86,20 @@ export function LargeAppBar({ c, top, title }: { c: Colors; top: number; title: 
 
 /**
  * Material elevation shadow (PhysicalShape -> Canvas.drawShadow).
- * iOS: Flutter 3.50 draws with Impeller only, DlDispatcherBase::drawShadow (impeller/display_list/dl_dispatcher.cc): one gaussian of the
- * shape, colour = shadowColor with alpha * 0.25 put through SkShadowUtils' tonal formula (black stays black, alpha 0.25), sigma
- * kLightRadius * dpr * elevation / transform scale = elevation (kLightRadius is the integer 800 / 600 = 1), moved down by dpr * elevation in
- * logical pixels (the offset is not divided by the transform). React Native draws a boxShadow on iOS as a CALayer shadow with
- * shadowRadius = blurRadius / 2 (RCTBoxShadow.mm), a gaussian of that sigma, hence blurRadius = 2 * sigma.
+ * iOS: Flutter 3.50 draws with Impeller, DlDispatcherBase::drawShadow (impeller/display_list/dl_dispatcher.cc): one gaussian of the shape in
+ * shadowColor at alpha x 0.25 (SkShadowUtils' tonal formula keeps black at 0.25), moved down by dpr x elevation, blur radius
+ * kLightRadius x dpr x elevation (kLightRadius is the integer 800 / 600 = 1), radius -> sigma = radius / sqrt(3) + 0.5
+ * (impeller/geometry/sigma.h). Measured on the platform with a probe app (examples/streaks-expo/probe/shadow, elevations 2, 6 and 12 on
+ * the iPhone 16 simulator, not Streaks): alpha 0.25, offset = elevation pt, sigma = elevation / sqrt(3) + 0.5 pt, i.e. the engine behaves
+ * as dpr = 1 here (Canvas::drawShadow falls back to 1 when it has no metrics for view 0). React Native draws an iOS boxShadow as a CALayer
+ * shadow with shadowRadius = blurRadius / 2 (RCTBoxShadow.mm), hence blurRadius = 2 x sigma.
  * Android: fitted to the original's shadow column on the emulator (one layer: alpha 0.28, 14.5 px down, sigma 11 px, spread -2 px);
  * neither the native `elevation` nor the three kElevationToShadow[6] layers matched. Fitted for elevation 6 only.
  */
 export function elevationShadow(elevation: number) {
   if (Platform.OS === 'ios') {
-    const dpr = PixelRatio.get();
-    return { offsetX: 0, offsetY: dpr * elevation, blurRadius: 2 * elevation, spreadDistance: 0, color: 'rgba(0,0,0,0.25)' };
+    const sigma = elevation / Math.sqrt(3) + 0.5;
+    return { offsetX: 0, offsetY: elevation, blurRadius: 2 * sigma, spreadDistance: 0, color: 'rgba(0,0,0,0.25)' };
   }
   return { offsetX: 0, offsetY: 5.5, blurRadius: 8.3, spreadDistance: -0.8, color: 'rgba(0,0,0,0.28)' };
 }
