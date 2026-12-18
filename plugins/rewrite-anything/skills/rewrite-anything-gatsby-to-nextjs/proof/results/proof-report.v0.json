@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T03:01:43.616Z",
+  "generated": "2026-12-18T04:15:11.777Z",
   "tool": {
     "name": "rewrite-anything",
     "version": "0.4.0-alpha.9"
@@ -474,21 +474,21 @@
     },
     {
       "id": "home@desktop-1280",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 74.53,
-        "diffPx": 23111,
-        "largestClusterPx": 28,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
         "surfaceClusterPx": 0,
         "structure": {
-          "verdict": "fail",
-          "coverage": 0.97,
-          "matched": 33,
-          "missing": 1,
-          "extra": 1,
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 34,
+          "missing": 0,
+          "extra": 0,
           "worst": {
-            "position": 263,
+            "position": 0,
             "textSize": 0,
             "boxSize": 0,
             "color": 0,
@@ -496,15 +496,7 @@
           }
         },
         "console": "pass"
-      },
-      "reasons": [
-        "structure, missing: text \"Lorem ipsum dolor sit amet, consectet...\" is in the original but not in the port",
-        "structure, extra: text \"Quisque cursus, metus vitae pharetra ...\" is in the port but not in the original",
-        "structure, position: \"September 2016\" is lower by 26 dp than in the original",
-        "structure, position: \"Creative Process\" is higher by 237 dp than in the original",
-        "structure, position: \"Exploring the Depths of Innovation\" is higher by 237 dp than in the original",
-        "replica: ink match 74.53% < 98.5%"
-      ]
+      }
     },
     {
       "id": "home-next@desktop-1280",
@@ -794,21 +786,21 @@
     },
     {
       "id": "theme-dark@desktop-1280",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 73.73,
-        "diffPx": 23103,
-        "largestClusterPx": 31,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
         "surfaceClusterPx": 0,
         "structure": {
-          "verdict": "fail",
-          "coverage": 0.97,
-          "matched": 33,
-          "missing": 1,
-          "extra": 1,
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 34,
+          "missing": 0,
+          "extra": 0,
           "worst": {
-            "position": 263,
+            "position": 0,
             "textSize": 0,
             "boxSize": 0,
             "color": 0,
@@ -816,15 +808,7 @@
           }
         },
         "console": "pass"
-      },
-      "reasons": [
-        "structure, missing: text \"Lorem ipsum dolor sit amet, consectet...\" is in the original but not in the port",
-        "structure, extra: text \"Quisque cursus, metus vitae pharetra ...\" is in the port but not in the original",
-        "structure, position: \"September 2016\" is lower by 26 dp than in the original",
-        "structure, position: \"Creative Process\" is higher by 237 dp than in the original",
-        "structure, position: \"Exploring the Depths of Innovation\" is higher by 237 dp than in the original",
-        "replica: ink match 73.73% < 98.5%"
-      ]
+      }
     },
     {
       "id": "theme-dark-kept@desktop-1280",
@@ -1271,11 +1255,11 @@
   ],
   "summary": {
     "total": 32,
-    "pass": 30,
+    "pass": 32,
     "candidate": 0,
     "close": 0,
-    "fail": 2,
-    "verdict": "fail"
+    "fail": 0,
+    "verdict": "pass"
   },
   "waivers": [],
   "environment": {

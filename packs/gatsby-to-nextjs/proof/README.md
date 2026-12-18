@@ -12,11 +12,12 @@ Hosted runs on the branch `gatsby/port-main` (not ledger entries):
 
 | Proof | Run | Result |
 |---|---|---|
-| Web | [50212608377](https://github.com/farisbasha/rewrite-anything/actions/runs/50212608377) | **30 of 32**, both comparators and console, noise floor measured (0 px). Fail: `home@desktop-1280`, `theme-dark@desktop-1280` (the open finding) |
+| Web, after amendment 1 | [50221892759](https://github.com/farisbasha/rewrite-anything/actions/runs/50221892759) | **32 of 32**, both comparators and console, noise floor measured (0 px) |
+| Web, before amendment 1 | [50212608377](https://github.com/farisbasha/rewrite-anything/actions/runs/50212608377) | 30 of 32: `home@desktop-1280`, `theme-dark@desktop-1280` failed (the original's tie, below) |
 | API | [50212612107](https://github.com/farisbasha/rewrite-anything/actions/runs/50212612107) | 103 of 103, no finding, noise floor 0 of 103 |
 | API planted defects | [50213493950](https://github.com/farisbasha/rewrite-anything/actions/runs/50213493950) | 11 of 12 caught, the miss expected ([DEFECTS.md](DEFECTS.md)) |
 
-The committed web report is [results/proof-report.v0.json](results/proof-report.v0.json) (the red run, as it is); the API report is
+The committed web report is [results/proof-report.v0.json](results/proof-report.v0.json) (run 50221892759); the API report is
 in `examples/api-gatsby-to-nextjs/results/`. Local runs before them: web 16 of 16 on each viewport, API 103 of 103
 ([PORT-LOG.md](PORT-LOG.md), entry 12).
 
@@ -36,12 +37,12 @@ clean builds of the pin from one install:
 
 Six clean builds on a 4-core Linux box all came out Exploring first, and so did the port's (it keeps file order). The judge of web
 run 50212608377 built the original Quantum first, so `home` fails on desktop (the phone viewport does not show the fourth post) and
-`theme-dark` with it. The API run happened to build Exploring first; with a Quantum-first build `/` and `/rss.xml` would fail too.
+`theme-dark` with it. The API run 50212612107 happened to build Exploring first; with a Quantum-first build `/` and `/rss.xml` would have failed too.
 The noise floor cannot see this: it captures one build twice.
 
 Not done, on purpose: patching the original, excluding the two states, or changing the judge. Done: with one libuv thread the
 original's reads finish in the order they start, so every build agrees. Pre-registration amendment 1 (#550, before any further
-judged run) makes `build-original.sh` set `UV_THREADPOOL_SIZE=1`. The web numbers above are from before it.
+judged run) makes `build-original.sh` set `UV_THREADPOOL_SIZE=1`.
 
 ## Not covered
 

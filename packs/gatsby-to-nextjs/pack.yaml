@@ -38,4 +38,4 @@ commands:
     purpose: Ask both sides every address and compare status, Content-Type and the facts of each body.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
 proof:
-  report: proof/results/proof-report.v0.json   # hosted web run 50212608377 on the branch (30 of 32, before amendment 1); the ledger decides
+  report: proof/results/proof-report.v0.json   # hosted web run 50221892759 on the branch (32 of 32); the ledger decides
