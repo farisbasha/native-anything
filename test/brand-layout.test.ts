@@ -106,3 +106,24 @@ test('illustrated posters claim no run, say "Illustration" and use a verified pa
     assert.deepEqual(posters.checkSpec(c.id, made, verified), []);
   }
 });
+
+test('the "app" rule passes product names with "App" and still fails our own "app" wording', {
+  skip,
+}, async () => {
+  needBrand();
+  const posters = await load('src/posters.mjs');
+  const spec = (words: string) => ({
+    html: `<div class="cv"><h1>${words}</h1><div class="tm">${posters.TM_LINE}</div></div>`,
+    claims: [],
+  });
+  const appProblems = (words: string) =>
+    posters.checkSpec('t', spec(words), []).filter((p: string) => p.includes('says "app"'));
+  // proper names: exact and case-sensitive
+  assert.deepEqual(appProblems('Create React App to Vite'), []);
+  assert.deepEqual(appProblems('Next.js Pages Router to Next.js App Router'), []);
+  // our own wording: still a failure, next to a proper name too
+  assert.equal(appProblems('Rewrite your app').length, 1);
+  assert.equal(appProblems('Your App, rewritten').length, 1);
+  assert.equal(appProblems('create react app to Vite').length, 1);
+  assert.equal(appProblems('Create React App: move the apps').length, 1);
+});

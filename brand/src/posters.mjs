@@ -138,6 +138,7 @@ export const KINDS = [
       { from: 'vue', fromLabel: 'Vue 2', to: ['vue'], toLabels: ['Vue 3'], packs: ['vue2-to-vue3'] },
       { from: 'angular', to: ['react'], packs: ['angular-to-react'] },
       { from: 'angularjs', fromLabel: 'AngularJS', to: ['react'], packs: ['angularjs-to-react'] },
+      { from: 'angularjs', fromLabel: 'AngularJS', to: ['angular'], packs: ['angularjs-to-angular'] },
       { from: 'jquery', fromLabel: 'jQuery', to: ['react'], packs: ['jquery-to-react'] },
       { from: 'react', fromLabel: 'React (Vite)', to: ['nextjs'], packs: ['react-vite-to-nextjs'] },
     ],
@@ -178,6 +179,7 @@ export const KINDS = [
       { from: 'django', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['django-to-axum'] },
       { from: 'flask', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['flask-to-axum'] },
       { from: 'laravel', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['laravel-to-axum'] },
+      { from: 'rails', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['rails-to-axum'] },
     ],
   },
   {
@@ -265,14 +267,14 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const claims = [];
   const GROUPS = [
     [
-      ['Web frontend', ['vue-to-react', 'vue2-to-vue3', 'angular-to-react', 'angularjs-to-react', 'jquery-to-react', 'react-vite-to-nextjs']],
+      ['Web frontend', ['vue-to-react', 'vue2-to-vue3', 'angular-to-react', 'angularjs-to-react', 'angularjs-to-angular', 'jquery-to-react', 'react-vite-to-nextjs']],
       ['Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono']],
       ['Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express']],
     ],
     [
       ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo', 'android-views-to-compose']],
       ['Full-stack and CMS', ['nextjs-to-laravel', 'symfony-to-laravel', 'wordpress-to-nextjs', 'codeigniter-to-laravel']],
-      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'express-to-go', 'spring-to-go']],
+      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'rails-to-axum', 'express-to-go', 'spring-to-go']],
     ],
   ];
   // The row height comes from the tallest column of each grid row and the canvas height (the layout is 1280 wide, zoomed),
@@ -406,9 +408,15 @@ ${lockup(36)}
 
 // ---------------------------------------------------------------- rules every poster passes (no Chrome needed)
 const VERDICT_WORDS = /\b(match(es)?|looks? the same|works? the same|identical)\b/i;
+/**
+ * Names of real products that contain the word "App". They are proper names, not our wording, so the "app" rule reads the text
+ * without them: exact, case-sensitive matches only, so "app" and "App" in any other words still fail.
+ */
+export const APP_PROPER_NAMES = ['Create React App', 'App Router'];
+const withoutProperNames = (text) => APP_PROPER_NAMES.reduce((t, n) => t.split(n).join(' '), text);
 const BANNED = [
   [/\bA\.?I\b|artificial intelligence|\bLLMs?\b|\bGPT\b|\bmodel-written\b/i, 'mentions AI'],
-  [/\bapps?\b/i, 'says "app" (posters say "application")'],
+  [/\bapps?\b/i, 'says "app" (posters say "application")', withoutProperNames],
   [JARGON, 'uses the jargon word scripts/old-name-scan.mjs bans'],
   [/coming soon/i, 'says "coming soon"'],
 ];
@@ -428,7 +436,10 @@ export function checkSpec(name, c, verified) {
   for (const x of c.claims) if (x.claim && !verified.includes(x.pack)) P.push(`${name}: claims a verdict for ${x.pack}, which is not verified in the proof ledger (brand/posters/pack-status.json)`);
   if (c.claims.length && c.claims.every((x) => !x.claim) && VERDICT_WORDS.test(visibleText(c.html))) P.push(`${name}: uses verdict wording but claims no verified pack`);
   const text = visibleText(c.html);
-  for (const [re, why] of BANNED) if (re.test(text)) P.push(`${name}: ${why}: "${text.match(re)[0]}"`);
+  for (const [re, why, prep] of BANNED) {
+    const t = prep ? prep(text) : text;
+    if (re.test(t)) P.push(`${name}: ${why}: "${t.match(re)[0]}"`);
+  }
   if (!text.includes(TM_LINE)) P.push(`${name}: the trademark line is missing`);
   for (const l of legendsFor(c.html)) if (!text.includes(l)) P.push(`${name}: shows a mark whose owner asks for a legend, and the legend is missing: "${l.slice(0, 60)}…"`);
   return P;
