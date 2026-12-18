@@ -27,7 +27,6 @@ name: Log out from the menu, log in again from the login screen
 - inputText: "Sam"
 - tapOn: "Password"
 - inputText: "secret"
-- hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 04-filled

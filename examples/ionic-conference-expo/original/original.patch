@@ -51,10 +51,10 @@ index a4fc33ad..2b6169e6 100644
      this.listenForLoginEvents();
 diff --git a/src/app/rwa-route.ts b/src/app/rwa-route.ts
 new file mode 100644
-index 00000000..1eb731f0
+index 00000000..c1f7e4c2
 --- /dev/null
 +++ b/src/app/rwa-route.ts
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,82 @@
 +// rewrite-anything proof hook, added at build time (examples/ionic-conference-expo/original/original.patch). Not part of
 +// the application: on a cold start from an ionicconf://<screen> link it opens that screen with the router, and for the
 +// states that are not routes (the filter modal, the about popover, the side menu) it presses the same button a user
@@ -130,6 +130,10 @@ index 00000000..1eb731f0
 +  const press = PRESS[name];
 +  if (press) {
 +    const el = await inFront(press);
++    // a popover is placed under its button: press once the page has stopped sliding in, as a finger would (run
++    // 50382248289: pressed mid-transition, the About popover opened over its button on one launch and under it on others)
++    await pagesSettled();
++    await sleep(500);
 +    el?.click();
 +  }
 +}
