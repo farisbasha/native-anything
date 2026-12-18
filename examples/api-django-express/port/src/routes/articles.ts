@@ -117,6 +117,9 @@ export const articlesRoutes: Route[] = [
       const c = new Collector();
       const p = pageParams(req, c);
       if (c.failed) throw unprocessable(c);
+      // no `auth=`: the view reads Django's lazy `request.user`, which loads the session, and SessionMiddleware adds
+      // `Vary: Cookie` to whatever the view answers from here on (a 500 too), not to Ninja's 422 above. Rule headers.03.
+      req.res?.vary('Cookie');
       const { offset, limit } = window(p.offset as number, p.limit as number);
       const tag = p.last(req.query.tag);
       const author = p.last(req.query.author);

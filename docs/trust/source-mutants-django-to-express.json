@@ -9,11 +9,11 @@
     "0"
   ],
   "portDir": "examples/api-django-express/port",
-  "portDigest": "a41b155be1c7667479f410c0b3abf30c12c2260714fcd56aed67f4053aea6c64",
+  "portDigest": "ad27ab162bc83145fdeb3b40b46adea1cada2b68a952a832da2bc0dad78cb733",
   "baseline": {
     "verdict": "pass",
     "summary": "219/219 items pass, 0 counted finding(s)",
-    "seconds": 750
+    "seconds": 604
   },
   "summary": {
     "planned": 28,
@@ -106,14 +106,14 @@
         "errors-articles/05-get-feed-no-auth",
         "errors-articles/06-favorite-no-auth"
       ],
-      "seconds": 750
+      "seconds": 608
     },
     {
       "id": "missing-field-1",
       "operator": "missing-field",
       "rule": "field-inline-pair",
       "file": "src/routes/articles.ts",
-      "line": 134,
+      "line": 137,
       "before": ", articlesCount: Number(total.n) ",
       "after": "",
       "outcome": "caught",
@@ -128,7 +128,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 512
+      "seconds": 608
     },
     {
       "id": "null-vs-missing-1",
@@ -150,7 +150,7 @@
         "auth/03-get-current-user",
         "auth/06-update-user-bio-to-empty-string-should-normalize-to-null"
       ],
-      "seconds": 672
+      "seconds": 609
     },
     {
       "id": "pagination-off-by-one-1",
@@ -171,7 +171,7 @@
         "feed/08-feed-with-limit-1",
         "feed/09-feed-with-limit-1-offset-1"
       ],
-      "seconds": 698
+      "seconds": 609
     },
     {
       "id": "date-format-1",
@@ -193,7 +193,7 @@
         "comments/08-selective-deletion-create-two-comments-delete-one-verify-the-other-remains",
         "comments/09-post-comments"
       ],
-      "seconds": 689
+      "seconds": 607
     },
     {
       "id": "missing-auth-1",
@@ -222,7 +222,7 @@
         "feed/08-feed-with-limit-1",
         "feed/09-feed-with-limit-1-offset-1"
       ],
-      "seconds": 536
+      "seconds": 607
     },
     {
       "id": "error-body-1",
@@ -244,14 +244,14 @@
         "errors-articles/03-update-no-auth",
         "errors-articles/04-delete-no-auth"
       ],
-      "seconds": 750
+      "seconds": 609
     },
     {
       "id": "dropped-header-1",
       "operator": "dropped-header",
       "rule": "content-type-call",
       "file": "src/app.ts",
-      "line": 55,
+      "line": 56,
       "before": ".type('application/json; charset=utf-8')",
       "after": "",
       "outcome": "caught",
@@ -266,14 +266,14 @@
         "articles/04-list-by-author",
         "articles/05-list-all-articles-with-auth"
       ],
-      "seconds": 512
+      "seconds": 609
     },
     {
       "id": "number-as-string-1",
       "operator": "number-as-string",
       "rule": "count-property",
       "file": "src/routes/articles.ts",
-      "line": 134,
+      "line": 137,
       "before": "articlesCount: Number(total.n) }",
       "after": "articlesCount: String(Number(total.n)) }",
       "outcome": "caught",
@@ -288,7 +288,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 672
+      "seconds": 607
     },
     {
       "id": "sort-order-1",
@@ -302,7 +302,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 698,
+      "seconds": 607,
       "why": {
         "class": "corpus-gap",
         "text": "An article never has two comments at the time of the list in the corpus (the flow posts one), so descending and ascending order give the same answer. Probe: post several comments with distinct creation times before listing."
@@ -324,7 +324,7 @@
       "firstFailing": [
         "favorites/03-favorite-article"
       ],
-      "seconds": 689
+      "seconds": 615
     },
     {
       "id": "missing-field-2",
@@ -346,7 +346,7 @@
         "articles/05-list-all-articles-with-auth",
         "articles/06-list-by-author-with-auth"
       ],
-      "seconds": 536
+      "seconds": 615
     },
     {
       "id": "null-vs-missing-2",
@@ -361,7 +361,7 @@
       "failing": 0,
       "firstFailing": [],
       "note": "the port does not build:   10 |     RUN for p in $(echo \"$PLANT\" | tr ',' ' '); do echo \"planting $p\"; patch -p1 < \"/app/.planted/$p.patch\"; done   11 | >>> RUN npm run build && npm prune --omit=dev   12 |        13 |     FROM mirror.gcr.io/library/node:22-slim -------------------- ERROR: failed to build: failed to solve: process \"/bin/sh -c npm run build && npm prune --omit=dev\" did not complete successfully: exit code: 2",
-      "seconds": 368
+      "seconds": 304
     },
     {
       "id": "pagination-off-by-one-2",
@@ -375,7 +375,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 517,
+      "seconds": 304,
       "why": {
         "class": "corpus-gap",
         "text": "The default page size changes from 20 to 21, but no list in the corpus has more than 20 rows, so both sizes return every row. Probe: seed more than the default page size and ask without a limit."
@@ -401,14 +401,14 @@
         "articles/05-list-all-articles-with-auth",
         "articles/06-list-by-author-with-auth"
       ],
-      "seconds": 679
+      "seconds": 607
     },
     {
       "id": "missing-auth-2",
       "operator": "missing-auth",
       "rule": "auth-mode",
       "file": "src/routes/articles.ts",
-      "line": 204,
+      "line": 207,
       "before": "auth: 'required'",
       "after": "auth: 'none'",
       "outcome": "caught",
@@ -427,7 +427,7 @@
         "articles/13-update-article-remove-all-tags-with-empty-array",
         "articles/14-verify-tags-were-actually-removed"
       ],
-      "seconds": 655
+      "seconds": 607
     },
     {
       "id": "error-body-2",
@@ -449,21 +449,21 @@
         "errors-articles/15-favorite-unknown-slug",
         "errors-articles/16-unfavorite-unknown-slug"
       ],
-      "seconds": 347
+      "seconds": 605
     },
     {
       "id": "dropped-header-2",
       "operator": "dropped-header",
       "rule": "content-type-call",
       "file": "src/app.ts",
-      "line": 56,
+      "line": 57,
       "before": ".type('text/html; charset=utf-8')",
       "after": "",
       "outcome": "missed",
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 536,
+      "seconds": 605,
       "why": {
         "class": "equivalent",
         "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so dropping the explicit .type() call gives the same header."
@@ -489,7 +489,7 @@
         "articles/05-list-all-articles-with-auth",
         "articles/06-list-by-author-with-auth"
       ],
-      "seconds": 368
+      "seconds": 602
     },
     {
       "id": "sort-order-2",
@@ -508,7 +508,7 @@
         "tags/02-setup-create-article-with-tags",
         "fx-carol-publishes"
       ],
-      "seconds": 517
+      "seconds": 602
     },
     {
       "id": "status-code-3",
@@ -530,7 +530,7 @@
         "errors-articles/15-favorite-unknown-slug",
         "errors-articles/16-unfavorite-unknown-slug"
       ],
-      "seconds": 679
+      "seconds": 567
     },
     {
       "id": "missing-field-3",
@@ -561,14 +561,14 @@
         "articles/04-list-by-author",
         "articles/05-list-all-articles-with-auth"
       ],
-      "seconds": 655
+      "seconds": 567
     },
     {
       "id": "null-vs-missing-3",
       "operator": "null-vs-missing",
       "rule": "null-fallback",
       "file": "src/routes/articles.ts",
-      "line": 180,
+      "line": 183,
       "before": "?? null",
       "after": "?? undefined",
       "outcome": "stillborn",
@@ -576,14 +576,14 @@
       "failing": 0,
       "firstFailing": [],
       "note": "the port does not build:   10 |     RUN for p in $(echo \"$PLANT\" | tr ',' ' '); do echo \"planting $p\"; patch -p1 < \"/app/.planted/$p.patch\"; done   11 | >>> RUN npm run build && npm prune --omit=dev   12 |        13 |     FROM mirror.gcr.io/library/node:22-slim -------------------- ERROR: failed to build: failed to solve: process \"/bin/sh -c npm run build && npm prune --omit=dev\" did not complete successfully: exit code: 2",
-      "seconds": 347
+      "seconds": 302
     },
     {
       "id": "pagination-off-by-one-3",
       "operator": "pagination-off-by-one",
       "rule": "offset-call",
       "file": "src/routes/articles.ts",
-      "line": 132,
+      "line": 135,
       "before": ".offset(offset)",
       "after": ".offset(offset + 1)",
       "outcome": "caught",
@@ -599,7 +599,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 536
+      "seconds": 302
     },
     {
       "id": "date-format-3",
@@ -614,7 +614,7 @@
       "failing": 0,
       "firstFailing": [],
       "note": "the port does not build:   10 |     RUN for p in $(echo \"$PLANT\" | tr ',' ' '); do echo \"planting $p\"; patch -p1 < \"/app/.planted/$p.patch\"; done   11 | >>> RUN npm run build && npm prune --omit=dev   12 |        13 |     FROM mirror.gcr.io/library/node:22-slim -------------------- ERROR: failed to build: failed to solve: process \"/bin/sh -c npm run build && npm prune --omit=dev\" did not complete successfully: exit code: 2",
-      "seconds": 2
+      "seconds": 303
     },
     {
       "id": "missing-auth-3",
@@ -643,7 +643,7 @@
         "comments/06-delete-comment",
         "comments/08-selective-deletion-create-two-comments-delete-one-verify-the-other-remains"
       ],
-      "seconds": 521
+      "seconds": 303
     },
     {
       "id": "number-as-string-3",
@@ -664,7 +664,7 @@
         "feed/08-feed-with-limit-1",
         "feed/09-feed-with-limit-1-offset-1"
       ],
-      "seconds": 682
+      "seconds": 605
     },
     {
       "id": "sort-order-3",
@@ -678,7 +678,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 703,
+      "seconds": 605,
       "why": {
         "class": "corpus-gap",
         "text": "The article list holds at most one article in the corpus, so descending and ascending id order return the same rows. Probe: seed two or more articles before every list request."
@@ -687,6 +687,8 @@
   ],
   "environment": {
     "node": "v22.24.0",
-    "platform": "darwin arm64"
+    "platform": "linux x64",
+    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/50251638746",
+    "runner": "ubuntu26 20261214.36.1"
   }
 }

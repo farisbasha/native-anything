@@ -1,4 +1,5 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import helmet from 'helmet';
 import type { Knex } from 'knex';
 import { tokenAuth } from './auth.js';
 import { config } from './config.js';
@@ -70,6 +71,7 @@ export function createApp(opts: AppOptions) {
   const app = express();
   app.disable('x-powered-by');
   app.disable('etag');
+  app.use(djangoSecurityHeaders, djangoCors);
   // the body is read as raw bytes whatever the content type: Ninja parses `request.body` as JSON itself
   app.use(express.raw({ type: () => true, limit: '10mb' }));
   app.use(async (req: Request, res: Response) => {
@@ -81,6 +83,40 @@ export function createApp(opts: AppOptions) {
   });
   app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => send(res, fail(err, req)));
   return app;
+}
+
+/**
+ * `SecurityMiddleware` and `XFrameOptionsMiddleware` with Django 5.2's defaults (`SECURE_CONTENT_TYPE_NOSNIFF`,
+ * `SECURE_REFERRER_POLICY = "same-origin"`, `SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"`,
+ * `X_FRAME_OPTIONS = "DENY"`; HSTS is off without `SECURE_HSTS_SECONDS`). helmet with only those four on: its other
+ * defaults (CSP, CORP, HSTS, Origin-Agent-Cluster...) are headers the original never sends. Rule headers.01.
+ */
+const djangoSecurityHeaders = helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+  crossOriginOpenerPolicy: { policy: 'same-origin' },
+  crossOriginResourcePolicy: false,
+  originAgentCluster: false,
+  referrerPolicy: { policy: 'same-origin' },
+  strictTransportSecurity: false,
+  xContentTypeOptions: true,
+  xDnsPrefetchControl: false,
+  xDownloadOptions: false,
+  xFrameOptions: { action: 'deny' },
+  xPermittedCrossDomainPolicies: false,
+  xPoweredBy: false,
+  xXssProtection: false,
+});
+
+/**
+ * django-cors-headers with `CORS_ORIGIN_ALLOW_ALL = True`: `Vary: origin` on every answer, with or without an
+ * `Origin`, and `Access-Control-Allow-Origin: *` only when the request has one. The `cors` package differs on both
+ * (it sends `*` without an `Origin` and no `Vary` for `*`). Rule headers.02.
+ */
+function djangoCors(req: Request, res: Response, next: NextFunction): void {
+  res.vary('origin');
+  if (req.headers.origin !== undefined) res.setHeader('Access-Control-Allow-Origin', '*');
+  next();
 }
 
 function fail(e: unknown, req: Request): Reply {

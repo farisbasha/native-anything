@@ -35,7 +35,7 @@ Reproduce: `rwa trust mutate <pack> --out docs/trust` (needs Docker for API pack
 
 ## django-to-express
 
-API proof `examples/api-django-express`, port source `examples/api-django-express/port` (digest `a41b155be1c7`). Clean baseline: **pass** (219/219 items pass, 0 counted finding(s)). Proof arguments, the same for the baseline and every mutant: `--no-probes --noise-runs 0`.
+API proof `examples/api-django-express`, port source `examples/api-django-express/port` (digest `ad27ab162bc8`). Clean baseline: **pass** (219/219 items pass, 0 counted finding(s)). Proof arguments, the same for the baseline and every mutant: `--no-probes --noise-runs 0`.
 
 **21 of 25 mutants caught (84%)**, 4 missed, 3 stillborn (did not build or start, not counted).
 
@@ -55,29 +55,29 @@ API proof `examples/api-django-express`, port source `examples/api-django-expres
 | Mutant | Where | Planted | Result | Fired | Why it was missed |
 |---|---|---|---|---|---|
 | status-code-1 | `src/errors.ts:28` | `errors(401` to `errors(403` | caught | response:status |  |
-| missing-field-1 | `src/routes/articles.ts:134` | `, articlesCount: Number(total.n)` to `` | caught | response:field-removed |  |
+| missing-field-1 | `src/routes/articles.ts:137` | `, articlesCount: Number(total.n)` to `` | caught | response:field-removed |  |
 | null-vs-missing-1 | `src/resources.ts:16` | `\|\| null` to `\|\| undefined` | caught | response:field-removed |  |
 | pagination-off-by-one-1 | `src/routes/articles.ts:105` | `.offset(offset)` to `.offset(offset + 1)` | caught | response:field-removed, response:value |  |
 | date-format-1 | `src/resources.ts:90` | `createdAt: c.created` to `createdAt: new Date(c.created).toISOString().slice(0, 19)` | caught | response:value |  |
 | missing-auth-1 | `src/routes/users.ts:107` | `auth: 'required'` to `auth: 'none'` | caught | permission:access-class, permission:error, permission:now-rejected +5 |  |
 | error-body-1 | `src/errors.ts:22` | `new Reply(status, { errors: errs }` to `new Reply(status, { error: errs }` | caught | response:error-shape |  |
-| dropped-header-1 | `src/app.ts:55` | `.type('application/json; charset=utf-8')` to `` | caught | response:content-type |  |
-| number-as-string-1 | `src/routes/articles.ts:134` | `articlesCount: Number(total.n) }` to `articlesCount: String(Number(total.n)) }` | caught | response:field-type |  |
+| dropped-header-1 | `src/app.ts:56` | `.type('application/json; charset=utf-8')` to `` | caught | response:content-type |  |
+| number-as-string-1 | `src/routes/articles.ts:137` | `articlesCount: Number(total.n) }` to `articlesCount: String(Number(total.n)) }` | caught | response:field-type |  |
 | sort-order-1 | `src/routes/comments.ts:26` | `.orderBy('id', 'desc'` to `.orderBy('id', 'asc'` | **missed** |  | corpus-gap: An article never has two comments at the time of the list in the corpus (the flow posts one), so descending and ascending order give the same answer. Probe: post several comments with distinct creation times before listing. |
 | status-code-2 | `src/routes/articles.ts:78` | `status: 200` to `status: 201` | caught | response:status |  |
 | missing-field-2 | `src/resources.ts:72` | `title: a.title,` to `` | caught | response:field-removed |  |
 | null-vs-missing-2 | `src/routes/users.ts:16` | `?? null` to `?? undefined` | stillborn: the port does not build: 10 \| RUN for p in $(echo "$PLANT" … |  |  |
 | pagination-off-by-one-2 | `src/routes/articles.ts:57` | `intParam(c, 'limit', last(req.query.limit), 20)` to `intParam(c, 'limit', last(req.query.limit), 21)` | **missed** |  | corpus-gap: The default page size changes from 20 to 21, but no list in the corpus has more than 20 rows, so both sizes return every row. Probe: seed more than the default page size and ask without a limit. |
 | date-format-2 | `src/resources.ts:75` | `createdAt: a.created` to `createdAt: new Date(a.created).toISOString().slice(0, 19)` | caught | response:value |  |
-| missing-auth-2 | `src/routes/articles.ts:204` | `auth: 'required'` to `auth: 'none'` | caught | permission:error, response:content-type, response:field-added +2 |  |
+| missing-auth-2 | `src/routes/articles.ts:207` | `auth: 'required'` to `auth: 'none'` | caught | permission:error, response:content-type, response:field-added +2 |  |
 | error-body-2 | `src/errors.ts:24` | `['not found']` to `['Not found']` | caught | response:error-text |  |
-| dropped-header-2 | `src/app.ts:56` | `.type('text/html; charset=utf-8')` to `` | **missed** |  | equivalent: Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so dropping the explicit .type() call gives the same header. |
+| dropped-header-2 | `src/app.ts:57` | `.type('text/html; charset=utf-8')` to `` | **missed** |  | equivalent: Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so dropping the explicit .type() call gives the same header. |
 | number-as-string-2 | `src/resources.ts:78` | `favoritesCount: a.num_favorites,` to `favoritesCount: String(a.num_favorites),` | caught | response:field-type |  |
 | sort-order-2 | `src/resources.ts:80` | `.slice().sort(byCodePoint)` to `.slice()` | caught | response:value |  |
 | status-code-3 | `src/errors.ts:24` | `errors(404` to `errors(400` | caught | response:status |  |
 | missing-field-3 | `src/routes/users.ts:47` | `bio: '',` to `` | caught | db:check, db:retention, db:row-missing +7 |  |
-| null-vs-missing-3 | `src/routes/articles.ts:180` | `?? null` to `?? undefined` | stillborn: the port does not build: 10 \| RUN for p in $(echo "$PLANT" … |  |  |
-| pagination-off-by-one-3 | `src/routes/articles.ts:132` | `.offset(offset)` to `.offset(offset + 1)` | caught | response:field-removed, response:value |  |
+| null-vs-missing-3 | `src/routes/articles.ts:183` | `?? null` to `?? undefined` | stillborn: the port does not build: 10 \| RUN for p in $(echo "$PLANT" … |  |  |
+| pagination-off-by-one-3 | `src/routes/articles.ts:135` | `.offset(offset)` to `.offset(offset + 1)` | caught | response:field-removed, response:value |  |
 | date-format-3 | `src/resources.ts:76` | `updatedAt: s.updated` to `updatedAt: new Date(s.updated).toISOString().slice(0, 19)` | stillborn: the port does not build: 10 \| RUN for p in $(echo "$PLANT" … |  |  |
 | missing-auth-3 | `src/routes/comments.ts:41` | `auth: 'required'` to `auth: 'none'` | caught | db:retention, db:row-missing, permission:access-class +5 |  |
 | number-as-string-3 | `src/routes/articles.ts:108` | `articlesCount: Number(total.n),` to `articlesCount: String(Number(total.n)),` | caught | response:field-type |  |
