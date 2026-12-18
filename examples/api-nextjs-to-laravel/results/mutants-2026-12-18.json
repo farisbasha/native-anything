@@ -1,0 +1,78 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "nextjs->laravel",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": true,
+      "firstFinding": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "findings": 80,
+      "top": [
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+        "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+        "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+      ]
+    },
+    {
+      "id": "A7-session-lasts-a-week",
+      "defect": "the session cookie and token last seven days instead of one",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /sign-in: cookie session attributes differ: laravel [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+10080min], nextjs [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+1440min]",
+      "findings": 83,
+      "top": [
+        "POST /sign-in: cookie session attributes differ: laravel [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+10080min], nextjs [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+1440min]",
+        "POST /sign-up: cookie session attributes differ: laravel [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+10080min], nextjs [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+1440min]",
+        "POST /sign-up: cookie session attributes differ: laravel [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+10080min], nextjs [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+1440min]",
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
+      ]
+    },
+    {
+      "id": "A11-signout-cookie-without-path",
+      "defect": "signing out deletes the session cookie without Path=/",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /dashboard/security: cookie session attributes differ: laravel [Expires=epoch], nextjs [Path=/; Expires=epoch]",
+      "findings": 82,
+      "top": [
+        "POST /dashboard/security: cookie session attributes differ: laravel [Expires=epoch], nextjs [Path=/; Expires=epoch]",
+        "POST /dashboard: cookie session attributes differ: laravel [Expires=epoch], nextjs [Path=/; Expires=epoch]",
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+        "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+      ]
+    },
+    {
+      "id": "A12-signin-email-case-insensitive",
+      "defect": "signIn finds the user by email ignoring case",
+      "expectedCaught": false,
+      "missReason": "Predicted before the run: every email this proof's corpus signs in with is lower case and stored lower case (test@test.com, nobody@test.com, x@test.com), so a case-insensitive lookup finds the same user. The shared RealWorld edge corpus with mixed-case credentials is not part of this proof (another application).",
+      "caught": true,
+      "firstFinding": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "findings": 80,
+      "top": [
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+        "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+        "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+      ]
+    },
+    {
+      "id": "A13-refreshed-session-two-days",
+      "defect": "the middleware refreshes the session cookie for two days instead of one",
+      "expectedCaught": false,
+      "missReason": "Predicted before the run (amended the same day, before any run of it): the middleware re-signs the cookie only on a GET outside /api (the original's matcher excludes /api), and every GET of this corpus outside /api is anonymous or sends a garbage cookie, so no request reaches the refresh. The lifetime comparison would see it; the corpus does not send the request.",
+      "caught": true,
+      "firstFinding": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+      "findings": 80,
+      "top": [
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+        "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs",
+        "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs",
+        "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+      ]
+    }
+  ]
+}

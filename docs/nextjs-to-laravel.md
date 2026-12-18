@@ -179,12 +179,20 @@ Three more API defects, named with their predictions before any run of them, and
 judge changed (issue 467: response headers and cookie lifetimes). The first ten keep their first results; a new run
 under the changed judge is reported next to them, never in their place.
 
-| Id | Defect | Predicted | Why |
-|---|---|---|---|
-| A11 | signing out deletes the `session` cookie without `Path=/` | caught | the Set-Cookie attribute set differs (`Path=/` missing) on the sign-out action |
-| A12 | `signIn` finds the user by email ignoring case | missed | every email this corpus signs in with is lower case and stored lower case; nothing tells the two lookups apart |
-| A13 | the middleware refreshes the session cookie for two days instead of one | missed (amended before its run: first written as caught) | the middleware re-signs only on a GET outside `/api` (the original's matcher), and every such GET in this corpus is anonymous or sends a garbage cookie: the request that would show the new lifetime is never sent |
-| A7 (prediction changed) | the session cookie and token last seven days instead of one | caught (was: missed) | the same lifetime comparison; the first run, before the judge change, missed it as predicted then |
+| Id | Defect | Predicted | Why | Result (hosted run 50294422233) |
+|---|---|---|---|---|
+| A11 | signing out deletes the `session` cookie without `Path=/` | caught | the Set-Cookie attribute set differs (`Path=/` missing) on the sign-out action | caught: 2 findings the clean port's run does not have (the sign-out `Set-Cookie` lacks `Path=/`) |
+| A12 | `signIn` finds the user by email ignoring case | missed | every email this corpus signs in with is lower case and stored lower case; nothing tells the two lookups apart | missed, as predicted: no finding beyond the clean port's run |
+| A13 | the middleware refreshes the session cookie for two days instead of one | missed (amended before its run: first written as caught) | the middleware re-signs only on a GET outside `/api` (the original's matcher), and every such GET in this corpus is anonymous or sends a garbage cookie: the request that would show the new lifetime is never sent | missed, as predicted: no finding beyond the clean port's run |
+| A7 (prediction changed) | the session cookie and token last seven days instead of one | caught (was: missed) | the same lifetime comparison; the first run, before the judge change, missed it as predicted then | caught: 3 findings the clean port's run does not have (the `session` cookie lifetime, +10080 min against +1440 min, on sign-in and sign-up) |
+
+How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50294422233), `api-mutants.yml`
+on branch `api-gaps/runs3` (the judge of issue 467 and the corpus of issue 468), `rwa prove api --no-probes --noise-runs 0`,
+results in `examples/api-nextjs-to-laravel/results/mutants-2026-12-18.json`. The clean port's run is not green under this
+judge (80 findings: the original's `Vary` lists Next.js router headers and its `Cache-Control` differs from Laravel's), so the
+runner's own column marks every run caught, the clean one included. The table counts a defect as caught only through findings
+whose id the clean port's run does not have (the rule of `defects-md.mjs --findings-dir`, applied by hand to the kept
+`findings.json` of each run in the run's artifact).
 
 ### Not covered
 

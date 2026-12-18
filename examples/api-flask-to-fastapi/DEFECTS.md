@@ -70,3 +70,14 @@ missed for its own reason (the corpus). The same fix as flask-to-axum's (its PRE
 rig (`examples/*/rig/sqlq.py`, checked by `test/api/rig-sqlq.test.ts`); the PostgreSQL rigs read `varchar` hashes through
 `json_agg` and were not affected (the planted cost defect of laravel-to-axum, PostgreSQL, was caught). A planted defect for
 it, `bcrypt-cost-10`, was added to `rig/mutants.json` before its first run; its result is reported in a new run below.
+
+## Run of bcrypt-cost-10 (18 Dec 2026)
+
+| Defect | What it changes | Predicted | Result |
+|---|---|---|---|
+| bcrypt-cost-10 | the port hashes passwords with bcrypt cost 10 instead of the original's 13 | caught | caught: `users.password` differs for 25 rows (`bcrypt13` against `bcrypt10`, the `bcrypt-cost` treatment of the config) |
+
+The clean port's run in the same job had no finding. How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50295480288),
+`api-mutants.yml --only bcrypt-cost-10` on branch `api-gaps/runs3` (the judge of issue 467, the corpus of issue 468 and the
+CORS headers of `mappings/headers.md`), `rwa prove api --no-probes --noise-runs 0`, results in
+`results/mutants-bcrypt-2026-12-18.json`.
