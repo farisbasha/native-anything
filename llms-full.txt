@@ -1210,6 +1210,49 @@ the layout is right, report it as `close` instead of tuning against the diff.
 
 ---
 
+## Pack skill: rewrite-anything-gatsby-to-nextjs
+
+# Gatsby to Next.js
+
+Port a Gatsby site to Next.js (App Router, `output: "export"`) template by template, keeping every page, its old address, the feed,
+the sitemap, the manifest and the resized images the same, and prove it with a web proof (pages in a browser) and an API proof
+(every address the original answers). This pack is pre-registered on one blog (lumen, Gatsby 5.14); its port has not started, so
+it lists what a Gatsby build writes that a port must keep, and the Next.js rules come from the port log.
+
+## Guardrails
+
+- Do not change the original. It is the reference, quirks included (a disabled link that points to `/`, a page 2 at `/page/1`).
+- A template is done only when its pages pass both proofs: the same pixels and structure, and the same address, status and facts.
+- Keep a `MAPPING.md` next to the port: every original file (templates, `gatsby-node`, `gatsby-ssr`, `gatsby-browser`, plugins), the
+  new file, every rule used.
+- Keep the content files as they are: the port reads the same markdown and images, it does not export them once.
+- Never read the original's built output from the port or its build: compute addresses and images from the sources and the rules.
+
+## Method
+
+1. **Inventory.** List the templates of `createPages` and `src/pages/`, the GraphQL page and static queries, the `gatsby-node`,
+   `gatsby-ssr` and `gatsby-browser` APIs, and every plugin in `gatsby-config` with its options.
+2. **Build the original once.** From its pinned commit with its own lockfile (`checklists/pre-port.md`); build it twice and diff
+   the output to find what changes between builds.
+3. **List every address.** Crawl the served build: pages, feed, sitemaps, manifest, icons, images (`examples/lumen/crawl.mjs`).
+4. **Port one template.** Read the template and everything it renders, then use `mappings/`.
+5. **Compare.** Run the web proof and `rwa prove api`; fix the port, never the original.
+6. **Report.** Keep the reports and the port log with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `gatsby-to-nextjs/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (8) |
+
+---
+
 ## Pack skill: rewrite-anything-jquery-to-react
 
 # rewrite-anything pack: jQuery to React, checked in the same browser
