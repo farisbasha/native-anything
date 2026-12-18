@@ -17,6 +17,9 @@ load: Showdown and the bundler, entry 2), the second 22 of 25 (the brand link di
 Raw outputs of those two runs: [results/first-local-run-desktop.txt](results/first-local-run-desktop.txt),
 [results/second-local-run-desktop.txt](results/second-local-run-desktop.txt).
 
+Hosted preview on this branch ([web-proof.yml run 50381340218](https://github.com/farisbasha/rewrite-anything/actions/runs/50381340218),
+GitHub-hosted ubuntu, Chrome of the image, both viewports, 19 December 2026): **50 of 50**. A run on a branch never writes the ledger.
+
 The hosted proof on `main` decides; planted defects: [DEFECTS.md](DEFECTS.md).
 
 ## Known issue: Showdown 0.3.1
