@@ -24,8 +24,24 @@ Colours and text frames are read from the screenshots, the same way on both side
 
 ## What is proven
 
-Four samples, one phone (Samsung SM-A226B), Chrome against Expo Go. **The gate is NO-GO: the two pre-registered runs (samples 3 and 4) did not pass.** Details and numbers:
-[packs/react-web-to-expo/proof](../packs/react-web-to-expo/proof/README.md).
+Ten samples (19 December 2026). Samples 1 and 2 were tuned on and do not count. Samples 3 to 10 were each pre-registered before the
+port and run once: **one passed (the sixth, 3 static states) and seven failed**, so the pack stays experimental and nothing in this
+section is a claim that web to Expo works. Samples 3 to 5 ran on one phone (Samsung SM-A226B, Chrome against Expo Go); samples 6 to 10
+on the hosted emulator (`expo-dev-proof.yml`). The checker changed between samples (each change is named below), so the later runs are
+not independent of the earlier ones. Details and numbers: [packs/react-web-to-expo/proof](../packs/react-web-to-expo/proof/README.md).
+
+| Sample | Original | States | Result |
+| --- | --- | --- | --- |
+| 3 | habit-tracker | 5 | NO-GO, 3 pass |
+| 4 | todomvc | 4 | NO-GO, 0 pass |
+| 5 | gymlog | 5 | NO-GO, 2 pass |
+| 6 | guarita-log | 3 | **GO, 3 pass** |
+| 7 | Taskify | 14 | NO-GO, 3 pass |
+| 8 | GroceryMart | 15 | NO-GO, 0 pass |
+| 9 | AdminCore | 12 | NO-GO, 0 pass (the port never opened) |
+| 10 | FitPulse | 13 | NO-GO, 0 pass |
+
+The first two samples, as they were:
 
 - **Sample 1**, [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT, one page, no router), Expo SDK 58.
   Five states, all pass; the same app captured twice has no difference on either side; ten seeded defects, all caught. The
@@ -90,6 +106,35 @@ the hosted emulator judged by the pinned commit `9967f632`: analytics, dashboard
 joined into one text on the web side only, because the row join measures padded boxes on the web and text lines on the port; and an undrawn
 space between React text nodes) and port faults (a select in another place, dialog buttons 24 dp low, a missing link, avatar and field). The
 checker faults are reported, not fixed for the verdict.
+
+### Eighth sample: GroceryMart (NO-GO, 0 of 15 states)
+
+[ashish-kr09/GROCERY-MANAGMENT-SYSTEM-](https://github.com/ashish-kr09/GROCERY-MANAGMENT-SYSTEM-) (MIT, pinned at `f0e7e37f`, React 19,
+react-router 7, 15 states), pre-registered ([PREREG.md](../packs/react-web-to-expo/proof/grocery/PREREG.md)) after the seventh sample's checker
+fixes (#411) and the pack's no-copying rule (#420), ported by a fresh agent from the pack alone and audited for copied numbers, run **once**
+judged by `5975246e` ([the run](../packs/react-web-to-expo/proof/grocery/run/README.md), 50081006297): **0 of 15**. Five states were not
+reached (a tap by name found nothing; the capture script, fixed after the run in #476). In every reached state two things alone fail it: a
+header link whose text is drawn by CSS `::before` (missing from the web tree; #480) and a title icon that is part of the text on the web and a
+separate text in the port.
+
+### Ninth sample: AdminCore (NO-GO, 0 of 12 states)
+
+[AliAl-ojeely/admin-core](https://github.com/AliAl-ojeely/admin-core) (MIT, pinned at `4476552a`, React 19, HashRouter, 12 states),
+pre-registered ([PREREG.md](../packs/react-web-to-expo/proof/admincore/PREREG.md)), ported from the pack alone and audited, run once
+([the run](../packs/react-web-to-expo/proof/admincore/run/README.md), 50148417059): **0 of 12, the port never showed its first screen.**
+Expo Router took the port's helper folder `src/app` as its routes folder, so every launch opened "Unmatched Route". A port fault the porter
+could not see without a device; it is now a pack rule (`routing.13`), and porters launch their own port before a registered run
+(`port-launch.yml`, `contrib.pack-app.05`).
+
+### Tenth sample: FitPulse (NO-GO, 0 of 13 states)
+
+[PreciousBharath/FITPULSE-SMART-WORKOUT-TRACKER](https://github.com/PreciousBharath/FITPULSE-SMART-WORKOUT-TRACKER) (MIT, pinned at
+`b74bed34`, React 18, 13 states), pre-registered ([PREREG.md](../packs/react-web-to-expo/proof/fitpulse/PREREG.md), one disclosed amendment
+to the install command, #546), ported from the pack alone, launched by the porter, run once
+([the run](../packs/react-web-to-expo/proof/fitpulse/run/README.md), 50221958898): **0 of 13**, coverage 66 to 94 %. Most findings: the
+original keeps its closed off-canvas sidebar in the page (readable by a screen reader) and the port unmounts it (120 of 192 missing items); the
+top bar 8.7 dp higher, moving everything under it; icons not exposed as images; buttons stretched to full width; selects that are buttons in
+the port; a welcome toast gone before the capture. One state was not captured (fixed after the run, #544).
 
 ### How text frames are measured (since the fourth sample)
 
