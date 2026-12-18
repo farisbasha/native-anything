@@ -40,3 +40,20 @@ a state that is not captured fails the proof (`error` in the table); the console
 How it ran: hosted workflow "Web mutants" (GitHub ubuntu runner, Chrome of the image), run 50225469244, 18 December 2026, on the
 port as committed at `fd15aa7e` plus the runner fix (branch `cra-vite/port`). Both viewports. The first hosted run (50221305767)
 stopped at its fourth row (port log, entry 20); its three rows matched.
+
+## Rescored under the not-loaded rule (18 December 2026, judge-change PR)
+
+The table above is kept as it was published. Since this rescoring, a planted defect whose page did not load (a state not captured),
+or whose build failed, scores **error**: neither caught nor missed, and left out of the judged count. Only a failing comparison on a
+loaded page counts as caught. Read from the hosted run's `results.tsv` (run 50225469244; the same cells in 50221305767):
+
+| Id | Checks (structure, pixel, strict pixel, console) | Was | Now | Why |
+|---|---|---|---|---|
+| api-env-not-in-build | error, error, error, fail | caught | error | the sign-in fails, so the states after it were not captured |
+| api-env-old-prefix | error, error, error, fail | caught | error | the same |
+| process-env-shim | error, error, error, fail | caught | error | the same |
+| public-url-left | error, error, error, fail | caught | error | the capture server stopped on the malformed address (see above) |
+| type-error | build failed | caught | error | the build failed, so no page was captured |
+
+**5 of 10 judged defects caught**, with 5 errors. The other ten rows are unchanged. The three API defects may still differ on the
+states captured before the sign-in, but the run recorded only "error" for each whole check, so no catch can be claimed from it.

@@ -102,3 +102,28 @@ for (const mode of [[], ['--pixel']] as string[][]) {
     });
   });
 }
+
+/** A port page that never loaded (navigation error page, a crash before the first render) leaves a capture with nothing on it: no
+ * element with text, a name or a size. Judging it would turn "the app did not run" into a pixel or structure finding, and a planted
+ * defect that only broke the build or the start would count as caught. Such a state is not captured. */
+const blankTree = { ...tree, items: [] };
+const blank = (() => {
+  const d = path.join(root, 'blank');
+  fs.mkdirSync(d, { recursive: true });
+  for (const s of ['home', 'list']) {
+    fs.writeFileSync(path.join(d, `${s}.tree.json`), JSON.stringify(s === 'list' ? blankTree : tree));
+    fs.writeFileSync(path.join(d, `${s}.png`), png);
+  }
+  return d;
+})();
+for (const mode of [[], ['--pixel']] as string[][]) {
+  describe(`rwa web compare ${mode.join(' ')}: a port page that did not load`, () => {
+    it('is not captured (a failure nobody judged), never a finding about the page', async () => {
+      const r = await run([full, blank, '--flow', flow, ...mode]);
+      assert.equal(r.code, 1, r.text);
+      assert.equal(r.report.states.list.notCaptured, true, JSON.stringify(r.report.states.list));
+      assert.match(JSON.stringify(r.report.states.list), /did not load/);
+      assert.equal(r.report.states.home.notCaptured, undefined);
+    });
+  });
+}

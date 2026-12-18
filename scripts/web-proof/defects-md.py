@@ -2,7 +2,9 @@
 """Writes <pack>/proof/DEFECTS.md of a web pack from the results.tsv of web-mutants.yml and a small JSON of descriptions.
 usage: defects-md.py <results.tsv> <desc.json> <out.md>
 desc.json: {title, intro_extra, run, how, rows: {id: {defect, where, miss?: reason}}}
-A row is caught when any of the three checks (structure, default pixel, strict pixel) fails; a miss needs a reason."""
+A row is caught when any of the three checks (structure, default pixel, strict pixel) fails on a loaded page; a miss needs a reason.
+A row whose build failed ("build-failed") or whose page did not load (a check printed "error": a state not captured) is an error:
+never caught, never missed, and left out of the judged count."""
 import json, sys
 
 tsv, desc, out = sys.argv[1:4]
@@ -10,18 +12,25 @@ d = json.load(open(desc))
 res = {}
 for line in open(tsv):
     p = line.rstrip("\n").split("\t")
-    if len(p) == 4:
+    if len(p) >= 4:
         res[p[0]] = p[1:]
 ctl = res["control-unmodified"]
 assert ctl == ["pass", "pass", "pass"], f"the control is not clean: {ctl}"
 rows, caught = [], 0
+errors = 0
 for rid, r in d["rows"].items():
-    s, p, q = res[rid]
+    s, p, q = (res[rid] + ["", "", ""])[:3]
+    if s == "build-failed" or "error" in (s, p, q):
+        errors += 1
+        why = "the build failed" if s == "build-failed" else "the page did not load (a state was not captured), so nothing was judged"
+        rows.append(f"| {rid} | {r['defect']} | {r['where']} | {s} | {p} | {q} | error | {why} |")
+        continue
     hit = "fail" in (s, p, q)
     caught += hit
     if not hit:
         assert r.get("miss"), f"{rid}: a miss needs a reason"
     rows.append(f"| {rid} | {r['defect']} | {r['where']} | {s} | {p} | {q} | {'caught' if hit else 'missed'} | {'' if hit else r['miss']} |")
+judged = len(d["rows"]) - errors
 text = f"""# Planted defects: {d['title']}
 
 {len(d['rows'])} defects, each planted alone in a fresh copy of the port, built like the port, captured with the proof's own `rwa web capture`
@@ -35,10 +44,10 @@ the same way, passes all three checks, so a "caught" is the defect and not the b
 | control-unmodified | the port as it is | (none) | {ctl[0]} | {ctl[1]} | {ctl[2]} | clean | |
 {chr(10).join(rows)}
 
-**{caught} of {len(d['rows'])} caught.**
+**{caught} of {judged} judged defects caught.**{f' {errors} not judged (error: the build failed or the page did not load).' if errors else ''}
 
 {d.get('notes','')}
 How it ran: {d['how']}
 """
 open(out, "w").write(text)
-print(f"{caught}/{len(d['rows'])} caught")
+print(f"{caught}/{judged} caught, {errors} errors")

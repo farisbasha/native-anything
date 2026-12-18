@@ -49,9 +49,37 @@ export function stateSet(o: {
         .filter((d) => !have(d, n))
         .map((d) => `the noise capture ${d}`),
     ];
+    // a capture with nothing on it is a page that never loaded (an error page, a crash before the first render): not judged
+    for (const [who, dir] of [
+      ['the original', o.refDir],
+      ['the port', o.candDir],
+    ] as const)
+      if (!gone.length && notLoaded(dir, n))
+        gone.push(`${who} (${dir}): the page did not load, its capture has no visible element`);
     if (gone.length) missing.set(n, gone);
   }
   return { names, missing };
+}
+
+/**
+ * Whether the element tree of a captured state is empty: no element with text, a name or a size. Only element trees of a web capture
+ * (`source: "web"`) are read; a state without a tree is left to the caller.
+ */
+export function notLoaded(dir: string, name: string): boolean {
+  const f = path.join(dir, `${name}.tree.json`);
+  if (!fs.existsSync(f)) return false;
+  try {
+    const t = JSON.parse(fs.readFileSync(f, 'utf8')) as {
+      source?: string;
+      items?: { text?: string; name?: string; rect?: { w: number; h: number } }[];
+    };
+    if (t.source !== 'web' || !Array.isArray(t.items)) return false;
+    return !t.items.some(
+      (i) => (i.text ?? '').trim() || (i.name ?? '').trim() || (i.rect && i.rect.w > 0 && i.rect.h > 0),
+    );
+  } catch {
+    return false;
+  }
 }
 
 export const missingMessage = (name: string, gone: string[]): string =>
