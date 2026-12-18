@@ -158,13 +158,69 @@ Goal: every " #E0E5F4 / #DFE5F5 | pass |
 | cs-49987302292 settings | clean | 14 | 0 | "Back" #1A1B1E / #1A1B1E | pass |
 | cs-49987302292 today | clean | 9 | 0 | "THU, 17 DECEMBER" #B0B4BA / #B0B4BA | pass |
 
+## A/A on iOS, light and dark (added after the merge)
+
+Generated with `node scripts/trust/text-colour-noise.mjs --noise <artifact> --scale 3 --top 62 --bottom 34 --artifact <artifact> ...`
+from two ios-proof runs on main with `noise_floor=true`, 3 captures of the original per screen: light run 50177962360
+(`rewrite-anything.config.json`) and dark run 50181757240 (`rewrite-anything.dark.config.json`). A/A rows compare two
+captures of the same original in one run (3 pairs per screen); the `clean` rows are the clean port of the same run.
+
+| Pair | Kind | Leaf elements | Largest difference | Element, original / port | Recorded verdict |
+|---|---|---:|---:|---|---|
+| aa-light light edit 01/02 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light edit 01/03 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light edit 02/03 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light habit 01/02 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light habit 01/03 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light habit 02/03 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light new 01/02 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light new 01/03 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light new 02/03 | A/A | 41 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light settings 01/02 | A/A | 14 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light settings 01/03 | A/A | 14 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light settings 02/03 | A/A | 14 | 0 | "Back" #000000 / #000000 |  |
+| aa-light light today 01/02 | A/A | 9 | 0 | "THU, 17 DECEMBER" #60646C / #60646C |  |
+| aa-light light today 01/03 | A/A | 9 | 0 | "THU, 17 DECEMBER" #60646C / #60646C |  |
+| aa-light light today 02/03 | A/A | 9 | 0 | "THU, 17 DECEMBER" #60646C / #60646C |  |
+| aa-dark dark edit 01/02 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark edit 01/03 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark edit 02/03 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark habit 01/02 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark habit 01/03 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark habit 02/03 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark new 01/02 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark new 01/03 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark new 02/03 | A/A | 41 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark settings 01/02 | A/A | 14 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark settings 01/03 | A/A | 14 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark settings 02/03 | A/A | 14 | 0 | "Back" #1A1B1E / #1A1B1E |  |
+| aa-dark dark today 01/02 | A/A | 9 | 0 | "THU, 17 DECEMBER" #B0B4BA / #B0B4BA |  |
+| aa-dark dark today 01/03 | A/A | 9 | 18 | "🏃, Morning run, Rest da" #111C19 / #1D2E29 |  |
+| aa-dark dark today 02/03 | A/A | 9 | 18 | "🏃, Morning run, Rest da" #111C19 / #1D2E29 |  |
+| aa-light edit | clean | 41 | 1 | "💧" #C3DBF4 / #C4DBF4 | pass |
+| aa-light habit | clean | 41 | 35 | "Next month" #A8A8AA / #CBCBCD | pass |
+| aa-light new | clean | 41 | 0 | "Back" #000000 / #000000 | pass |
+| aa-light settings | clean | 14 | 0 | "Back" #000000 / #000000 | pass |
+| aa-light today | clean | 9 | 0 | "THU, 17 DECEMBER" #60646C / #60646C | pass |
+| aa-dark edit | clean | 41 | 0 | "Back" #1A1B1E / #1A1B1E | pass |
+| aa-dark habit | clean | 41 | 32 | "Next month" #5F6062 / #3F4042 | pass |
+| aa-dark new | clean | 41 | 0 | "Back" #1A1B1E / #1A1B1E | pass |
+| aa-dark settings | clean | 14 | 0 | "Back" #1A1B1E / #1A1B1E | pass |
+| aa-dark today | clean | 9 | 0 | "FRI, 18 DECEMBER" #B0B4BA / #B0B4BA | pass |
+
+- **iOS light A/A**: 15 pairs, all **0**.
+- **iOS dark A/A**: 15 pairs, 13 at 0, two at **18** (`today`, the card `🏃, Morning run, Rest day…`: the 🏃 emoji drawn a few
+  levels darker in one capture; the leaf is the whole card because the iOS tree has no element per item).
+- Clean ports of the same runs: at most **35** (light, `Next month` chevron, as before) and **32** (dark, the same chevron).
+- No clean or A/A pair exceeds the default of 64.
+
 Reading it:
 
 - **Clean pairs** (57: Streakly Compose, Flutter and SwiftUI light and dark, Driftnote SwiftUI and Compose, Streaks Expo,
   local and hosted): 44 read 0, the largest is **35** (SwiftUI `Next month`, a chevron drawn #CBCBCD where the original has
   #A8A8AA, a real but small difference the screen already passes with). The 98 of the Compose `habit` rows is the launcher
   picture of #462, not a port.
-- **A/A** (the same original captured in two runs on the same emulator image): 0 on four screens. `habit` (240) is not
+- **A/A, Android** (the same original captured in two runs on the same emulator image): 0 on four screens. `habit` (240) is not
   A/A: the Compose run's reference of `habit` is the launcher (#462).
 - **Planted**: the muted letter reads 198 on Android (`c06`, `f06`), so 64 sits above the clean maximum with room and far
   below the catch. Other planted rows above 64 are on screens that already fail (a layout change moves content out of an
