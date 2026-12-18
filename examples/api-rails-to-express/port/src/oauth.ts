@@ -4,6 +4,7 @@
  * checking the user's password.
  */
 import { randomBytes } from 'node:crypto';
+import { answeredBy, sessionCookie } from './http/frame.js';
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import { config } from './config.js';
@@ -19,8 +20,14 @@ const DESCRIPTIONS = {
   unsupported_grant_type: 'The authorization grant type is not supported by the authorization server.',
 } as const;
 
-function oauthError(res: Response, status: number, error: keyof typeof DESCRIPTIONS, description: string) {
+/**
+ * Doorkeeper::OAuth::ErrorResponse: `Cache-Control: no-store` and `WWW-Authenticate`. `rendered` is false for the errors
+ * raised before a grant strategy exists (`handle_token_exception` writes `response_body`, no `Vary: Accept`).
+ */
+function oauthError(res: Response, status: number, error: keyof typeof DESCRIPTIONS, description: string, rendered = true) {
+  answeredBy(res, rendered ? 'rendered' : 'head');
   res.status(status);
+  res.setHeader('Cache-Control', 'no-store');
   res.set('WWW-Authenticate', `Bearer realm="${REALM}", error="${error}", error_description="${description}"`);
   res.json({ error, error_description: description });
 }
@@ -73,13 +80,15 @@ async function authenticateUser(params: Params): Promise<Row | null> {
 
 export async function tokenEndpoint(req: Request, res: Response, params: Params): Promise<void> {
   const grant = params.grant_type;
-  if (grant === undefined || grant === null || grant === '') return oauthError(res, 400, 'invalid_request', DESCRIPTIONS.invalid_request('grant_type'));
+  if (grant === undefined || grant === null || grant === '') return oauthError(res, 400, 'invalid_request', DESCRIPTIONS.invalid_request('grant_type'), false);
   if (!['password', 'client_credentials', 'refresh_token', 'authorization_code'].includes(String(grant))) {
     // Doorkeeper checks the client first for the grants it knows; an unknown grant type is rejected before that.
-    return oauthError(res, 400, 'unsupported_grant_type', DESCRIPTIONS.unsupported_grant_type);
+    return oauthError(res, 400, 'unsupported_grant_type', DESCRIPTIONS.unsupported_grant_type, false);
   }
   // Doorkeeper builds the password request, and so runs Devise on the credentials, before it validates the client:
   // a right password with a wrong client secret still counts as a sign in, and a wrong password as a failed attempt.
+  // resource_owner_from_credentials runs `warden.logout(:user)` first: the session cookie is written back
+  if (grant === 'password') sessionCookie(res);
   const user = grant === 'password' ? await authenticateUser(params) : null;
   const app = await authenticateClient(req, params);
   if (!app) return oauthError(res, 401, 'invalid_client', DESCRIPTIONS.invalid_client);
@@ -108,6 +117,7 @@ export async function tokenEndpoint(req: Request, res: Response, params: Params)
   if (refresh) body.refresh_token = refresh;
   body.scope = 'all';
   body.created_at = Math.floor(Date.parse(String(row.created_at).replace(' ', 'T') + 'Z') / 1000);
+  answeredBy(res, 'rendered');
   res.set('Pragma', 'no-cache');
   res.set('Cache-Control', 'no-store');
   res.json(body);

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 import { Ctx, Unauthorized } from './http/ctx.js';
+import { answeredBy, railsFrame, userIdCookie } from './http/frame.js';
 import { buildParams } from './http/params.js';
 import { tokenEndpoint } from './oauth.js';
 import { NO_ACTION, ROUTES } from './routes.js';
@@ -17,11 +18,13 @@ export function railsJson(v: unknown): string {
 }
 
 function sendJson(res: Response, status: number, body: unknown) {
+  answeredBy(res, 'rendered');
   res.status(status).type('application/json; charset=utf-8').send(railsJson(body));
 }
 
 /** ActionDispatch::PublicExceptions: the public/<status>.html page, or `{status, error}` when the client accepts JSON. */
 function publicError(req: Request, res: Response, status: number, text: string) {
+  answeredBy(res, 'exception');
   if (/json/i.test(String(req.headers.accept ?? ''))) {
     res.status(status);
     res.setHeader('Content-Type', 'application/json; charset=UTF-8');
@@ -37,6 +40,7 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.disable('etag');
+  app.use(railsFrame);
   app.use(express.raw({ type: () => true, limit: '4mb' }));
 
   app.use(async (req: Request, res: Response) => {
@@ -50,6 +54,9 @@ export function createApp() {
       if (!hit || !hit.m) {
         // the web application's routes (a single path segment is a user name there): a 404 with an empty body
         if (/^\/[^/]+$/.test(url)) {
+          // UsersController#show: the before_action sets the user_id cookie, then `head :not_found` for JSON
+          answeredBy(res, 'head');
+          userIdCookie(res);
           res.status(404);
           if (/json/i.test(String(req.headers.accept ?? ''))) res.setHeader('Content-Type', 'application/json');
           return void res.end();
@@ -70,6 +77,9 @@ export function createApp() {
       sendJson(res, out.status ?? 200, out.body);
     } catch (e) {
       if (e instanceof Unauthorized) {
+        // Doorkeeper's `head :unauthorized` with Doorkeeper::OAuth::ErrorResponse#headers
+        answeredBy(res, 'head');
+        res.setHeader('Cache-Control', 'no-store');
         res.status(401).set('WWW-Authenticate', `Bearer realm="Homeland", error="invalid_token", error_description="${e.message}"`);
         res.setHeader('Content-Type', 'text/html');
         res.end();
