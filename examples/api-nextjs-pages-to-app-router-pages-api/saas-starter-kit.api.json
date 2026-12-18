@@ -1,0 +1,993 @@
+{
+  "title": "saas-starter-kit: Next.js Pages Router to App Router (route handlers and middleware)",
+  "outDir": "results",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "old": {
+    "name": "pages-router",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_OLD:-18301}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/health",
+      "timeoutMs": 120000
+    }
+  },
+  "new": {
+    "name": "app-router",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_NEW:-18302}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/health",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "health/get",
+          "method": "GET",
+          "path": "/api/health",
+          "area": "health"
+        },
+        {
+          "id": "health/post",
+          "method": "POST",
+          "path": "/api/health",
+          "area": "health"
+        },
+        {
+          "id": "hello/get",
+          "method": "GET",
+          "path": "/api/hello",
+          "area": "health"
+        },
+        {
+          "id": "unknown/api-route",
+          "method": "GET",
+          "path": "/api/no-such-route",
+          "area": "unknown"
+        },
+        {
+          "id": "auth/providers",
+          "method": "GET",
+          "path": "/api/auth/providers",
+          "area": "auth"
+        },
+        {
+          "id": "auth/session-anon",
+          "method": "GET",
+          "path": "/api/auth/session",
+          "area": "auth"
+        },
+        {
+          "id": "auth/csrf",
+          "method": "GET",
+          "path": "/api/auth/csrf",
+          "area": "auth",
+          "captures": [
+            {
+              "var": "csrf",
+              "from": "body.csrfToken"
+            },
+            {
+              "var": "csrfc",
+              "from": "cookie.next-auth.csrf-token"
+            }
+          ]
+        },
+        {
+          "id": "auth/signin-wrong-password",
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "area": "auth",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf}}&email=ada%40example.com&password=Wrong-pass-123&redirect=false&callbackUrl=%2Fdashboard&json=true"
+        },
+        {
+          "id": "auth/signin-unknown-user",
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "area": "auth",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf}}&email=nobody%40example.com&password=Ada-pass-123&redirect=false&callbackUrl=%2Fdashboard&json=true"
+        },
+        {
+          "id": "auth/signin-no-csrf",
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "area": "auth",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "email=ada%40example.com&password=Ada-pass-123&json=true"
+        },
+        {
+          "id": "auth/signin-ada",
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "area": "auth",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf}}&email=ada%40example.com&password=Ada-pass-123&redirect=false&callbackUrl=%2Fdashboard&json=true",
+          "captures": [
+            {
+              "var": "sess_ada",
+              "from": "cookie.next-auth.session-token"
+            }
+          ]
+        },
+        {
+          "id": "auth/signin-bob",
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "area": "auth",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf}}&email=bob%40example.com&password=Bob-pass-123&redirect=false&callbackUrl=%2Fdashboard&json=true",
+          "captures": [
+            {
+              "var": "sess_bob",
+              "from": "cookie.next-auth.session-token"
+            }
+          ]
+        },
+        {
+          "id": "auth/signin-cara",
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "area": "auth",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf}}&email=cara%40example.com&password=Cara-pass-123&redirect=false&callbackUrl=%2Fdashboard&json=true",
+          "captures": [
+            {
+              "var": "sess_cara",
+              "from": "cookie.next-auth.session-token"
+            }
+          ]
+        },
+        {
+          "id": "auth/session-ada",
+          "method": "GET",
+          "path": "/api/auth/session",
+          "area": "auth",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "guard/api-teams-anon",
+          "method": "GET",
+          "path": "/api/teams",
+          "area": "guard"
+        },
+        {
+          "id": "guard/page-anon",
+          "method": "GET",
+          "path": "/teams/acme/settings",
+          "area": "guard"
+        },
+        {
+          "id": "guard/page-locale-anon",
+          "method": "GET",
+          "path": "/en/teams",
+          "area": "guard"
+        },
+        {
+          "id": "guard/api-teams-garbage-cookie",
+          "method": "GET",
+          "path": "/api/teams",
+          "area": "guard",
+          "headers": {
+            "Cookie": "next-auth.session-token=garbage"
+          }
+        },
+        {
+          "id": "guard/api-query-anon",
+          "method": "GET",
+          "path": "/api/teams/acme/members?x=1",
+          "area": "guard"
+        },
+        {
+          "id": "teams/list-ada",
+          "method": "GET",
+          "path": "/api/teams",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "teams/list-cara",
+          "method": "GET",
+          "path": "/api/teams",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_cara}}"
+          }
+        },
+        {
+          "id": "teams/get-ada",
+          "method": "GET",
+          "path": "/api/teams/acme",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "teams/get-bob",
+          "method": "GET",
+          "path": "/api/teams/acme",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          }
+        },
+        {
+          "id": "teams/get-cara",
+          "method": "GET",
+          "path": "/api/teams/acme",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_cara}}"
+          }
+        },
+        {
+          "id": "teams/get-unknown",
+          "method": "GET",
+          "path": "/api/teams/no-such-team",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "teams/create",
+          "method": "POST",
+          "path": "/api/teams",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "name": "Zeta Works"
+          }
+        },
+        {
+          "id": "teams/create-duplicate",
+          "method": "POST",
+          "path": "/api/teams",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "name": "Acme"
+          }
+        },
+        {
+          "id": "teams/create-empty",
+          "method": "POST",
+          "path": "/api/teams",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "teams/method-not-allowed",
+          "method": "PATCH",
+          "path": "/api/teams",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "name": "x"
+          }
+        },
+        {
+          "id": "teams/update-bob",
+          "method": "PUT",
+          "path": "/api/teams/acme",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          },
+          "json": {
+            "name": "Bob was here",
+            "slug": "acme",
+            "domain": ""
+          }
+        },
+        {
+          "id": "teams/update-ada",
+          "method": "PUT",
+          "path": "/api/teams/acme",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "name": "Acme Inc",
+            "slug": "acme",
+            "domain": "acme.test"
+          }
+        },
+        {
+          "id": "teams/permissions-ada",
+          "method": "GET",
+          "path": "/api/teams/acme/permissions",
+          "area": "permissions",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "teams/permissions-bob",
+          "method": "GET",
+          "path": "/api/teams/acme/permissions",
+          "area": "permissions",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          }
+        },
+        {
+          "id": "teams/permissions-cara",
+          "method": "GET",
+          "path": "/api/teams/acme/permissions",
+          "area": "permissions",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_cara}}"
+          }
+        },
+        {
+          "id": "members/list-ada",
+          "method": "GET",
+          "path": "/api/teams/acme/members",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "members/list-bob",
+          "method": "GET",
+          "path": "/api/teams/acme/members",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          }
+        },
+        {
+          "id": "members/list-cara",
+          "method": "GET",
+          "path": "/api/teams/acme/members",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_cara}}"
+          }
+        },
+        {
+          "id": "members/role-bob-tries",
+          "method": "PATCH",
+          "path": "/api/teams/acme/members",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          },
+          "json": {
+            "memberId": "11111111-1111-4111-8111-111111111111",
+            "role": "MEMBER"
+          }
+        },
+        {
+          "id": "members/remove-bob-tries",
+          "method": "DELETE",
+          "path": "/api/teams/acme/members?memberId=11111111-1111-4111-8111-111111111111",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          }
+        },
+        {
+          "id": "members/leave-last-owner",
+          "method": "PUT",
+          "path": "/api/teams/acme/members",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "members/role-ada",
+          "method": "PATCH",
+          "path": "/api/teams/acme/members",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "memberId": "22222222-2222-4222-8222-222222222222",
+            "role": "ADMIN"
+          }
+        },
+        {
+          "id": "members/method-not-allowed",
+          "method": "POST",
+          "path": "/api/teams/acme/members",
+          "area": "members",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "invitations/list-email",
+          "method": "GET",
+          "path": "/api/teams/acme/invitations?sentViaEmail=true",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "invitations/list-link",
+          "method": "GET",
+          "path": "/api/teams/acme/invitations?sentViaEmail=false",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "invitations/get-token",
+          "method": "GET",
+          "path": "/api/invitations/seed-invitation-token-dan-0001",
+          "area": "invitations"
+        },
+        {
+          "id": "invitations/get-unknown",
+          "method": "GET",
+          "path": "/api/invitations/no-such-token",
+          "area": "invitations"
+        },
+        {
+          "id": "invitations/invite-member-cara-tries",
+          "method": "POST",
+          "path": "/api/teams/acme/invitations",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_cara}}"
+          },
+          "json": {
+            "email": "eve@example.com",
+            "role": "MEMBER",
+            "sentViaEmail": true
+          }
+        },
+        {
+          "id": "invitations/invite-email",
+          "method": "POST",
+          "path": "/api/teams/acme/invitations",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "email": "eve@example.com",
+            "role": "MEMBER",
+            "sentViaEmail": true
+          }
+        },
+        {
+          "id": "invitations/invite-email-again",
+          "method": "POST",
+          "path": "/api/teams/acme/invitations",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "email": "eve@example.com",
+            "role": "MEMBER",
+            "sentViaEmail": true
+          }
+        },
+        {
+          "id": "invitations/invite-existing-member",
+          "method": "POST",
+          "path": "/api/teams/acme/invitations",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "email": "bob@example.com",
+            "role": "MEMBER",
+            "sentViaEmail": true
+          }
+        },
+        {
+          "id": "invitations/accept-wrong-user",
+          "method": "PUT",
+          "path": "/api/teams/acme/invitations",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_cara}}"
+          },
+          "json": {
+            "inviteToken": "seed-invitation-token-dan-0001"
+          }
+        },
+        {
+          "id": "invitations/delete",
+          "method": "DELETE",
+          "path": "/api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "invitations/delete-again",
+          "method": "DELETE",
+          "path": "/api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001",
+          "area": "invitations",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "api-keys/list-ada",
+          "method": "GET",
+          "path": "/api/teams/acme/api-keys",
+          "area": "api-keys",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "api-keys/list-bob",
+          "method": "GET",
+          "path": "/api/teams/acme/api-keys",
+          "area": "api-keys",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          }
+        },
+        {
+          "id": "api-keys/create",
+          "method": "POST",
+          "path": "/api/teams/acme/api-keys",
+          "area": "api-keys",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "name": "Deploy"
+          }
+        },
+        {
+          "id": "api-keys/delete",
+          "method": "DELETE",
+          "path": "/api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+          "area": "api-keys",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "api-keys/delete-unknown",
+          "method": "DELETE",
+          "path": "/api/teams/acme/api-keys/no-such-key",
+          "area": "api-keys",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "account/update-name",
+          "method": "PUT",
+          "path": "/api/users",
+          "area": "account",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "name": "Ada K. Lovelace"
+          }
+        },
+        {
+          "id": "account/update-nothing",
+          "method": "PUT",
+          "path": "/api/users",
+          "area": "account",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "account/password-wrong-current",
+          "method": "PUT",
+          "path": "/api/password",
+          "area": "account",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "currentPassword": "Not-her-pass-1",
+            "newPassword": "Ada-pass-456"
+          }
+        },
+        {
+          "id": "account/password-change",
+          "method": "PUT",
+          "path": "/api/password",
+          "area": "account",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          },
+          "json": {
+            "currentPassword": "Ada-pass-123",
+            "newPassword": "Ada-pass-456"
+          }
+        },
+        {
+          "id": "join/new",
+          "method": "POST",
+          "path": "/api/auth/join",
+          "area": "join",
+          "json": {
+            "name": "Eve Ross",
+            "email": "eve.ross@example.com",
+            "password": "Eve-pass-123",
+            "team": "Ross Studio"
+          }
+        },
+        {
+          "id": "join/existing-email",
+          "method": "POST",
+          "path": "/api/auth/join",
+          "area": "join",
+          "json": {
+            "name": "Ada Again",
+            "email": "ada@example.com",
+            "password": "Ada-pass-123",
+            "team": "Other"
+          }
+        },
+        {
+          "id": "join/bad-email",
+          "method": "POST",
+          "path": "/api/auth/join",
+          "area": "join",
+          "json": {
+            "name": "No Mail",
+            "email": "not-an-email",
+            "password": "Nom-pass-123",
+            "team": "Nomail"
+          }
+        },
+        {
+          "id": "join/no-team",
+          "method": "POST",
+          "path": "/api/auth/join",
+          "area": "join",
+          "json": {
+            "name": "Finn Ode",
+            "email": "finn@example.com",
+            "password": "Finn-pass-123"
+          }
+        },
+        {
+          "id": "join/team-taken",
+          "method": "POST",
+          "path": "/api/auth/join",
+          "area": "join",
+          "json": {
+            "name": "Gus Hale",
+            "email": "gus@example.com",
+            "password": "Gus-pass-123",
+            "team": "Acme"
+          }
+        },
+        {
+          "id": "forgot/known",
+          "method": "POST",
+          "path": "/api/auth/forgot-password",
+          "area": "forgot-password",
+          "json": {
+            "email": "bob@example.com"
+          }
+        },
+        {
+          "id": "forgot/unknown",
+          "method": "POST",
+          "path": "/api/auth/forgot-password",
+          "area": "forgot-password",
+          "json": {
+            "email": "nobody@example.com"
+          }
+        },
+        {
+          "id": "teams/delete-bob-lab-ada-tries",
+          "method": "DELETE",
+          "path": "/api/teams/bobs-lab",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_ada}}"
+          }
+        },
+        {
+          "id": "teams/delete-bob-lab",
+          "method": "DELETE",
+          "path": "/api/teams/bobs-lab",
+          "area": "teams",
+          "headers": {
+            "Cookie": "next-auth.session-token={{sess_bob}}"
+          }
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": true,
+    "maxPerRequest": 8
+  },
+  "roles": [
+    {
+      "name": "ada",
+      "setup": [
+        {
+          "method": "GET",
+          "path": "/api/auth/csrf",
+          "captures": [
+            {
+              "var": "csrf_ada",
+              "from": "body.csrfToken"
+            },
+            {
+              "var": "csrfc_ada",
+              "from": "cookie.next-auth.csrf-token"
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc_ada}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf_ada}}&email=ada%40example.com&password=Ada-pass-123&json=true",
+          "captures": [
+            {
+              "var": "role_ada",
+              "from": "cookie.next-auth.session-token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Cookie": "next-auth.session-token={{role_ada}}"
+      }
+    },
+    {
+      "name": "bob",
+      "setup": [
+        {
+          "method": "GET",
+          "path": "/api/auth/csrf",
+          "captures": [
+            {
+              "var": "csrf_bob",
+              "from": "body.csrfToken"
+            },
+            {
+              "var": "csrfc_bob",
+              "from": "cookie.next-auth.csrf-token"
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc_bob}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf_bob}}&email=bob%40example.com&password=Bob-pass-123&json=true",
+          "captures": [
+            {
+              "var": "role_bob",
+              "from": "cookie.next-auth.session-token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Cookie": "next-auth.session-token={{role_bob}}"
+      }
+    },
+    {
+      "name": "cara",
+      "setup": [
+        {
+          "method": "GET",
+          "path": "/api/auth/csrf",
+          "captures": [
+            {
+              "var": "csrf_cara",
+              "from": "body.csrfToken"
+            },
+            {
+              "var": "csrfc_cara",
+              "from": "cookie.next-auth.csrf-token"
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/callback/credentials",
+          "headers": {
+            "Cookie": "next-auth.csrf-token={{csrfc_cara}}"
+          },
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "csrfToken={{csrf_cara}}&email=cara%40example.com&password=Cara-pass-123&json=true",
+          "captures": [
+            {
+              "var": "role_cara",
+              "from": "cookie.next-auth.session-token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Cookie": "next-auth.session-token={{role_cara}}"
+      }
+    }
+  ],
+  "matrix": {
+    "enabled": true,
+    "authHeaders": [
+      "cookie"
+    ],
+    "methods": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+    ],
+    "isolatedWrites": true
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 30000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "sinks": {
+    "smtp": {
+      "host": "0.0.0.0",
+      "port": 18325
+    },
+    "settleMs": 300
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "www-authenticate",
+      "allow",
+      "location"
+    ],
+    "cookies": true,
+    "body": {
+      "ids": true,
+      "timestamps": true,
+      "tokens": true,
+      "uuids": true,
+      "captured": true,
+      "mask": [
+        "data.apiKey"
+      ]
+    }
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "email"
+        ],
+        "columns": {
+          "password": {
+            "as": "bcrypt-cost"
+          },
+          "email": {
+            "pattern": "@"
+          }
+        }
+      },
+      "teams": {
+        "key": [
+          "slug"
+        ]
+      },
+      "team_members": {
+        "key": [
+          "team",
+          "email"
+        ]
+      },
+      "invitations": {
+        "key": [
+          "team",
+          "email"
+        ]
+      },
+      "api_keys": {
+        "key": [
+          "team",
+          "name"
+        ]
+      },
+      "password_resets": {
+        "key": [
+          "email"
+        ]
+      },
+      "accounts": {
+        "key": [
+          "email",
+          "provider"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh ${RWA_RIG_PREFIX:-rwa-npapi}-pg old_db"
+      },
+      "tables": {
+        "users": "select email, name, password, (\"emailVerified\" is not null) as verified, image, invalid_login_attempts, (\"lockedAt\" is not null) as locked from \"User\"",
+        "teams": "select slug, name, domain, \"defaultRole\"::text as default_role, \"billingId\" as billing_id from \"Team\"",
+        "team_members": "select t.slug as team, u.email, m.role::text as role from \"TeamMember\" m join \"Team\" t on t.id = m.\"teamId\" join \"User\" u on u.id = m.\"userId\"",
+        "invitations": "select t.slug as team, coalesce(i.email, '') as email, i.role::text as role, i.\"sentViaEmail\" as sent_via_email, array_to_string(i.\"allowedDomains\", ',') as allowed_domains, (i.expires > now()) as live from \"Invitation\" i join \"Team\" t on t.id = i.\"teamId\"",
+        "api_keys": "select t.slug as team, k.name, (k.\"expiresAt\" is not null) as expires, (k.\"lastUsedAt\" is not null) as used from \"ApiKey\" k join \"Team\" t on t.id = k.\"teamId\"",
+        "password_resets": "select email, (length(token) > 0) as has_token, (\"expiresAt\" > now()) as live from \"PasswordReset\"",
+        "accounts": "select u.email, a.provider, a.type from \"Account\" a join \"User\" u on u.id = a.\"userId\""
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh ${RWA_RIG_PREFIX:-rwa-npapi}-pg new_db"
+      },
+      "tables": {
+        "users": "select email, name, password, (\"emailVerified\" is not null) as verified, image, invalid_login_attempts, (\"lockedAt\" is not null) as locked from \"User\"",
+        "teams": "select slug, name, domain, \"defaultRole\"::text as default_role, \"billingId\" as billing_id from \"Team\"",
+        "team_members": "select t.slug as team, u.email, m.role::text as role from \"TeamMember\" m join \"Team\" t on t.id = m.\"teamId\" join \"User\" u on u.id = m.\"userId\"",
+        "invitations": "select t.slug as team, coalesce(i.email, '') as email, i.role::text as role, i.\"sentViaEmail\" as sent_via_email, array_to_string(i.\"allowedDomains\", ',') as allowed_domains, (i.expires > now()) as live from \"Invitation\" i join \"Team\" t on t.id = i.\"teamId\"",
+        "api_keys": "select t.slug as team, k.name, (k.\"expiresAt\" is not null) as expires, (k.\"lastUsedAt\" is not null) as used from \"ApiKey\" k join \"Team\" t on t.id = k.\"teamId\"",
+        "password_resets": "select email, (length(token) > 0) as has_token, (\"expiresAt\" > now()) as live from \"PasswordReset\"",
+        "accounts": "select u.email, a.provider, a.type from \"Account\" a join \"User\" u on u.id = a.\"userId\""
+      }
+    }
+  }
+}

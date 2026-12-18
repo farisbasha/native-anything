@@ -1,0 +1,88 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "nextjs-pages->nextjs-app",
+  "root": ".",
+  "note": "Pre-registered in packs/nextjs-pages-to-app-router/proof/PREREG-pages-api.md (PA1 to PA10). One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `root: \".\"`: files are relative to the port folder.",
+  "defects": [
+    {
+      "id": "PA1-allow-header-dropped",
+      "defect": "the members handler's unsupported-method branch no longer sets Allow",
+      "file": "pages/api/teams/[slug]/members.ts",
+      "old": "        res.setHeader('Allow', 'GET, DELETE, PUT, PATCH');\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA2-create-team-201",
+      "defect": "POST /api/teams answers 201 instead of 200",
+      "file": "pages/api/teams/index.ts",
+      "old": "res.status(200).json({ data: team });",
+      "new": "res.status(201).json({ data: team });",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA3-team-access-check-dropped",
+      "defect": "the [slug] team route no longer calls throwIfNoTeamAccess",
+      "file": "pages/api/teams/[slug]/index.ts",
+      "old": "    await throwIfNoTeamAccess(req, res);\n",
+      "new": "    void throwIfNoTeamAccess;\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA4-member-role-check-dropped",
+      "defect": "DELETE members skips throwIfNotAllowed(team_member, delete)",
+      "file": "pages/api/teams/[slug]/members.ts",
+      "old": "  throwIfNotAllowed(teamMember, 'team_member', 'delete');\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA5-session-cookie-not-renewed",
+      "defect": "getSession(req, res) hands NextAuth a response that drops Set-Cookie, so API routes stop renewing the session cookie",
+      "file": "lib/session.ts",
+      "old": "  return await getServerSession(req, res, authOptions);",
+      "new": "  return await getServerSession(req, { getHeader: () => undefined, setHeader: () => undefined } as any, authOptions);",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA6-reset-mail-dropped",
+      "defect": "forgot-password no longer sends the mail",
+      "file": "pages/api/auth/forgot-password.ts",
+      "old": "  await sendPasswordResetEmail(user, encodeURIComponent(resetToken));\n",
+      "new": "  void sendPasswordResetEmail;\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA7-bcrypt-cost-10",
+      "defect": "the password hash of POST /api/auth/join uses cost 10",
+      "file": "lib/auth.ts",
+      "old": "return await hash(password, 12);",
+      "new": "return await hash(password, 10);",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA8-guard-308",
+      "defect": "the middleware redirects with 308 instead of 307",
+      "file": "middleware.ts",
+      "old": "    if (!token) {\n      return NextResponse.redirect(redirectUrl);",
+      "new": "    if (!token) {\n      return NextResponse.redirect(redirectUrl, 308);",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA9-body-parser-off",
+      "defect": "POST /api/teams has the body parser switched off (config.api.bodyParser = false)",
+      "file": "pages/api/teams/index.ts",
+      "old": "export default async function handler(",
+      "new": "export const config = { api: { bodyParser: false } };\n\nexport default async function handler(",
+      "expectedCaught": true
+    },
+    {
+      "id": "PA10-session-max-age-1-day",
+      "defect": "NextAuth session.maxAge set to one day",
+      "file": "lib/nextAuth.ts",
+      "old": "const sessionMaxAge = 14 * 24 * 60 * 60; // 14 days",
+      "new": "const sessionMaxAge = 24 * 60 * 60; // 1 day",
+      "expectedCaught": false
+    }
+  ]
+}

@@ -130,6 +130,22 @@ found a difference, add one entry. Then turn the entries that will happen again 
   a method the original's switch did not handle, which `methods()` answered before its wrapper ran. The shared 405 now carries the
   charset itself (`api.11` covers it). The 221 `Vary` results are unchanged (`api.12`, open).
 
+### Second path: API routes kept in `pages/api` (PREREG-pages-api.md, from 19 December 2026)
+
+- pages-api 1. Assembled as pre-registered: the first path's port with `app/api` and `lib/route.ts` removed, the original's 42
+  files of `pages/api` copied unchanged, and the original's `lib/nextAuth.ts`, `lib/session.ts`, `models/user.ts`,
+  `models/team.ts`, `lib/server-common.ts` and `lib/guards/team-sso.ts` back in place of the first path's versions.
+- pages-api 2. The three server components that read the session (`settings/account`, `teams/[slug]/audit-logs`, `teams/switch`)
+  call the original `getSession(req, res)` through `lib/session-app.ts`, which builds the request from `next/headers`. It is a
+  file of its own: a module that `pages/api` loads must not import `next/headers` (Next.js refuses it in the `pages/` tree).
+- pages-api 3. First `next build` (fb box, Docker): "Type error: 'searchParams' is possibly 'null'" in
+  `app/auth/idp-login/idp-login-page.tsx`. With a `pages/` folder in the application, Next.js types `useSearchParams`, `useParams`
+  and `usePathname` from `next/navigation` as possibly `null` (they are, on a Pages Router page). The first path had no `pages/`
+  folder, so its port never saw it. Fixed with `?.` at the eight places that read them (`searchParams?.get`, `useParams()?.token`);
+  no behaviour changes on an App Router page, where they are never null. Planted defect PW6's search text follows the new line.
+- pages-api 4. The web defect PW4 is judged on `team-settings` only: `dashboard-redirect`, also named in the pre-registration,
+  fails on the phone for the unchanged port (`check.01`), so the mutants script uses no row with it, as for the first path.
+
 ## Turned into rules
 
 <!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->

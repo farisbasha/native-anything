@@ -1,0 +1,593 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "start": "/",
+      "note": "getServerSideProps + translations, the page's own layout (no shell)",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ],
+      "name": "landing"
+    },
+    {
+      "start": "/auth/login",
+      "note": "csrfToken and authProviders from the server, AuthLayout",
+      "actions": [
+        {
+          "wait": 1500
+        }
+      ],
+      "name": "login"
+    },
+    {
+      "start": "/auth/login",
+      "note": "NextAuth credentials error in the alert",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Wrong-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "login-wrong-password"
+    },
+    {
+      "start": "/en/auth/login",
+      "note": "the old i18n config's locale prefix",
+      "actions": [
+        {
+          "wait": 1500
+        }
+      ],
+      "name": "login-en-prefix"
+    },
+    {
+      "start": "/auth/join",
+      "actions": [
+        {
+          "wait": 1500
+        }
+      ],
+      "name": "join"
+    },
+    {
+      "start": "/auth/join",
+      "note": "POST /api/auth/join error as a toast",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=name]",
+            "text": "Ada Again"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=team]",
+            "text": "Other Team"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "join-existing-email"
+    },
+    {
+      "start": "/auth/forgot-password",
+      "actions": [
+        {
+          "wait": 1500
+        }
+      ],
+      "name": "forgot-password"
+    },
+    {
+      "start": "/teams/acme/members",
+      "note": "middleware redirect to /auth/login?callbackUrl=...",
+      "actions": [
+        {
+          "wait": 2000
+        }
+      ],
+      "name": "guard-signed-out"
+    },
+    {
+      "start": "/auth/login",
+      "note": "after sign-in: /dashboard pushes to the first team's settings",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 5000
+        }
+      ],
+      "name": "dashboard-redirect"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams/acme/settings"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "team-settings"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams/acme/members"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "team-members"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams/acme/api-keys"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "team-api-keys"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "teams-list"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams?newTeam=true"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "teams-new-modal"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams/acme/members"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "tap": "Invite Member"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "type": {
+            "selector": "form[method=POST] input[name=email]",
+            "text": "eve@example.com"
+          }
+        },
+        {
+          "click": "form[method=POST] button[type=submit]"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "team-invite-sent"
+    },
+    {
+      "start": "/auth/login",
+      "note": "getServerSideProps notFound: payments are off",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams/acme/billing"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "billing-off"
+    },
+    {
+      "start": "/auth/login",
+      "note": "server-side access check: a member may not read the audit log",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "bob@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Bob-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams/acme/audit-logs"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "audit-logs-member-denied"
+    },
+    {
+      "start": "/auth/login",
+      "note": "a team Cara is not in",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "cara@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Cara-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/teams/acme/settings"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "team-other-denied"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/settings/account"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "account"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/settings/account"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "type": {
+            "selector": "input[name=name]",
+            "text": "Ada K. Lovelace"
+          }
+        },
+        {
+          "click": "form:has(input[name=name]) button[type=submit]"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "account-name-saved"
+    },
+    {
+      "start": "/auth/login",
+      "note": "",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/settings/security"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "security"
+    },
+    {
+      "start": "/invitations/no-such-token",
+      "note": "dynamic [token] page, open without a session",
+      "actions": [
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "invitation-unknown"
+    },
+    {
+      "start": "/auth/login",
+      "note": "custom 404 in the account shell",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "Ada-pass-123"
+          }
+        },
+        {
+          "click": "button[type=submit]"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/no-such-page"
+        },
+        {
+          "wait": 2500
+        }
+      ],
+      "name": "not-found"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# The port: the same application on the Next.js App Router. Built from the port directory; this Dockerfile comes from the
+# judge checkout. RWA_FRESH=1 (build arg FRESH=1): the monthly fresh run resolves the newest versions the ranges allow.
+FROM node:22-slim
+ARG FRESH=0
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+RUN if [ "$FRESH" = 1 ]; then rm package-lock.json && npm install --no-audit --no-fund; else npm ci --no-audit --no-fund; fi
+COPY . ./
+ENV NEXT_TELEMETRY_DISABLED=1 TZ=UTC NEXT_PUBLIC_DARK_MODE=false NEXT_PUBLIC_TERMS_URL=/terms NEXT_PUBLIC_PRIVACY_URL=/privacy
+RUN npx prisma generate && npx next build
+EXPOSE 4002
+CMD ["sh", "-c", "npx prisma migrate deploy >/tmp/migrate.log 2>&1 || { cat /tmp/migrate.log; exit 1; }; exec node_modules/.bin/next start -p 4002"]

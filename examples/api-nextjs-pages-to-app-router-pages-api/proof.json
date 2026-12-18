@@ -1,0 +1,24 @@
+{
+  "schema": 0,
+  "id": "nextjs-pages-to-app-router-pages-api",
+  "title": "saas-starter-kit: Next.js 15 Pages Router to App Router, API routes kept in pages/api",
+  "pack": "nextjs-pages-to-app-router",
+  "config": "saas-starter-kit.api.json",
+  "newImage": "rwa-npapi-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "nextjs",
+      "version": "15.5",
+      "probe": "node -p \"require('/app/node_modules/next/package.json').version\""
+    },
+    {
+      "id": "react",
+      "version": "19",
+      "probe": "node -p \"require('/app/node_modules/react/package.json').version\""
+    }
+  ],
+  "app": "saas-starter-kit-pages-api"
+}
