@@ -66,7 +66,7 @@ from run 50225469244:
 | Id | Checks (structure, pixel, strict pixel, console) | Result | Why missed |
 |---|---|---|---|
 | public-url-left | pass, pass, pass, pass (was error, error, error, fail) | missed | As pre-registered ("none on screen"): Vite leaves `%PUBLIC_URL%/favicon.ico` in `index.html`, a real host answers 400 for it and the page looks the same. The earlier "caught" came from the capture server crashing. |
-| relative-base | error, error, error, pass (was fail, fail, fail, pass) | error | With `base: "./"` the nested addresses ask for `<address>/assets/...`, get the page itself back and draw nothing: a blank page, which the not-loaded rule (#650) reports as not captured. A visitor does see a blank page there, so this is a real defect the rule no longer counts as caught: it cannot tell a blank page the port draws from a capture that failed. |
+| relative-base | error, error, error, pass (was fail, fail, fail, pass) | error | With `base: "./"` the nested addresses ask for `<address>/assets/...`, get the page itself back and draw nothing: a blank page, which the not-loaded rule (#650) reports as not captured. A visitor does see a blank page there: a real defect. The rule is refined in #696 (a port page that does not render while the clean control rendered the same states counts as caught), and this row is re-scored in a new run after it. |
 
 The other 14 rows have the same verdicts as run 50225469244. The set now reads **4 of 10 judged defects caught**
 (camelcase-locals-missing, viewport-meta-dropped, global-css-after-modules, public-fonts-missing), 6 missed, 5 errors (the three
