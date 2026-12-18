@@ -49,5 +49,19 @@ Not covered on iOS:
 - **The blinking caret.** Both sides show a steady caret in capture mode (`PREREG-IOS.md`).
 - Planted defects d6 and d7, which are on stats: not run on iOS.
 
+Newest branch run, 50226789053 (port at `b08bd840`, not a ledger run): **0 of 3 pass**.
+
+| Screen | Verdict | Ink match | Largest cluster | Where |
+|---|---|---|---|---|
+| today | fail | 96.31 % | 233 px² | the summary card's text (Display face) and the tile titles |
+| habit | close | 96.51 % | 766 px² | the stat tiles' numbers and labels, the title |
+| new | close | 99.33 % | 72 px² | frame check: "New habit" 3 pt wider, the merged field label, "Goal" clipped by the keyboard in Flutter's semantics |
+
+What is left is mostly text. Flutter's Skia draws SF from one optical size for each style (the 29 pt display face, or the default text face),
+while native text uses the optical size of its own point size, and React Native has no documented way to pin it. This is a real
+platform difference (see `docs/flutter.md`, "Why Flutter text and native text differ on iOS"), so these screens are reported as they
+are: no threshold, waiver or mask was changed. The FAB shadow now matches to within one level per channel, using the rule measured with
+the platform probe.
+
 Rules for iOS: [`mappings/ios-rules.md`](../mappings/ios-rules.md) and [`mappings/ios-original.md`](../mappings/ios-original.md).
 
