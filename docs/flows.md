@@ -38,6 +38,23 @@ Each run starts from the seeded fixture (the config's `seed` hook runs before ev
 changes data. Captures land in `<outDir>/flows/<flow>/{original,native}/` (`run.json`, `<checkpoint>.png`,
 `.elements.json`, `.hierarchy.json`).
 
+### Settle conditions
+
+Some states need more than equal frames. Add a settle condition as a Maestro tag in the header. Plain Maestro ignores
+tags, so the file still runs unchanged. The condition applies to every capture of the flow, on the original and the
+port alike:
+
+```yaml
+appId: dev.example.original
+tags:
+  - rwa-settle-insets
+---
+```
+
+| Tag | Before each capture | Platforms |
+|---|---|---|
+| `rwa-settle-insets` | waits up to 10 s until the app's content root (`android:id/content`) starts at the bottom of the status bar, read from `dumpsys window` at run time. After an activity closes, the window under it can lay out for a while under the status bar. When the timeout passes, the capture goes ahead and `run.json` records `"settled": false` for it. It is still judged, never excused. | Android |
+
 ## What the result means
 
 - **Checkpoint**: judged by the same comparator as a screen (ink match, solid diff clusters, element frames).
@@ -62,7 +79,7 @@ A checkpoint can be left out of a result only when **the original disagrees with
 
 An original that is **consistent**, even in a way that looks like a bug, is the behaviour to match: a faithful port reproduces
 it, and a difference stays a failure. A checkpoint is never left out because of the port's result, and never per pack without
-the A/A data. Settle first: a transient state that a wait in the flow can outlast is
+the A/A data. Settle first: a transient state that a wait in the flow can outlast ([Settle conditions](#settle-conditions)) is
 not variation. When later A/A runs agree, the checkpoint is judged again.
 
 ## What it does not cover
