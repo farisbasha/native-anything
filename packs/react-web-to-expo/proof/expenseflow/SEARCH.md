@@ -21,7 +21,7 @@ The criteria above were committed as `9f0c3511` on branch `expogate7/s11-search`
 
 ## Rulings made while writing the scripts (after the criteria, before any candidate was opened)
 
-The pre-filter reads only `package.json`; these readings of requirements 3 and 7 are in `search/prefilter.py`:
+The pre-filter reads only `package.json`; these readings of requirements 3 and 7 are in [`prefilter.py`](../../../../docs/trust/expo-sample11-search/prefilter.py):
 - UI kit (7): `@mui/*`, `@material-ui/*`, `@chakra-ui/*`, `antd`, `@mantine/*`, `@nextui-org/*`, `@heroui/*`, `primereact`, `react-bootstrap`,
   `@headlessui/react`, `semantic-ui-react`, `@fluentui/*`, `rsuite`, `@blueprintjs/*`, `evergreen-ui`, `flowbite-react`, `daisyui`. Radix primitives
   (shadcn source) are allowed, as written.
@@ -34,9 +34,9 @@ The pre-filter reads only `package.json`; these readings of requirements 3 and 7
 - Router (4): `react-router-dom`, `react-router`, `@tanstack/react-router` or `wouter` in `package.json`.
 - Requirement 2 also rejects the 11 originals of samples 1 to 10 and every repository named in the eighth search's table (27 hits).
 
-Stage 3 (`search/stage3.sh`, shallow clones, never installed or run) counted source lines, routes, dialogs, `alert`/`confirm`, third-party web fonts,
+Stage 3 ([`stage3.sh`](../../../../docs/trust/expo-sample11-search/stage3.sh), shallow clones, never installed or run) counted source lines, routes, dialogs, `alert`/`confirm`, third-party web fonts,
 `fetch`/`axios`, photo hosts and `dir="rtl"` by `grep`. A repository that the counts rejected (fewer than 6 routes, no dialog file) was **checked
-again by hand** with wider patterns (`search/recheck.sh`) when it ranked before the one taken; the reasons are in the table.
+again by hand** with wider patterns ([`recheck.sh`](../../../../docs/trust/expo-sample11-search/recheck.sh)) when it ranked before the one taken; the reasons are in the table.
 
 ## What the search did (19 Dec 2026, this lane)
 
