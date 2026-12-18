@@ -99,6 +99,13 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
       IME shows only a bar, which 0.88 reports. Not changed: a known difference (system-bars.05), not something a port emulates.
 19. Subset run 50307171418 (light, `export` and the `add-encounter` flow): with both insets subtracted the location sheet's title
     is at y 256.8 dp on both sides (`Climbing gym` 604.2 on both). Entry 18's correction holds.
+20. Run 4, the final port (commit `410e35b`; runs 50310693731 light with planted defects, 50310708345 dark). Screens: light PASS 1,
+    CLOSE 7, FAIL 5; dark PASS 1, CLOSE 6, FAIL 6 (numbers in proof/README.md). Flows: every step runs on the port in both
+    appearances; 0 of 26 checkpoints pass; the location sheet now differs only in text (96.13 % light, 97.01 % dark). The planted
+    defects of this run are **void**: all 16 rebuilt APKs crashed at start (`DefaultNewArchitectureEntryPoint.load`, native
+    libraries not found: `build.sh` defaulted to arm64-v8a because the defects step does not set `FLUTTER_TARGET_PLATFORM`), and
+    the scorer counted the launcher screenshot as "caught" for all 16. Change: `build.sh` defaults to x86_64 on a hosted runner;
+    the defects are run again.
 
 ## Turned into rules
 

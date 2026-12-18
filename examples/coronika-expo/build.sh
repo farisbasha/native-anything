@@ -8,7 +8,10 @@ cd "$(dirname "$0")"
 APK=android/app/build/outputs/apk/release/app-release.apk
 # reuse the APK only when it is the faithful build (the last build may have been a planted defect)
 [ -f "$APK" ] && [ -z "${REBUILD:-}" ] && [ -z "${RWA_DEFECT:-}" ] && grep -q '"id": ""' src/rwaDefect.json && { echo "$APK exists (REBUILD=1 to rebuild)"; exit 0; }
-case "${FLUTTER_TARGET_PLATFORM:-android-arm64}" in android-x64) ABI=x86_64 ;; *) ABI=arm64-v8a ;; esac
+# The hosted emulator is x86_64. The workflow sets FLUTTER_TARGET_PLATFORM only for the first build; the planted-defect
+# rebuilds come without it, so on a hosted runner the default is x86_64 too.
+DEFAULT_TARGET=android-arm64; [ -n "${GITHUB_ACTIONS:-}" ] && DEFAULT_TARGET=android-x64
+case "${FLUTTER_TARGET_PLATFORM:-$DEFAULT_TARGET}" in android-x64) ABI=x86_64 ;; *) ABI=arm64-v8a ;; esac
 # The three Noto fonts (12.6 MB; the PDF export embeds them for Japanese, Chinese and Sinhala) are not copied into this
 # repository: fetch them from the original at its pinned commit and check them.
 SRC_RAW=https://raw.githubusercontent.com/kreativzirkel/coronika/89885e8748114d802a6c0f79f465f085d1cb104c/src/assets/fonts
