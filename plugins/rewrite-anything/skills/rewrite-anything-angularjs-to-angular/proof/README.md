@@ -1,21 +1,23 @@
 # Proof
 
 The AngularJS RealWorld application, pre-registered in [PREREG.md](PREREG.md), and its Angular 22 port in
-[../examples/conduit/](../examples/conduit/). Report of the first complete run:
-[results/first-run.proof-report.v0.json](results/first-run.proof-report.v0.json) (`rwa report validate` accepts it), with its
-[proof-meta](results/first-run.proof-meta.json). It ran on a GitHub-hosted runner (web-proof.yml run 50211085549, dispatched on the
-pull request branch, so not a ledger entry). The pack stays experimental until the hosted run from `main` is in the ledger.
+[../examples/conduit/](../examples/conduit/). Two hosted runs on GitHub runners, both dispatched on the pull request branch, so
+neither is a ledger entry: the first complete run, [results/first-run.proof-report.v0.json](results/first-run.proof-report.v0.json)
+(web-proof.yml run 50211085549, [meta](results/first-run.proof-meta.json)), and the run of the final port after PORT-LOG entry 18,
+[results/fixed-run.proof-report.v0.json](results/fixed-run.proof-report.v0.json) (run 50215356768,
+[meta](results/fixed-run.proof-meta.json)). `rwa report validate` accepts both. The pack stays experimental until the hosted run from `main` is in the ledger.
 
 ## Result
 
 | | |
 |---|---|
 | States | 19, at `desktop-1280` and `galaxy-a22-5g`: 38 results |
-| First complete run | **38 of 38 pass** structure, replica and console, no waiver |
+| First complete run | **38 of 38 pass** structure, replica and console, no waiver (run 50211085549) |
+| Final port (after entry 18) | **38 of 38 pass**, same checks (run 50215356768) |
 | Noise floor | the original against its second capture: 0 px in all 38, so the replica budget is 0 px |
 | Stack | Angular 22.3.4, @angular/build 22.3.2, TypeScript 6.0.3, Chrome 158, node 22.23.5, ubuntu runner image 20261129 |
-| Fixes after the first run | none |
-| Planted defects | see [DEFECTS.md](DEFECTS.md) |
+| Fixes after the first run | one, for behaviour no state shows (PORT-LOG entry 18); no state changed result |
+| Planted defects | 14 of 18 caught, control clean, on the final port (run 50215362640); the same 14 on the first port (run 50213320435). See [DEFECTS.md](DEFECTS.md) |
 
 The port was written whole from the original's source and the rules of this pack before any capture of it, with the
 `angularjs-to-react` port read for the original's DOM quirks and its form helpers (PREREG amendment of 18 December); the first run

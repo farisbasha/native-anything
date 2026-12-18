@@ -68,7 +68,7 @@ any capture of the port.
     `components.21` said otherwise and is corrected; what an empty `src` draws was not compared.
 20. Timeline: the port and its first run (entry 14) and the defect run were made while the pre-registration pull request (#539)
     was open; its PREREG.md commit comes before every port file and did not change. After entry 18 the hosted proof and the
-    defects were run again on the fixed port; their numbers are in proof/README.md and DEFECTS.md.
+    defects were run again on the fixed port: 38 of 38 again (run 50215356768) and the same 14 of 18 defects (run 50215362640).
 
 ## Turned into rules
 

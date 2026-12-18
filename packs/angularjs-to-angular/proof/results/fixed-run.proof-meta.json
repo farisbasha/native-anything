@@ -1,0 +1,42 @@
+{
+  "pack": "angularjs-to-angular",
+  "original": {
+    "repo": "https://github.com/gothinkster/angularjs-realworld-example-app",
+    "sha": "08755ca543e13cb26bc7086d0596ad58567a6f78"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "judgeSha": "ba172f275c5d2f0ba682c84da2e817afb774bfef",
+  "portSha": "ba172f275c5d2f0ba682c84da2e817afb774bfef",
+  "portTree": "0ee7e86afe668bf2856d92e49e18e8a226de553e",
+  "stack": [
+    {
+      "id": "angular",
+      "version": "22.3.4"
+    },
+    {
+      "id": "angular-router",
+      "version": "22.3.4"
+    },
+    {
+      "id": "angular-build",
+      "version": "22.3.2"
+    },
+    {
+      "id": "typescript",
+      "version": "6.0.3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ]
+}

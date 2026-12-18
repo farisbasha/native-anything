@@ -34,5 +34,6 @@ all three checks, so a "caught" below is the defect, not the build.
 defects that were expected to be caught were missed, and each corrected a rule (`check.01`, `check.02`; PORT-LOG entries 15 and
 16). `comment-box-kept` was caught by the pixel checks only (structure passed: `check.08`).
 
-How it ran: hosted workflow `web-mutants.yml`, run 50213320435, 18 December 2026, GitHub-hosted ubuntu runner and its Chrome,
-desktop viewport (`desktop-1280`) only, reference = the original built and captured twice in the same job.
+How it ran: hosted workflow `web-mutants.yml`, run 50215362640 on the final port (after PORT-LOG entry 18), 18 December 2026,
+GitHub-hosted ubuntu runner and its Chrome, desktop viewport (`desktop-1280`) only, reference = the original built and captured
+twice in the same job. The first port gave the same 19 rows (run 50213320435).
