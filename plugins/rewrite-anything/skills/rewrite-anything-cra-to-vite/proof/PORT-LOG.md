@@ -93,6 +93,20 @@ found a difference, add one entry. Then turn the entries that will happen again 
   binary files (four Quicksand fonts, four images, two icons, 0.56 MB) are byte-identical to the original's at its pin, so they are no
   longer copied: `fetch-assets.sh` fetches them from the pinned commit and checks each sha256 before the build (`build-port.sh`,
   `mutants.sh`). The two local reports are stored without indentation. Not a rule.
+- 23. Security update of the port's dependencies (the original stays at its pin). `npm audit --omit=dev` listed 17 advisories, all
+  in versions the original's 2020 lockfile carried. `npm audit fix` (no `--force`) moved only transitive packages inside their
+  ranges: lodash and lodash-es 4.17.15 to 4.18.1, moment 2.26.0 to 2.31.0 (through antd, which no page imports), path-to-regexp
+  1.8.0 to 1.9.0 (React Router 5), property-expr 2.0.2 to 2.0.6 (Yup), @babel/runtime 7.10 to 7.29, decode-uri-component,
+  ansi-regex, path-parse, and @testing-library/jest-dom 5.9 to 5.17. Three direct dependencies needed a new major: axios 0.19.2 to
+  1.22.0 with axios-auth-refresh 2.2.6 to 5.0.2 (its peer is `axios >= 1`), and uuid 7.0.3 to 14.0.3 (ESM only; ships its types,
+  so `@types/uuid` is dropped). Checked before the change: the port uses `axios.create({ baseURL })`, `defaults.headers.common.
+  Authorization`, flat `params` on the notes list, `error.response.data` and `.status`; uuid only `v4()` for input ids that no state
+  shows. One type-only change: axios 1.x types `response.data` as `unknown` (`AxiosError<any>` in `common/api.ts`). React, React
+  Router, react-bootstrap, Bootstrap, Formik, Yup and the toasts keep their versions. `npm audit --omit=dev`: 0 vulnerabilities;
+  `tsc --noEmit` clean; Vitest 5 of 5. Full local proof re-run on this port (entry 24). Rule `build.14`.
+- 24. Local proof of the updated port (same machine and captures of the original): **60 of 60**, 0 px, no console error. The report in
+  `results/local-run.*` is now this run. The hosted run on `main` of the port before the update (run 50235015187, judge `8b3efdd6`,
+  Chrome 158) passed 60 of 60 and is in the ledger; the updated port gets its own hosted run after the merge.
 ## Turned into rules
 
 <!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->
@@ -116,6 +130,7 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - build.10: from entry 17
 - build.11: from entry 9
 - build.13: from entry 18
+- build.14: from entry 23
 - env.01: from entry 10
 - env.03: from entry 10
 - env.05: from entry 10

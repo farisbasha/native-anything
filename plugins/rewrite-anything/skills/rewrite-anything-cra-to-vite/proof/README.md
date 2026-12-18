@@ -32,10 +32,14 @@ The same machine, versions and captures of the original, after that one change. 
 | noise floor (original against itself) | 0 px | 0 px |
 
 **60 of 60**, no waiver, no ignore rule, no hand-typed tolerance. The original's two Jest test files pass under Vitest (5 of 5).
+The report above is the run of 18 December after the security update of the port's dependencies (axios 1.22, uuid 14, patched
+lodash, moment, path-to-regexp and others; port log, entry 23): again 60 of 60, 0 px.
 
 ## Hosted run on main (the ledger)
 
-Not run yet.
+GitHub-hosted ubuntu, Chrome 158, run 50235015187, judge and port at the merge commit of #562 (`8b3efdd6`): **60 of 60 pass**, no
+waiver, attested ledger entry `cra-to-vite/2026-12-18-50235015187`. That run used the port before the dependency update (axios
+0.19.2, uuid 7.0.3).
 
 ## Seeded defects
 

@@ -11,7 +11,9 @@ export type ServerError = {
   errors?: E[];
 };
 
-export const parseAxiosError = (e: AxiosError): ServerError => {
+// axios 1.x types response data as unknown; 0.19 typed it any (type only, the runtime is the same)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const parseAxiosError = (e: AxiosError<any>): ServerError => {
   if (e.response) {
     return {
       error: {

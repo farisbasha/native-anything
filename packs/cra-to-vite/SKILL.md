@@ -49,7 +49,7 @@ Ids are short; the full id is `cra-to-vite/<id>`. Cite them in your mapping rows
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
 | [mappings/env-and-html.md](mappings/env-and-html.md) | scaffold, port, fix | config | `env.*` (5), `html.*` (4) |
-| [mappings/build.md](mappings/build.md) | scaffold, port, fix | build | `build.*` (13) |
+| [mappings/build.md](mappings/build.md) | scaffold, port, fix | build | `build.*` (14) |
 | [mappings/tests.md](mappings/tests.md) | scaffold, port, fix | tests | `test.*` (5) |
 | [mappings/not-exercised.md](mappings/not-exercised.md) | plan, port | all | `docs.*` (3), docs only |
 
