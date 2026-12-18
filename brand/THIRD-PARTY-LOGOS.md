@@ -51,6 +51,7 @@ also quotes the clause of the guideline it relies on.
 | jQuery | logo | simple-icons 16.41.0 [`jquery`](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/jquery.svg) (CC0 artwork) | [guideline](https://openjsf.org/wp-content/uploads/sites/84/2021/01/OpenJS-Foundation-Trademark-Policy-2021-01-12.docx.pdf) | 2026-12-17 |  |
 | CodeIgniter | text | name as text | [guideline](https://codeigniter.com/the-fine-print) | 2026-12-18 |  |
 | Gatsby | text | name as text | [guideline](https://www.gatsbyjs.com/guidelines/logo) | 2026-12-18 |  |
+| Vite | text | name as text | [guideline](https://vite.dev/team) | 2026-12-18 |  |
 
 ## Why, for decisions made after a closer reading
 

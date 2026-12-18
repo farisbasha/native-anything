@@ -589,6 +589,17 @@
       "reason": "Text only, no logo: the guideline lists the uses the logo may have (a link to Gatsby, built-in integration, a post about Gatsby), and a poster comparing migrations is not one of them; other uses need permission. The guideline asks for no legend.",
       "owner": "Gatsby, Inc.",
       "clause": "\"Use the Gatsby logo or monogram to link to gatsbyjs.org or gatsbyjs.com\"; \"Use the Gatsby logo or monogram in a blog post or news article about Gatsby\"; \"If you find your needs are not covered by the logo and its recommended usage, please get in touch.\""
+    },
+    {
+      "id": "vite",
+      "name": "Vite",
+      "category": "web",
+      "decision": "text",
+      "guidelineUrl": "https://vite.dev/team",
+      "checked": "2026-12-18",
+      "reason": "Text only, no logo: the project publishes no logo or trademark guideline (its site and repository name none; checked the team page and the repository), so the name is shown as text with our own category glyph, unaltered. Every poster carries the no-endorsement line.",
+      "owner": "VoidZero Inc. and Vite contributors",
+      "clause": "\"© 2019-present VoidZero Inc. and Vite contributors\" (site footer); no logo or trademark guideline is published."
     }
   ]
 }

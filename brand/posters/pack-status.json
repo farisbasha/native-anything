@@ -7,6 +7,7 @@
     "angularjs-to-angular",
     "angularjs-to-react",
     "codeigniter-to-laravel",
+    "cra-to-vite",
     "django-to-axum",
     "django-to-express",
     "django-to-fastapi",
