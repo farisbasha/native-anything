@@ -107,7 +107,7 @@ Compared per request: status, `Content-Type`, and the body through
 | Run | Where | Result | What it showed |
 |---|---|---|---|
 | API, build a vs build b | this Mac, local | **MATCH 103/103**, noise 0/103 | the three declared differences are the only ones between two builds; every image byte-identical |
-| web | this Mac, local | see below | |
+| web [50186324250](https://github.com/farisbasha/rewrite-anything/actions/runs/50186324250) | hosted, branch `gatsby/aa` (its `build-port.sh` builds the original again; not merged) | **pass, 32 of 32**, noise floor 0 px | the original built twice on runners (bun and `gatsby build` work there), the 16 states on both viewports, structure, pixels and console. Looked at the captures: the client-side navigations land on page 2, the post and the Linotype tag; the switch turns the page dark and the next full load of a post stays dark; the post images are loaded, not their placeholders |
 
 ## Pass criteria
 
