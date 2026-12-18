@@ -8,10 +8,10 @@ Why an eleventh sample: the tenth (FitPulse) was NO-GO, 0 of 13. Since then the 
 
 ## Judge
 
-**The run is judged by rewrite-anything commit `JUDGE_COMMIT`** (`judge_ref` of `expo-dev-proof.yml`), main after #671, #683 and #701. Only the
+**The run is judged by rewrite-anything commit `883ead2a30a97a618c0eb510496fccb431500985`** (`judge_ref` of `expo-dev-proof.yml`), main after #671, #683 and #701. Only the
 port folder (`packs/react-web-to-expo/examples/expenseflow-expo`) and this folder come from the run's own ref. The run counts only if its `judge.json`
 shows `judgeCommit` equal to the commit above, `walkerEqualsJudgeSnippet: true`, `workflowSameAsJudge: true` and `flowSha256` equal to
-`FLOW_SHA`.
+`199a2193e4e3794806c1c8d9741626e110a012b5b5c084183026a67cb0883024`.
 
 **What the check compares less than at the tenth run:** screen content that a timeout of 5 s or less removes after a load or an action (a toast, a
 flash message) is no longer compared: both sides now capture after it (#683, #701). No registered state below is such a message. Everything else is
@@ -31,7 +31,7 @@ compared as at the tenth run.
   in-page dialogs (Add Category, Add Recurring Payment, Add Goal, Create Budget); lists (transactions, categories); pages longer than the screen.
 - The sidebar is an icon rail at this width (65 px, always on screen; its link labels are not drawn): there is no off-canvas menu, so `a11y.10` is
   not exercised.
-- Requirements checked on the web side (headless Chromium on Linux, `--device android-emulator-34`, 384 x 808 dp, on the judge commit): PRECHECK.
+- Requirements checked on the web side (headless Chromium on Linux, `--device android-emulator-34`, 384 x 808 dp, on the judge commit): all 14 states reached on both captures; every page exactly 384 dp wide (`doc.w`); the two captures identical (`rwa web compare`: 14 of 14 at 0.0 dp, 0 %, dE 0); every tree lists Inter 400, 500 and 700 (600 in 12 states); the category message and the four dialogs are in the page. One item has its centre within 8 dp of the right edge: the table header "Amount" in transactions-no-match, centred 6 dp **past** the edge (the table scrolls sideways), so it is outside the compared area; a port that draws it a few dp further left brings it in (the open right-edge gap). Captured on the fb Linux box with the web driver of #701's branch tip, whose `src/modes/app/drivers/web/` is byte-identical to the judge commit's.
   **`/settings` is 422 dp wide at this width and is not a state.** Adding a transaction opens a form below the fold that the first screen does not
   show, so it is not a state either.
 
