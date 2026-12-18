@@ -11,7 +11,7 @@
 deterministic judge that decides when a step is done.</p>
 
 <p align="center">
-  <a href="#verified-packs"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-dark.png"><img src="brand/posters/overview.png" alt="Rewrite any application: Vue, Angular and React to React and Next.js; Express, Spring Boot, Django, Flask, Laravel and Rails to Fastify, Hono, NestJS, FastAPI, Go and Rust; Expo and Flutter to SwiftUI, Compose, Flutter and Expo; WordPress, Symfony and Next.js to Next.js and Laravel (in progress). Verified migrations, every one proved." width="100%"></picture></a>
+  <a href="#verified-packs"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-dark.png"><img src="brand/posters/overview.png" alt="Rewrite any application: Vue, Angular and React to React and Next.js; Express, Spring Boot, Django, Flask, Laravel and Rails to Fastify, Hono, NestJS, FastAPI, Go and Rust; Expo and Flutter to SwiftUI, Compose, Flutter and Expo; WordPress, Symfony and Next.js to Next.js and Laravel. Stacks with a pack in this repository; verified migrations, every one proved." width="100%"></picture></a>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@ deterministic judge that decides when a step is done.</p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/backend-dark.png"><img src="brand/posters/hero/backend.png" alt="Illustration: an invented API console, Spring Boot original and Rust (Axum) rewrite. Your API, rewritten in Rust or Go." width="32%"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/fullstack-dark.png"><img src="brand/posters/hero/fullstack.png" alt="Illustration: an invented shop admin, Next.js original and Laravel rewrite. Your shop or CMS, moved to a new stack." width="32%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/fullstack-dark.png"><img src="brand/posters/hero/fullstack.png" alt="Illustration: an invented shop admin, Symfony original and Laravel rewrite. Your shop or CMS, moved to a new stack." width="32%"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/mobile-illustrated-dark.png"><img src="brand/posters/hero/mobile-illustrated.png" alt="Illustration: an invented banking application on three phones, Expo original and Flutter rewrite. Your mobile application, on a new platform." width="32%"></picture>
 </p>
 
@@ -159,7 +159,7 @@ the per-agent table is in [docs/agents.md](docs/agents.md). To see a finished pr
 ## Verified packs
 
 A pack is what your agent learns about one pair of frameworks: mappings, checklists and rules, each with evidence.
-A pack is **verified** only when this project's own workflow proved it on a registered reference app and the result
+A pack is **verified** only when this project's own workflow proved it on a registered reference application and the result
 is in the [proof ledger](docs/proof-ledger.md). This table is generated from the ledger
 (`node scripts/readme-facts.mjs --packs --write`); CI fails if it lists a pack the ledger does not back.
 
@@ -220,21 +220,21 @@ Every number is read from the proof ledger (`brand/posters/facts.json`, checked 
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-all-dark.png"><img src="brand/posters/overview-all.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS packs in progress" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-all-dark.png"><img src="brand/posters/overview-all.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS; experimental packs are marked as such" width="100%"></picture>
 </p>
 
 <table>
 <tr>
-<td width="50%"><a href="packs/vue-to-react"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/web-frontend-dark.png"><img src="brand/posters/kinds/web-frontend.png" alt="Web frontend: Vue.js, Angular and React (Vite) ports to React and Next.js, each page state compared in the same browser"></picture></a></td>
-<td width="50%"><a href="packs/express-to-fastify"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-node-dark.png"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono"></picture></a></td>
+<td width="50%"><a href="packs/vue-to-react"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/web-frontend-dark.png"><img src="brand/posters/kinds/web-frontend.png" alt="Web frontend: Vue, Vue 2, Angular, AngularJS, jQuery, React (Vite), Gatsby and Create React App ports to React, Vue 3, Angular, Next.js and Vite, each page state compared in the same browser"></picture></a></td>
+<td width="50%"><a href="packs/express-to-fastify"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-node-dark.png"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono (experimental)"></picture></a></td>
 </tr>
 <tr>
 <td width="50%"><a href="packs/django-to-fastapi"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-languages-dark.png"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></picture></a></td>
-<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/mobile-dark.png"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></picture></a></td>
+<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/mobile-dark.png"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI, Jetpack Compose and Flutter, and Android Views to Jetpack Compose, every screen compared; Flutter to Expo and bare React Native to Expo are experimental"></picture></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="packs/express-to-axum"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-rust-go-dark.png"><img src="brand/posters/kinds/backend-rust-go.png" alt="Backend and API to Rust and Go: Express to Axum (Rust) and Spring Boot to Go, every request replayed on both"></picture></a></td>
-<td width="50%"><a href="packs/wanted.yaml"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/fullstack-cms-dark.png"><img src="brand/posters/kinds/fullstack-cms.png" alt="Full-stack and CMS: Next.js to Laravel and WordPress to Next.js, packs in progress with no proof yet"></picture></a></td>
+<td width="50%"><a href="packs/express-to-axum"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-rust-go-dark.png"><img src="brand/posters/kinds/backend-rust-go.png" alt="Backend and API to Rust and Go: Express, Spring Boot, Django, Flask, Laravel and Ruby on Rails to Rust (Axum), and Express and Spring Boot to Go, every request replayed on both"></picture></a></td>
+<td width="50%"><a href="packs/wanted.yaml"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/fullstack-cms-dark.png"><img src="brand/posters/kinds/fullstack-cms.png" alt="Full-stack and CMS: Symfony and CodeIgniter to Laravel are proved; Next.js to Laravel and WordPress to Next.js are experimental"></picture></a></td>
 </tr>
 </table>
 
