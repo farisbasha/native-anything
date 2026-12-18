@@ -646,6 +646,7 @@ export class WebSession {
  * Static file server for a built web app. Returns the base URL. A path is looked up the way a static host does it: the file
  * itself, then `<path>.html` and `<path>/index.html` (a multi-page export, e.g. Next.js `output: 'export'`), then the
  * export's own `404.html` (served with status 404) when the build has one, then the SPA fallback: the root index.html.
+ * A path that is not valid percent-encoding is answered 400.
  */
 export function serveStatic(dir: string): Promise<{ url: string; close: () => Promise<void> }> {
   const root = path.resolve(dir);
@@ -662,7 +663,14 @@ export function serveStatic(dir: string): Promise<{ url: string; close: () => Pr
     '.ttf': 'font/ttf',
   };
   const server = http.createServer((req, res) => {
-    const pathname = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    let pathname: string;
+    try {
+      pathname = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    } catch {
+      // not valid percent-encoding (a literal `%PUBLIC_URL%` left in a page): a bad request, as a static host answers it
+      res.writeHead(400).end();
+      return;
+    }
     let file = path.join(root, pathname);
     if (!file.startsWith(root)) {
       res.writeHead(403).end();

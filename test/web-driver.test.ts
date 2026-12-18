@@ -135,6 +135,21 @@ describe('web driver: static server', () => {
       await srv.close();
     }
   });
+
+  it('answers 400 to a path that is not valid percent-encoding, and keeps serving (#614)', async () => {
+    const srv = await serveStatic(fixture);
+    try {
+      // a CRA page whose %PUBLIC_URL% was left in index.html asks for this literal path
+      const bad = await fetch(`${srv.url}/%PUBLIC_URL%/manifest.json`);
+      assert.equal(bad.status, 400);
+      await bad.text();
+      const next = await fetch(`${srv.url}/`);
+      assert.equal(next.status, 200);
+      assert.match(await next.text(), /Fixture app/);
+    } finally {
+      await srv.close();
+    }
+  });
 });
 
 describe('web driver: static server, multi-page export', () => {
