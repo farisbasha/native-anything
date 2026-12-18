@@ -118,7 +118,8 @@
       "new": "hashlib.pbkdf2_hmac(\"sha256\", password.lower().encode(), parts[2].encode(), iterations)",
       "expectedCaught": true,
       "predictionNote": "18 Dec 2026, before the second run: predicted caught, edges/case-02 logs in with PassWord_123: the lower-cased check fails on the port.",
-      "firstRunMissReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so verifying the lower-cased input against the hash behaves the same. Reason read from the corpus (the config's requests and the RealWorld collection), the exchanges of this run were not kept."
+      "firstRunMissReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so verifying the lower-cased input against the hash behaves the same. Reason read from the corpus (the config's requests and the RealWorld collection), the exchanges of this run were not kept.",
+      "missReason": "Second run, written after it: the prediction was wrong. The shared corpus's registration with a mixed-case email and password (edges/case-01) did not create a user on either side: {{tok_casey}} was never captured on either side (a cascade finding in the control run), so edges/case-02 logs in as a user that does not exist on both sides and the lower-cased check is never reached. Why this original refuses that registration was not investigated (the exchanges of the run were not kept)."
     }
   ]
 }
