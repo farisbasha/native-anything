@@ -21,6 +21,8 @@ if [ ! -d "$orig/original-a" ] || [ ! -d "$orig/original-b" ]; then
   "$root/scripts/web-proof/capture.sh" "$here" "$work/original-dist" original "$work/original-captures"
 fi
 [ -d "$here/port/node_modules" ] || (cd "$here/port" && npm ci --silent)
+# the stylesheets the port's build fetches (package.json "build" runs scripts/fetch-assets.mjs, pinned by sha256)
+[ -d "$here/port/public" ] || (cd "$here/port" && node scripts/fetch-assets.mjs)
 mkdir -p "$work/mutants"
 subflow() { node -e 'const f=require(process.argv[1]);const want=process.argv.slice(3);f.states=f.states.filter(s=>want.includes(s.name));require("fs").writeFileSync(process.argv[2],JSON.stringify(f))' "$here/flow.json" "$@"; }
 node "$here/mock-api/server.mjs" 3000 >/dev/null & mock=$!
