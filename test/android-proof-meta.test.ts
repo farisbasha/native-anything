@@ -85,6 +85,20 @@ describe('android proof ledger metadata: the stack that was really measured', as
     assert.ok(!ids(expo).includes('flutter'));
   });
 
+  it('a bare React Native original ported to Expo names the original React Native and the port Expo and React Native', () => {
+    const s = ledgerStack({
+      pack: 'react-native-to-expo',
+      dep: { 'react-native': '0.63.4' },
+      portDep: { expo: '~58.1.3', 'react-native': '0.88.2' },
+      env: { ...env, EMU_PROFILE: 'pixel_6' },
+    });
+    assert.deepEqual(s.slice(0, 3), [
+      { id: 'react-native', version: '0.63.4' },
+      { id: 'expo', version: '~58.1.3' },
+      { id: 'react-native-port', version: '0.88.2' },
+    ]);
+  });
+
   it('the CLI writes the proof-meta.json the publish workflow reads', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-meta-'));
     const g = path.join(dir, 'b.gradle');

@@ -13,6 +13,8 @@ import path from 'node:path';
 /** Kinds of original a pack starts from: decides which stack entries describe it. */
 const VIEWS_PACKS = new Set(['android-views-to-compose']);
 const FLUTTER_PACKS = new Set(['expo-to-flutter', 'flutter-to-expo']);
+/** A bare React Native original ported to Expo: the original's React Native and the port's Expo and React Native. */
+const RN_TO_EXPO_PACKS = new Set(['react-native-to-expo']);
 
 /** First capture group of `re` in `text`, or 'unknown'. */
 const find = (text, re) => re.exec(text ?? '')?.[1] ?? 'unknown';
@@ -40,10 +42,16 @@ export function composePortStack(appGradle, rootGradle) {
   ];
 }
 
-export function ledgerStack({ pack, dep = {}, originalGradle, portAppGradle, portRootGradle, env = {} }) {
+export function ledgerStack({ pack, dep = {}, portDep = {}, originalGradle, portAppGradle, portRootGradle, env = {} }) {
   const head = VIEWS_PACKS.has(pack)
     ? [...viewsOriginalStack(originalGradle), ...composePortStack(portAppGradle, portRootGradle)]
-    : [
+    : RN_TO_EXPO_PACKS.has(pack)
+      ? [
+          { id: 'react-native', version: dep['react-native'] ?? 'unknown' },
+          { id: 'expo', version: portDep.expo ?? 'unknown' },
+          { id: 'react-native-port', version: portDep['react-native'] ?? 'unknown' },
+        ]
+      : [
         { id: 'expo', version: dep.expo ?? 'unknown' },
         { id: 'react-native', version: dep['react-native'] ?? 'unknown' },
         ...(FLUTTER_PACKS.has(pack) ? [{ id: 'flutter', version: env.FLUTTER_VERSION }] : []),
@@ -61,6 +69,7 @@ function main() {
   const read = (f) => (f && fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : undefined);
   const dep = JSON.parse(read(e.PKG_JSON) ?? '{}').dependencies ?? {};
   const port = e.LEDGER_PORT_DIR ?? '';
+  const portDep = JSON.parse(read(port && path.join(port, 'package.json')) ?? '{}').dependencies ?? {};
   const meta = {
     pack: e.LEDGER_PACK,
     app: e.LEDGER_APP || undefined,
@@ -73,6 +82,7 @@ function main() {
     stack: ledgerStack({
       pack: e.LEDGER_PACK,
       dep,
+      portDep,
       originalGradle: read(e.ORIGINAL_GRADLE),
       portAppGradle: read(path.join(port, 'app/build.gradle.kts')),
       portRootGradle: read(path.join(port, 'build.gradle.kts')),
