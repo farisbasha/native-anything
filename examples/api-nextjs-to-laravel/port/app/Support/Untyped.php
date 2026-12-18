@@ -15,7 +15,13 @@ final class Untyped
 
     public static function make(string $body, int $status, array $headers = []): Response
     {
-        return new Response($body, $status, $headers + [self::MARK => '1']);
+        return new Response($body, $status, $headers + [self::MARK => '1', CacheControl::NONE_MARK => '1']);
+    }
+
+    /** A server action's redirect to another site: no Content-Type, and the action's Cache-Control (CacheControl::ACTION). */
+    public static function action(string $body, int $status, array $headers = []): ActionResponse
+    {
+        return new ActionResponse($body, $status, $headers + [self::MARK => '1']);
     }
 
     /** NextResponse.redirect() in middleware.ts: 307, the absolute URL as the body. */

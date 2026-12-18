@@ -15,7 +15,7 @@ final class Action
     /** `Response.json(value)`. Symfony's JsonResponse turns `null` into `{}`: the body is encoded here instead. */
     public static function json(mixed $value, int $status = 200): JsonResponse
     {
-        return JsonResponse::fromJsonString(json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $status);
+        return ActionJsonResponse::fromJsonString(json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $status);
     }
 
     public static function state(mixed $value): JsonResponse
@@ -27,10 +27,15 @@ final class Action
     {
         // to another site (Stripe Checkout) Next.js renders no page: 303, the header, an empty body and no type
         if (preg_match('#^https?://#', $target)) {
-            return Untyped::make('', 303, ['x-action-redirect' => $target.';push']);
+            return Untyped::action('', 303, ['x-action-redirect' => $target.';push']);
         }
 
-        return new Response('null', 303, ['Content-Type' => 'application/json', 'x-action-redirect' => $target.';push']);
+        // a redirect inside the application renders the target page: Next.js's dynamic-render Cache-Control (CacheControl::DYNAMIC)
+        return new Response('null', 303, [
+            'Content-Type' => 'application/json',
+            'x-action-redirect' => $target.';push',
+            'Cache-Control' => CacheControl::DYNAMIC,
+        ]);
     }
 
     /** The user's team id (getUserWithTeam): the first membership row. */
