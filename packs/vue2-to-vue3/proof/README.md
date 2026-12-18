@@ -50,7 +50,7 @@ exactly that state's own difference between two captures of the original on the 
 
 ## Seeded defects
 
-[DEFECTS.md](DEFECTS.md): **12 of 16 caught**, the unchanged control passes all four checks. Ten of the twelve are behaviour (a
+[DEFECTS.md](DEFECTS.md): **11 of 16 caught** on the hosted runner (run 50380311122, 19 December 2026; the earlier local run, no run cited, had 12 of 16: `toast-route-watch-dropped` is no longer visible since captures wait for the toast's own timeout), the unchanged control passes all four checks. In the local run ten of the twelve were behaviour (a
 binding that no longer updates, `.sync` not migrated, an outside click ignored, a guard that lets through, a dropped route watch,
 query props lost, a store not reset on logout); one is caught by the console check alone. The four misses are masked by the
 application (a checkbox drawn by CSS from the native state, a pager whose prop is fed back, a log-only click handler, a route guard

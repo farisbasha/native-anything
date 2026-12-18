@@ -40,3 +40,31 @@ How it ran: `RWA=dist/src/cli.js CHROME_BIN=<wrapper> mutants.sh <workdir> deskt
 in #482 (axios 0.19.2; third local run, 42 of 42). It was not re-run after the move to axios 1.22 (port log, entry 16), macOS (Apple silicon), Chrome 159.0.8154.60, node 22, desktop viewport only, reference = the original
 captured twice in that run. A first pass of the runner on the second run's port was stopped after eight rows, when the font files
 were taken out of the port (port log, entry 15); its eight verdicts were the same as the ones above.
+
+## Hosted re-run (19 December 2026)
+
+The same 16 defects and the control, run by the hosted workflow "Web seeded defects (hosted)", run 50380311122 on `main` at
+`b198295b` (ubuntu runner, Chrome of the image, desktop 1280, the original captured twice in the same run, four checks:
+structure, default pixel, strict pixel, console). The control passes all four checks on its 15 states.
+
+| Id | Structure | Pixel | Strict pixel | Console | Result | Why missed |
+|---|---|---|---|---|---|---|
+| model-event-vue2 | fail | fail | fail | pass | caught | |
+| checkbox-model-option | pass | pass | pass | pass | missed | As in the local run: the click on the label toggles the native checkbox, which the visual does not read. |
+| sync-not-migrated | fail | fail | fail | pass | caught | |
+| pager-reads-prop | pass | pass | pass | pass | missed | As in the local run: the parent binds `v-model:offset`, so the prop is fed back. |
+| listeners-dropped | pass | pass | pass | pass | missed | As in the local run: the only listener logs and changes nothing on screen. |
+| class-on-inner | fail | fail | fail | pass | caught | |
+| slot-check-vue2 | pass | pass | pass | fail | caught | |
+| outside-listener-missing | fail | fail | fail | pass | caught | |
+| catch-all-missing | fail | fail | fail | pass | caught | |
+| guard-lets-through | fail | fail | fail | pass | caught | |
+| active-class-missing | fail | fail | fail | pass | caught | |
+| toast-route-watch-dropped | pass | pass | pass | pass | missed | Caught in the local run, missed here. Since #683 (merged the same day) a capture waits for the page's own timeouts of up to 5 s on both sides; the toast removes itself after its duration, so on `home-toast-navigate` it is gone on both sides whether or not the route watch clears it. The flow's state can no longer show this defect. |
+| query-props-dropped | fail | fail | fail | pass | caught | |
+| user-not-awaited | pass | pass | pass | pass | missed | As in the local run: the first route guard repairs the sign-in. |
+| logout-keeps-user | fail | fail | fail | pass | caught | |
+| error-text-status | fail | fail | fail | pass | caught | |
+
+**11 of 16 caught** on the hosted runner (the local table above: 12 of 16). No row is an error. The one change is
+`toast-route-watch-dropped`, for the reason in its row.

@@ -39,3 +39,29 @@ before the table above was taken; that first run is not counted.
 How it ran: `RWA=dist/src/cli.js mutants.sh <workdir> desktop-1280`, 18 December 2026, on the final port (sign-in and sign-up
 pre-rendered, entry 21 of the port log; the runner builds each copy with the port's own build steps), macOS (Apple silicon), Chrome 159.0.8154.60,
 node 22, desktop viewport only, reference = the original captured twice in the first local run.
+
+## Hosted re-run (19 December 2026)
+
+The same 14 defects and the control, run by the hosted workflow "Web seeded defects (hosted)", run 50394400374 on `main` at
+`02d938c8` (ubuntu runner, Chrome of the image, desktop 1280, the original captured twice in the same run). The control passes all
+three checks.
+
+| Id | Structure | Pixel | Strict pixel | Result | Why missed |
+|---|---|---|---|---|---|
+| text-changed | fail | fail | fail | caught | |
+| truncation-off-by-one | fail | fail | fail | caught | |
+| parser-repair-ignored | fail | fail | fail | caught | |
+| carousel-next-ignored | pass | fail | fail | caught | |
+| guard-missing | fail | fail | fail | caught | |
+| signin-ignores-admin | pass | pass | pass | missed | As in the local run: the flow signs in only as the admin. |
+| no-fade | fail | fail | fail | caught | |
+| json-instead-of-form | fail | fail | fail | caught | |
+| list-not-emptied | fail | fail | fail | caught | |
+| option-value-sent | pass | pass | pass | missed | As in the local run: no captured state shows a job's type after an update. |
+| select-bug-fixed | pass | pass | pass | missed | As in the local run: the job the flow updates already has the option's text. |
+| delete-no-toast | fail | fail | fail | caught | |
+| signup-admin | fail | fail | fail | caught | |
+| logout-keeps-user | pass | pass | pass | missed | As in the local run: what is kept is in `localStorage`, which no check reads. |
+
+**10 of 14 caught** on the hosted runner, every row the same as in the local run above; no row is an error.
+`carousel-next-ignored` is again caught by the pixel checks only.

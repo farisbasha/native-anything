@@ -54,7 +54,7 @@ DOM built by a script after load is drawn a sub-pixel off at a phone's scale. ma
 
 ## Planted defects
 
-[DEFECTS.md](DEFECTS.md): **10 of 14 caught**, 7 of them behaviour (a carousel arrow, the sign-in guard, a fade, the request encoding,
+[DEFECTS.md](DEFECTS.md): **10 of 14 caught** (local run, and the same on the hosted re-run 50394400374), 7 of them behaviour (a carousel arrow, the sign-in guard, a fade, the request encoding,
 a list not emptied, a missing message, a sign-up as admin), with an unchanged control copy that passes. The 4 misses are explained
 there: each changes nothing the flow's states show.
 

@@ -38,3 +38,35 @@ that row's three verdicts were recomputed from the same captures (`fail fail fai
 | delete-ignores-cancel | the row is removed even when the person cancels | src/App.tsx | none on the flow's states | missed | The flow accepts every dialog (#404), so Cancel is never pressed; only a flow that dismisses the `confirm()` would show it. |
 
 14 of 16 caught. Both misses are behaviour the flow never reaches, not a check that looked and passed.
+
+## Hosted re-run (19 December 2026)
+
+The same 16 defects and the control, run by the hosted workflow "Web seeded defects (hosted)", run 50397835257 on `main` at
+`df621d19` (ubuntu runner, Chrome of the image, desktop 1280, the original captured twice in the same run).
+
+**The control is not clean on the structure check**: the unchanged port fails it (pixel and strict pixel pass). A hosted web proof of
+this pair the same day (run 50369468078, a preview of #694, whose tree change does not touch a page without shadow roots) fails
+one state the control covers, `edit-open`, on the colour of the pencil
+icon (`#333333` against `#191919`) while every pixel matches; it is not a planted defect and is left open here. So no row below is
+counted as caught by the structure check: a row is caught only when a pixel check fails it, which the control passes.
+
+| Id | Structure | Pixel | Strict pixel | Result | Why missed |
+|---|---|---|---|---|---|
+| header-text-changed | fail | fail | fail | caught | |
+| modal-title-changed | fail | fail | fail | caught | |
+| pager-active-lost | fail | fail | fail | caught | |
+| modal-no-backdrop | fail | fail | fail | caught | |
+| modal-stays-open | fail | fail | fail | caught | |
+| list-not-sorted | fail | fail | fail | caught | |
+| page-size-5 | fail | fail | fail | caught | |
+| page-2-ignored | fail | fail | fail | caught | |
+| search-ignores-name | fail | fail | fail | caught | |
+| no-records-missing | fail | fail | fail | caught | |
+| edit-not-filled | fail | fail | fail | caught | |
+| update-no-reload | fail | fail | fail | caught | |
+| delete-keeps-row | fail | fail | fail | caught | |
+| dropdown-ignored | pass | fail | fail | caught | |
+| phone-not-sent | pass | pass | pass | missed | As in the local run: the new employee is on page 2, which the flow does not open after adding. |
+| delete-ignores-cancel | pass | pass | pass | missed | As in the local run: the flow accepts every dialog, so Cancel is never pressed. |
+
+**14 of 16 caught** by the pixel checks on the hosted runner, the same rows as in the local run above; no row is an error.

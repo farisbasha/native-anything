@@ -55,7 +55,7 @@ captured twice. [results/mutants.tsv](results/mutants.tsv) is the run.
 | comment box not emptied after posting | behaviour | article-signed-in-comment | missed | caught | caught |
 | own profile not recognised (Follow instead of Edit Profile Settings) | behaviour | profile-favorites-signed-in | caught | caught | caught |
 
-**12 of 14 defects caught by the proof's judge** (a state fails when any check fails it). The control passes all three, so a "caught"
+**12 of 14 defects caught by the proof's judge** (local run, and the same on the hosted re-run 50384328197) (a state fails when any check fails it). The control passes all three, so a "caught"
 is the defect and not the build. Eight of the twelve are behaviour: they change nothing on a plain page load and show only because
 the flow types, submits, presses Enter or clicks.
 

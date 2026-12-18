@@ -33,3 +33,29 @@ only (structure passed, see `check.09`).
 
 How it ran: `RWA=dist/src/cli.js mutants.sh <workdir> desktop-1280`, 17 December 2026, macOS (Apple silicon), Chrome 159.0.8154.60,
 node 22, desktop viewport only, reference = the original captured twice in the first local run.
+
+## Hosted re-run (19 December 2026)
+
+The same 14 defects and the control, run by the hosted workflow "Web seeded defects (hosted)", run 50384328197 on `main` at
+`834a431a` (ubuntu runner, Chrome of the image, desktop 1280, the original captured twice in the same run). The control passes all
+three checks.
+
+| Id | Structure | Pixel | Strict pixel | Result | Why missed |
+|---|---|---|---|---|---|
+| text-changed | fail | fail | fail | caught | |
+| element-missing | fail | fail | fail | caught | |
+| outline-class-swapped | fail | fail | fail | caught | |
+| nbsp-dropped | fail | fail | fail | caught | |
+| hidden-node-removed | pass | pass | pass | missed | As in the local run: the node is hidden in the original, so nothing on screen changes. |
+| enter-adds-no-tag | fail | fail | fail | caught | |
+| page-offset-wrong | fail | fail | fail | caught | |
+| errors-not-shown | fail | fail | fail | caught | |
+| errors-reordered | fail | fail | fail | caught | |
+| favorite-no-redirect | fail | fail | fail | caught | |
+| feed-without-token | fail | fail | fail | caught | |
+| otherwise-missing | pass | pass | pass | missed | As in the local run: the flow's unknown address has one segment, which the profile route `/:at` takes. |
+| comment-box-kept | pass | fail | fail | caught | |
+| own-profile-missed | fail | fail | fail | caught | |
+
+**12 of 14 caught** on the hosted runner, every row the same as in the local run above; no row is an error.
+`comment-box-kept` is again caught by the pixel checks only.
