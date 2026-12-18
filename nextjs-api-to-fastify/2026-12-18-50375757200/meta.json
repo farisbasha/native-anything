@@ -1,0 +1,49 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "nextjs-api-to-fastify",
+  "original": {
+    "repo": "https://github.com/likui628/next-fullstack-realworld-app",
+    "sha": "896dad69e00c04946077bd4472c4a223dc7c0303"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T20:12:13.609Z",
+  "result": "fail",
+  "run": {
+    "id": "50375757200",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50375757200",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "137df8c7b1aad8a624a1002e0e1f4e20009d0e61"
+  },
+  "port": {
+    "sha": "137df8c7b1aad8a624a1002e0e1f4e20009d0e61",
+    "tree": "fdab3be790b36090688a1313437bd17be1da119d"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "0fd4e78e52f0bb1f8266357d7d58cb500a6bb33275cb7494a2b305ee4998aa45",
+    "verdict": "fail",
+    "generated": "2026-12-18T19:59:07.912Z"
+  },
+  "stack": [
+    {
+      "id": "fastify",
+      "version": "5.12.10"
+    },
+    {
+      "id": "prisma-client",
+      "version": "5.22.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:0fd4e78e52f0bb1f8266357d7d58cb500a6bb33275cb7494a2b305ee4998aa45"
+  },
+  "waivers": 1
+}
