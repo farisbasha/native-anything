@@ -56,7 +56,7 @@ account". The exact script is [`flow.json`](flow.json).
 ```json
 {
   "web": { "repo": "https://github.com/PreciousBharath/FITPULSE-SMART-WORKOUT-TRACKER", "sha": "b74bed3453a85bd71b2951ac61ee38a1108409ae",
-           "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist", "device": "android-emulator-34" },
+           "install": "npm install --ignore-scripts --no-audit --no-fund", "build": "npx vite build", "dist": "dist", "device": "android-emulator-34" },
   "flow": "packs/react-web-to-expo/proof/fitpulse/flow.json",
   "port": "packs/react-web-to-expo/examples/fitpulse-expo",
   "androidPackage": "dev.rewriteanything.fitpulse", "scheme": "fitpulse-expo",
@@ -93,3 +93,13 @@ table that is not all "yes" does not stop the run: the run happens once and its 
 ## What the porter does not see
 
 [`docs/trust/expo-sample10-limits.md`](../../../../docs/trust/expo-sample10-limits.md), written now and kept out of the pack.
+
+## Amendment (18 December 2026, after the first dispatch, before any comparison)
+
+The first dispatch of the registered run ([50215911783](https://github.com/farisbasha/rewrite-anything/actions/runs/50215911783)) stopped in its
+first step: the registered install command `npm ci --ignore-scripts` needs a lockfile, and the original has none at the pinned commit. The web pre-check
+had fallen back to `npm install`, so the lane did not see it. This is a fault of the registration, not of the port or the infrastructure: nothing was
+built for the port, nothing was captured and nothing was compared. The install command in `ci.json` is changed to `npm install --ignore-scripts
+--no-audit --no-fund` (what the pre-check used); without a lockfile the original's dependencies resolve to the newest versions within its ranges on the
+day of the run, which the web pre-check also did. Nothing else changes: judge commit, flow hash, states, criteria. The run is dispatched once more and
+that run is the verdict.
