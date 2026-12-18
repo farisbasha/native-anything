@@ -79,6 +79,16 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
     (`index.js`: undefined in release builds), and react-native-modal calls it in every release (13.0.2 and 14.0.0-rc.1).
     Change: vendor react-native-modal 13.0.2 (MIT) with a no-op `InteractionManager` stub, resolved by Metro under its own name,
     so the app's imports stay; `react-native-animatable` 1.4.0 (its dependency) becomes a direct one.
+17. Run 2 (port with entries 15 and 16; runs 50291776033 light, 50291788772 dark). Screens: light the same numbers as run 1
+    (PASS 1, CLOSE 7, FAIL 5); dark PASS 1, CLOSE 6, FAIL 6: overview 56.76 % -> 97.67 %, the 46440 px² cluster is gone (entry 15
+    holds). Flows: every step now runs on the port (entry 16 holds), 0 of 13 checkpoints pass. Measured on the modal checkpoints
+    (light `02-new-person`, `02-select-location`): a 1078 x 61 px cluster at y 2338 px, the navigation-bar strip, where the port's
+    modal sheet reaches the bottom of the screen and the original's ends above the black bar; after typing (`03-name-typed`) the
+    port's sheet sits about 23 dp higher, the original's does not move. Hypothesis: the RN 0.88 modal is edge-to-edge like the
+    app (system-bars.02), so the sheet runs under the bar, and the IME's bar (shown with the emulator's hardware keyboard) reports a
+    keyboard inset that the modal's `KeyboardAvoidingView` pads by. Change: in the vendored modal, a bottom margin of the bar's
+    inset and a black bar drawn under it; with the sheet ending above the bar, the keyboard inset no longer overlaps it.
+    Everything else that fails is text drawn 1.2 to 2.3 dp wider (entry 14); no change made for it.
 
 ## Turned into rules
 
@@ -91,6 +101,9 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
 - nav.04: from entries 11 and 12
 - nav.07: from entry 12
 - system-bars.03: from entry 13
+- text.01: from entries 14 and 17 (a known difference, not a fix; main decided against emulating the old engine)
+- modules.12: from entry 16
+- system-bars.02: from entry 17 (modals)
 
 ## Not turned into rules
 

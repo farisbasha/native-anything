@@ -101,6 +101,9 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
 - nav.04: from entries 11 and 12
 - nav.07: from entry 12
 - system-bars.03: from entry 13
+- text.01: from entries 14 and 17 (a known difference, not a fix; main decided against emulating the old engine)
+- modules.12: from entry 16
+- system-bars.02: from entry 17 (modals)
 
 ## Not turned into rules
 
