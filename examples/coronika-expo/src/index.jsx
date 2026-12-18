@@ -29,7 +29,8 @@ const styles = StyleSheet.create({
     right: 0,
     position: 'absolute',
     width: '100%',
-    zIndex: -1,
+    // zIndex: -1 in the original. The view is already its parent's first child, so it is drawn under its siblings without it;
+    // with it, React Native 0.88 drew it under the parent's own background (PORT-LOG entry 15).
   },
   loading: {
     backgroundColor: COLOR_PRIMARY,

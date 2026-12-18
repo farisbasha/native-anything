@@ -67,7 +67,20 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
       170.7 -> 173.0 dp, `encounters` 64.8 -> 66.3, `privacy` 61.3 -> 62.5), heights and left edges equal; long paragraphs
       drift 1.9 to 3 dp to the right along a line (legal). React Native 0.88 draws text with `isLinearText = true`
       (`CustomStyleSpan.kt`), 0.63 only sets subpixel text (`CustomStyleSpan.java`): unhinted advances are wider.
+15. Overview, both appearances (run 50273766965: flat surface in the wrong colour, 44688 px²; dark 46440 px²): beside the
+    centred "export overview" row the port shows the Layout's background (#f7f7f7 sampled on the port) where the original is white.
+    In the source the white comes from Layout's helper view (`position: absolute`, bottom 50 %, `zIndex: -1`, colour BACKGROUND).
+    Hypothesis: React Native 0.88 draws a child with a negative `zIndex` under its parent's background. Change: drop `zIndex: -1`
+    from the two helper views (each is already its parent's first child, so it stays under its siblings).
+16. Flows: on the port the app leaves the screen whenever a modal opens (runs 50273766965, 50273772028). A diagnostic branch
+    (`rn-expo/diag-modal`, never merged) opened the directory's "more" modal from a route: probe runs (50288935330, 50285521763, 50281475560; the last has the error boundary) showed only a React
+    layout-effect stack in the log; with an error boundary that logs the error the message was
+    `TypeError: Cannot read property 'createInteractionHandle' of undefined`. React Native 0.88 removed `InteractionManager`
+    (`index.js`: undefined in release builds), and react-native-modal calls it in every release (13.0.2 and 14.0.0-rc.1).
+    Change: vendor react-native-modal 13.0.2 (MIT) with a no-op `InteractionManager` stub, resolved by Metro under its own name,
+    so the app's imports stay; `react-native-animatable` 1.4.0 (its dependency) becomes a direct one.
 
+## Turned into rules
 
 - pre-port.05: from entry 1
 - pre-port.08: from entry 2
