@@ -1,0 +1,57 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "spring-to-ktor",
+  "original": {
+    "repo": "https://github.com/gothinkster/spring-boot-realworld-example-app",
+    "sha": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T21:43:23.637Z",
+  "result": "pass",
+  "run": {
+    "id": "50390843678",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50390843678",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "dd085bbdc4106d15f113ec493b78b01801064f86"
+  },
+  "port": {
+    "sha": "dd085bbdc4106d15f113ec493b78b01801064f86",
+    "tree": "ef85e134832a0597cc741d20f91e243836dccedd"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "683aa35bb07768f2719cfe38e169d3593cc69cdf40ac44af18d49502c97baaff",
+    "verdict": "pass",
+    "generated": "2026-12-18T21:39:38.731Z"
+  },
+  "stack": [
+    {
+      "id": "kotlin",
+      "version": "2.5.0"
+    },
+    {
+      "id": "ktor",
+      "version": "3.6.3"
+    },
+    {
+      "id": "exposed",
+      "version": "1.6.2"
+    },
+    {
+      "id": "jdk",
+      "version": "25.0.5.1+2-LTS"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:683aa35bb07768f2719cfe38e169d3593cc69cdf40ac44af18d49502c97baaff"
+  },
+  "waivers": 1
+}
