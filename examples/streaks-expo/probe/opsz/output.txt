@@ -1,0 +1,19 @@
+# swiftc -O opsz.swift -o opsz && ./opsz   (macOS 26.3, arm64, /System/Library/Fonts/SFNS.ttf: opsz axis 17..96, default 28)
+weight 400 size 24  base(29) opszAttr=Optional(auto)
+  A system 24 line 261.407  advances 262.142   variation=[1869640570: 24] opszAttr=Optional(auto) weightTrait= 0
+  B RN opsz29 line 256.055  advances 256.758   variation=[1869640570: 29] opszAttr=Optional(24) weightTrait= 0
+  B2 RN opsz29+wght line 256.055  advances 256.758   variation=[1869640570: 29] opszAttr=Optional(24) weightTrait= 0
+  C Skia copy (no trak) line 254.438  advances 255.141   variation=[1869640570: 29] opszAttr=Optional(29) weightTrait= 0
+  Ct Skia copy with trak line 261.715  advances 262.418   variation=[1869640570: 29] opszAttr=Optional(29) weightTrait= 0
+weight 500 size 24  base(29) opszAttr=Optional(auto)
+  A system 24 line 268.726  advances 269.378   variation=[1869640570: 24, 2003265652: 510] opszAttr=Optional(auto) weightTrait= 0.2300000041723251
+  B RN opsz29 line 263.521  advances 264.149   variation=[2003265652: 510, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.2100000083446503
+  B2 RN opsz29+wght line 262.843  advances 263.477   variation=[2003265652: 500, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.2000000029802322
+  C Skia copy (no trak) line 261.225  advances 261.860   variation=[2003265652: 500, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.2000000029802322
+  Ct Skia copy with trak line 268.503  advances 269.138   variation=[2003265652: 500, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.2000000029802322
+weight 800 (Flutter registers w800 as wght 780) size 24  base(29) opszAttr=Optional(auto)
+  A system 24 line 292.009  advances 292.397   variation=[2003265652: 860, 1869640570: 24] opszAttr=Optional(auto) weightTrait= 0.5600000023841858
+  B RN opsz29 line 287.275  advances 287.664   variation=[2003265652: 860, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.7200000286102295
+  B2 RN opsz29+wght line 281.847  advances 282.290   variation=[2003265652: 780, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.5600000023841858
+  C Skia copy (no trak) line 280.230  advances 280.673   variation=[2003265652: 780, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.5600000023841858
+  Ct Skia copy with trak line 287.507  advances 287.950   variation=[2003265652: 780, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.5600000023841858
