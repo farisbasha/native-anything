@@ -1572,18 +1572,18 @@ entries:
     why: "Replaces WebView rendering with Flutter's own renderer."
     sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
     note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
-  - id: xamarin-to-maui
+  - id: xamarin-forms-to-maui
     category: mobile
-    from: {framework: xamarin, name: Xamarin.Forms}
+    from: {framework: xamarin-forms, name: Xamarin.Forms}
     to: {framework: maui, name: .NET MAUI}
     needs_stack: [from, to]
     proof: app
-    gap: "There is no profile that builds and runs a .NET MAUI port yet (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    note: "Prove it on Android: classic Xamarin.Android 11.1 and Mono 6.12 build a Xamarin.Forms 5 original on the hosted Linux runner from a committed command (original_build); the port builds with the .NET SDK's maui-android workload."
     difficulty: M
     difficulty_why: "Renderers become handlers and namespaces change; most XAML carries over."
     why: "Support for all Xamarin SDKs ended on 1 May 2024."
     source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
-    sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
+    sample: {url: "https://github.com/davidortinau/Xappy", licence: MIT}
   - id: xamarin-to-flutter
     category: mobile
     from: {framework: xamarin, name: Xamarin.Forms}
