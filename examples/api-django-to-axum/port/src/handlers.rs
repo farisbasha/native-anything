@@ -11,7 +11,7 @@ use crate::AppState;
 use axum::body::Bytes;
 use axum::extract::{RawQuery, State};
 use axum::http::{HeaderMap, Uri};
-use axum::response::Response;
+use axum::response::{IntoResponse, Response};
 use serde_json::{json, Map, Value};
 use sqlx_postgres::PgPool;
 use std::collections::{HashMap, HashSet};
@@ -473,6 +473,14 @@ pub async fn feed(State(st): State<AppState>, headers: HeaderMap, RawQuery(q): R
 /// `list_articles` has no `auth=`: it never reads the token, so `favorited` and `following` are always false.
 pub async fn list_articles(State(st): State<AppState>, RawQuery(q): RawQuery) -> R<Response> {
     let (limit, offset) = int_params(&q)?;
+    // This route has no `auth=`: the view reads Django's lazy `request.user`, which loads the session, so
+    // SessionMiddleware adds `Vary: Cookie` to whatever the view answers (a 500 too), not to ninja's 422. Rule headers.03.
+    let mut r = list_articles_view(&st, &q, limit, offset).await.into_response();
+    crate::patch_vary(r.headers_mut(), "Cookie");
+    Ok(r)
+}
+
+async fn list_articles_view(st: &AppState, q: &Option<String>, limit: i64, offset: i64) -> R<Response> {
     let mut wh: Vec<String> = Vec::new();
     let mut params: Vec<Value> = Vec::new();
     // an empty value is no filter

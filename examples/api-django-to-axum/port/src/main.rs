@@ -11,6 +11,7 @@ mod ninja;
 mod text;
 
 use axum::extract::Request;
+use axum::http::{header, HeaderMap, HeaderValue};
 use axum::middleware::{from_fn, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
@@ -87,7 +88,49 @@ fn router(st: AppState) -> Router {
         .method_not_allowed_fallback(fallback)
         .layer(from_fn(forbidden_by_path))
         .layer(from_fn(strip_allow_from_axum))
+        .layer(from_fn(django_middleware))
         .with_state(st)
+}
+
+/// The response half of the original's `MIDDLEWARE` (config/settings.py), on every answer, 404 and 405 pages
+/// included: `CorsMiddleware` (django-cors-headers, `CORS_ORIGIN_ALLOW_ALL = True`) patches `Vary: origin` whether or
+/// not the request has an `Origin`, and sends `Access-Control-Allow-Origin: *` when it has one;
+/// `XFrameOptionsMiddleware` sets `X-Frame-Options: DENY` and `SecurityMiddleware` sets
+/// `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and `Cross-Origin-Opener-Policy: same-origin`
+/// (Django 5.2 defaults), each only when the answer does not have it yet. Rules headers.01 and headers.02 of
+/// packs/django-to-axum.
+async fn django_middleware(req: Request, next: Next) -> Response {
+    let has_origin = req.headers().contains_key(header::ORIGIN);
+    let mut r = next.run(req).await;
+    let h = r.headers_mut();
+    patch_vary(h, "origin");
+    if has_origin {
+        h.entry(header::ACCESS_CONTROL_ALLOW_ORIGIN).or_insert(HeaderValue::from_static("*"));
+    }
+    h.entry(header::X_FRAME_OPTIONS).or_insert(HeaderValue::from_static("DENY"));
+    h.entry(header::X_CONTENT_TYPE_OPTIONS).or_insert(HeaderValue::from_static("nosniff"));
+    h.entry(header::REFERRER_POLICY).or_insert(HeaderValue::from_static("same-origin"));
+    h.entry("cross-origin-opener-policy").or_insert(HeaderValue::from_static("same-origin"));
+    r
+}
+
+/// `django.utils.cache.patch_vary_headers`: add a name to `Vary` unless it is there (case-insensitive), one header.
+pub fn patch_vary(h: &mut HeaderMap, name: &str) {
+    let mut names: Vec<String> = h
+        .get_all(header::VARY)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(','))
+        .map(|x| x.trim().to_string())
+        .filter(|x| !x.is_empty())
+        .collect();
+    if names.iter().any(|x| x == "*" || x.eq_ignore_ascii_case(name)) {
+        return;
+    }
+    names.push(name.to_string());
+    if let Ok(v) = HeaderValue::from_str(&names.join(", ")) {
+        h.insert(header::VARY, v);
+    }
 }
 
 /// Axum adds its own `Allow` on the method-not-allowed path, after the fallback ran; the fallback leaves Django's

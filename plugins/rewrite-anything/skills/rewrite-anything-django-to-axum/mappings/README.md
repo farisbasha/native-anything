@@ -8,3 +8,4 @@
 | [auth.md](auth.md) | PBKDF2, jwt-ninja sessions and tokens, TokenAuth | [port](../../../examples/api-django-to-axum/port/src/auth.rs) |
 | [effects.md](effects.md) | mail and webhook calls | [port](../../../examples/api-django-to-axum/port/src/effects.rs), [side-effect patch](../../../examples/api-django-to-axum/django-patches) |
 | [build.md](build.md) | crates, Dockerfile, environment | [Dockerfile](../../../examples/api-django-to-axum/rig/Dockerfile.new) |
+| [headers.md](headers.md) | the headers Django's middleware adds: security headers, CORS `Vary`, session `Vary: Cookie` | [port](../../../examples/api-django-to-axum/port/src/main.rs), hosted re-judge run 50185308964 (#502) |
