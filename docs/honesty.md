@@ -78,7 +78,9 @@ with the errors counted next to it.
 published **10 of 15** caught; five of those rows had judged no page (three sign-in defects whose pages were never captured,
 one where the capture server crashed, one whose build failed). Rescored, it is **5 of 10 judged defects caught**, with 5
 errors. The old rows are kept next to the new section, so the change is visible. The other web tables it could check from
-logs did not change.
+logs did not change. After the capture server was fixed (#665), a re-run (run 50371037777) scored `public-url-left` missed, as
+pre-registered, and `relative-base` error (its nested addresses draw a blank page, which the not-loaded rule cannot tell from a
+failed capture): **4 of 10 judged defects caught**, 5 errors.
 
 **Limits we know of.** #648 and #650 were tested with unit tests, not yet with a hosted defect run. Three web tables
 (vue2-to-vue3, angularjs-to-react, jquery-to-react) cite no run id, so #650 could not check them. A blank page that still

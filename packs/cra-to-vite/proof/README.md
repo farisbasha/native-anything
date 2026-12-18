@@ -46,7 +46,7 @@ pass**, no waiver, attested ledger entry `cra-to-vite/2026-12-18-50242540813`.
 
 ## Seeded defects
 
-[DEFECTS.md](DEFECTS.md): **5 of 10 judged defects caught, 5 errors** on a hosted runner (rescored 18 December 2026: a defect whose page did not load or whose build failed is an error; first published as 10 of 15 caught), the unchanged
+[DEFECTS.md](DEFECTS.md): **4 of 10 judged defects caught, 5 errors** on a hosted runner (re-run 19 December 2026, run 50371037777, after the capture-server fix of #614; rescored 18 December as 5 of 10; first published as 10 of 15 caught), the unchanged
 control passes all four checks. Three misses were pre-registered as invisible (a request body, the document title, StrictMode in a
 production build); two were not: removed sanitize.css imports (masked by Bootstrap's reboot) and a missing `@` alias (Vite 8 reads
 tsconfig `paths`). The catch from the capture server failing on `%PUBLIC_URL%` is now an error, as are the three API defects (their states were not captured) and the type error (the build failed).

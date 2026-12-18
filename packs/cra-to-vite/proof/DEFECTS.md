@@ -29,7 +29,7 @@ four checks, so a "caught" below is the defect, not the build.
 | template-title | the Vite template's `<title>` | port/index.html | none on screen (pre-registered) | missed | The document title is not drawn; no check reads it. As expected. |
 | strict-mode-added | `<React.StrictMode>` around the application | port/src/index.tsx | none on screen (pre-registered) | missed | React 16's production build ignores StrictMode (its double rendering and warnings are development only). As expected. |
 
-**5 of 10 judged defects caught, 5 errors** (rescored 18 December 2026; first published as 10 of 15 caught, 9 by the checks on screen and 1 by the build), the control passes all four checks. Of the five misses, three were
+**5 of 10 judged defects caught, 5 errors** (re-run 19 December 2026: **4 of 10**, see the last section; rescored 18 December 2026; first published as 10 of 15 caught, 9 by the checks on screen and 1 by the build), the control passes all four checks. Of the five misses, three were
 pre-registered as invisible (a request body, the document title, StrictMode in production); two were expected to be caught and
 were not: sanitize.css is masked by Bootstrap's reboot, and Vite 8 resolves tsconfig `paths` without the alias. One catch
 (`public-url-left`) comes from the capture server failing on a malformed address, not from what a visitor would see.
@@ -55,3 +55,19 @@ loaded page counts as caught. Read from the hosted run's `results.tsv` (run 5022
 
 **5 of 10 judged defects caught**, with 5 errors. The other ten rows are unchanged. The three API defects may still differ on the
 states captured before the sign-in, but the run recorded only "error" for each whole check, so no catch can be claimed from it.
+
+## Re-run after the capture-server fix (19 December 2026)
+
+The capture's static server now answers 400 to a path that is not valid percent-encoding instead of stopping (#614, #665). The
+whole defect set ran again on `main` after that fix: hosted workflow "Web seeded defects (hosted)", run 50371037777 (ubuntu runner,
+Chrome of the image, desktop), scored under the not-loaded rule of #650. The rows above are kept as they were. Two rows differ
+from run 50225469244:
+
+| Id | Checks (structure, pixel, strict pixel, console) | Result | Why missed |
+|---|---|---|---|
+| public-url-left | pass, pass, pass, pass (was error, error, error, fail) | missed | As pre-registered ("none on screen"): Vite leaves `%PUBLIC_URL%/favicon.ico` in `index.html`, a real host answers 400 for it and the page looks the same. The earlier "caught" came from the capture server crashing. |
+| relative-base | error, error, error, pass (was fail, fail, fail, pass) | error | With `base: "./"` the nested addresses ask for `<address>/assets/...`, get the page itself back and draw nothing: a blank page, which the not-loaded rule (#650) reports as not captured. A visitor does see a blank page there, so this is a real defect the rule no longer counts as caught: it cannot tell a blank page the port draws from a capture that failed. |
+
+The other 14 rows have the same verdicts as run 50225469244. The set now reads **4 of 10 judged defects caught**
+(camelcase-locals-missing, viewport-meta-dropped, global-css-after-modules, public-fonts-missing), 6 missed, 5 errors (the three
+API defects, relative-base, type-error); the control passes all four checks.
