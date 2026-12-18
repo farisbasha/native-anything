@@ -1,0 +1,73 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "backbone-to-react",
+  "original": {
+    "repo": "https://github.com/ryan-roemer/backbone-testing",
+    "sha": "b0a43817638dd94ae665d6e0bd78f329db07cd74"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-18T23:30:29.419Z",
+  "result": "pass",
+  "run": {
+    "id": "50407726959",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50407726959",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "0f7ccaef14a54a4724f0b50d1cf2fcedc3279384"
+  },
+  "port": {
+    "sha": "0f7ccaef14a54a4724f0b50d1cf2fcedc3279384",
+    "tree": "bd28802c5ca86c064f05f8c6ffdbe8cdea26bfb4"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "f8f59e72ad37fce4746b4a35834f40387bc99777d3891260da8c9a6a2bd782b9",
+    "verdict": "pass",
+    "generated": "2026-12-18T23:29:24.627Z"
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19.3.1"
+    },
+    {
+      "id": "react-router",
+      "version": "7.18.8"
+    },
+    {
+      "id": "showdown",
+      "version": "0.3.1"
+    },
+    {
+      "id": "vite",
+      "version": "6.4.6"
+    },
+    {
+      "id": "typescript",
+      "version": "5.8.3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:f8f59e72ad37fce4746b4a35834f40387bc99777d3891260da8c9a6a2bd782b9"
+  },
+  "waivers": 0
+}
