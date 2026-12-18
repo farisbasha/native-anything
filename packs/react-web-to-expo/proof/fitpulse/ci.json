@@ -1,0 +1,14 @@
+{
+  "web": { "repo": "https://github.com/PreciousBharath/FITPULSE-SMART-WORKOUT-TRACKER", "sha": "b74bed3453a85bd71b2951ac61ee38a1108409ae",
+           "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist", "device": "android-emulator-34" },
+  "flow": "packs/react-web-to-expo/proof/fitpulse/flow.json",
+  "port": "packs/react-web-to-expo/examples/fitpulse-expo",
+  "androidPackage": "dev.rewriteanything.fitpulse", "scheme": "fitpulse-expo",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": {
+    "input[placeholder='Your name']": "Your name",
+    "input[placeholder='you@example.com']": "you@example.com",
+    "input[placeholder='Password']": "Password",
+    "input[placeholder='Repeat password']": "Repeat password"
+  }
+}
