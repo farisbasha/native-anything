@@ -125,5 +125,18 @@ for (const mode of [[], ['--pixel']] as string[][]) {
       assert.match(JSON.stringify(r.report.states.list), /did not load/);
       assert.equal(r.report.states.home.notCaptured, undefined);
     });
+
+    it("marks it as the port's page not rendering (the original loaded, the port was captured)", async () => {
+      const r = await run([full, blank, '--flow', flow, ...mode]);
+      assert.equal(r.report.states.list.notLoaded, 'port');
+    });
+
+    it('does not mark a state the harness did not capture, or an original that did not load', async () => {
+      const gone = await run([full, half, '--flow', flow, ...mode]);
+      assert.equal(gone.report.states.list.notLoaded, undefined);
+      const origBlank = await run([blank, full, '--flow', flow, ...mode]);
+      assert.equal(origBlank.report.states.list.notCaptured, true);
+      assert.equal(origBlank.report.states.list.notLoaded, undefined);
+    });
   });
 }

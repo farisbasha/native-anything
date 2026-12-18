@@ -12,6 +12,8 @@ export interface WebPixelState {
   verdict: 'pass' | 'fail';
   /** One side has no screenshot of this state: it fails without having been judged. */
   notCaptured?: true;
+  /** The port's page did not render while both sides were captured and the original loaded (StateSet.portNotLoaded). */
+  notLoaded?: 'port';
   reasons: string[];
   pixel: Pick<
     PixelResult,

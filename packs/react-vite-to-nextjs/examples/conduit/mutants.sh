@@ -45,7 +45,7 @@ if [ ! -d "$base/node_modules" ]; then
 fi
 
 verdict() { # compare command output (json) -> pass|fail over every state
-  python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("error" if any(v.get("notCaptured") for v in d.values()) else "fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || echo error
+  python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("error" if any(v.get("notCaptured") and v.get("notLoaded")!="port" for v in d.values()) else "blank" if any(v.get("notCaptured") for v in d.values()) else "fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || echo error
 }
 
 . "$here/../../../../scripts/web-proof/mutants-lib.sh"

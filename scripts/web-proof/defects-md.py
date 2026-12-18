@@ -3,8 +3,10 @@
 usage: defects-md.py <results.tsv> <desc.json> <out.md>
 desc.json: {title, intro_extra, run, how, rows: {id: {defect, where, miss?: reason}}}
 A row is caught when any of the three checks (structure, default pixel, strict pixel) fails on a loaded page; a miss needs a reason.
-A row whose build failed ("build-failed") or whose page did not load (a check printed "error": a state not captured) is an error:
-never caught, never missed, and left out of the judged count."""
+A row whose build failed ("build-failed") or that the harness could not judge (a check printed "error": a capture missing, the
+original's page not loading) is an error: never caught, never missed, and left out of the judged count. A row whose port page did not
+render although both sides were captured and the original loaded (a check printed "blank") is caught when the clean control rendered
+those states (it passes every check): the defect broke the page a visitor sees. It is an error next to any "error" cell."""
 import json, sys
 
 tsv, desc, out = sys.argv[1:4]
@@ -20,6 +22,11 @@ rows, caught = [], 0
 errors = 0
 for rid, r in d["rows"].items():
     s, p, q = (res[rid] + ["", "", ""])[:3]
+    if "blank" in (s, p, q) and "error" not in (s, p, q) and s != "build-failed":
+        # the control rendered every state (asserted above), so the defect made the page blank: caught
+        caught += 1
+        rows.append(f"| {rid} | {r['defect']} | {r['where']} | {s} | {p} | {q} | caught | (the page did not render) |")
+        continue
     if s == "build-failed" or "error" in (s, p, q):
         errors += 1
         why = "the build failed" if s == "build-failed" else "the page did not load (a state was not captured), so nothing was judged"

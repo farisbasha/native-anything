@@ -30,7 +30,9 @@ const verdict = (args) => {
   const r = spawnSync('node', [rwa, 'web', 'compare', ref, ...args, '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   try {
     const states = JSON.parse(r.stdout).states;
-    if (Object.values(states).some((s) => s.notCaptured)) return 'error';
+    // "blank": only the port's page did not render (both sides captured, the original loaded); "error": the harness could not judge
+    if (Object.values(states).some((s) => s.notCaptured && s.notLoaded !== 'port')) return 'error';
+    if (Object.values(states).some((s) => s.notCaptured)) return 'blank';
     return Object.values(states).some((s) => s.verdict === 'fail') ? 'fail' : 'pass';
   } catch {
     return 'error';

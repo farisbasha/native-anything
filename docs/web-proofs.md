@@ -230,6 +230,31 @@ animation finish. A page that shows seconds or a live timer then differs between
 A flow with an action the driver does not know (a misspelt verb, `hover`) is refused when it is read; before, the action was skipped
 and the state was captured without it.
 
+## A state that did not load
+
+A state is judged only when both pages loaded. It is reported "not captured", and fails a proof, when:
+
+- a capture is missing (the flow could not reach the state, the capture stopped), or
+- a capture has no visible element at all (a blank page, a crash before the first render, #650), or
+- the port's page threw an uncaught exception the original's did not (recorded with `--console` in `<state>.page.json`) **and**
+  shows none of the landmarks and headings of the original's state (at least two, matched by role, element and words): the
+  application replaced the whole page with its own error ("Application error: a client-side exception has occurred"). Either
+  signal alone is not enough: a guard or redirect defect shows another page without an exception, which is a real difference and
+  is judged as usual, and a page can throw and still draw. Hidden and visually hidden items are not part of the shell.
+
+When every capture is there, the original's page loaded and only the port's page did not render (the last two cases on the port
+side), the state also carries `notLoaded: "port"`. In a planted-defect run the runners print `blank` for it instead of `error`, and
+the row counts as **caught** ("the page did not render") when the clean control row rendered the same states: the defect broke the
+page a visitor sees. Everything else that is not captured (a missing capture, the original not loading, a build failure, a capture
+server crash) stays `error`, neither caught nor missed.
+
+Re-judged on the captures of the newest ledger run of each web pair (17 pairs, 622 states over both viewports): the exception-and-shell rule fires on no port
+state and on no noise pair of the original, and on none of 5,962 desktop pairings of one state's original with another state's port
+(a wrong page without an exception). Without `--console` (the runners of angular-to-react, angularjs-to-angular,
+angularjs-to-react, jquery-to-react, react-vite-to-nextjs conduit and vue-to-react) the exception is not recorded and the rule
+cannot fire; such an error page is judged as a page. The runners of codeigniter-to-laravel, gatsby-to-nextjs,
+nextjs-pages-to-app-router and react-vite-to-nextjs tennis-shop score from the proof report and do not print `blank` yet.
+
 ## Limits
 
 The capture serves the built folder the way a static host does: the file, then `<path>.html`, `<path>/index.html`, the export's `404.html` (status 404), then the single-page fallback `index.html`, so a multi-page export such as Next.js `output: 'export'` can be proven. Same browser on both sides; fonts and the browser build change pixels, so compare captures of one run only. Behaviour after the

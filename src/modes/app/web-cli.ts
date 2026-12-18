@@ -310,7 +310,7 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     tolerances,
     noise: noise.length ? { runs: noise.length } : 'not-measured',
     states: Object.fromEntries([
-      ...[...set.missing].map(([k, gone]) => [k, notCaptured(k, gone)]),
+      ...[...set.missing].map(([k, gone]) => [k, notCaptured(k, gone, set.portNotLoaded.has(k))]),
       ...Object.entries(results).map(([k, r]) => [
         k,
         {
@@ -354,9 +354,11 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
  * The result of a state nobody could judge: a failure with nothing matched. `notCaptured` and the finding kind of its own let a
  * seeded-defect table tell "the check caught the defect" from "the capture broke".
  */
-const notCaptured = (name: string, gone: string[]) => ({
+const notCaptured = (name: string, gone: string[], portOnly = false) => ({
   verdict: 'fail' as const,
   notCaptured: true,
+  // the port's page did not render while the harness captured both sides and the original loaded (StateSet.portNotLoaded)
+  ...(portOnly ? { notLoaded: 'port' as const } : {}),
   coverage: 0,
   counts: { ref: 0, cand: 0, matched: 0, missing: 0, extra: 0 },
   worst: { position: 0, textSize: 0, boxSize: 0, color: 0, typeScale: 0 },
@@ -412,6 +414,7 @@ function pixelCommand(refDir: string, candDir: string, flags: CompareFlags): num
       {
         verdict: 'fail' as const,
         notCaptured: true,
+        ...(set.portNotLoaded.has(n) ? { notLoaded: 'port' as const } : {}),
         reasons: [missingMessage(n, gone)],
         pixel: {
           width: 0,

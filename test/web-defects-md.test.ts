@@ -8,13 +8,10 @@ import { describe, it } from 'node:test';
 // scripts/web-proof/defects-md.py turns the results.tsv of web-mutants.yml into DEFECTS.md. A defect whose page never loaded (every
 // mutants.sh prints "error" for a state that was not captured) or whose build failed is an error, never caught and never missed.
 const repo = path.resolve(import.meta.dirname, '../..');
-const run = (rows: string[][]) => {
+const run = (rows: string[][], control = ['control-unmodified', 'pass', 'pass', 'pass']) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-wdm-'));
   const tsv = path.join(dir, 'results.tsv');
-  fs.writeFileSync(
-    tsv,
-    [['control-unmodified', 'pass', 'pass', 'pass'], ...rows].map((r) => r.join('\t')).join('\n') + '\n',
-  );
+  fs.writeFileSync(tsv, [control, ...rows].map((r) => r.join('\t')).join('\n') + '\n');
   const desc = path.join(dir, 'desc.json');
   fs.writeFileSync(
     desc,
@@ -22,7 +19,7 @@ const run = (rows: string[][]) => {
       title: 't',
       run: 'r',
       how: 'h',
-      rows: Object.fromEntries(rows.map(([id]) => [id, { defect: id, where: 'w' }])),
+      rows: Object.fromEntries(rows.map(([id]) => [id, { defect: id, where: 'w', miss: 'reason' }])),
     }),
   );
   const out = path.join(dir, 'DEFECTS.md');
@@ -48,6 +45,26 @@ describe('web planted defects (defects-md.py)', () => {
     const { md } = run([['broken-build', 'build-failed', '', '']]);
     assert.match(md, /\| broken-build \|.*\| error \|/);
     assert.match(md, /\*\*0 of 0 judged defects caught\.\*\*/);
+  });
+
+  it('a port page that did not render while the clean control rendered it is caught (the defect broke it)', () => {
+    const { r, md } = run([['blank-port', 'blank', 'blank', 'blank']]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(md, /\| blank-port \|.*\| caught \| \(the page did not render\)/);
+    assert.match(md, /\*\*1 of 1 judged defects caught\.\*\*/);
+  });
+
+  it('a harness failure next to a blank page is still an error', () => {
+    const { md } = run([['mixed', 'blank', 'error', 'blank']]);
+    assert.match(md, /\| mixed \|.*\| error \|/);
+  });
+
+  it('without a clean control a blank page is not counted: the script stops', () => {
+    const { r } = run(
+      [['blank-port', 'blank', 'blank', 'blank']],
+      ['control-unmodified', 'blank', 'pass', 'pass'],
+    );
+    assert.notEqual(r.status, 0);
   });
 
   it('a failing comparison on a loaded page is still caught', () => {
