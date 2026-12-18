@@ -23,7 +23,7 @@
     "@types/uuid": "^7.0.2",
     "@types/yup": "^0.26.34",
     "antd": "^4.0.4",
-    "axios": "^0.19.2",
+    "axios": "^1.22.0",
     "axios-auth-refresh": "^2.2.4",
     "bootstrap": "^4.4.1",
     "classnames": "^2.2.6",
