@@ -454,8 +454,7 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneRes
       ...(undecided ? [`${undecided} row(s) without "caught" or "missed"`] : []),
       ...(unexplained ? [`${unexplained} missed row(s) without a reason in "Why missed"`] : []),
       ...uncitedDefectSections(defects).map(
-        (u) =>
-          `"${u.heading}" (line ${u.line}) cites no hosted run (name the run id it was scored from)`,
+        (u) => `"${u.heading}" (line ${u.line}) cites no hosted run (name the run id it was scored from)`,
       ),
     ];
     lines.push({
