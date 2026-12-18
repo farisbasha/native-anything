@@ -31,3 +31,34 @@ The two missed defects were re-run alone with the raw exchanges kept ([run 50105
 
 How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50082649533), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
 Reproduce: `scripts/api-proof/mutants.mjs examples/api-laravel-express` (Linux with Docker).
+
+## Second run (18 Dec 2026): header judge of issue 467 and the shared edge corpus of issue 468
+
+The first run's table above stays as it was. This run used the judge that compares every response header a client acts on (issue 467: CORS, `accept`, caching, browser protections, content-type parameters, cookie lifetimes) and the shared RealWorld edge corpus (issue 468: mixed-case credentials, a feed of three articles, prefix tags, an unfavourite right after a favourite, a 405 and a 415 request), with the same `rwa prove api` arguments as the first run. Judge commit 76505b70 (the final judge of pull request 502).
+
+Control run (untouched port, same arguments): 585 finding(s), NOT clean: POST /api/users: header cache-control is "(absent)" on express, "no-cache, private" on laravel and the like. Each defect below is counted as caught only through finding ids the control run did not have (the findings of every run are in the run's artifact).
+Predictions were committed before this run (`expectedCaught` and `predictionNote` in [rig/mutants.json](rig/mutants.json); the
+first run's miss reasons moved to `firstRunMissReason` there). A flip says what made the difference: `judge (header)` (issue 467),
+`corpus (edges)` (issue 468) or `other`. Raw
+result: [results/mutants-2026-12-18.json](results/mutants-2026-12-18.json).
+
+| Id | First run | Predicted | This run | What the proof reported, or why it missed |
+|---|---|---|---|---|
+| article-create-status-200 | caught | caught | caught | 15 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:status |
+| article-description-missing | caught | caught | caught | 47 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-removed |
+| profile-bio-omitted-when-null | caught | caught | caught | 69 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-removed |
+| articles-list-oldest-first | caught | caught | caught | 11 finding(s): (beyond the baseline) response:edges/feed-09-list-by-author:field-added |
+| articles-offset-off-by-one | caught | caught | caught | 9 finding(s): (beyond the baseline) response:edges/feed-08-feed-page-two:field-added |
+| login-failed-message-changed | caught | caught | caught | 5 finding(s): (beyond the baseline) response:edges/case-03-login-email-lower-case:error-text |
+| favorites-count-string | caught | caught | caught | 47 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:field-type |
+| timestamp-no-microseconds | caught | caught | caught | 58 finding(s): (beyond the baseline) response:articles/02-create-article-with-tags:value |
+| article-delete-no-owner-check | caught | caught | caught | 8 finding(s): (beyond the baseline) permission:DELETE /api/articles/{{slug}}:other-user |
+| comment-delete-no-owner-check | caught | caught | caught | 5 finding(s): (beyond the baseline) permission:DELETE /api/articles/{{slug}}/comments/{{comment_id}}:other-user |
+| method-not-allowed-no-allow-header | missed | caught | caught (flip) | [corpus (edges) + judge (header)] 2 finding(s): (beyond the baseline) response:edges/proto-01-delete-on-tags:header:allow |
+| unfavorite-noop | caught | caught | caught | 7 finding(s): (beyond the baseline) db:favorites:row-extra |
+| login-email-case-insensitive | missed | caught | caught (flip) | [corpus (edges)] 2 finding(s): (beyond the baseline) response:edges/case-03-login-email-lower-case:status |
+| password-stored-plain | caught | caught | caught | 6 finding(s): (beyond the baseline) response:auth/02-login:status |
+
+**First run 12 of 14 caught (the counts of the defects in this table); this run 14 of 14.**
+
+How it ran: [hosted run](https://github.com/farisbasha/rewrite-anything/actions/runs/50207418391), `api-mutants.yml` on a GitHub-hosted ubuntu runner with Docker, `rwa prove api --no-probes --noise-runs 0`.
