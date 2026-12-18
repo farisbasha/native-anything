@@ -1,0 +1,40 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "django-to-express",
+  "original": {
+    "repo": "https://github.com/c4ffein/realworld-django-ninja",
+    "sha": "33b88f12b9d1b67bf26c330d5d293478fc97d797"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-18T12:58:03.519Z",
+  "result": "pass",
+  "run": {
+    "id": "50296066386",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50296066386",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "d520840e35003e50b321ec18ffdec1cd60f5020f"
+  },
+  "port": {
+    "sha": "d520840e35003e50b321ec18ffdec1cd60f5020f",
+    "tree": "5803b457b092c61579f07fcda68c5ddfe0116725"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "477c10bc31687a0109c7f575c79b16d8f00882bea58637b563a2cc2691791dd4",
+    "verdict": "pass",
+    "generated": "2026-12-18T12:57:28.014Z"
+  },
+  "stack": [],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:477c10bc31687a0109c7f575c79b16d8f00882bea58637b563a2cc2691791dd4"
+  },
+  "waivers": 0
+}
