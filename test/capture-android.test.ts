@@ -144,4 +144,39 @@ describe('Android capture script', () => {
     assert.ok(!files.some((f) => f.endsWith('.tree.json') || f.endsWith('.ui.xml')), files.join(' '));
     assert.match(fs.readFileSync(path.join(out, 'opens.md'), 'utf8'), /\| home \| yes/);
   });
+
+  it('launch only: a route that does not open fails its states without trying them', () => {
+    const { dir } = setup();
+    const xml = path.join(dir, 'ui.xml');
+    fs.writeFileSync(xml, fs.readFileSync(xml, 'utf8').replace('text="Title"', 'text="Unmatched Route"'));
+    const out = path.join(dir, 'launch');
+    fs.mkdirSync(out);
+    fs.writeFileSync(
+      path.join(dir, 'flow.json'),
+      JSON.stringify({ states: [{ name: 'home' }, { name: 'more', actions: [{ tap: 'Save' }] }] }),
+    );
+    const r = spawnSync(process.execPath, [script, path.join(dir, 'flow.json'), out, 'launch'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH}`,
+        ANDROID_SERIAL: 'fake',
+        RWA_DIST: path.join(repo, 'dist'),
+        RWA_TREE: '0',
+        RWA_LAUNCH_ONLY: '1',
+        RWA_APP_PACKAGE: 'dev.test',
+        RWA_APP_SCHEME: 'test',
+      },
+    });
+    assert.equal(r.status, 1, r.stderr);
+    const states = JSON.parse(fs.readFileSync(path.join(out, 'states.json'), 'utf8'));
+    assert.deepEqual(
+      states.map((o: { state: string; reached: boolean; reason: string }) => [o.state, o.reached, o.reason]),
+      [
+        ['home', false, 'its route / does not open'],
+        ['more', false, 'its route / does not open'],
+      ],
+    );
+    assert.match(fs.readFileSync(path.join(out, 'opens.md'), 'utf8'), /not found/);
+  });
 });

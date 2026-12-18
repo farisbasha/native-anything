@@ -330,8 +330,19 @@ if (SCHEME && collector) {
 
 // The porter's launch step (RWA_LAUNCH_ONLY=1): open every route the flow starts from, take a screenshot, say whether it opened. No
 // action, no tree file, nothing to compare: what the porter sees is its own port.
+/** The launch tables, written after every route and state so that a run stopped by its time limit still has them. */
+function writeLaunch(rows, states) {
+  fs.writeFileSync(path.join(outDir, 'opens.json'), `${JSON.stringify(rows, null, 2)}\n`);
+  fs.writeFileSync(path.join(outDir, 'states.json'), `${JSON.stringify(states, null, 2)}\n`);
+  fs.writeFileSync(
+    path.join(outDir, 'opens.md'),
+    `| Route | Opens | Screenshot |\n|---|---|---|\n${rows.map((r) => `| \`${r.route}\` | ${r.opens ? 'yes' : `no: ${r.reason}`} | ${r.screenshot} |`).join('\n')}\n\n| State | Reached | Screenshot |\n|---|---|---|\n${states.map((r) => `| ${r.state} | ${r.reached ? 'yes' : `no: ${r.reason}`} | ${r.screenshot} |`).join('\n')}\n`,
+  );
+}
+
 if (process.env.RWA_LAUNCH_ONLY === '1') {
   const rows = [];
+  const states = [];
   for (const route of launchRoutes(flow)) {
     const slug = route.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'root';
     adbs('logcat', '-c');
@@ -350,13 +361,20 @@ if (process.env.RWA_LAUNCH_ONLY === '1') {
     const v = opensVerdict({ settled, texts, log });
     rows.push({ route, screenshot: `${slug}.png`, ...v });
     console.log(`${route}: opens ${v.opens ? 'yes' : `no (${v.reason})`}`);
+    writeLaunch(rows, []);
   }
   // then every registered state, reached by its actions: a screenshot and reached yes/no, no tree is kept
   const tmp = fs.mkdtempSync(path.join(outDir, '.states-'));
-  const states = [];
   for (const state of flow.states) {
     let reached = true;
     let reason;
+    // a state whose route did not open is not tried: it cannot be reached, and trying costs two launches
+    const route = rows.find((r) => r.route === (state.start ?? flow.start ?? '/'));
+    if (route && !route.opens) {
+      states.push({ state: state.name, reached: false, reason: `its route ${route.route} does not open`, screenshot: route.screenshot });
+      writeLaunch(rows, states);
+      continue;
+    }
     try {
       await captureState({ ...state }, tmp);
     } catch (e) {
@@ -369,14 +387,10 @@ if (process.env.RWA_LAUNCH_ONLY === '1') {
     if (fs.existsSync(path.join(tmp, `${state.name}.png`))) fs.copyFileSync(path.join(tmp, `${state.name}.png`), path.join(outDir, `state-${state.name}.png`));
     states.push({ state: state.name, reached, ...(reason ? { reason } : {}), screenshot: `state-${state.name}.png` });
     console.log(`state ${state.name}: reached ${reached ? 'yes' : `no (${reason})`}`);
+    writeLaunch(rows, states);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
-  fs.writeFileSync(path.join(outDir, 'states.json'), `${JSON.stringify(states, null, 2)}\n`);
-  fs.writeFileSync(path.join(outDir, 'opens.json'), `${JSON.stringify(rows, null, 2)}\n`);
-  fs.writeFileSync(
-    path.join(outDir, 'opens.md'),
-    `| Route | Opens | Screenshot |\n|---|---|---|\n${rows.map((r) => `| \`${r.route}\` | ${r.opens ? 'yes' : `no: ${r.reason}`} | ${r.screenshot} |`).join('\n')}\n\n| State | Reached | Screenshot |\n|---|---|---|\n${states.map((r) => `| ${r.state} | ${r.reached ? 'yes' : `no: ${r.reason}`} | ${r.screenshot} |`).join('\n')}\n`,
-  );
+  writeLaunch(rows, states);
   adb('shell', 'am', 'force-stop', APP);
   await collector?.close();
   process.exit(rows.every((r) => r.opens) && states.every((r) => r.reached) ? 0 : 1);
