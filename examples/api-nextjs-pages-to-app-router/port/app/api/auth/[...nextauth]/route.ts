@@ -1,0 +1,24 @@
+import NextAuth from 'next-auth';
+
+import { getAuthOptions } from '@/lib/nextAuth';
+
+type Context = { params: Promise<{ nextauth: string[] }> };
+
+// NextAuth 4 under a route handler: `NextAuth(req, ctx, options)`. The original exported one handler for every method,
+// so every method goes to NextAuth here too (the App Router would otherwise answer the others with its own 405).
+const auth = async (req: Request, ctx: Context) => {
+  const { nextauth } = await ctx.params;
+  const authOptions = getAuthOptions({ method: req.method, nextauth });
+
+  return await NextAuth(req as any, ctx as any, authOptions);
+};
+
+export {
+  auth as GET,
+  auth as POST,
+  auth as PUT,
+  auth as PATCH,
+  auth as DELETE,
+  auth as HEAD,
+  auth as OPTIONS,
+};

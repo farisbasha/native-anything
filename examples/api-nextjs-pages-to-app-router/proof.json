@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "nextjs-pages-to-app-router",
+  "title": "saas-starter-kit: Next.js 15 Pages Router to App Router (route handlers and middleware)",
+  "pack": "nextjs-pages-to-app-router",
+  "config": "saas-starter-kit.api.json",
+  "newImage": "rwa-npar-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "nextjs",
+      "version": "15.5",
+      "probe": "node -p \"require('/app/node_modules/next/package.json').version\""
+    },
+    {
+      "id": "react",
+      "version": "19",
+      "probe": "node -p \"require('/app/node_modules/react/package.json').version\""
+    }
+  ]
+}

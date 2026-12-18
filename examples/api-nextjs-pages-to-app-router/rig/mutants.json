@@ -1,0 +1,89 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "nextjs-pages->nextjs-app",
+  "root": ".",
+  "note": "Pre-registered in packs/nextjs-pages-to-app-router/proof/PREREG.md (A1 to A10). One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `root: \".\"`: files are relative to the port folder (the port has no src/).",
+  "defects": [
+    {
+      "id": "A1-allow-header-dropped",
+      "defect": "the members handler no longer exports POST: Next's own empty 405 answers instead of the JSON error and Allow",
+      "file": "app/api/teams/[slug]/members/route.ts",
+      "old": "export const POST = handlers.POST;\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "A2-create-team-201",
+      "defect": "POST /api/teams answers 201 instead of 200",
+      "file": "app/api/teams/route.ts",
+      "old": "return NextResponse.json({ data: team }, { status: 200 });",
+      "new": "return NextResponse.json({ data: team }, { status: 201 });",
+      "expectedCaught": true
+    },
+    {
+      "id": "A3-team-access-check-dropped",
+      "defect": "the [slug] team route no longer calls throwIfNoTeamAccess before its method switch",
+      "file": "app/api/teams/[slug]/route.ts",
+      "old": "  await throwIfNoTeamAccess(input.query);\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "A4-member-role-check-dropped",
+      "defect": "DELETE members skips throwIfNotAllowed(team_member, delete)",
+      "file": "app/api/teams/[slug]/members/route.ts",
+      "old": "  throwIfNotAllowed(teamMember, 'team_member', 'delete');\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "A5-member-id-from-body",
+      "defect": "DELETE members reads memberId from the JSON body instead of the query string",
+      "file": "app/api/teams/[slug]/members/route.ts",
+      "old": "query as { memberId: string }",
+      "new": "(await req.json().catch(() => ({}))) as { memberId: string }",
+      "expectedCaught": true
+    },
+    {
+      "id": "A6-invitation-mail-dropped",
+      "defect": "the invitation handler no longer sends the invitation mail",
+      "file": "app/api/teams/[slug]/invitations/route.ts",
+      "old": "    await sendTeamInviteEmail(teamMember.team, invitation);\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "A7-bcrypt-cost-10",
+      "defect": "passwords are hashed with bcrypt cost 10 instead of 12 (join, password change)",
+      "file": "lib/auth.ts",
+      "old": "return await hash(password, 12);",
+      "new": "return await hash(password, 10);",
+      "expectedCaught": true
+    },
+    {
+      "id": "A8-guard-308",
+      "defect": "the middleware redirects a visitor without a session with 308 instead of 307",
+      "file": "middleware.ts",
+      "old": "    if (!token) {\n      return NextResponse.redirect(redirectUrl);",
+      "new": "    if (!token) {\n      return NextResponse.redirect(redirectUrl, 308);",
+      "expectedCaught": true
+    },
+    {
+      "id": "A9-bad-json-unhandled",
+      "defect": "a broken JSON body is no longer answered like the body parser (400 Invalid JSON): the error escapes the handler",
+      "file": "lib/route.ts",
+      "old": "      throw new BodyParseError('Invalid JSON');",
+      "new": "      throw new Error('Invalid JSON');",
+      "expectedCaught": true
+    },
+    {
+      "id": "A10-session-max-age-1-day",
+      "defect": "NextAuth session.maxAge is one day instead of 14 days",
+      "file": "lib/nextAuth.ts",
+      "old": "const sessionMaxAge = 14 * 24 * 60 * 60; // 14 days",
+      "new": "const sessionMaxAge = 24 * 60 * 60; // 1 day",
+      "expectedCaught": false,
+      "missReason": "pre-registered miss: the cookie comparison reads whether Expires is present, not its date, and no request reads the session expiry back (the /api/auth/session body's `expires` is a timestamp, masked by the normaliser)"
+    }
+  ]
+}
