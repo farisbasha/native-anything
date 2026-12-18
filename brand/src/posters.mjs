@@ -73,6 +73,9 @@ code,.mono{font-family:Dm,monospace;font-feature-settings:"liga" 0}
 .res{text-align:right;flex:none}
 .res b{display:block;font-weight:620;letter-spacing:-.02em;color:var(--accent-text);font-variant-numeric:tabular-nums}
 .res span{display:block;color:var(--mute)}
+/* eight rows or more: each result on one line, number then words */
+.card.dense .res b,.card.dense .res span{display:inline}
+.card.dense .res span{margin-left:8px;font-size:14px!important}
 .res.none b{color:var(--mute);font-weight:560}
 `;
 
@@ -228,17 +231,17 @@ const slot = (id, size, label, lockupH = LOCKUP_H) => techSlot(id, { size, label
 /** The kind poster and what it claims (for the checks). */
 export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
   const n = k.rows.length;
-  const plate = n >= 7 ? 30 : n >= 6 ? 34 : n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
-  const name = n >= 7 ? 16 : n >= 6 ? 17 : n >= 5 ? 19 : 22;
+  const plate = n >= 8 ? 27 : n >= 7 ? 30 : n >= 6 ? 34 : n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
+  const name = n >= 8 ? 15 : n >= 7 ? 16 : n >= 6 ? 17 : n >= 5 ? 19 : 22;
   // six or seven rows take about the height of five, so the card still fits the launch sizes (1200 x 627)
-  const base = n >= 7 ? 45 : n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
+  const base = n >= 8 ? 36 : n >= 7 ? 45 : n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
   // a footer legend (an owner's wording) takes LEGEND_PX: the rows give it up between them
   const legend = needsLegend(k.rows.flatMap((r) => [r.from, ...r.to]), `${k.head} ${k.sub}`);
   const rowH = legend ? base - Math.ceil(LEGEND_PX / n) : base;
   const claims = [];
   const rows = k.rows
     .map((r) => {
-      const res = rowResult(f, r, n >= 7 ? 21 : n >= 6 ? 23 : n >= 5 ? 26 : 32);
+      const res = rowResult(f, r, n >= 8 ? 19 : n >= 7 ? 21 : n >= 6 ? 23 : n >= 5 ? 26 : 32);
       for (const id of r.packs) claims.push({ pack: id, claim: res.claim });
       const tos = r.to.map((t, i) => slot(t, plate, r.toLabels?.[i])).join('');
       return `<div class="row" style="height:${rowH}px;font-size:${name}px"><div class="pair" data-box="pair-${r.packs[0]}">${slot(r.from, plate, r.fromLabel)}${arrow(TH.mute, 30)}<div class="tos">${tos}</div></div>${res.html}</div>`;
@@ -250,7 +253,7 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
 <div class="mid" style="padding:26px 0 22px">
 <h1 data-box="head" style="font-size:${n >= 4 ? 50 : 56}px">${esc(k.head)}</h1>
 <p class="sub" data-box="sub" style="margin:12px 0 ${n >= 4 ? 22 : 28}px">${esc(k.sub)}</p>
-<div class="card" data-box="card">${rows}</div>
+<div class="card${n >= 8 ? ' dense' : ''}" data-box="card">${rows}</div>
 </div>${foot(src)}`;
   return { html: page(body, { ...size }), claims, text: [k.head, k.sub] };
 }
@@ -283,8 +286,8 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const tallest = GROUPS.reduce((n, g) => n + Math.max(...g.map(([, ids]) => ids.length)), 0);
   const legend = needsLegend(GROUPS.flat().flatMap(([, ids]) => ids.flatMap((id) => [f.packs[id]?.fromTech, f.packs[id]?.toTech].filter(Boolean))));
   const CHROME = 343 + (legend ? LEGEND_PX : 0); // padding, lockup, headline, gaps, footer (and a legend) and the two columns' headings, in px
-  // with a footer legend the rows may go to 20 px (2 px each), so the legend's two lines fit without moving the grid
-  const rowH = Math.max(legend ? 20 : 22, Math.min(28, Math.floor((canvasH - CHROME) / tallest)));
+  // rows fit the canvas (down to 18 px for a tall column or a footer legend; the text is a fixed 15 px)
+  const rowH = Math.max(18, Math.min(28, Math.floor((canvasH - CHROME) / tallest)));
   const plate = rowH - 4;
   const verified = Object.values(f.packs).filter((p) => p.verdict).length;
   const line = (id) => {
