@@ -239,6 +239,9 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
   return { html: page(body, { ...size }), claims, text: [k.head, k.sub] };
 }
 
+/** Overview rows whose names do not fit a column: "Android" alone would hide that the original is Android Views. */
+const OVERVIEW_LABELS = { 'android-views-to-compose': { from: 'Android Views', to: 'Compose' } };
+
 /** The overview: every verified migration by kind, in one poster. */
 export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const claims = [];
@@ -268,7 +271,9 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     claims.push({ pack: id, claim: r.claim });
     const num = r.claim ? `<b class="n">${fmt(p.verdict.pass)}/${fmt(p.verdict.total)}</b>` : `<b class="n none">${p ? 'experimental' : 'no proof yet'}</b>`;
     const short = (name) => (name && name.length <= 12 ? name : undefined);
-    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], plate, short(p?.from))}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], plate, short(p?.to))}${num}</li>`;
+    // a row that needs its own words to fit the column (OVERVIEW_LABELS)
+    const own = OVERVIEW_LABELS[id] ?? {};
+    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], plate, own.from ?? short(p?.from))}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], plate, own.to ?? short(p?.to))}${num}</li>`;
   };
   const col = (title, ids) => `<div class="col"><h2>${esc(title)}</h2><ul>${ids.map(line).join('')}</ul></div>`;
   const body = `<style>
