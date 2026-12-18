@@ -1,0 +1,97 @@
+{
+  "states": [
+    {
+      "name": "dashboard"
+    },
+    {
+      "name": "dashboard-scrolled",
+      "actions": [
+        {
+          "scroll": 600
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "start": "/transactions"
+    },
+    {
+      "name": "transactions-no-match",
+      "start": "/transactions",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[placeholder='Search transactions...']",
+            "text": "zzzz"
+          }
+        },
+        {
+          "blur": true
+        }
+      ]
+    },
+    {
+      "name": "budgets",
+      "start": "/budgets"
+    },
+    {
+      "name": "budget-create",
+      "start": "/budgets",
+      "actions": [
+        {
+          "tap": "Create Budget"
+        }
+      ]
+    },
+    {
+      "name": "goals",
+      "start": "/goals"
+    },
+    {
+      "name": "goal-add",
+      "start": "/goals",
+      "actions": [
+        {
+          "tap": "Add Goal"
+        }
+      ]
+    },
+    {
+      "name": "recurring",
+      "start": "/recurring"
+    },
+    {
+      "name": "payment-add",
+      "start": "/recurring",
+      "actions": [
+        {
+          "tap": "Add Payment"
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "start": "/categories"
+    },
+    {
+      "name": "category-invalid",
+      "start": "/categories",
+      "actions": [
+        {
+          "tap": "Add Category"
+        },
+        {
+          "tap": "Create Category"
+        }
+      ]
+    },
+    {
+      "name": "reports",
+      "start": "/reports"
+    },
+    {
+      "name": "analytics",
+      "start": "/analytics"
+    }
+  ]
+}
