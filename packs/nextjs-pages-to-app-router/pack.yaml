@@ -9,7 +9,7 @@ mode: api
 # Pages are proven by the web proof, endpoints (route handlers and the middleware) by the API proof; verified needs both.
 surfaces: [web, api]
 from:
-  framework: nextjs-pages
+  framework: nextjs
   tested_versions: ["Next.js 15.5.14 (Pages Router)", "React 18.3.1", "next-i18next 15.4.3", "NextAuth 4.24.13", "Prisma 6.10", "PostgreSQL 16.4"]
 to:
   framework: nextjs-app
