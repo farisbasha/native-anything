@@ -53,6 +53,12 @@ const disagree = (check, id, msg, paths = []) =>
 const rwa = (...a) => spawnSync('node', [cli, ...a], { cwd: root, encoding: 'utf8' });
 const ledger = loadLedgerFor(root);
 if (!ledger.root) console.warn('no proof ledger (run `rwa ledger pull`): ledger checks skipped, every pack counts as experimental');
+// Name the ledger state read, so a check that turns red without a code change can be traced to the ledger commit it read.
+else {
+  const f = path.join(ledger.root, '.commit');
+  const sha = fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '';
+  console.log(`proof ledger: ${path.relative(root, ledger.root) || '.'} at ${sha || 'an unknown commit (pulled before rwa ledger pull wrote .commit)'}`);
+}
 
 for (const id of packs) {
   const dir = path.join(root, 'packs', id);
@@ -96,7 +102,10 @@ for (const id of packs) {
 /** The ledger's reason for a pack's status, with the run that decided it. */
 function why(id) {
   const r = checkPack(path.join(root, 'packs', id), { ledger });
-  return r.demotions.length ? `. Ledger: ${r.demotions[0]}` : '';
+  if (!r.demotions.length) return '';
+  // "N error(s) in this check" alone does not say which: name each error finding
+  const errors = r.findings.filter((f) => f.level === 'error').map((f) => `${f.code}: ${f.message}`);
+  return `. Ledger: ${r.demotions[0]}${errors.length ? ` (${errors.join('; ')})` : ''}`;
 }
 if (ledger.root && only.length === 0) {
   const posterPacks = fs

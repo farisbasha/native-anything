@@ -42,6 +42,9 @@ function pull(values: Values): number {
     fs.rmSync(dest, { recursive: true, force: true });
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.cpSync(tmp, dest, { recursive: true });
+    // which ledger commit was exported: check-proofs prints it, so a result that changes without a code change names its ledger
+    const sha = git('rev-parse', 'FETCH_HEAD').stdout.trim();
+    if (sha) fs.writeFileSync(path.join(dest, '.commit'), `${sha}\n`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
