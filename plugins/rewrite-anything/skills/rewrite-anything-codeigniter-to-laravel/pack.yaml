@@ -11,7 +11,7 @@ from:
   tested_versions: ["CodeIgniter 3.4 (pocketarc/codeigniter, InvoicePlane v1.7.2 aaeea1e)", "MariaDB 11.8", "PHP 8.3"]
 to:
   framework: laravel
-  tested_versions: ["Laravel 13 (to be pinned by the port's composer.lock)", "PHP 8.3"]
+  tested_versions: ["Laravel 13.48 (composer.lock of the port)", "PHP 8.3", "MariaDB 11.8", "headless Chrome of the hosted runner image"]
 profiles: []
 # What the pack claims to port: the pages (web proof) and the endpoints and form posts (API proof). verified needs the newest proof of
 # both to pass.
@@ -34,7 +34,6 @@ commands:
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
 # After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-codeigniter-to-laravel/results/ and
 # uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
-# proof:
-#   report: ../../examples/api-codeigniter-to-laravel/results/proof-report.v0.json
-#   board: ../../examples/api-codeigniter-to-laravel/results/report.html
-proof: {}
+proof:
+  report: ../../examples/api-codeigniter-to-laravel/results/proof-report.v0.json
+  board: ../../examples/api-codeigniter-to-laravel/results/report.html

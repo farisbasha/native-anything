@@ -1,0 +1,3632 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-17T23:19:28.067Z",
+  "title": "An invoicing application: CodeIgniter 3 to Laravel 13",
+  "verdict": "pass",
+  "old": {
+    "name": "original",
+    "baseUrl": "http://127.0.0.1:18150"
+  },
+  "new": {
+    "name": "port",
+    "baseUrl": "http://127.0.0.1:18152"
+  },
+  "totals": {
+    "requests": 114,
+    "findings": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 114,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [],
+  "findings": [],
+  "db": {
+    "tables": [
+      {
+        "table": "schema",
+        "old": {
+          "raw": 305,
+          "live": 305,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 305,
+          "live": 305,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "indexes",
+        "old": {
+          "raw": 80,
+          "live": 80,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 80,
+          "live": 80,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "users",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "clients",
+        "old": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "client_notes",
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "invoices",
+        "old": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "invoice_items",
+        "old": {
+          "raw": 10,
+          "live": 10,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 10,
+          "live": 10,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "payments",
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "quotes",
+        "old": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "login_log",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      }
+    ],
+    "checks": []
+  },
+  "permissionMatrix": {
+    "roles": [
+      "anon",
+      "guest",
+      "admin",
+      "as-written"
+    ],
+    "rows": [
+      {
+        "endpoint": "GET /",
+        "step": "root",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php",
+        "step": "index-php",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/welcome",
+        "step": "welcome",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/sessions/login",
+        "step": "login-page",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/sessions/passwordreset",
+        "step": "reset-page",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/no/such/page",
+        "step": "unknown-path",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/dashboard",
+        "step": "anon-dashboard",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/status/active",
+        "step": "anon-clients-status-active",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/1",
+        "step": "anon-clients-view-1",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/status/all",
+        "step": "anon-invoices-status-all",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/1",
+        "step": "anon-invoices-view-1",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/status/all",
+        "step": "anon-quotes-status-all",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/payments/index",
+        "step": "anon-payments-index",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/payments/form",
+        "step": "anon-payments-form",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/sessions/login",
+        "step": "login-no-csrf",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/guest",
+        "step": "guest-home",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients",
+        "step": "clients-index",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/index",
+        "step": "clients-index-action",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/status/inactive",
+        "step": "clients-inactive",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/status/all",
+        "step": "clients-all",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/status/no-such-status",
+        "step": "clients-no-such-status",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/2",
+        "step": "client-2",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/3",
+        "step": "client-3",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/4",
+        "step": "client-4",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/5",
+        "step": "client-5",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/6",
+        "step": "client-6",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/1/invoices",
+        "step": "client-1-invoices",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/1/quotes",
+        "step": "client-1-quotes",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/1/payments",
+        "step": "client-1-payments",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/99",
+        "step": "client-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/form",
+        "step": "client-form-new",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/form/1",
+        "step": "client-form-1",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/form/6",
+        "step": "client-form-6",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/form/99",
+        "step": "client-form-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/ajax/name_query",
+        "step": "client-name-query",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/clients/form",
+        "step": "client-create-invalid",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/view/7",
+        "step": "client-7",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/clients/form/2",
+        "step": "client-edit",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/clients/form/4",
+        "step": "client-deactivate",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/clients/ajax/save_client_note",
+        "step": "client-note-save",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/clients/ajax/load_client_notes",
+        "step": "client-notes-load",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/clients/delete/5",
+        "step": "client-delete-no-csrf",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/clients/delete/5",
+        "step": "client-delete-get",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices",
+        "step": "invoices-index",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/status/draft",
+        "step": "invoices-draft",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/status/sent",
+        "step": "invoices-sent",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/status/viewed",
+        "step": "invoices-viewed",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/status/paid",
+        "step": "invoices-paid",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/status/overdue",
+        "step": "invoices-overdue",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/2",
+        "step": "invoice-2",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/3",
+        "step": "invoice-3",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/4",
+        "step": "invoice-4",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/5",
+        "step": "invoice-5",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/6",
+        "step": "invoice-6",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/7",
+        "step": "invoice-7",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/invoices/view/99",
+        "step": "invoice-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes",
+        "step": "quotes-index",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/status/draft",
+        "step": "quotes-draft",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/status/sent",
+        "step": "quotes-sent",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/status/viewed",
+        "step": "quotes-viewed",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/status/approved",
+        "step": "quotes-approved",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/status/rejected",
+        "step": "quotes-rejected",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/status/canceled",
+        "step": "quotes-canceled",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/view/1",
+        "step": "quote-1",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/view/2",
+        "step": "quote-2",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/view/3",
+        "step": "quote-3",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/view/4",
+        "step": "quote-4",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/quotes/view/99",
+        "step": "quote-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/payments",
+        "step": "payments",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/payments/form/1",
+        "step": "payment-form-1",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/payments/form/99",
+        "step": "payment-form-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/payments/form",
+        "step": "payment-missing-amount",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/payments/form/2",
+        "step": "payment-edit",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /index.php/payments/delete/3",
+        "step": "payment-delete",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 303,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 303,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /index.php/sessions/logout",
+        "step": "logout",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "guest": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "admin": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "unusedWaivers": [],
+  "warnings": []
+}

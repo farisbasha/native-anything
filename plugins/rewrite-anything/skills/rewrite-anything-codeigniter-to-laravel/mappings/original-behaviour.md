@@ -17,8 +17,10 @@ to write it in Laravel come from the port log and are not here yet.
 | keep.04 | The client form treats a POST without `is_update=1` as a new client and refuses a name and surname that exist ("Client already exists!", 303 back to the form) | Keep the field and the check | An edit sent without the field is refused by the original. |
 | keep.05 | An account of user type 2 (guest) is sent to `guest`; a guest with no client, and any guest on an administrator page, ends on the sign-in page | The same guards | The access matrix replays every request as the guest. |
 | keep.06 | Deletes are POST only (`ensure_valid_post_request`): a GET answers 404 | The same | A port with a GET route deletes from a link. |
+| keep.07 | A valid POST delete deletes nothing: `csrf_verify()` removes `_ip_csrf` from `$_POST`, then `verify_csrf_token()` reads it again, finds nothing and answers 303 to `<module>/index` with the flash key `invalid_request` | Keep it | The original's own behaviour (PORT-LOG entry 5); repairing it changes the rows and the pages. |
+| keep.08 | The welcome page is a plain `CI_Controller` (no settings loaded: its asset links end in `?v=`); an AJAX controller answers an empty 200 to a plain request; a GET to any URL containing `delete` is a 404 before the session starts | The same | Small things the compare sees (PORT-LOG entry 14). |
 
-Evidence: [url_helper redirect()](https://github.com/pocketarc/codeigniter/blob/eb3ac6b68780bb317664bdab2423b1da63510dff/system/helpers/url_helper.php),
+Evidence: [PORT-LOG.md](../proof/PORT-LOG.md) entries 5 and 14, [url_helper redirect()](https://github.com/pocketarc/codeigniter/blob/eb3ac6b68780bb317664bdab2423b1da63510dff/system/helpers/url_helper.php),
 [config.php (CSRF)](https://github.com/InvoicePlane/InvoicePlane/blob/aaeea1e4825785c6138fa84be49ac373bac4f0af/application/config/config.php#L510-L515),
 [Sessions.php](https://github.com/InvoicePlane/InvoicePlane/blob/aaeea1e4825785c6138fa84be49ac373bac4f0af/application/modules/sessions/controllers/Sessions.php),
 [Clients.php form()](https://github.com/InvoicePlane/InvoicePlane/blob/aaeea1e4825785c6138fa84be49ac373bac4f0af/application/modules/clients/controllers/Clients.php#L77-L98),

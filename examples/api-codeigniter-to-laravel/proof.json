@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "codeigniter-to-laravel",
+  "title": "An invoicing application: CodeIgniter 3 to Laravel 13",
+  "pack": "codeigniter-to-laravel",
+  "config": "codeigniter-vs-laravel.api.json",
+  "newImage": "rwa-ci3-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "laravel", "version": "13.x", "probe": "cd /app && php -r \"require 'vendor/autoload.php'; echo Illuminate\\\\Foundation\\\\Application::VERSION;\"" },
+    { "id": "php", "version": "8.3", "probe": "php -r 'echo PHP_VERSION;'" }
+  ]
+}

@@ -1,0 +1,7 @@
+# The Laravel port as built by the web proof's build-port.sh (production vendor/, the original's compiled assets, language lines and
+# country names, compiled views), on the shared PHP image. The rig creates its schema (php artisan ip:schema) before each start.
+ARG PHP_IMAGE=rwa-ci3-php
+FROM ${PHP_IMAGE}
+COPY app /app
+WORKDIR /app/public
+CMD ["sh", "-c", "exec php -S 127.0.0.1:${PORT}"]

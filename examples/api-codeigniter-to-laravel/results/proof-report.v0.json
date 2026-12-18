@@ -1,0 +1,4223 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-17T23:19:28.067Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.8"
+  },
+  "title": "An invoicing application: CodeIgniter 3 to Laravel 13",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "original"
+    },
+    "to": {
+      "framework": "port"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location, cache-control, pragma, expires, x-frame-options, x-content-type-options, referrer-policy",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "114 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset",
+      "Database state after the run, through the logical mapping: tables schema, indexes, users, clients, client_notes, invoices, invoice_items, payments, quotes, login_log",
+      "Access matrix: 75 endpoint(s) x roles anon, guest, admin, as-written"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 199,
+    "items": [
+      {
+        "id": "root",
+        "locator": "GET /"
+      },
+      {
+        "id": "index-php",
+        "locator": "GET /index.php"
+      },
+      {
+        "id": "welcome",
+        "locator": "GET /index.php/welcome"
+      },
+      {
+        "id": "login-page",
+        "locator": "GET /index.php/sessions/login"
+      },
+      {
+        "id": "reset-page",
+        "locator": "GET /index.php/sessions/passwordreset"
+      },
+      {
+        "id": "unknown-path",
+        "locator": "GET /index.php/no/such/page"
+      },
+      {
+        "id": "anon-dashboard",
+        "locator": "GET /index.php/dashboard"
+      },
+      {
+        "id": "anon-clients-status-active",
+        "locator": "GET /index.php/clients/status/active"
+      },
+      {
+        "id": "anon-clients-view-1",
+        "locator": "GET /index.php/clients/view/1"
+      },
+      {
+        "id": "anon-invoices-status-all",
+        "locator": "GET /index.php/invoices/status/all"
+      },
+      {
+        "id": "anon-invoices-view-1",
+        "locator": "GET /index.php/invoices/view/1"
+      },
+      {
+        "id": "anon-quotes-status-all",
+        "locator": "GET /index.php/quotes/status/all"
+      },
+      {
+        "id": "anon-payments-index",
+        "locator": "GET /index.php/payments/index"
+      },
+      {
+        "id": "anon-payments-form",
+        "locator": "GET /index.php/payments/form"
+      },
+      {
+        "id": "login-no-csrf",
+        "locator": "POST /index.php/sessions/login"
+      },
+      {
+        "id": "login-wrong-password",
+        "locator": "POST /index.php/sessions/login"
+      },
+      {
+        "id": "login-after-wrong",
+        "locator": "POST /index.php/sessions/login"
+      },
+      {
+        "id": "login-unknown-email",
+        "locator": "POST /index.php/sessions/login"
+      },
+      {
+        "id": "login-empty",
+        "locator": "POST /index.php/sessions/login"
+      },
+      {
+        "id": "guest-login",
+        "locator": "POST /index.php/sessions/login"
+      },
+      {
+        "id": "guest-dashboard",
+        "locator": "GET /index.php/dashboard"
+      },
+      {
+        "id": "guest-clients",
+        "locator": "GET /index.php/clients/status/active"
+      },
+      {
+        "id": "guest-home",
+        "locator": "GET /index.php/guest"
+      },
+      {
+        "id": "login",
+        "locator": "POST /index.php/sessions/login"
+      },
+      {
+        "id": "login-page-signed-in",
+        "locator": "GET /index.php/sessions/login"
+      },
+      {
+        "id": "dashboard",
+        "locator": "GET /index.php/dashboard"
+      },
+      {
+        "id": "clients-index",
+        "locator": "GET /index.php/clients"
+      },
+      {
+        "id": "clients-index-action",
+        "locator": "GET /index.php/clients/index"
+      },
+      {
+        "id": "clients-active",
+        "locator": "GET /index.php/clients/status/active"
+      },
+      {
+        "id": "clients-inactive",
+        "locator": "GET /index.php/clients/status/inactive"
+      },
+      {
+        "id": "clients-all",
+        "locator": "GET /index.php/clients/status/all"
+      },
+      {
+        "id": "clients-no-such-status",
+        "locator": "GET /index.php/clients/status/no-such-status"
+      },
+      {
+        "id": "client-1",
+        "locator": "GET /index.php/clients/view/1"
+      },
+      {
+        "id": "client-2",
+        "locator": "GET /index.php/clients/view/2"
+      },
+      {
+        "id": "client-3",
+        "locator": "GET /index.php/clients/view/3"
+      },
+      {
+        "id": "client-4",
+        "locator": "GET /index.php/clients/view/4"
+      },
+      {
+        "id": "client-5",
+        "locator": "GET /index.php/clients/view/5"
+      },
+      {
+        "id": "client-6",
+        "locator": "GET /index.php/clients/view/6"
+      },
+      {
+        "id": "client-1-invoices",
+        "locator": "GET /index.php/clients/view/1/invoices"
+      },
+      {
+        "id": "client-1-quotes",
+        "locator": "GET /index.php/clients/view/1/quotes"
+      },
+      {
+        "id": "client-1-payments",
+        "locator": "GET /index.php/clients/view/1/payments"
+      },
+      {
+        "id": "client-unknown",
+        "locator": "GET /index.php/clients/view/99"
+      },
+      {
+        "id": "client-form-new",
+        "locator": "GET /index.php/clients/form"
+      },
+      {
+        "id": "client-form-1",
+        "locator": "GET /index.php/clients/form/1"
+      },
+      {
+        "id": "client-form-6",
+        "locator": "GET /index.php/clients/form/6"
+      },
+      {
+        "id": "client-form-unknown",
+        "locator": "GET /index.php/clients/form/99"
+      },
+      {
+        "id": "client-name-query",
+        "locator": "GET /index.php/clients/ajax/name_query?query=ac"
+      },
+      {
+        "id": "client-create-invalid",
+        "locator": "POST /index.php/clients/form"
+      },
+      {
+        "id": "client-create-bad-email",
+        "locator": "POST /index.php/clients/form"
+      },
+      {
+        "id": "client-create",
+        "locator": "POST /index.php/clients/form"
+      },
+      {
+        "id": "client-7",
+        "locator": "GET /index.php/clients/view/7"
+      },
+      {
+        "id": "client-create-duplicate",
+        "locator": "POST /index.php/clients/form"
+      },
+      {
+        "id": "client-form-after-duplicate",
+        "locator": "GET /index.php/clients/form"
+      },
+      {
+        "id": "client-edit",
+        "locator": "POST /index.php/clients/form/2"
+      },
+      {
+        "id": "client-2-after-edit",
+        "locator": "GET /index.php/clients/view/2"
+      },
+      {
+        "id": "client-deactivate",
+        "locator": "POST /index.php/clients/form/4"
+      },
+      {
+        "id": "clients-inactive-after",
+        "locator": "GET /index.php/clients/status/inactive"
+      },
+      {
+        "id": "client-cancel",
+        "locator": "POST /index.php/clients/form"
+      },
+      {
+        "id": "client-note-save",
+        "locator": "POST /index.php/clients/ajax/save_client_note"
+      },
+      {
+        "id": "client-note-empty",
+        "locator": "POST /index.php/clients/ajax/save_client_note"
+      },
+      {
+        "id": "client-notes-load",
+        "locator": "POST /index.php/clients/ajax/load_client_notes"
+      },
+      {
+        "id": "client-delete-no-csrf",
+        "locator": "POST /index.php/clients/delete/5"
+      },
+      {
+        "id": "client-delete-get",
+        "locator": "GET /index.php/clients/delete/5"
+      },
+      {
+        "id": "client-delete",
+        "locator": "POST /index.php/clients/delete/5"
+      },
+      {
+        "id": "clients-all-after",
+        "locator": "GET /index.php/clients/status/all"
+      },
+      {
+        "id": "invoices-index",
+        "locator": "GET /index.php/invoices"
+      },
+      {
+        "id": "invoices-all",
+        "locator": "GET /index.php/invoices/status/all"
+      },
+      {
+        "id": "invoices-draft",
+        "locator": "GET /index.php/invoices/status/draft"
+      },
+      {
+        "id": "invoices-sent",
+        "locator": "GET /index.php/invoices/status/sent"
+      },
+      {
+        "id": "invoices-viewed",
+        "locator": "GET /index.php/invoices/status/viewed"
+      },
+      {
+        "id": "invoices-paid",
+        "locator": "GET /index.php/invoices/status/paid"
+      },
+      {
+        "id": "invoices-overdue",
+        "locator": "GET /index.php/invoices/status/overdue"
+      },
+      {
+        "id": "invoice-1",
+        "locator": "GET /index.php/invoices/view/1"
+      },
+      {
+        "id": "invoice-2",
+        "locator": "GET /index.php/invoices/view/2"
+      },
+      {
+        "id": "invoice-3",
+        "locator": "GET /index.php/invoices/view/3"
+      },
+      {
+        "id": "invoice-4",
+        "locator": "GET /index.php/invoices/view/4"
+      },
+      {
+        "id": "invoice-5",
+        "locator": "GET /index.php/invoices/view/5"
+      },
+      {
+        "id": "invoice-6",
+        "locator": "GET /index.php/invoices/view/6"
+      },
+      {
+        "id": "invoice-7",
+        "locator": "GET /index.php/invoices/view/7"
+      },
+      {
+        "id": "invoice-unknown",
+        "locator": "GET /index.php/invoices/view/99"
+      },
+      {
+        "id": "quotes-index",
+        "locator": "GET /index.php/quotes"
+      },
+      {
+        "id": "quotes-all",
+        "locator": "GET /index.php/quotes/status/all"
+      },
+      {
+        "id": "quotes-draft",
+        "locator": "GET /index.php/quotes/status/draft"
+      },
+      {
+        "id": "quotes-sent",
+        "locator": "GET /index.php/quotes/status/sent"
+      },
+      {
+        "id": "quotes-viewed",
+        "locator": "GET /index.php/quotes/status/viewed"
+      },
+      {
+        "id": "quotes-approved",
+        "locator": "GET /index.php/quotes/status/approved"
+      },
+      {
+        "id": "quotes-rejected",
+        "locator": "GET /index.php/quotes/status/rejected"
+      },
+      {
+        "id": "quotes-canceled",
+        "locator": "GET /index.php/quotes/status/canceled"
+      },
+      {
+        "id": "quote-1",
+        "locator": "GET /index.php/quotes/view/1"
+      },
+      {
+        "id": "quote-2",
+        "locator": "GET /index.php/quotes/view/2"
+      },
+      {
+        "id": "quote-3",
+        "locator": "GET /index.php/quotes/view/3"
+      },
+      {
+        "id": "quote-4",
+        "locator": "GET /index.php/quotes/view/4"
+      },
+      {
+        "id": "quote-unknown",
+        "locator": "GET /index.php/quotes/view/99"
+      },
+      {
+        "id": "payments",
+        "locator": "GET /index.php/payments"
+      },
+      {
+        "id": "payments-index",
+        "locator": "GET /index.php/payments/index"
+      },
+      {
+        "id": "payment-form-new",
+        "locator": "GET /index.php/payments/form"
+      },
+      {
+        "id": "payment-form-1",
+        "locator": "GET /index.php/payments/form/1"
+      },
+      {
+        "id": "payment-form-unknown",
+        "locator": "GET /index.php/payments/form/99"
+      },
+      {
+        "id": "payment-missing-amount",
+        "locator": "POST /index.php/payments/form"
+      },
+      {
+        "id": "payment-over-balance",
+        "locator": "POST /index.php/payments/form"
+      },
+      {
+        "id": "payment-no-invoice",
+        "locator": "POST /index.php/payments/form"
+      },
+      {
+        "id": "payment-create",
+        "locator": "POST /index.php/payments/form"
+      },
+      {
+        "id": "invoice-2-after-payment",
+        "locator": "GET /index.php/invoices/view/2"
+      },
+      {
+        "id": "payment-pay-rest",
+        "locator": "POST /index.php/payments/form"
+      },
+      {
+        "id": "invoice-2-paid",
+        "locator": "GET /index.php/invoices/view/2"
+      },
+      {
+        "id": "invoices-paid-after",
+        "locator": "GET /index.php/invoices/status/paid"
+      },
+      {
+        "id": "payment-edit",
+        "locator": "POST /index.php/payments/form/2"
+      },
+      {
+        "id": "invoice-3-after-edit",
+        "locator": "GET /index.php/invoices/view/3"
+      },
+      {
+        "id": "payment-delete",
+        "locator": "POST /index.php/payments/delete/3"
+      },
+      {
+        "id": "invoice-6-after-delete",
+        "locator": "GET /index.php/invoices/view/6"
+      },
+      {
+        "id": "payments-after",
+        "locator": "GET /index.php/payments/index"
+      },
+      {
+        "id": "dashboard-after",
+        "locator": "GET /index.php/dashboard"
+      },
+      {
+        "id": "logout",
+        "locator": "GET /index.php/sessions/logout"
+      },
+      {
+        "id": "dashboard-after-logout",
+        "locator": "GET /index.php/dashboard"
+      },
+      {
+        "id": "db:schema",
+        "locator": "logical table schema"
+      },
+      {
+        "id": "db:indexes",
+        "locator": "logical table indexes"
+      },
+      {
+        "id": "db:users",
+        "locator": "logical table users"
+      },
+      {
+        "id": "db:clients",
+        "locator": "logical table clients"
+      },
+      {
+        "id": "db:client_notes",
+        "locator": "logical table client_notes"
+      },
+      {
+        "id": "db:invoices",
+        "locator": "logical table invoices"
+      },
+      {
+        "id": "db:invoice_items",
+        "locator": "logical table invoice_items"
+      },
+      {
+        "id": "db:payments",
+        "locator": "logical table payments"
+      },
+      {
+        "id": "db:quotes",
+        "locator": "logical table quotes"
+      },
+      {
+        "id": "db:login_log",
+        "locator": "logical table login_log"
+      },
+      {
+        "id": "permission:GET /",
+        "locator": "GET /",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php",
+        "locator": "GET /index.php",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/welcome",
+        "locator": "GET /index.php/welcome",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/sessions/login",
+        "locator": "GET /index.php/sessions/login",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/sessions/passwordreset",
+        "locator": "GET /index.php/sessions/passwordreset",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/no/such/page",
+        "locator": "GET /index.php/no/such/page",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/dashboard",
+        "locator": "GET /index.php/dashboard",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/status/active",
+        "locator": "GET /index.php/clients/status/active",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/1",
+        "locator": "GET /index.php/clients/view/1",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/status/all",
+        "locator": "GET /index.php/invoices/status/all",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/1",
+        "locator": "GET /index.php/invoices/view/1",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/status/all",
+        "locator": "GET /index.php/quotes/status/all",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/payments/index",
+        "locator": "GET /index.php/payments/index",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/payments/form",
+        "locator": "GET /index.php/payments/form",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/sessions/login",
+        "locator": "POST /index.php/sessions/login",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/guest",
+        "locator": "GET /index.php/guest",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients",
+        "locator": "GET /index.php/clients",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/index",
+        "locator": "GET /index.php/clients/index",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/status/inactive",
+        "locator": "GET /index.php/clients/status/inactive",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/status/all",
+        "locator": "GET /index.php/clients/status/all",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/status/no-such-status",
+        "locator": "GET /index.php/clients/status/no-such-status",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/2",
+        "locator": "GET /index.php/clients/view/2",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/3",
+        "locator": "GET /index.php/clients/view/3",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/4",
+        "locator": "GET /index.php/clients/view/4",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/5",
+        "locator": "GET /index.php/clients/view/5",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/6",
+        "locator": "GET /index.php/clients/view/6",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/1/invoices",
+        "locator": "GET /index.php/clients/view/1/invoices",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/1/quotes",
+        "locator": "GET /index.php/clients/view/1/quotes",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/1/payments",
+        "locator": "GET /index.php/clients/view/1/payments",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/99",
+        "locator": "GET /index.php/clients/view/99",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/form",
+        "locator": "GET /index.php/clients/form",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/form/1",
+        "locator": "GET /index.php/clients/form/1",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/form/6",
+        "locator": "GET /index.php/clients/form/6",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/form/99",
+        "locator": "GET /index.php/clients/form/99",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/ajax/name_query",
+        "locator": "GET /index.php/clients/ajax/name_query",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/clients/form",
+        "locator": "POST /index.php/clients/form",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/view/7",
+        "locator": "GET /index.php/clients/view/7",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/clients/form/2",
+        "locator": "POST /index.php/clients/form/2",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/clients/form/4",
+        "locator": "POST /index.php/clients/form/4",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/clients/ajax/save_client_note",
+        "locator": "POST /index.php/clients/ajax/save_client_note",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/clients/ajax/load_client_notes",
+        "locator": "POST /index.php/clients/ajax/load_client_notes",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/clients/delete/5",
+        "locator": "POST /index.php/clients/delete/5",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/clients/delete/5",
+        "locator": "GET /index.php/clients/delete/5",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices",
+        "locator": "GET /index.php/invoices",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/status/draft",
+        "locator": "GET /index.php/invoices/status/draft",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/status/sent",
+        "locator": "GET /index.php/invoices/status/sent",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/status/viewed",
+        "locator": "GET /index.php/invoices/status/viewed",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/status/paid",
+        "locator": "GET /index.php/invoices/status/paid",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/status/overdue",
+        "locator": "GET /index.php/invoices/status/overdue",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/2",
+        "locator": "GET /index.php/invoices/view/2",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/3",
+        "locator": "GET /index.php/invoices/view/3",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/4",
+        "locator": "GET /index.php/invoices/view/4",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/5",
+        "locator": "GET /index.php/invoices/view/5",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/6",
+        "locator": "GET /index.php/invoices/view/6",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/7",
+        "locator": "GET /index.php/invoices/view/7",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/invoices/view/99",
+        "locator": "GET /index.php/invoices/view/99",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes",
+        "locator": "GET /index.php/quotes",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/status/draft",
+        "locator": "GET /index.php/quotes/status/draft",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/status/sent",
+        "locator": "GET /index.php/quotes/status/sent",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/status/viewed",
+        "locator": "GET /index.php/quotes/status/viewed",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/status/approved",
+        "locator": "GET /index.php/quotes/status/approved",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/status/rejected",
+        "locator": "GET /index.php/quotes/status/rejected",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/status/canceled",
+        "locator": "GET /index.php/quotes/status/canceled",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/view/1",
+        "locator": "GET /index.php/quotes/view/1",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/view/2",
+        "locator": "GET /index.php/quotes/view/2",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/view/3",
+        "locator": "GET /index.php/quotes/view/3",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/view/4",
+        "locator": "GET /index.php/quotes/view/4",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/quotes/view/99",
+        "locator": "GET /index.php/quotes/view/99",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/payments",
+        "locator": "GET /index.php/payments",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/payments/form/1",
+        "locator": "GET /index.php/payments/form/1",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/payments/form/99",
+        "locator": "GET /index.php/payments/form/99",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/payments/form",
+        "locator": "POST /index.php/payments/form",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/payments/form/2",
+        "locator": "POST /index.php/payments/form/2",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:POST /index.php/payments/delete/3",
+        "locator": "POST /index.php/payments/delete/3",
+        "note": "roles: anon, guest, admin, as-written"
+      },
+      {
+        "id": "permission:GET /index.php/sessions/logout",
+        "locator": "GET /index.php/sessions/logout",
+        "note": "roles: anon, guest, admin, as-written"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "original was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 114,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 0,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "root",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "index-php",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "welcome",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "reset-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "unknown-path",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-dashboard",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-clients-status-active",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-clients-view-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-invoices-status-all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-invoices-view-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-quotes-status-all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-payments-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-payments-form",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-no-csrf",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-wrong-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-after-wrong",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-unknown-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-empty",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "guest-login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "guest-dashboard",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guest-clients",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guest-home",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-page-signed-in",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "dashboard",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-index-action",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-active",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-inactive",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-no-such-status",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-1-invoices",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-1-quotes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-1-payments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-form-new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-form-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-form-6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-form-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-name-query",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-create-invalid",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-create-bad-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-7",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-create-duplicate",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-form-after-duplicate",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-2-after-edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-deactivate",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-inactive-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-cancel",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-note-save",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-note-empty",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-notes-load",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-delete-no-csrf",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-delete-get",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "client-delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "clients-all-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-draft",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-sent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-viewed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-paid",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-overdue",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-7",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-draft",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-sent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-viewed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-approved",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-rejected",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quotes-canceled",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quote-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quote-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quote-3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quote-4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "quote-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "payments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payments-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-form-new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-form-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-form-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-missing-amount",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-over-balance",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-no-invoice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-2-after-payment",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-pay-rest",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-2-paid",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoices-paid-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-3-after-edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payment-delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "invoice-6-after-delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "payments-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "dashboard-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "logout",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "dashboard-after-logout",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "db:schema",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 305,
+          "live": 305,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 305,
+          "live": 305,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:indexes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 80,
+          "live": 80,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 80,
+          "live": 80,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:clients",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:client_notes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:invoices",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:invoice_items",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 10,
+          "live": 10,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 10,
+          "live": 10,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:payments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:quotes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:login_log",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/welcome",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "guest": {
+            "old": 200,
+            "new": 200
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/sessions/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "guest": {
+            "old": 200,
+            "new": 200
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/sessions/passwordreset",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "guest": {
+            "old": 200,
+            "new": 200
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/no/such/page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "guest": {
+            "old": 404,
+            "new": 404
+          },
+          "admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/dashboard",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/status/active",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/status/all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/status/all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/payments/index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/payments/form",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/sessions/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 403,
+            "new": 403
+          },
+          "admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/guest",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/status/inactive",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/status/all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/status/no-such-status",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/1/invoices",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/1/quotes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/1/payments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/99",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/form",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/form/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/form/6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/form/99",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/ajax/name_query",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/clients/form",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/view/7",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/clients/form/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 303,
+            "new": 303
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/clients/form/4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 303,
+            "new": 303
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/clients/ajax/save_client_note",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/clients/ajax/load_client_notes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/clients/delete/5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 403,
+            "new": 403
+          },
+          "admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/clients/delete/5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "guest": {
+            "old": 404,
+            "new": 404
+          },
+          "admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/status/draft",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/status/sent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/status/viewed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/status/paid",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/status/overdue",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/7",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/invoices/view/99",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/status/draft",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/status/sent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/status/viewed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/status/approved",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/status/rejected",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/status/canceled",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/view/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/view/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/view/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/view/4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/quotes/view/99",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/payments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/payments/form/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/payments/form/99",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/payments/form",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/payments/form/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 303,
+            "new": 303
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /index.php/payments/delete/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "guest": {
+            "old": 303,
+            "new": 303
+          },
+          "admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 303,
+            "new": 303
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /index.php/sessions/logout",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "guest": {
+            "old": 307,
+            "new": 307
+          },
+          "admin": {
+            "old": 307,
+            "new": 307
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 199,
+    "pass": 199,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.8",
+      "old": "original (http://127.0.0.1:18150)",
+      "new": "port (http://127.0.0.1:18152)"
+    }
+  }
+}

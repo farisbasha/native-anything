@@ -1,0 +1,72 @@
+[
+ {
+  "id": "currency-no-separator",
+  "defect": "format_currency(): amounts without the thousands separator",
+  "file": "app/helpers.php",
+  "old": "        return $symbol.number_format($amount, $decimals, $point, $thousands);",
+  "new": "        return $symbol.number_format($amount, $decimals, $point, '');"
+ },
+ {
+  "id": "date-format-iso",
+  "defect": "date_from_mysql(): dates in ISO form instead of the date_format setting",
+  "file": "app/helpers.php",
+  "old": "            return DateTime::createFromFormat('Y-m-d', $date)->format(get_setting('date_format'));",
+  "new": "            return DateTime::createFromFormat('Y-m-d', $date)->format('Y-m-d');"
+ },
+ {
+  "id": "flash-not-shown",
+  "defect": "keep.03: the sign-in error flash is never shown",
+  "file": "resources/views/layout/alerts.blade.php",
+  "old": "@if (ci_session()->flashdata('alert_'.$type))",
+  "new": "@if (false)"
+ },
+ {
+  "id": "overdue-not-red",
+  "defect": "the overdue invoice loses its red class in the invoice list",
+  "file": "resources/views/invoices/partial_invoice_table.blade.php",
+  "old": "<span class=\"{!! $invoice->is_overdue ? 'font-overdue' : '' !!}\">",
+  "new": "<span class=\"{!! '' !!}\">"
+ },
+ {
+  "id": "status-label-class-lost",
+  "defect": "invoice status labels lose their colour class",
+  "file": "resources/views/invoices/partial_invoice_table.blade.php",
+  "old": "<span class=\"label {!! $invoice_statuses[$invoice->invoice_status_id]['class'] !!}\">",
+  "new": "<span class=\"label\">"
+ },
+ {
+  "id": "left-trim-views",
+  "defect": "view.05: Laravel's own Blade engine (every included view left-trimmed)",
+  "file": "app/Providers/AppServiceProvider.php",
+  "old": "            $resolver->register('blade', fn () => new KeepWhitespaceEngine($this->app->make('blade.compiler'), $this->app->make('files')));",
+  "new": "            // Laravel's own engine"
+ },
+ {
+  "id": "client-active-swapped",
+  "defect": "the client list shows Yes and No the other way round",
+  "file": "resources/views/clients/partial_client_table.blade.php",
+  "old": "{!! ($client->client_active) ? '<span class=\"label active\">' . trans('yes') . '</span>' : '<span class=\"label inactive\">' . trans('no') . '</span>' !!}",
+  "new": "{!! (! $client->client_active) ? '<span class=\"label active\">' . trans('yes') . '</span>' : '<span class=\"label inactive\">' . trans('no') . '</span>' !!}"
+ },
+ {
+  "id": "navbar-collapse-id",
+  "defect": "view: the navbar's collapse target id differs (the phone menu no longer opens)",
+  "file": "resources/views/layout/includes/navbar.blade.php",
+  "old": "<div class=\"collapse navbar-collapse\" id=\"ip-navbar-collapse\">",
+  "new": "<div class=\"collapse navbar-collapse\" id=\"ip-navbar\">"
+ },
+ {
+  "id": "echo-newline-kept",
+  "defect": "view.01: an echo at the end of a line keeps its newline (the dashboard totals)",
+  "file": "resources/views/dashboard/index.blade.php",
+  "old": "                    {!! format_currency($overdue_invoices_total) !!}                </span>",
+  "new": "                    {!! format_currency($overdue_invoices_total) !!}\n                </span>"
+ },
+ {
+  "id": "dashboard-sql-clock",
+  "defect": "the dashboard's overdue total read with the PHP clock off by a day",
+  "file": "app/Models/Invoices.php",
+  "old": "AND DATEDIFF(NOW(), invoice_date_due) > 0 THEN 1",
+  "new": "AND DATEDIFF(NOW() + INTERVAL 1 DAY, invoice_date_due) > 0 THEN 1"
+ }
+]

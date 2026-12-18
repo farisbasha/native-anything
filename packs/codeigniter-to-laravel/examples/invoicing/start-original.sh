@@ -13,6 +13,8 @@ img="$("$here/php/image.sh")"
 "$here/db.sh" start "$db" $((port + 50)) "$dist/seed.sql"
 docker cp "$dist/seed.sql" "$db:/seed.sql" >/dev/null
 "$here/orig/env.sh" "$run/env" "$port" $((port + 50))
-trap '"$here/db.sh" stop "$db"' EXIT
-docker run --rm --init --network host -u "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$run/env" -e PHP_CLI_SERVER_WORKERS=4 \
+# a server a previous run left behind (its script killed while docker ran in the foreground) is removed first
+docker rm -f "rwa-ci3-app-$port" >/dev/null 2>&1 || true
+trap 'docker rm -f "rwa-ci3-app-$port" >/dev/null 2>&1 || true; "$here/db.sh" stop "$db"' EXIT
+docker run --rm --init --name "rwa-ci3-app-$port" --network host -u "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$run/env" -e PHP_CLI_SERVER_WORKERS=4 \
   -v "$run/app:/app" -w /app "$img" php -S "127.0.0.1:$port"

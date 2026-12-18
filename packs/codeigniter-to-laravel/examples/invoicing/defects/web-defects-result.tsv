@@ -1,0 +1,11 @@
+baseline	pass	pass	pass	
+currency-no-separator	fail	fail	pass	client-view (pixel), client-view (structural), client-view-nonascii (pixel), client-view-nonascii (structural), clients-active (pixel), clients-active (structural), dashboard (pixel), dashboard (structural), invoice-paid (pixel), invoice-paid (structural), invoice-sent (pixel), invoice-sent (structural), invoices-all (pixel), invoices-all (structural), payments (pixel), payments (structural), quote-approved (pixel), quote-approved (structural), quotes-all (pixel), quotes-all (structural)
+date-format-iso	fail	fail	pass	dashboard (pixel), dashboard (structural), invoice-paid (pixel), invoice-paid (structural), invoice-sent (pixel), invoice-sent (structural), invoices-all (pixel), invoices-all (structural), invoices-overdue (pixel), invoices-overdue (structural), payment-form-invalid (pixel), payment-form-invalid (structural), payments (pixel), payments (structural), quote-approved (pixel), quote-approved (structural), quotes-all (pixel), quotes-all (structural)
+flash-not-shown	fail	fail	pass	client-form-invalid (pixel), client-form-invalid (structural), login-error (pixel), login-error (structural)
+overdue-not-red	fail	fail	pass	invoices-all (pixel), invoices-all (structural), invoices-overdue (pixel), invoices-overdue (structural)
+status-label-class-lost	pass	fail	pass	invoices-all (pixel), invoices-overdue (pixel)
+left-trim-views	pass	pass	pass	
+client-active-swapped	fail	fail	pass	clients-active (pixel), clients-active (structural), clients-inactive (pixel), clients-inactive (structural)
+navbar-collapse-id	pass	pass	pass	
+echo-newline-kept	pass	pass	pass	
+dashboard-sql-clock	pass	pass	pass	

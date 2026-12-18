@@ -1,0 +1,90 @@
+{
+ "schema": "rewrite-anything/seeded-defect-patches@0",
+ "root": ".",
+ "defects": [
+  {
+   "id": "redirect-302",
+   "defect": "keep.01: a redirect after a POST answers 302 instead of 303",
+   "file": "app/Ci/CiExit.php",
+   "old": "($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' ? 303 : 307",
+   "new": "($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' ? 302 : 307"
+  },
+  {
+   "id": "csrf-unchecked",
+   "defect": "keep.02, ci.02: a POST without the CSRF field is accepted",
+   "file": "app/Ci/Security.php",
+   "old": "        if ($valid !== true) {",
+   "new": "        if (false) {"
+  },
+  {
+   "id": "csrf-cookie-lax",
+   "defect": "ci.01: the CSRF cookie with SameSite=Lax instead of Strict",
+   "file": "app/Ci/Security.php",
+   "old": "'samesite' => 'Strict'",
+   "new": "'samesite' => 'Lax'"
+  },
+  {
+   "id": "overpayment-allowed",
+   "defect": "payments: a payment over the invoice balance is accepted (validate_payment_amount)",
+   "file": "app/Models/Payments.php",
+   "old": "        if ($amount > $balance) {",
+   "new": "        if (false) {"
+  },
+  {
+   "id": "paid-status-not-set",
+   "defect": "payments: an invoice paid in full stays sent (Mdl_payments::save)",
+   "file": "app/Models/Payments.php",
+   "old": "update(['invoice_status_id' => 4]);",
+   "new": "update(['invoice_status_id' => 2]);"
+  },
+  {
+   "id": "paid-from-last-payment",
+   "defect": "payments: the invoice's paid amount is its newest payment, not the sum (Mdl_invoice_amounts::calculate)",
+   "file": "app/Models/InvoiceAmounts.php",
+   "old": "SELECT SUM(payment_amount) AS invoice_paid FROM ip_payments WHERE invoice_id = ?",
+   "new": "SELECT payment_amount AS invoice_paid FROM ip_payments WHERE invoice_id = ? ORDER BY payment_id DESC LIMIT 1"
+  },
+  {
+   "id": "duplicate-flash-lost",
+   "defect": "keep.04: a taken client name redirects without its message",
+   "file": "app/Http/Controllers/Clients.php",
+   "old": "$this->session()->set_flashdata('alert_error', trans('client_already_exists'));",
+   "new": "// flash lost"
+  },
+  {
+   "id": "login-log-missing",
+   "defect": "keep.03: a failed sign-in writes no row to ip_login_log",
+   "file": "app/Http/Controllers/Sessions.php",
+   "old": "            $this->loginLogAddFailure($email);\n",
+   "new": "\n"
+  },
+  {
+   "id": "guest-as-admin",
+   "defect": "keep.05: the administrator guard also lets a guest in",
+   "file": "app/Http/Controllers/AdminController.php",
+   "old": "        $this->requireUser('user_type', 1);",
+   "new": "        $this->requireUser('user_type', $this->session()->userdata('user_type') ?: 1);"
+  },
+  {
+   "id": "overdue-today",
+   "defect": "dashboard and lists: an invoice due today counts as overdue (is_overdue)",
+   "file": "app/Models/Invoices.php",
+   "old": "AND DATEDIFF(NOW(), invoice_date_due) > 0 THEN 1",
+   "new": "AND DATEDIFF(NOW(), invoice_date_due) >= 0 THEN 1"
+  },
+  {
+   "id": "schema-default-lost",
+   "defect": "ci.06, ci.07: ip_clients.client_active loses its default",
+   "file": "database/schema/mysql-schema.sql",
+   "old": "`client_active` int(1) NOT NULL DEFAULT '1',",
+   "new": "`client_active` int(1) NOT NULL,"
+  },
+  {
+   "id": "admin-headers-dropped",
+   "defect": "ci.01: the administrator pages lose X-Frame-Options",
+   "file": "app/Http/Controllers/AdminController.php",
+   "old": "            'X-Frame-Options: '.ip_env('X_FRAME_OPTIONS', 'SAMEORIGIN'),\n",
+   "new": ""
+  }
+ ]
+}

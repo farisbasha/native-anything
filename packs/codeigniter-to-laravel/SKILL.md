@@ -7,8 +7,8 @@ description: Port a CodeIgniter 3 backend to Laravel one endpoint at a time and 
 
 Port a CodeIgniter 3 application to Laravel controller by controller, keeping the HTML, the status codes, the cookies and the
 database the same, and prove it with `rwa prove api` and a web proof. This pack is pre-registered on one invoicing application
-(CodeIgniter 3.4) and its port has not started: it lists what the original does that a port must keep, and the Laravel rules come
-from the port log.
+(CodeIgniter 3.4) and ported to Laravel 13: `keep.*` lists what the original does that a port must keep, `ci.*` and `view.*` how to
+do it in Laravel, all from the port log.
 
 ## Guardrails
 
@@ -39,4 +39,6 @@ Ids are short; the full id is `codeigniter-to-laravel/<id>`. Cite them in your m
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
-| [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (6) |
+| [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (8) |
+| [mappings/runtime.md](mappings/runtime.md) | port, fix | http | `ci.*` (9) |
+| [mappings/views-to-blade.md](mappings/views-to-blade.md) | port, fix | views | `view.*` (5) |
