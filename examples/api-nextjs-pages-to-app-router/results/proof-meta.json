@@ -1,0 +1,22 @@
+{
+  "pack": "nextjs-pages-to-app-router",
+  "original": {
+    "repo": "https://github.com/boxyhq/saas-starter-kit",
+    "sha": "abc9b686823cbfb4973c79bc36fea37a3244be6c"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "judgeSha": "2b830e6a27176de7b74da1c5ce66dd1ea2d826fd",
+  "portSha": "2b830e6a27176de7b74da1c5ce66dd1ea2d826fd",
+  "portTree": "2441c5a649fa2a8c54ea7f46833f63100fb59cc9",
+  "stack": [
+    {
+      "id": "nextjs",
+      "version": "15.5.14"
+    },
+    {
+      "id": "react",
+      "version": "19.2.9"
+    }
+  ]
+}

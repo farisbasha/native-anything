@@ -1,0 +1,2301 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-18T03:38:31.283Z",
+  "title": "saas-starter-kit: Next.js Pages Router to App Router (route handlers and middleware)",
+  "verdict": "fail",
+  "old": {
+    "name": "pages-router",
+    "baseUrl": "http://127.0.0.1:18301"
+  },
+  "new": {
+    "name": "app-router",
+    "baseUrl": "http://127.0.0.1:18302"
+  },
+  "totals": {
+    "requests": 306,
+    "findings": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "noise": 2,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 306,
+    "differing": 2,
+    "steps": [
+      "api-keys/create",
+      "probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer"
+    ],
+    "ids": [
+      "response:api-keys/create:value",
+      "response:probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer:value"
+    ]
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [],
+  "findings": [
+    {
+      "id": "response:api-keys/create:value",
+      "area": "response",
+      "step": "api-keys/create",
+      "repro": {
+        "method": "POST",
+        "path": "/api/teams/acme/api-keys",
+        "headers": {
+          "Cookie": "next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..4D_0f1RcEGI49kjq.40kurXD_73VCHpYJCW9SG_I5CpHKeWazmLHz7MGdrtuxEAMAGViu4FoJyPBnbgqnz4qbVHjYwupKz2ZrkrqTTOxmdXTang_jZqMTRRE_2SlNKnPuBxwHa8lF588MFE1AYf2vgXw0RukyzvLq6cIvfN7LkiknSEpEkFnL0Db3BL_3TIY7x3STAvYYou36cYVAc95piVBFcy5IUPSEfo8i2L5nUzHCZ0r6M0wqhRM.EtbZe2Iz-s1YU4jxrrmlNA <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"name\":\"Deploy\"}"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "POST /api/teams/acme/api-keys: value of `data.apiKey` differs",
+      "fixHint": "Make `data.apiKey` equal to pages-router's (e.g. data.apiKey: \"85eb7f9bfbfd300801af4904c12d61d2\" vs \"1e233e8e256cd0ed7c8838b2cad1d3fd\").",
+      "evidence": {
+        "old": [
+          {
+            "path": "data.apiKey",
+            "value": "85eb7f9bfbfd300801af4904c12d61d2"
+          }
+        ],
+        "new": [
+          {
+            "path": "data.apiKey",
+            "value": "1e233e8e256cd0ed7c8838b2cad1d3fd"
+          }
+        ]
+      },
+      "noise": true
+    },
+    {
+      "id": "response:probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer:value",
+      "area": "response",
+      "step": "probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "repro": {
+        "method": "POST",
+        "path": "/api/teams/acme/api-keys",
+        "headers": {
+          "Cookie": "next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..4D_0f1RcEGI49kjq.40kurXD_73VCHpYJCW9SG_I5CpHKeWazmLHz7MGdrtuxEAMAGViu4FoJyPBnbgqnz4qbVHjYwupKz2ZrkrqTTOxmdXTang_jZqMTRRE_2SlNKnPuBxwHa8lF588MFE1AYf2vgXw0RukyzvLq6cIvfN7LkiknSEpEkFnL0Db3BL_3TIY7x3STAvYYou36cYVAc95piVBFcy5IUPSEfo8i2L5nUzHCZ0r6M0wqhRM.EtbZe2Iz-s1YU4jxrrmlNA <redacted>",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "body": "{\"name\":\"Deploy\"}"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "POST /api/teams/acme/api-keys (Cookie uses the scheme Bearer): value of `data.apiKey` differs",
+      "fixHint": "Make `data.apiKey` equal to pages-router's (e.g. data.apiKey: \"d92b576261e7cf60db53027c60951985\" vs \"8f5bff90d51c05f78610d8768be789a0\").",
+      "evidence": {
+        "old": [
+          {
+            "path": "data.apiKey",
+            "value": "d92b576261e7cf60db53027c60951985"
+          }
+        ],
+        "new": [
+          {
+            "path": "data.apiKey",
+            "value": "8f5bff90d51c05f78610d8768be789a0"
+          }
+        ]
+      },
+      "noise": true
+    }
+  ],
+  "db": {
+    "tables": [
+      {
+        "table": "users",
+        "old": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "teams",
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "team_members",
+        "old": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "invitations",
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "api_keys",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "password_resets",
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "accounts",
+        "old": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        }
+      }
+    ],
+    "checks": []
+  },
+  "permissionMatrix": {
+    "roles": [
+      "anon",
+      "ada",
+      "bob",
+      "cara",
+      "as-written"
+    ],
+    "rows": [
+      {
+        "endpoint": "GET /api/health",
+        "step": "health/get",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/health",
+        "step": "health/post",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 503,
+              "access": "error"
+            },
+            "new": {
+              "status": 503,
+              "access": "error"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 503,
+              "access": "error"
+            },
+            "new": {
+              "status": 503,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 503,
+              "access": "error"
+            },
+            "new": {
+              "status": 503,
+              "access": "error"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 503,
+              "access": "error"
+            },
+            "new": {
+              "status": 503,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 503,
+              "access": "error"
+            },
+            "new": {
+              "status": 503,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/hello",
+        "step": "hello/get",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/no-such-route",
+        "step": "unknown/api-route",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/auth/providers",
+        "step": "auth/providers",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/auth/session",
+        "step": "auth/session-anon",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/auth/csrf",
+        "step": "auth/csrf",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/auth/callback/credentials",
+        "step": "auth/signin-wrong-password",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 401,
+              "access": "denied"
+            },
+            "new": {
+              "status": 401,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/teams",
+        "step": "guard/api-teams-anon",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /teams/acme/settings",
+        "step": "guard/page-anon",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /en/teams",
+        "step": "guard/page-locale-anon",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/teams/acme/members",
+        "step": "guard/api-query-anon",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/teams/acme",
+        "step": "teams/get-ada",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/teams/no-such-team",
+        "step": "teams/get-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/teams",
+        "step": "teams/create",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PATCH /api/teams",
+        "step": "teams/method-not-allowed",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/teams/acme",
+        "step": "teams/update-bob",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/teams/acme/permissions",
+        "step": "teams/permissions-ada",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PATCH /api/teams/acme/members",
+        "step": "members/role-bob-tries",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/teams/acme/members",
+        "step": "members/remove-bob-tries",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 403,
+              "access": "denied"
+            },
+            "new": {
+              "status": 403,
+              "access": "denied"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/teams/acme/members",
+        "step": "members/leave-last-owner",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/teams/acme/members",
+        "step": "members/method-not-allowed",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 405,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 405,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/teams/acme/invitations",
+        "step": "invitations/list-email",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/invitations/seed-invitation-token-dan-0001",
+        "step": "invitations/get-token",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/invitations/no-such-token",
+        "step": "invitations/get-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/teams/acme/invitations",
+        "step": "invitations/invite-member-cara-tries",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/teams/acme/invitations",
+        "step": "invitations/accept-wrong-user",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/teams/acme/invitations",
+        "step": "invitations/delete",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 400,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 400,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/teams/acme/api-keys",
+        "step": "api-keys/list-ada",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/teams/acme/api-keys",
+        "step": "api-keys/create",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 201,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 201,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+        "step": "api-keys/delete",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/teams/acme/api-keys/no-such-key",
+        "step": "api-keys/delete-unknown",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 404,
+              "access": "rejected"
+            },
+            "new": {
+              "status": 404,
+              "access": "rejected"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/users",
+        "step": "account/update-name",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "PUT /api/password",
+        "step": "account/password-wrong-current",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/auth/join",
+        "step": "join/new",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "POST /api/auth/forgot-password",
+        "step": "forgot/known",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "DELETE /api/teams/bobs-lab",
+        "step": "teams/delete-bob-lab-ada-tries",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 307,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 307,
+              "access": "allowed"
+            }
+          },
+          "ada": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "bob": {
+            "old": {
+              "status": 204,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 204,
+              "access": "allowed"
+            }
+          },
+          "cara": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 500,
+              "access": "error"
+            },
+            "new": {
+              "status": 500,
+              "access": "error"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sideEffects": {
+    "old": {
+      "email": 0,
+      "http": 0
+    },
+    "new": {
+      "email": 0,
+      "http": 0
+    }
+  },
+  "unusedWaivers": [],
+  "warnings": []
+}

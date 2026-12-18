@@ -88,6 +88,11 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - 23. Second hosted API run (50215515481): **348 of 350, 0 findings counted**, noise 2 of 306: the two items left are the random
   `data.apiKey` of a newly created key, which differs between two runs of the original. Masked in the config (PREREG amendment of
   18 Dec). Not a rule: a property of this application's API.
+- 24. Second hosted web run (50215519307): **45 of 46**, noise floor 0 px. `landing` passes at both viewports with the check without
+  JavaScript. The one failure: `dashboard-redirect` on the phone, "accessibility label BoxyHQ (visually hidden in the original) is
+  not in the port": the Pages Router's route announcer `<p aria-live>` holds the title after `router.push`; the App Router's announcer
+  lives in a shadow root the capture does not read. Hypotheses tried: none changed in the port (adding a fake announcer would only
+  copy the answer). Left open. Rule: `check.01`.
 
 ## Turned into rules
 
@@ -110,6 +115,7 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - layout.11: from entry 17
 - auth.01: from entry 19
 - i18n.05: from entry 21
+- check.01: from entry 24
 
 ## Not turned into rules
 

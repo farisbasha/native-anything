@@ -3,7 +3,8 @@
 # builds each copy like build-port.sh, captures the states the defect touches with the proof's own capture.sh (both viewports,
 # twice each, console and no-JavaScript checks as in web-proof.json) and judges them with the proof's own compare.sh against the
 # original captured once by this script. A control row (the port unchanged) must pass; without it a "caught" may be a broken
-# build. Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir>     Needs Docker, git, node 22, Chrome.
+# build. `dashboard-redirect` fails on the phone for the unchanged port (route announcer, mappings/what-the-check-sees.md check.01),
+# so no row uses it. Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir>     Needs Docker, git, node 22, Chrome.
 # Result: <workdir>/mutants/results.tsv (defect, states, verdict, the failing results). Run by "Web seeded defects (hosted)".
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -57,14 +58,14 @@ PY
     bash "$root/scripts/web-proof/capture.sh" "$sub" "$dir/dist" port "$dir/captures" > "$dir/capture.log" 2>&1 &&
     bash "$root/scripts/web-proof/compare.sh" "$sub" "$work/original-captures" "$dir/captures" "$dir/judge" > "$dir/judge.log" 2>&1; then
     read -r verdict failing < <(node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
-      const bad=r.results.filter(x=>x.verdict!=="pass").map(x=>x.id);console.log((r.summary.verdict==="pass"?"pass":"fail")+" "+(bad.join(",")||"-"))' "$dir/judge/proof-report.v0.json")
+      const bad=r.results.filter(x=>x.status!=="pass").map(x=>x.id);console.log((r.summary.verdict==="pass"?"pass":"fail")+" "+(bad.join(",")||"-"))' "$dir/judge/proof-report.v0.json")
   fi
   rm -f "$dir/dist/port-image.tar.gz"
   printf '%s\t%s\t%s\t%s\n' "$name" "$states" "$verdict" "$failing" | tee -a "$work/mutants/results.tsv"
 }
 
 A='app/layout.tsx'
-mutate control-unchanged "landing login dashboard-redirect team-members teams-new-modal billing-off audit-logs-member-denied account-name-saved login-en-prefix" \
+mutate control-unchanged "landing login team-members teams-new-modal billing-off audit-logs-member-denied account-name-saved login-en-prefix" \
   "$A" '<html lang="en" className="h-full" data-theme="boxyhq">' '<html lang="en" className="h-full" data-theme="boxyhq">'
 mutate W1-landing-client-only landing \
   app/home-page.tsx "import Link from 'next/link';" "import Link from 'next/link';
