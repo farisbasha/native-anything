@@ -6,13 +6,13 @@
   },
   "kind": "prove",
   "mode": "api",
-  "judgeSha": "ea1b2515355aae59cb96bd8e721b1bd2c1f764d4",
-  "portSha": "ea1b2515355aae59cb96bd8e721b1bd2c1f764d4",
-  "portTree": "2441c5a649fa2a8c54ea7f46833f63100fb59cc9",
+  "judgeSha": "2d490f918f203f3c1148ad95b130cd951eaadaf6",
+  "portSha": "2d490f918f203f3c1148ad95b130cd951eaadaf6",
+  "portTree": "2c6ee309c9a37ae0ae4346a983521f41f33394e9",
   "stack": [
     {
       "id": "nextjs",
-      "version": "15.5.14"
+      "version": "15.5.31"
     },
     {
       "id": "react",

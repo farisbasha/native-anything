@@ -35,7 +35,7 @@ commands:
   - run: npx rewrite-anything web compare out/desktop/original out/desktop/port --pixel --device desktop-1280 --noise out/desktop/original,out/desktop/original-b
     purpose: Compare the port's pages with the original's, pixels at the original's noise floor, then structure without --pixel.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-# The ledger run from main, 50233845231 (350 of 350); the web report is in proof/results.
+# The latest ledger run from main, 50249547268 (129 of 350, header differences); the web report is in proof/results.
 proof:
   report: ../../examples/api-nextjs-pages-to-app-router/results/proof-report.v0.json
   board: ../../examples/api-nextjs-pages-to-app-router/results/report.html

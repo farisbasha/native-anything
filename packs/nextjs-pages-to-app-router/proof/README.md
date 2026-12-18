@@ -22,8 +22,10 @@ ledger.
 | 50233845231 | API, **ledger** (`main`, after #561) | **350 of 350 items**, noise 0 of 306: attested pass ([results](../../../examples/api-nextjs-pages-to-app-router/results)) | |
 | 50233848812 | web, **ledger** (`main`, after #561) | **45 of 46**, noise floor 0 px: attested fail ([results](results)) | the same open state: `dashboard-redirect` on the phone (route announcer, `check.01`) |
 
-The ledger holds the API pass and the web failure; the pack needs both surfaces, so it stays `experimental`. The committed reports are
-those of the two ledger runs.
+| 50249547268 | API, **ledger** (`main`, after #610) | **129 of 350**, 221 close, noise 0 of 306: attested fail | the header comparison of #502 (merged the same day) applies to every new run: `Content-Type` parameters (`charset=utf-8` from `res.json`, none from `NextResponse.json`, 201 results) and `Vary` (the App Router's `rsc, next-router-*` against `accept-encoding` or nothing, 221 results); no body, status or row differs |
+
+The ledger now holds an API failure after an API pass, and a web failure; the pack needs both surfaces, so it stays `experimental`. The committed reports are
+those of the latest ledger runs.
 
 ## Planted defects
 
