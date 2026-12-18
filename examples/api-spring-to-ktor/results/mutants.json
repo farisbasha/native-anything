@@ -1,0 +1,236 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "spring->ktor",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "ktor-cors-plugin",
+      "defect": "Ktor's own CORS plugin (any host, the six methods, the three headers, non-simple content types) instead of the Spring-shaped one",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "OPTIONS /user returns 403 on ktor; spring returns 200",
+      "findings": 559,
+      "top": [
+        "OPTIONS /user returns 403 on ktor; spring returns 200",
+        "OPTIONS /users returns 404 on ktor; spring returns 200",
+        "OPTIONS /users: header access-control-allow-headers is \"Authorization, Cache-Control, Content-Type\" on ktor, \"content-type\" on spring",
+        "OPTIONS /users: header access-control-allow-methods is \"DELETE, GET, HEAD, PATCH, POST, PUT\" on ktor, \"HEAD,GET,POST,PUT,DELETE,PATCH\" on spring"
+      ]
+    },
+    {
+      "id": "default-headers-app-wide",
+      "defect": "DefaultHeaders installed for the whole application, so Tomcat's 400 and the firewall's 401 also get the security headers",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles//comments: header x-content-type-options is \"nosniff\" on ktor, \"(absent)\" on spring",
+      "findings": 350,
+      "top": [
+        "GET /articles//comments: header x-content-type-options is \"nosniff\" on ktor, \"(absent)\" on spring",
+        "GET /articles//comments: header x-frame-options is \"deny\" on ktor, \"(absent)\" on spring",
+        "GET /articles//comments: header x-content-type-options is \"nosniff\" on ktor, \"(absent)\" on spring",
+        "GET /articles//comments: header x-frame-options is \"deny\" on ktor, \"(absent)\" on spring"
+      ]
+    },
+    {
+      "id": "bad-token-401",
+      "defect": "a bad or expired token is challenged with a 401, as Ktor's jwt provider does, instead of being read as an anonymous request",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/{{slug}}/comments (Authorization is a malformed token) returns 401 on ktor; spring returns 200",
+      "findings": 6,
+      "top": [
+        "GET /articles/{{slug}}/comments (Authorization is a malformed token) returns 401 on ktor; spring returns 200",
+        "GET /profiles/ann_{{uid}} (Authorization is a malformed token) returns 401 on ktor; spring returns 200",
+        "GET /articles/{{slug}}/comments (Authorization is a malformed token): content type is \"none\" on ktor, \"application/json\" on spring",
+        "GET /articles/edge-null-tag-{{uid}} (Authorization is a malformed token): content type is \"none\" on ktor, \"application/json\" on spring"
+      ]
+    },
+    {
+      "id": "bearer-scheme-only",
+      "defect": "only the Bearer scheme is read from Authorization (Ktor's header parser), not any scheme as split(\" \")[1]",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles: 3 row(s) stored by spring are not stored by ktor after the same requests",
+      "findings": 382,
+      "top": [
+        "articles: 3 row(s) stored by spring are not stored by ktor after the same requests",
+        "comments: 1 row(s) stored by spring are not stored by ktor after the same requests",
+        "favorites: 1 row(s) stored by spring are not stored by ktor after the same requests",
+        "follows: 1 row(s) stored by spring are not stored by ktor after the same requests"
+      ]
+    },
+    {
+      "id": "json-charset",
+      "defect": "JSON answered as application/json; charset=UTF-8 (Ktor's Jackson converter) instead of without a charset",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users: content type parameters are \"charset=utf-8\" on ktor, \"(none)\" on spring",
+      "findings": 347,
+      "top": [
+        "POST /users: content type parameters are \"charset=utf-8\" on ktor, \"(none)\" on spring",
+        "POST /articles: content type parameters are \"charset=utf-8\" on ktor, \"(none)\" on spring",
+        "GET /articles: content type parameters are \"charset=utf-8\" on ktor, \"(none)\" on spring",
+        "GET /articles: content type parameters are \"charset=utf-8\" on ktor, \"(none)\" on spring"
+      ]
+    },
+    {
+      "id": "gate-on-known-routes-only",
+      "defect": "the catch-all route sits outside authenticate, so the security gate never sees unknown routes and wrong methods",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /users (DELETE on a POST route) returns 405 on ktor; spring returns 401",
+      "findings": 40,
+      "top": [
+        "DELETE /users (DELETE on a POST route) returns 405 on ktor; spring returns 401",
+        "DELETE /articles (DELETE on a POST route) returns 405 on ktor; spring returns 401",
+        "DELETE /users/login (DELETE on a POST route) returns 405 on ktor; spring returns 401",
+        "DELETE /user (DELETE on a GET route) returns 405 on ktor; spring returns 401"
+      ]
+    },
+    {
+      "id": "slash-stripped-before-gate",
+      "defect": "the security gate sees the path without its trailing slash, so GET /tags/ is public",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /tags/ anonymously: spring denied (401), ktor allowed (200) - NEW OPENED A DOOR",
+      "findings": 14,
+      "top": [
+        "GET /tags/ anonymously: spring denied (401), ktor allowed (200) - NEW OPENED A DOOR",
+        "GET /tags/ with the credentials the corpus uses: spring denied (401), ktor allowed (200) - NEW OPENED A DOOR",
+        "GET /tags/ returns 200 on ktor; spring returns 401",
+        "GET /tags/ (limit=0) returns 200 on ktor; spring returns 401"
+      ]
+    },
+    {
+      "id": "empty-in-list-false",
+      "defect": "Exposed's FALSE for an empty inList is kept, so the feed with no article in the page answers 200 instead of the original's 500",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/feed returns 200 on ktor; spring returns 500",
+      "findings": 4,
+      "top": [
+        "GET /articles/feed returns 200 on ktor; spring returns 500",
+        "GET /articles/feed returns 200 on ktor; spring returns 500",
+        "GET /articles/feed returns 200 on ktor; spring returns 500",
+        "GET /articles/feed returns 200 on ktor; spring returns 500"
+      ]
+    },
+    {
+      "id": "tags-in-request-order",
+      "defect": "tags stored in request order instead of java.util.HashSet order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /tags: value of `tags[3]`, `tags[4]`, `tags[5]`, `tags[6]`, `tags[7]`, `tags[9]` (+1) differs",
+      "findings": 23,
+      "top": [
+        "GET /tags: value of `tags[3]`, `tags[4]`, `tags[5]`, `tags[6]`, `tags[7]`, `tags[9]` (+1) differs",
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]` differs",
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]`, `article.tagList[2]`, `article.tagList[3]`, `article.tagList[4]` differs",
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]` differs"
+      ]
+    },
+    {
+      "id": "password-hashed-on-update",
+      "defect": "PUT /user hashes the new password (the original stores it as sent)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users/login returns 200 on ktor; spring returns 422",
+      "findings": 2,
+      "top": [
+        "POST /users/login returns 200 on ktor; spring returns 422",
+        "users.password: stored value differs for 2 row(s), e.g. {username=ea_dup_r1}: \"other(64)\" vs \"bcrypt10\""
+      ]
+    },
+    {
+      "id": "anonymous-favorites-count",
+      "defect": "an anonymous reader gets the real favoritesCount of one article (the original answers 0)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/{{slug}}: value of `article.favoritesCount` differs",
+      "findings": 1,
+      "top": [
+        "GET /articles/{{slug}}: value of `article.favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "comment-delete-any-user",
+      "defect": "any signed-in user can delete any comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /articles/{{slug}}/comments/{{cid}} returns 204 on ktor; spring returns 403",
+      "findings": 4,
+      "top": [
+        "DELETE /articles/{{slug}}/comments/{{cid}} returns 204 on ktor; spring returns 403",
+        "DELETE /articles/{{slug}}/comments/{{cid}} returns 404 on ktor; spring returns 204",
+        "DELETE /articles/{{slug}}/comments/{{cid}}: content type is \"none\" on ktor, \"application/json\" on spring",
+        "DELETE /articles/{{slug}}/comments/{{cid}}: content type is \"application/json\" on ktor, \"none\" on spring"
+      ]
+    },
+    {
+      "id": "415-without-accept",
+      "defect": "the 415 answer leaves out Accept: application/json, application/*+json",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users: header accept is \"(absent)\" on ktor, \"application/*+json, application/json\" on spring",
+      "findings": 23,
+      "top": [
+        "POST /users: header accept is \"(absent)\" on ktor, \"application/*+json, application/json\" on spring",
+        "POST /users (sent without Content-Type): header accept is \"(absent)\" on ktor, \"application/*+json, application/json\" on spring",
+        "POST /users (JSON body sent as text/plain): header accept is \"(absent)\" on ktor, \"application/*+json, application/json\" on spring",
+        "POST /articles (sent without Content-Type): header accept is \"(absent)\" on ktor, \"application/*+json, application/json\" on spring"
+      ]
+    },
+    {
+      "id": "error-page-with-message",
+      "defect": "Spring Boot's error JSON gains a message key (server.error.include-message=always)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/{{slug}}: error body shape differs (status 404)",
+      "findings": 146,
+      "top": [
+        "GET /articles/{{slug}}: error body shape differs (status 404)",
+        "POST /articles: error body shape differs (status 500)",
+        "POST /articles/{{slug}}/comments: error body shape differs (status 404)",
+        "GET /articles/{{slug}}/comments: error body shape differs (status 404)"
+      ]
+    },
+    {
+      "id": "updated-at-written",
+      "defect": "PUT /articles/{slug} also writes updated_at (the original's mapper never does)",
+      "expectedCaught": false,
+      "missReason": "The judge masks timestamp values (it keeps their shape, which this patch does not change), and updated_at is not a column of the logical tables.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "pagination-limit-cap",
+      "defect": "a limit above 100 is not capped",
+      "expectedCaught": false,
+      "missReason": "Too few rows: no request of the corpus lists more than 100 articles, so a cap of 100 and no cap give the same answer.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "instant-tostring",
+      "defect": "timestamps written with Instant.toString(), which drops the fraction only when the millisecond is 0",
+      "expectedCaught": false,
+      "missReason": "The judge keeps a timestamp's shape, but Instant.toString() differs from the original only on a whole second (about 1 timestamp in 1000), which a run rarely writes.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    }
+  ]
+}

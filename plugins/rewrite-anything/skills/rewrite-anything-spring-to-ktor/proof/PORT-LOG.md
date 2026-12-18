@@ -48,11 +48,19 @@ their disk floors).
    keys behave as in the original without any code for them). Rules `json.01` to `json.06`, `java.01` to `java.05`,
    `data.01`, `data.03` to `data.09`, `routing.02` to `routing.05`, `auth.03` to `auth.05`, `headers.03`,
    `build.01`, `build.03`.
+6. **A planted defect that changed nothing** (seeded-defect run 50377021045, 13 of 17 caught, one result unlike its
+   prediction): `bad-token-401` first only recorded `ctx.error(..., InvalidCredentials)` for a bad token. No finding,
+   because nothing answered: Ktor 3.6.3 answers 401 for an error only through a registered challenge
+   (`executeChallenges` loops over the challenges, then over `allErrors`, which keeps `AuthenticationFailedCause.Error`
+   only), so the call went on anonymously, as in the original. Ktor's jwt provider registers that challenge
+   (`bearerChallenge` in `JWTAuth.kt`); the patch now does the same (`ctx.challenge(...) { ch, _ -> ch.complete() }`).
+   The table was wrong, not the judge. Rule `auth.02` names both halves.
 
 ## Turned into rules
 
 - `routing.01`, `auth.01`, `auth.02`, `headers.01`, `headers.02`: from entry 1
 - `data.02`: from entry 2
+- `auth.02`: also from entry 6 (a failure without a challenge is not an answer)
 - `build.02`: from entry 4
 - `routing.02` to `routing.05`, `auth.03` to `auth.05`, `headers.03`, `json.01` to `json.06`, `java.01` to `java.05`,
   `data.01`, `data.03` to `data.09`, `build.01`, `build.03`: from entry 5 (each held on the first judged run; the
