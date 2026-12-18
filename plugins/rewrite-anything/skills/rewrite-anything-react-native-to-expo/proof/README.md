@@ -49,6 +49,21 @@ Planted defects ([DEFECTS.md](DEFECTS.md), run 50333197996): **14 of 16 caught**
 no-op on its screen, d12 fails by ink outside its region). The faithful port passes only `export`, so on 12 screens a defect adds
 to an existing text-width failure; on the one passing screen 1 of 1 is caught. Two earlier defect runs are void (PORT-LOG 20, 21).
 
+## Known difference: text width (issue #639, open)
+
+React Native 0.63 draws text with hinted, whole-pixel glyph advances and React Native 0.88 with linear ones, so every text
+element of the port is 1.2 to 2.3 dp wider or narrower than the original's while left edges and heights match
+([mappings/text.md](../mappings/text.md), PORT-LOG entries 14 and 17). No application or Expo setting changes it, and the port
+does not emulate the old engine. The judge still counts it: the ledger run from `main`
+([50351291496](https://github.com/farisbasha/rewrite-anything/actions/runs/50351291496)) fails, and the pack stays
+experimental. Whether the judge should allow for a documented text-engine change is
+[issue #639](https://github.com/farisbasha/rewrite-anything/issues/639), a policy question nobody has decided.
+
+## Known difference: keyboard inset
+
+With the emulator's hardware keyboard, the port's modal on `new-person` 03-name-typed rises by the navigation bar's 24 dp.
+React Native 0.63 ignored keyboards under 60 dp (system-bars.05); 0.88 does not. The checkpoint fails and is counted.
+
 ## Not covered
 
 - Everything under "Not compared" in PREREG.md: the About and Welcome screens, the Splash screen, scrolling, the contacts import
