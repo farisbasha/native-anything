@@ -46,6 +46,7 @@ export const TECH = {
   jquery: 'jquery',
   wordpress: 'wordpress',
   go: 'go',
+  ktor: 'kotlin',
 };
 
 // poster names: the framework, not its parts ("Android Views (XML layouts, Activities, Fragments)" is "Android Views")

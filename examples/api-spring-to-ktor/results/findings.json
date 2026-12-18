@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-18T20:41:22.790Z",
+  "generated": "2026-12-18T21:39:38.731Z",
   "title": "RealWorld (Conduit): Spring Boot 2.6 to Ktor 3.6 (Kotlin)",
   "verdict": "pass",
   "old": {

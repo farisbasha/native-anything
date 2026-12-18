@@ -8,9 +8,10 @@ pinned commit on Java 11.
 |---|---|---|---|---|
 | Spring Boot 2.6.3 + Spring Security + MyBatis + SQLite (Java 11) | Ktor 3.6.3 + Exposed 1.6.2 + sqlite-jdbc + Jackson (Kotlin 2.5, JDK 25), same schema | 652 of 652 (verdict `pass`) | 0 / 0 / 0 (one waiver, below) | 0 of 623 requests differ between two runs of the original |
 
-Hosted run [50380950462](https://github.com/farisbasha/rewrite-anything/actions/runs/50380950462) on the branch of the
-pull request (port commit c38d0762): 267 requests and 356 generated probes per side (623), 6 database tables and 23
-access-matrix rows; 18 items carry the waiver. The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
+Ledger run [50390843678](https://github.com/farisbasha/rewrite-anything/actions/runs/50390843678) from `main` (commit
+dd085bbd, entry `spring-to-ktor/2026-12-18-50390843678` on the `proofs` branch): 267 requests and 356 generated probes
+per side (623), 6 database tables and 23 access-matrix rows; 18 items carry the waiver. The branch run before the merge
+([50380950462](https://github.com/farisbasha/rewrite-anything/actions/runs/50380950462)) gave the same numbers. The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
 [results/report.html](results/report.html), the agent file `results/findings.json`, the planted defects
 `results/mutants.json`. Pre-registration, port log and defect table: [packs/spring-to-ktor/proof](../../packs/spring-to-ktor/proof).
 
