@@ -31,8 +31,30 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     return { r: p[0], g: p[1], b: p[2], a };
   };
   const toHex = (o) => '#' + [o.r, o.g, o.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  // The flat tree, as it is drawn and as a screen reader reads it (#637): an open shadow root's children replace its host's light
+  // children, and a <slot> stands for the elements assigned to it (its own children are the fallback). Up the tree, a slotted
+  // element's parent is its slot and a shadow root's top child's parent is the host. On a page without shadow roots both are the
+  // plain DOM. A closed shadow root cannot be read from the page and stays out.
+  const up = (e) => e.assignedSlot || e.parentElement || (e.parentNode && e.parentNode.host) || null;
+  const kids = (e) => {
+    if (e.shadowRoot) return Array.from(e.shadowRoot.children);
+    if (e.tagName === 'SLOT' && e.assignedElements) { const a = e.assignedElements({ flatten: true }); if (a.length) return a; }
+    return Array.from(e.children);
+  };
+  // The nodes drawn inside e, text included: a host's shadow root, a slot's assigned nodes (else its fallback), else the children.
+  // A <slot> draws no box of its own (display: contents): it is transparent, its nodes stand in its place.
+  const nodesOf = (e) => {
+    let own = e.shadowRoot ? Array.from(e.shadowRoot.childNodes) : Array.from(e.childNodes);
+    if (e.tagName === 'SLOT' && e.assignedNodes) { const a = e.assignedNodes({ flatten: true }); if (a.length) own = a; }
+    const out = [];
+    for (const k of own) if (k.nodeType === 1 && k.tagName === 'SLOT') out.push(...nodesOf(k)); else out.push(k);
+    return out;
+  };
+  // the element a text node is drawn in: its slot when slotted (it inherits the look through the slot)
+  const holder = (n) => n.assignedSlot || n.parentElement;
+  const within = (a, b) => { for (let e = b; e; e = up(e)) if (e === a) return true; return false; };
   const effectiveBg = (el) => {
-    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+    for (let e = el; e && e.nodeType === 1; e = up(e)) {
       const o = hex(getComputedStyle(e).backgroundColor);
       if (o && o.a > 0.95) return toHex(o);
     }
@@ -78,7 +100,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
       if (block) parts.push(' ');
       parts.push(generated(e, '::before'));
-      for (const k of e.childNodes) rec(k);
+      for (const k of nodesOf(e)) rec(k);
       parts.push(generated(e, '::after'));
       if (block) parts.push(' ');
     };
@@ -104,7 +126,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     if (al) return collapse(al);
     const lb = el.getAttribute('aria-labelledby');
     if (lb) {
-      const t = lb.split(/\s+/).map((id) => { const n = document.getElementById(id); return n ? n.textContent : ''; }).join(' ');
+      const t = lb.split(/\s+/).map((id) => { const r = el.getRootNode(); const n = (r.getElementById ? r : document).getElementById(id); return n ? n.textContent : ''; }).join(' ');
       if (collapse(t)) return collapse(t);
     }
     // A <label> that wraps its field names it with the label's own words: the options of a <select> or the content of a
@@ -112,7 +134,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const labelText = (l) => {
       let t = '';
       const rec = (e) => {
-        for (const k of e.childNodes) {
+        for (const k of nodesOf(e)) {
           if (k.nodeType === 3) t += k.textContent;
           else if (k.nodeType === 1 && !/^(SELECT|TEXTAREA|DATALIST)$/i.test(k.tagName)) rec(k);
         }
@@ -202,7 +224,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
       if (block) parts.push(' ');
       parts.push(generated(e, '::before'));
-      for (const k of e.childNodes) rec(k);
+      for (const k of nodesOf(e)) rec(k);
       parts.push(generated(e, '::after'));
       if (block) parts.push(' ');
     };
@@ -220,7 +242,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       const cs = getComputedStyle(e);
       const fg = hex(cs.color);
       const style = { fg: fg && fg.a > 0.05 ? toHex(fg) : undefined, fontWeight: parseInt(cs.fontWeight, 10) || 400, italic: cs.fontStyle === 'italic' };
-      for (const k of e.childNodes) {
+      for (const k of nodesOf(e)) {
         if (k.nodeType === 3) {
           const t = k.textContent.replace(/\s+/g, ' ');
           if (t.trim() || t === ' ') spans.push(Object.assign({ text: t }, style, link ? { link: true } : {}));
@@ -248,7 +270,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
   const runNodes = (root) => {
     const out = [];
     const rec = (e) => {
-      for (const k of e.childNodes) {
+      for (const k of nodesOf(e)) {
         if (k.nodeType === 3) { if (k.textContent.trim()) out.push(k); }
         else if (k.nodeType === 1) {
           const tag = k.tagName.toUpperCase();
@@ -266,7 +288,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const range = document.createRange();
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const node of runNodes(el)) {
-      const pc = getComputedStyle(node.parentElement);
+      const pc = getComputedStyle(holder(node));
       const lhRaw = parseFloat(pc.lineHeight);
       range.selectNodeContents(node);
       for (const r of range.getClientRects()) {
@@ -301,15 +323,15 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     if (!el || el.nodeType !== 1) return { bg: { r: 255, g: 255, b: 255, a: 1 }, image: false, groups: [], surface: null };
     const hit = paintMemo.get(el);
     if (hit) return hit;
-    const up = paintOf(el.parentElement);
+    const above = paintOf(up(el));
     const cs = getComputedStyle(el);
     // An element with opacity is drawn as a group, then mixed with what is behind it.
     const op = parseFloat(cs.opacity) >= 0 ? parseFloat(cs.opacity) : 1;
-    const groups = op < 1 ? up.groups.concat([{ behind: up.bg, op }]) : up.groups;
+    const groups = op < 1 ? above.groups.concat([{ behind: above.bg, op }]) : above.groups;
     const own = rgba(cs.backgroundColor);
-    const bg = over(up.bg, own, own.a);
+    const bg = over(above.bg, own, own.a);
     const pic = !!cs.backgroundImage && cs.backgroundImage !== 'none';
-    const image = pic || (up.image && (own.a < 0.99 || op < 1));
+    const image = pic || (above.image && (own.a < 0.99 || op < 1));
     const borders = {};
     let edge = false;
     for (const [k, side] of [['t', 'Top'], ['r', 'Right'], ['b', 'Bottom'], ['l', 'Left']]) {
@@ -321,8 +343,8 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const b = el.getBoundingClientRect();
     const tag = el.tagName.toUpperCase();
     const page = tag === 'HTML' || tag === 'BODY' || (b.width >= vw * 0.99 && b.height >= vh * 0.8);
-    let surface = up.surface;
-    if (!page && b.width > 0 && b.height > 0 && (edge || pic || seen(bg, groups) !== seen(up.bg, up.groups)))
+    let surface = above.surface;
+    if (!page && b.width > 0 && b.height > 0 && (edge || pic || seen(bg, groups) !== seen(above.bg, above.groups)))
       surface = { rect: rectOf(b), bg: image ? 'image' : seen(bg, groups), radius: Math.min(parseFloat(cs.borderTopLeftRadius) || 0, Math.min(b.width, b.height) / 2), borders };
     const p = { bg, image, groups, surface };
     paintMemo.set(el, p);
@@ -330,7 +352,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
   };
   const decorationOf = (el) => {
     const out = new Set();
-    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+    for (let e = el; e && e.nodeType === 1; e = up(e)) {
       const c = getComputedStyle(e);
       for (const d of (c.textDecorationLine || '').split(' ')) if (d && d !== 'none') out.add(d);
       if (/^inline-/.test(c.display) || c.position === 'absolute' || c.position === 'fixed' || c.float !== 'none') break;
@@ -384,7 +406,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       return o;
     }
     const nodes = TEXT_SKIP[tag] ? [] : runNodes(el);
-    const direct = Array.from(el.childNodes).some((x) => x.nodeType === 3 && x.textContent.trim());
+    const direct = nodesOf(el).some((x) => x.nodeType === 3 && x.textContent.trim());
     const interactive = role === 'button' || role === 'link' || role === 'checkbox' || role === 'switch';
     // generated text (::before, ::after) is drawn: a run of its own, in the pseudo-element's look
     const gen = TEXT_SKIP[tag] ? [] : ['::before', '::after'].map((w) => [w, generated(el, w)]).filter(([, t]) => t);
@@ -392,7 +414,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       const pseudo = ([w, t]) => Object.assign({ text: t.replace(/\s+/g, ' ') }, runLook(el, el, w));
       o.runs = [
         ...gen.filter(([w]) => w === '::before').map(pseudo),
-        ...nodes.map((n) => Object.assign({ text: n.textContent.replace(/\s+/g, ' ') }, runLook(n.parentElement, el))),
+        ...nodes.map((n) => Object.assign({ text: n.textContent.replace(/\s+/g, ' ') }, runLook(holder(n), el))),
         ...gen.filter(([w]) => w === '::after').map(pseudo),
       ];
       o.lines = lineCount(el);
@@ -400,7 +422,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       if (cutOf(el)) o.truncated = true;
       if (interactive) {
         o.textRect = textBoxOf(el) || undefined;
-        for (const n of nodes) for (let e = n.parentElement; e && e !== el; e = e.parentElement) inRun.add(e);
+        for (const n of nodes) for (let e = holder(n); e && e !== el; e = up(e)) inRun.add(e);
       }
     } else if (tag === 'INPUT' && role === 'button' && el.value) {
       o.runs = [Object.assign({ text: el.value }, runLook(el, el))];
@@ -413,7 +435,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     let s = '';
     let seen = false;
     let apart = false;
-    for (const x of el.childNodes) {
+    for (const x of nodesOf(el)) {
       if (x.nodeType === 3) {
         s += (apart ? ' ' : '') + x.textContent;
         seen = true;
@@ -489,7 +511,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     if (shown && box.width > 0 && box.height > 0 && !own && cs.display !== 'inline' && !TEXT_SKIP[tag] && !hidden) {
       const nodes = runNodes(el);
       const plain = nodes.length >= 2 && nodes.every((tn) => {
-        for (let e = tn.parentElement; e && e !== el; e = e.parentElement) if (roleOf(e)) return false;
+        for (let e = holder(tn); e && e !== el; e = up(e)) if (roleOf(e)) return false;
         return true;
       });
       if (plain) {
@@ -508,8 +530,8 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       }
     }
     if (tag === 'SVG' || tag === 'CANVAS' || tag === 'IMG') return;
-    const within = inControl || (interactive && role !== 'textbox' && !!role);
-    for (const c of el.children) walk(c, depth + 1, hidden, vh, within);
+    const inside = inControl || (interactive && role !== 'textbox' && !!role);
+    for (const c of kids(el)) walk(c, depth + 1, hidden, vh, inside);
   };
   const elOf = new Map();
   walk(document.body, 0, false, false, false);
@@ -521,7 +543,8 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     if (!el || cx < 0 || cy < 0 || cx >= vw || cy >= vh) continue;
     for (const top of document.elementsFromPoint(cx, cy)) {
-      if (top === el || el.contains(top) || top.contains(el)) break;
+      // across a shadow boundary the point gives the host, which contains the element in the flat tree
+      if (top === el || within(el, top) || within(top, el)) break;
       const f = getComputedStyle(top);
       if ((f.backdropFilter && f.backdropFilter !== 'none') || (f.webkitBackdropFilter && f.webkitBackdropFilter !== 'none')) {
         it.underBackdrop = true;
