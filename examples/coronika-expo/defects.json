@@ -1,8 +1,8 @@
 {
   "about": "Planted defects of the coronika Expo port, fixed in packs/react-native-to-expo/proof/PREREG.md before the port. Regions are dp from the top-left of the screen (status bar included), taken from the element bounds of the original's hierarchy dump (run 50240544477). Built with RWA_DEFECT=<id> ./build.sh.",
   "defects": [
-    { "id": "d01-today-border", "screen": "dashboard", "what": "today's card border gray instead of primary", "region": [6, 760, 400, 75] },
-    { "id": "d02-today-count", "screen": "dashboard", "what": "today's encounter count one higher", "region": [324, 790, 65, 36] },
+    { "id": "d01-today-border", "screen": "dashboard", "what": "today's card border gray instead of primary", "region": [6, 727, 400, 72] },
+    { "id": "d02-today-count", "screen": "dashboard", "what": "today's encounter count one higher", "region": [324, 753, 65, 36] },
     { "id": "d03-time-24h", "screen": "day", "what": "times in 24-hour format", "element": "8:00|08:00", "region": [23, 249, 366, 95] },
     { "id": "d04-no-check", "screen": "day-empty", "what": "no check icon before 'no encounters'", "region": [125, 563, 30, 24] },
     { "id": "d05-outside-order", "screen": "encounter", "what": "inside before outside", "element": "outside|inside", "region": [79, 390, 311, 42] },

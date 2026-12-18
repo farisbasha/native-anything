@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import React from 'react';
 import { Appearance, Dimensions, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { setColorScheme as setColorSchemeApp, setScreenDimensions } from './components/App/actions';
@@ -95,6 +95,8 @@ const InitialNavigator = () => (
   </Tab.Navigator>
 );
 
+const navigationBarHeight = () => initialWindowMetrics?.insets?.bottom ?? 0;
+
 const Loading = () => <View style={styles.loading} />;
 
 class AppContainer extends React.PureComponent {
@@ -120,7 +122,9 @@ class AppContainer extends React.PureComponent {
     dispatch(setColorSchemeApp(scheme));
 
     /* determine screen dimensions */
-    const screenHeight = Dimensions.get('window').height;
+    // React Native 0.63 read the window size from the app's resource metrics, which end above the navigation bar;
+    // 0.88 reports the whole edge-to-edge window. The modals size themselves in vh() of this height (system-bars.03).
+    const screenHeight = Dimensions.get('window').height - navigationBarHeight();
     const screenWidth = Dimensions.get('window').width;
 
     dispatch(setScreenDimensions(screenHeight, screenWidth));
@@ -137,7 +141,7 @@ class AppContainer extends React.PureComponent {
     this.dimensionsSubscription = Dimensions.addEventListener('change', (newDimensions) => {
       const { dispatch } = this.store;
 
-      const screenHeight = newDimensions.window.height;
+      const screenHeight = newDimensions.window.height - navigationBarHeight();
       const screenWidth = newDimensions.window.width;
 
       dispatch(setScreenDimensions(screenHeight, screenWidth));

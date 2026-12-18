@@ -46,3 +46,5 @@ Ids are short; the full id is `react-native-to-expo/<id>`. Cite them in your map
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (12) |
 | [mappings/native-modules.md](mappings/native-modules.md) | port, fix | native modules | `modules.*` (11) |
+| [mappings/navigation.md](mappings/navigation.md) | port, fix | navigation | `nav.*` (6) |
+| [mappings/system-bars.md](mappings/system-bars.md) | port, fix | layout, system bars | `system-bars.*` (4) |

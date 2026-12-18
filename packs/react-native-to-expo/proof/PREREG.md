@@ -174,3 +174,23 @@ overlaps the region listed in `examples/coronika-expo/defects.json` (`scripts/an
 ## Amendments
 
 <!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
+### Amendment 1 (18 December 2026, before any comparison of the port with the original)
+
+1. **When the port was written.** The first lines of this file say the port was not written yet. That was true of the
+   repository, not of my scratch folder: while the pre-registration was in review, I copied the original's `src/` into a folder
+   outside the repository and began the Expo changes (package versions, `app.json`, the module wrappers). Nothing of it was built,
+   run or captured before this file was merged; its first commit and first build came after (#615 merged at 13:50 local time;
+   the port's first commit is on `rn-expo/coronika-port`). The only captures of the original I looked at are the ones named above
+   (original against itself, flows on the original). From them I also read the height and colour of the navigation-bar strip
+   (63 px, black, light handle) while checking the captures; the port does not use those numbers: its strip is the system inset
+   and its colour is derived from the platform in `mappings/system-bars.md` (system-bars.02).
+2. **Defect d07-sort-name changes nothing on its screen.** The Directory screen lists people by name, not by last use (its list does
+   not pass `orderByLastUsage`; the original's capture is alphabetical although Mia Hoffmann has the newest `lastUsed`). The defect
+   is kept as registered and will be reported as it comes out, with this reason; no replacement is added.
+3. **Two defect regions were one row low.** `defects.json` gave d01-today-border `[6, 760, 400, 75]` and d02-today-count
+   `[324, 790, 65, 36]`; in the original's hierarchy today's row is the label at y 737 and the count at `[324,753][389,789]`
+   (dp). Corrected to `[6, 727, 400, 72]` and `[324, 753, 65, 36]` before any defect ran. No other region changed.
+4. **Launch check before the registered run** (`harness/contrib/pack-app.md`, contrib.pack-app.05): the port is built and opened
+   on every registered route on the hosted emulator against itself (`examples/coronika-expo/port-check/`, the original neither
+   built nor captured); the result is `examples/coronika-expo/LAUNCH.md`.

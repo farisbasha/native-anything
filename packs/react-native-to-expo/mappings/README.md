@@ -4,8 +4,8 @@ Every mapping in this pack must point at evidence: a proof run, a sample port, o
 
 | Mapping | What it covers | Evidence |
 |---|---|---|
-| [navigation.md](navigation.md) | React Navigation 4 and 5 to 7: what changed in `navigate`, nested names, navigator props | the sources of `@react-navigation/routers` 7.6.6 and `@react-navigation/core` 7.25.2 (npm), the coronika port |
+| [navigation.md](navigation.md) | React Navigation 4 and 5 to 7: what changed in `navigate`, nested names, navigator props | [@react-navigation/routers 7.6.6](https://www.npmjs.com/package/@react-navigation/routers/v/7.6.6) and [@react-navigation/core 7.25.2](https://www.npmjs.com/package/@react-navigation/core/v/7.25.2) sources, [the coronika port](../../../examples/coronika-expo/src/index.jsx), probe run 50265396113 |
+| [system-bars.md](system-bars.md) | a window between the bars (targetSdk below 35) to Expo's edge-to-edge window | [DisplayMetricsHolder.java (0.63.4)](https://github.com/facebook/react-native/blob/v0.63.4/ReactAndroid/src/main/java/com/facebook/react/uimanager/DisplayMetricsHolder.java), [DeviceInfoModule.kt (0.88.2)](https://github.com/facebook/react-native/blob/v0.88.2/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt), [themes_material.xml (android14-release)](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android14-release/core/res/res/values/themes_material.xml), [the coronika port](../../../examples/coronika-expo/src/utils/SystemBarsView.jsx) |
 | [native-modules.md](native-modules.md) | community native modules of a 2020 app to Expo SDK 58 modules | `bundledNativeModules.json` in [expo@58.1.3](https://www.npmjs.com/package/expo/v/58.1.3), the module packages named per row |
 
-More mapping files (navigation, layout, system bars) come with the coronika port. The build rules of the original are in
-[checklists/pre-port.md](../checklists/pre-port.md).
+The build rules of the original are in [checklists/pre-port.md](../checklists/pre-port.md).

@@ -31,6 +31,22 @@ Written while porting, not after. Card `harness/contrib/pack/3-port.md`.
    selector `name` failed; a modal window's content root starts at y 0, so `rwa-settle-insets` waited 10 s and recorded
    `settled: false` on every modal checkpoint. Selector fixed and the tag removed from the modal flows before PREREG.md.
 
+8. Port build: Gradle 8 failed evaluating `@iconscout/react-native-unicons/android/build.gradle` ("Could not find method
+   jcenter()"): a JavaScript-only package that ships an empty Android project, autolinked by Expo (run 50256100046). Excluded it in
+   `react-native.config.js` (`platforms: { android: null }`).
+9. Port bundle: `react-native-svg-transformer` 1.5.3 could not load a Babel transformer: `@expo/metro-config` was installed nested
+   under `expo/node_modules`, and `expo`'s `exports` field blocks that path, so it fell back to the removed
+   `metro-react-native-babel-transformer` (run 50256856741). Added `@expo/metro-config` (the version `expo` pins) as a dev dependency.
+10. Port bundle: the original's `babel.config.js`, rewritten to `babel-preset-expo`, could not find the preset, nested the same way
+    (run of commit "hoist @expo/metro-config"). Deleted the Babel config: Expo applies its preset when there is none, and it already
+    has the two proposal plugins the original added.
+11. Launch check (port against itself, run 50258612962): the build ran, but every deep link left the launcher in front ("Did the app
+    crash on start?"); a launch without a link (`--es RwaRoute`) ran `main` without an error. Probe run 50265396113: no exception
+    in the log, a splash frame, then the launcher. Hypothesis: the app exits itself. Splash.jsx calls `BackHandler.exitApp()` when the
+    tab state's `history` has one entry; the original's `backBehaviour` prop is misspelt, so the default applies, and that default
+    changed from `'history'` (React Navigation 5 `TabRouter`) to `'firstRoute'` (7 `SwitchRouter`), which keeps only the focused
+    first route. Set `backBehavior="history"` on both tab navigators.
+
 ## Turned into rules
 
 - pre-port.05: from entry 1
