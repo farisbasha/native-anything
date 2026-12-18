@@ -14,6 +14,13 @@ findings are the cache headers each framework sets on its own: the Next.js origi
 default `Cache-Control: no-cache, private`. Copying Next.js's values into Laravel would claim RSC variants that do not exist,
 so the port keeps Laravel's and the pack stays `experimental` until that difference is handled as a framework difference.
 
+Checked on 19 Dec 2026 (issue [#638](https://github.com/farisbasha/rewrite-anything/issues/638)): only the `Vary` part is imposed.
+Symfony's `ResponseHeaderBag` (http-foundation 7.3) adds `no-cache, private` when a response sets no `Cache-Control` and appends
+`, private` to a value without `public`, `private` or `s-maxage`, but `remove('Cache-Control')` takes the header away. So the
+answers where Next.js sends none (API routes, middleware redirects: 14 findings) and the action redirects where it sends
+`max-age=0, must-revalidate, no-cache, no-store, private` (5) can be matched by the port; the action answers with the same value
+without `private` (23) cannot through the header bag. That is an open port item, not yet done.
+
 ## Hosted runs
 
 Every hosted run, in order, numbers as they came. The first complete run of each proof is kept in this folder as it is.
