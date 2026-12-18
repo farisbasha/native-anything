@@ -2,8 +2,8 @@
   "schema": "rewrite-anything/comparator-conformance@0",
   "comparator": "api-headers",
   "planted": {
-    "total": 22,
-    "caught": 22,
+    "total": 24,
+    "caught": 24,
     "cases": [
       {
         "id": "cors-origin-dropped",
@@ -108,6 +108,18 @@
         "finding": "GET /api/x: cookie session attributes differ: new [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+10080min], old [HttpOnly; Secure; SameSite=lax; Path=/; Expires=+1440min]"
       },
       {
+        "id": "cookie-lifetime-without-date",
+        "what": "the original sends no Date (Puma); its session cookie lasts 90 days, the port's 7 days (issue 612)",
+        "caught": true,
+        "finding": "GET /api/x: cookie _app_session attributes differ: new [HttpOnly; SameSite=lax; Path=/; Expires=+10080min], old [HttpOnly; SameSite=lax; Path=/; Expires=+129600min]"
+      },
+      {
+        "id": "cookie-expires-dropped",
+        "what": "the session cookie lost its Expires (a session cookie instead of 90 days), the original without Date",
+        "caught": true,
+        "finding": "GET /api/x: cookie _app_session attributes differ: new [HttpOnly; SameSite=lax; Path=/], old [HttpOnly; SameSite=lax; Path=/; Expires=+129600min]"
+      },
+      {
         "id": "cookie-max-age",
         "what": "Max-Age of a cookie changed",
         "caught": true,
@@ -140,7 +152,7 @@
     ]
   },
   "benign": {
-    "total": 9,
+    "total": 11,
     "falseAlarms": 0,
     "cases": [
       {
@@ -188,6 +200,18 @@
       {
         "id": "cookie-same-lifetime",
         "what": "the session cookie value and absolute Expires differ, the lifetime is the same",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "cookie-same-lifetime-without-date",
+        "what": "the original sends no Date (Puma), the port does; the session cookie lasts 90 days on both (issue 612)",
+        "falseAlarm": false,
+        "finding": ""
+      },
+      {
+        "id": "cookie-same-lifetime-clock-skew",
+        "what": "neither side sends Date; the cookie is set 3 seconds before the harness received the answer on one side",
         "falseAlarm": false,
         "finding": ""
       },

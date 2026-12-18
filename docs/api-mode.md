@@ -100,7 +100,7 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
 - **Cookies** (on by default; `normalise.cookies: false` switches it off): the `Set-Cookie` headers of each response,
   compared by cookie name, attribute set and lifetime: `HttpOnly`, `Secure`, `Partitioned`, `SameSite=<v>`, `Path=<v>`,
   `Domain=<v>`, `Max-Age=<seconds>` (0 or less is a deletion), and `Expires` as its distance from the response's `Date`
-  in whole minutes (the epoch or a past date is a deletion; without a `Date` header only its presence). Values are
+  in whole minutes (the epoch or a past date is a deletion; a response without a `Date` header is measured from the time the harness received it). Values are
   masked, the order of attributes does not matter, repeated cookies of one response are compared in the order sent.
   Category `cookie`: a missing cookie or a dropped `HttpOnly`/`Secure`/`SameSite` is high, any other attribute
   difference medium.
