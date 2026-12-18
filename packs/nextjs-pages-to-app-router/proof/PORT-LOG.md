@@ -93,6 +93,11 @@ found a difference, add one entry. Then turn the entries that will happen again 
   not in the port": the Pages Router's route announcer `<p aria-live>` holds the title after `router.push`; the App Router's announcer
   lives in a shadow root the capture does not read. Hypotheses tried: none changed in the port (adding a fake announcer would only
   copy the answer). Left open. Rule: `check.01`.
+- 25. First hosted defect run (50219293228, `--noise-runs 0`, probes and matrix on): baseline clean; A1, A4, A5, A7, A8, A9
+  caught; A10 missed as predicted; **A2 missed**: `POST /api/teams` answered 500 `{"error":{"message":"fetch failed"}}` on both
+  sides before the status line the defect changes. Cause: Svix configured with the key "undefined" (entry 22). Fixed in the setup
+  (`FEATURE_TEAM_WEBHOOK=false`, PREREG amendment). A3 and A6 did not build: their patches left an import unused and the port's
+  lint failed the build; the patches now keep the import referenced. Not rules: the defect table and the setup.
 
 ## Turned into rules
 
