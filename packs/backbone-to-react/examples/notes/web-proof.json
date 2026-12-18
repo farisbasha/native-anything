@@ -1,0 +1,25 @@
+{
+  "schema": 0,
+  "id": "backbone-to-react-notes",
+  "title": "Notes (Backbone.js Testing): Backbone.js 1.1 to React 19",
+  "pack": "backbone-to-react",
+  "from": { "framework": "backbone", "version": "1.1" },
+  "to": { "framework": "react", "version": "19" },
+  "original": { "repo": "https://github.com/ryan-roemer/backbone-testing", "sha": "b0a43817638dd94ae665d6e0bd78f329db07cd74" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "mockApi": { "script": "mock-api/server.mjs", "port": 18095 },
+  "reset": "reset.sh",
+  "pageChecks": { "console": true },
+  "stack": [
+    { "id": "react", "version": "19", "package": "react" },
+    { "id": "react-router", "version": "7", "package": "react-router" },
+    { "id": "showdown", "version": "0.3", "package": "showdown" },
+    { "id": "vite", "version": "6", "package": "vite" },
+    { "id": "typescript", "version": "5.8", "package": "typescript" }
+  ],
+  "failOn": "any"
+}

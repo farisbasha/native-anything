@@ -1,0 +1,58 @@
+
+desktop-1280
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+brand-to-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-bad-action | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-blank | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-click | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-enter | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-filtered | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-delete-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-delete-nav | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit-from-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit-save | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit-to-view | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-from-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-missing | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-reuse-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-switch | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-view | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-view-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-view-to-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-after-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-empty | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-filter | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-filter-none | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+unknown-route | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+galaxy-a22-5g
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+brand-to-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-bad-action | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-blank | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-click | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-enter | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-create-filtered | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-delete-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-delete-nav | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit-from-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit-save | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-edit-to-view | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-from-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-missing | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-reuse-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-switch | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-view | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-view-list | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+note-view-to-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-after-edit | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-empty | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-filter | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+notes-filter-none | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+unknown-route | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+0 failing state(s)

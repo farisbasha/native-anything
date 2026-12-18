@@ -12,7 +12,7 @@ from:
 to:
   framework: react
   platform: web
-  tested_versions: ["React 19 with React Router 7, Vite and TypeScript (planned in proof/PREREG.md; set to the built versions with the port)"]
+  tested_versions: ["React 19.3", "react-router 7.18 (createHashRouter, addresses written as Backbone writes them)", "Showdown 0.3.1 (the version the original vendors, loaded as a classic script)", "Vite 6.4", "TypeScript 5.8", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural
@@ -29,5 +29,14 @@ examples:
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device desktop-1280 --console --out out/desktop/backbone
+    purpose: Capture the Backbone original in headless Chrome at desktop size, one screenshot, one element tree and one console log per state.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device galaxy-a22-5g --console --out out/phone/backbone
+    purpose: Capture the original at phone size (384 x 762 dp, touch emulation).
+  - run: npx rewrite-anything web compare out/desktop/backbone out/desktop/react --pixel --device desktop-1280 --flow flow.json --noise out/desktop/backbone,out/desktop/backbone-b --diff-dir out/desktop/diff
+    purpose: Replica check, same browser on both sides, with the budget measured from the original against itself (0 px when clean).
+  - run: npx rewrite-anything web compare out/desktop/backbone out/desktop/react --flow flow.json --noise out/desktop/backbone,out/desktop/backbone-b
+    purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  report: proof/results/local-run.proof-report.v0.json   # the first passing local run; the ledger entry comes from the hosted run on main
