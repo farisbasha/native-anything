@@ -55,6 +55,31 @@ function summaryOf(report) {
   };
 }
 
+/**
+ * The "## Known difference ..." sections of a pack's proof README: a difference between the two stacks that the pack
+ * documents instead of hiding (the judge still counts it). Heading and first paragraph, relative links made absolute.
+ */
+export function knownDifferences(md, readmeRel, repo) {
+  const dir = readmeRel.split('/').slice(0, -1).join('/');
+  const abs = (t) => {
+    if (/^(https?:|mailto:|#)/.test(t)) return t;
+    const [file, hash] = t.split('#');
+    const parts = [];
+    for (const seg of `${dir}/${file}`.split('/')) {
+      if (seg === '..') parts.pop();
+      else if (seg && seg !== '.') parts.push(seg);
+    }
+    return `${repo}/blob/main/${parts.join('/')}${hash ? `#${hash}` : ''}`;
+  };
+  const out = [];
+  const re = /(?:^|\n)##\s+(Known difference[^\n]*)\n+([\s\S]*?)(?=\n\s*\n|\n#|$)/gi;
+  for (const m of md.matchAll(re)) {
+    const text = m[2].replace(/\s*\n\s*/g, ' ').trim().replace(/\]\(([^)\s]+)\)/g, (_, t) => `](${abs(t)})`);
+    out.push({ heading: m[1].trim(), text });
+  }
+  return out;
+}
+
 /** NO-GO gates: committed proof READMEs whose verdict line says NO-GO (pre-registered runs that did not pass). */
 function noGoGates(root) {
   const out = [];
@@ -141,6 +166,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
     const unit = unitOf(manifest);
     const { from, to } = sides(e.title, e.from, e.to);
     const proofReadme = ['proof/README.md'].map((r) => `${e.path}/${r}`).find((r) => exists(path.join(root, r)));
+    const known = proofReadme ? knownDifferences(fs.readFileSync(path.join(root, proofReadme), 'utf8'), proofReadme, repo) : [];
     return {
       id: e.id,
       title: e.title,
@@ -167,6 +193,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       reportPath: e.proof,
       boardPath: manifest.proof?.board ? path.relative(root, path.resolve(root, e.path, manifest.proof.board)).split(path.sep).join('/') : undefined,
       proofReadme,
+      knownDifferences: known,
       provenOn: e.provenOn,
       provenance: e.provenance,
       isolation: e.isolation,

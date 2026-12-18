@@ -38,6 +38,20 @@ export function matrixRows(model) {
 }
 
 const bullets = (xs) => xs.map((x) => `- ${esc(x)}`).join('\n');
+// A run is stored as its URL (rwa pack catalog) or as its id: link either, show the id.
+const appRunLink = (run, repo) => {
+  const url = /^https?:/.test(String(run)) ? String(run) : `${repo}/actions/runs/${run}`;
+  return `[${cell(url.split('/').pop())}](${url})`;
+};
+// "https://github.com/a/b (pinned in proof/PREREG.md)" -> the link, then the note as text.
+const sourceLink = (src) => {
+  const m = /^(\S+)\s*(.*)$/.exec(String(src).trim());
+  const url = m?.[1] ?? '';
+  const note = m?.[2] ?? '';
+  return `[${esc(url)}](${esc(url)})${note ? ` ${esc(note)}` : ''}`;
+};
+// Long lists (hundreds of API results) stay short on the page; the report has them all.
+const capped = (xs, n, more) => (xs.length > n ? [...xs.slice(0, n), more(xs.length - n)] : xs);
 
 export function packPage(p, model) {
   const b = model.base;
@@ -46,7 +60,7 @@ export function packPage(p, model) {
   const L = [];
   L.push('---');
   L.push(`title: ${fm(p.title)}`);
-  L.push(`description: ${fm(`${p.title}: what the ${p.from} to ${p.to} pack covers, the proof numbers, known gaps and the commands to start. ${p.status === 'experimental' ? 'Experimental: no reproduced proof yet.' : 'Verified by the proof ledger.'}`)}`);
+  L.push(`description: ${fm(`${p.title}: what the ${p.from} to ${p.to} pack covers, the proof numbers, known gaps and the commands to start. ${p.status === 'experimental' ? (p.run ? 'Experimental: its newest proof in the ledger does not pass.' : 'Experimental: no reproduced proof yet.') : 'Verified by the proof ledger.'}`)}`);
   L.push(`slug: migrations/${p.id}`);
   L.push(`editUrl: ${model.repo}/edit/main/${p.path}/pack.yaml`);
   L.push('sidebar:');
@@ -55,7 +69,9 @@ export function packPage(p, model) {
   L.push(`${pillOf(p.status)} <span class="pill">${esc(modeLabel(p.mode))}</span>${p.flags.map((f) => ` <span class="pill warn">${esc(f)}</span>`).join('')}`, '');
   L.push(
     p.status === 'experimental'
-      ? `This pack is **experimental**: it is structurally valid, but no proof of it has been reproduced in this project's CI, so it is not a promise. ${r ? `A committed report exists: ${proofLine(p)}.` : 'There is no proof report yet.'}`
+      ? p.run
+        ? `This pack is **experimental**: this project's own workflow proved it, and the newest proof in the ledger does not pass (${proofLine(p)}, [run ${cell(p.run.id)}](${p.run.url})), so it is not a promise. What differs is listed under known gaps below.`
+        : `This pack is **experimental**: it is structurally valid, but no proof of it has been reproduced in this project's CI, so it is not a promise. ${r ? `A committed report exists: ${proofLine(p)}.` : 'There is no proof report yet.'}`
       : `This pack is **${p.status}**: the proof ledger holds a passing run that this project's own workflow made${p.provenance === 'attested' ? ' and attested' : ''}. The status is computed, not typed.`,
     '',
   );
@@ -82,12 +98,12 @@ export function packPage(p, model) {
   } else {
     L.push('No proof report is committed for this pack, so there are no numbers to show.');
   }
-  if (p.freshness?.items) L.push(`- **Recent runs:** ${p.freshness.items.passed} of ${p.freshness.items.total} items pass over the last ${plural(p.freshness.items.runs, p.freshness.items.runs === 1 ? 'run' : 'runs')}${p.freshness.flaky.length ? `; flaky: ${p.freshness.flaky.map((f) => `${esc(f.id)} (${f.passed} of ${f.runs})`).join(', ')}` : ''}.`);
+  if (p.freshness?.items) L.push(`- **Recent runs:** ${p.freshness.items.passed} of ${p.freshness.items.total} items pass over the last ${plural(p.freshness.items.runs, p.freshness.items.runs === 1 ? 'run' : 'runs')}${p.freshness.flaky.length ? `; results that changed between runs (a judge change between runs shows here too): ${capped(p.freshness.flaky.map((f) => `${esc(f.id)} (${f.passed} of ${f.runs})`), 8, (n) => `and ${n} more`).join(', ')}` : ''}.`);
   L.push('');
 
   if (p.applications.length) {
-    L.push('### Applications this pack was proved on', '', '| Application | Result | Date | Run |', '| --- | --- | --- | --- |');
-    for (const a of p.applications) L.push(`| ${cell(a.name)} | ${cell(a.result)} | ${a.provenOn} | [${cell(a.run)}](${model.repo}/actions/runs/${a.run}) |`);
+    L.push('### Applications this pack was proved on', '', '| Application | Surface | Result | Date | Run |', '| --- | --- | --- | --- | --- |');
+    for (const a of p.applications) L.push(`| ${cell(a.name)} | ${cell(a.surface ?? '')} | ${cell(a.result)} | ${a.provenOn} | ${appRunLink(a.run, model.repo)} |`);
     L.push('');
   }
 
@@ -96,9 +112,14 @@ export function packPage(p, model) {
 
   L.push('## Known gaps', '');
   const gaps = [];
+  if (p.knownDifferences?.length) {
+    gaps.push('**Known differences** (between the two stacks, written up by the pack; the judge still counts them):', '');
+    for (const k of p.knownDifferences) gaps.push(`- **${esc(k.heading.replace(/[.:]$/, ''))}.** ${k.text}`);
+    gaps.push('');
+  }
   if (r?.excludes.length) gaps.push('**Not compared by this proof:**', '', bullets(r.excludes), '');
   if (r?.waivers.length) gaps.push('**Waivers (differences excused on purpose, each with its reason):**', '', ...r.waivers.map((w) => `- \`${esc(w.id)}\` (${esc(w.scope)}): ${esc(w.reason)}`), '');
-  if (r?.notPassing.length) gaps.push('**Not passing in the report:**', '', ...r.notPassing.map((x) => `- \`${esc(x.id)}\`: ${esc(x.status)}`), '');
+  if (r?.notPassing.length) gaps.push('**Not passing in the report:**', '', ...capped(r.notPassing.map((x) => `- \`${esc(x.id)}\`: ${esc(x.status)}`), 12, (n) => `- and ${n} more: every result is in the [proof report](${p.reportPath ? repoBlob(p.reportPath) : model.repo}).`), '');
   const notes = [...(p.freshness?.notes ?? []), ...(p.status === 'experimental' ? p.demotions : [])].filter((n) => !/no proof ledger was read/.test(n));
   if (notes.length) gaps.push('**Notes from the status check:**', '', bullets(notes), '');
   if (p.isolation === 'shared-user') gaps.push('- Ran on a hosted macOS simulator as the runner\'s own user, so a maintainer reads the port source before promotion.', '');
@@ -132,7 +153,7 @@ export function packPage(p, model) {
   L.push('## Tested on', '');
   L.push(`- ${esc(p.from)}: ${p.tested.from.map(esc).join(', ')}`, `- ${esc(p.to)}: ${p.tested.to.map(esc).join(', ')}`);
   if (p.run?.stack?.length) L.push(`- Versions the proof run used: ${p.run.stack.map((s) => `${esc(s.id)} ${esc(s.version)}`).join(', ')}`);
-  if (p.examples?.source) L.push(`- Sample application: [${esc(p.examples.source)}](${esc(p.examples.source)}) (${esc(p.examples.licence ?? 'licence not stated')}).`);
+  if (p.examples?.source) L.push(`- Sample application: ${sourceLink(p.examples.source)} (${esc(p.examples.licence ?? 'licence not stated')}).`);
   L.push('');
   L.push(`Missing something? [Improve this pack](${model.repo}/blob/main/docs/packs/WRITING-A-PACK.md) or [open an issue](${model.repo}/issues/new?template=request_migration.yml).`, '');
   return L.join('\n');

@@ -136,6 +136,12 @@ configuration and writes an attested entry to the [proof ledger](../proof-ledger
 for that: no status, no run link. Until then the checker counts your pack as `experimental` and says why. That is
 normal and not a failure.
 
+When the two stacks differ in a way no faithful port can remove (a framework header the target always sends, a text
+engine that measures glyphs differently), do not hide it and do not copy the old behaviour by hand. Write it up in
+`proof/README.md` as a section headed `## Known difference: <what>`, with the measurement, the source of the
+difference and the issue that tracks it. The site shows the heading and its first paragraph on the pack's page under
+"Known gaps". The judge still counts the difference, so the pack stays `experimental` while it fails.
+
 ## 8. Open the pull request
 
 ```sh
