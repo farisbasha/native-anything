@@ -455,7 +455,7 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneRes
       ...(unexplained ? [`${unexplained} missed row(s) without a reason in "Why missed"`] : []),
       ...uncitedDefectSections(defects).map(
         (u) =>
-          `"${u.heading}" (line ${u.line}) cites no hosted run (a run id, or "no run cited" for an old section)`,
+          `"${u.heading}" (line ${u.line}) cites no hosted run (name the run id it was scored from)`,
       ),
     ];
     lines.push({
