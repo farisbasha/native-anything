@@ -23,6 +23,8 @@ ledger.
 | 50233848812 | web, **ledger** (`main`, after #561) | **45 of 46**, noise floor 0 px: attested fail ([results](results)) | the same open state: `dashboard-redirect` on the phone (route announcer, `check.01`) |
 
 | 50249547268 | API, **ledger** (`main`, after #610) | **129 of 350**, 221 close, noise 0 of 306: attested fail | the header comparison of #502 (merged the same day) applies to every new run: `Content-Type` parameters (`charset=utf-8` from `res.json`, none from `NextResponse.json`, 201 results) and `Vary` (the App Router's `rsc, next-router-*` against `accept-encoding` or nothing, 221 results); no body, status or row differs |
+| 50258986601 | API, **ledger** (after #623, charset fix) | 129 of 350: attested fail | `Vary` on 221 results; charset on 12 (the shared 405, fixed in #626) |
+| 50265450846 | API, **ledger** (after #626) | **129 of 350**, 221 close, noise 0 of 306: attested fail | only `Vary`: the App Router's `rsc, next-router-*` (appended by Next.js to every App Router response) against `Accept-Encoding` (201) or none (20); open, `api.12` |
 
 The ledger now holds an API failure after an API pass, and a web failure; the pack needs both surfaces, so it stays `experimental`. The committed reports are
 those of the latest ledger runs.
