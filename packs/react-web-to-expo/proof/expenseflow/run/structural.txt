@@ -1,0 +1,199 @@
+PASS analytics  [text frames: lines]  coverage 100%  matched 34/34  worst: position 2.0 dp, text size 3%, colour dE 0
+FAIL budget-create  [text frames: lines]  coverage 97%  matched 37/38  worst: position 112.8 dp, text size 3%, colour dE 0
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=406.
+     extra: textbox "Food" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     order: "" appears in a different reading order
+       fix: Original order index 20, port 23. Reorder the sibling views to match the web DOM order.
+     role: "" is a textbox in the original and a link in the port
+       fix: Match the semantic role (textbox) of the original.
+     position: "" is left by 159.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=352 x=45.
+     size: "" is 48x45 dp, original 294x42 dp (-84% wide, +8% tall)
+       fix: Check width/height/padding of this control.
+     text: field "" shows nothing in the port, "Food" in the original
+       fix: The field shows its value "Food".
+     style: the box behind "" has corners of 0 dp in the port, 9 dp in the original
+       fix: Use borderRadius: 9.
+     style: the box behind "": top and bottom and left border is none in the port, 1 dp #e9edf4 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "" is at (0, 0) in the port, (45, 352) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "" is 65x808 dp in the port, 294x42 dp in the original
+       fix: Check its padding, width and what is inside it.
+     relation: "" is beside "" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Monthly Limit (₹)" is below "" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "" is below "Remaining" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Enter budget limit" is beside "" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+PASS budgets  [text frames: lines]  coverage 100%  matched 31/31  worst: position 1.1 dp, text size 3%, colour dE 0
+FAIL categories  [text frames: lines]  coverage 100%  matched 44/44  worst: position 1.1 dp, text size 2%, colour dE 1
+     style: the box behind "Add Category": border is 2 dp #767676 in the port, 2 dp #000000 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     size: "image" is 24x24 dp, original 40x40 dp (-40% wide, -40% tall)
+       fix: Check width/height/padding of this image.
+FAIL category-invalid  [text frames: lines]  coverage 100%  matched 54/54  worst: position 2.0 dp, text size 2%, colour dE 4
+     style: the box behind "Add Category": border is 2 dp #767676 in the port, 2 dp #000000 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     state: textbox "Category Type" is not disabled in the original, disabled in the port
+       fix: Set accessibilityState={{ disabled: false }} and disabled.
+     size: "image" is 24x24 dp, original 40x40 dp (-40% wide, -40% tall)
+       fix: Check width/height/padding of this image.
+PASS dashboard  [text frames: lines]  coverage 100%  matched 41/41  worst: position 1.9 dp, text size 3%, colour dE 0
+FAIL dashboard-scrolled  [text frames: lines]  coverage 97%  matched 31/32  worst: position 1.8 dp, text size 40%, colour dE 0
+     missing: text "of ₹0" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=719 (check it is not clipped, hidden or split differently).
+     text: text differs: original "₹5,549", port "₹5,549of ₹0"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "₹5,549" is 130x33 dp, original 93x33 dp (+40% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 27px: use fontSize: 27.
+PASS goal-add  [text frames: lines]  coverage 100%  matched 46/46  worst: position 1.9 dp, text size 3%, colour dE 1
+PASS goals  [text frames: lines]  coverage 100%  matched 36/36  worst: position 1.9 dp, text size 3%, colour dE 0
+FAIL payment-add  [text frames: lines]  coverage 96%  matched 47/49  worst: position 2.5 dp, text size 3%, colour dE 39
+     missing: textbox "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=308.
+     missing: textbox "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=480.
+     extra: textbox "Utilities" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: textbox "Monthly" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     background: control "" background #8f939b vs #ffffff in the original (dE 39)
+       fix: Use backgroundColor: '#ffffff'.
+     relation: "e.g. Monthly Internet Bill" is beside "" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+PASS recurring  [text frames: lines]  coverage 100%  matched 35/35  worst: position 1.7 dp, text size 3%, colour dE 0
+FAIL reports  [text frames: lines]  coverage 100%  matched 37/37  worst: position 3.2 dp, text size 3%, colour dE 0
+     relation: "Total Income" is below "" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL transactions  [text frames: lines]  coverage 100%  matched 45/45  worst: position 2.7 dp, text size 2%, colour dE 0
+     style: the box behind "Add Transaction": border is 2 dp #767676 in the port, 2 dp #000000 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+FAIL transactions-no-match  [text frames: lines]  coverage 81%  matched 17/21  worst: position 457.5 dp, text size 2%, colour dE 0
+     missing: textbox "Start date" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Start date" at about y=611.
+     missing: textbox "End date" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "End date" at about y=652.
+     missing: textbox "Minimum amount" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Minimum amount" at about y=693.
+     missing: textbox "Maximum amount" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Maximum amount" at about y=732.
+     extra: text "Total Income" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "₹0.00" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Money received" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Total Expenses" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "₹0.00" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Money spent" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: textbox "All Transactions" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: textbox "All Categories" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (23, 8).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (23, 60).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (23, 112).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (334, 388).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (334, 521).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (92, 660).
+     position: "Average Transaction" is lower by 264.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=-6 x=95.
+     position: the box behind "Average Transaction" is at (78, 239) in the port, (78, -25) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "₹0.00" is lower by 264.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=28 x=95.
+     position: "Average transaction amount" is lower by 264.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=63 x=95.
+     position: "Highest Transaction" is lower by 264.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=126 x=95.
+     position: the box behind "Highest Transaction" is at (78, 371) in the port, (78, 107) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "₹0.00" is lower by 264.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=160 x=95.
+     position: "No transactions" is lower by 264.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=195 x=95.
+     position: "Lowest Transaction" is lower by 265 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=258 x=95.
+     position: the box behind "Lowest Transaction" is at (78, 504) in the port, (78, 239) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "₹0.00" is lower by 265.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=292 x=95.
+     position: "No transactions" is lower by 265 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=327 x=95.
+     role: "" is a textbox in the original and a link in the port
+       fix: Match the semantic role (textbox) of the original.
+     position: "" is higher by 443.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=440 x=78.
+     size: "" is 48x45 dp, original 293x42 dp (-84% wide, +8% tall)
+       fix: Check width/height/padding of this control.
+     text: field "" shows nothing in the port, "All Transactions" in the original
+       fix: The field shows its value "All Transactions".
+     style: the box behind "" has corners of 0 dp in the port, 9 dp in the original
+       fix: Use borderRadius: 9.
+     style: the box behind "": top and bottom and left border is none in the port, 1 dp #e9edf4 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "" is at (0, -307) in the port, (78, 440) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "" is 65x1622 dp in the port, 293x42 dp in the original
+       fix: Check its padding, width and what is inside it.
+     role: "" is a textbox in the original and a link in the port
+       fix: Match the semantic role (textbox) of the original.
+     position: "" is higher by 448.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=497 x=78.
+     size: "" is 48x45 dp, original 293x42 dp (-84% wide, +7% tall)
+       fix: Check width/height/padding of this control.
+     text: field "" shows nothing in the port, "All Categories" in the original
+       fix: The field shows its value "All Categories".
+     style: the box behind "" has corners of 0 dp in the port, 9 dp in the original
+       fix: Use borderRadius: 9.
+     style: the box behind "": top and bottom and left border is none in the port, 1 dp #e9edf4 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "" is at (0, -307) in the port, (78, 497) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "" is 65x1622 dp in the port, 293x42 dp in the original
+       fix: Check its padding, width and what is inside it.
+     role: "" is a textbox in the original and a link in the port
+       fix: Match the semantic role (textbox) of the original.
+     position: "" is higher by 453.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=554 x=78.
+     size: "" is 48x45 dp, original 293x42 dp (-84% wide, +7% tall)
+       fix: Check width/height/padding of this control.
+     text: field "" shows nothing in the port, "Newest First" in the original
+       fix: The field shows its value "Newest First".
+     style: the box behind "" has corners of 0 dp in the port, 9 dp in the original
+       fix: Use borderRadius: 9.
+     style: the box behind "": top and bottom and left border is none in the port, 1 dp #e9edf4 in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "" is at (0, -307) in the port, (78, 554) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "" is 65x1622 dp in the port, 293x42 dp in the original
+       fix: Check its padding, width and what is inside it.
+     order: "Search transactions..." appears in a different reading order
+       fix: Original order index 9, port 19. Reorder the sibling views to match the web DOM order.
+     position: "Search transactions..." is lower by 264.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=397 x=119.
+     position: the box behind "Search transactions..." is at (78, 648) in the port, (78, 383) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "image" is higher by 230.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=395 x=92.
+     color: icon "image" is #778196 in the port, #929bad in the original (dE 10)
+       fix: Give the icon color="#929bad".
+     relation: "" is below "Search transactions..." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+8 of 14 states fail
