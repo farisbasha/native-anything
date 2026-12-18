@@ -13,6 +13,10 @@ any capture of the port.
   e-mail check of angular.js 1.5.11 and the same marked renderer), src/modes/app/drivers/web/capture.ts (settle, keys) and page-script.ts
   (what the element tree holds).
 - The original at 08755ca5: every file under `src/` (65 files) and `package.json`.
+- angular.js 1.5.11 (`npm pack angular@1.5.11`), read after the first run to check what the rules cite: the wrapping of top-level
+  text in a `<span>` when compiling (`NOT_EMPTY`, line 8626), the injected `.ng-hide:not(.ng-hide-animate)` rule (last line),
+  `forEachSorted(params` in `$httpParamSerializer` (10780), `EMAIL_REGEXP` (23212), `ng-trim` (24466) and the `a` directive that
+  cancels a click on an empty href (22193). Before that, these facts came from the `angularjs-to-react` pack.
 - Angular 22.3.4 packages, in `node_modules` of the port: `@angular/compiler` (the `preserveWhitespaces` default, `WS_CHARS`),
   `@angular/common` (`KeyValuePipe`, `defaultComparator`), `@angular/forms` (the `novalidate` directive's selector, `NgForm`,
   the `name` error of `ngModel`), `@angular/core` (`bootstrapApplication` and zoneless change detection,
@@ -63,6 +67,7 @@ any capture of the port.
     `@angular/core`). So the favourite and follow buttons' mutation plus `markForCheck` (entry 7) would not redraw the article
     page's other `<article-actions>`: a behaviour bug the flow cannot see (no state toggles a favourite signed in). Fixed in the
     port: `article` and `user` are `model()`s up to a `linkedSignal` owned by the page. `components.04` and `state.01` rewritten.
+    Changed from reading the source; no state toggles a favourite or a follow, so no run exercised the new code path.
     The proof and the defects ran again on the fixed port (entry 20).
 19. `[src]` with `undefined` writes `src=""`, not `src="undefined"` (`ɵɵsanitizeUrl` and `renderStringify` in `@angular/core`):
     `components.21` said otherwise and is corrected; what an empty `src` draws was not compared.

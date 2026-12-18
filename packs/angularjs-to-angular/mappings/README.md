@@ -1,7 +1,7 @@
 # Mappings and their evidence
 
 Every mapping points at evidence. The files were written while the port of the first sample was written, before its first run,
-from the pinned sources of the AngularJS RealWorld application, angular.js 1.5.11 and the packages of Angular 22.3.4
+from the pinned sources of the AngularJS RealWorld application, the `angularjs-to-react` pack's notes on its DOM (then checked in angular.js 1.5.11) and the packages of Angular 22.3.4
 (`@angular/compiler`, `core`, `common`, `forms`, `router`); the proof ([../proof/README.md](../proof/README.md)) confirms or
 corrects them, and each correction is in the port log.
 

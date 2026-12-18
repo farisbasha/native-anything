@@ -30,7 +30,7 @@ all three checks, so a "caught" below is the defect, not the build.
 | hidden-node-removed | the hidden error list removed with `@if` instead of hidden with `ng-hide` | src/app/components/list-errors.html | none expected | missed | A hidden node draws nothing and the element tree lists only what is shown; no check can see it. Expected in PREREG. |
 | resolver-to-fetch | the article fetched by the page after it is drawn instead of by the route's resolver | src/app/routes.ts, src/app/pages/article.ts, article.html | none expected | missed | The capture waits for the page to settle, and the settled page is the same; only the first frames differ. Expected in PREREG. |
 
-**14 of 18 caught**; 10 of the 14 are behaviour that a plain page load does not show. Both expected misses were missed. Two looks
+**14 of 18 caught**; 8 of the 14 need a scripted step (tap, typing, Enter, sign-in); the other 6 show on a page load. Both expected misses were missed. Two looks
 defects that were expected to be caught were missed, and each corrected a rule (`check.01`, `check.02`; PORT-LOG entries 15 and
 16). `comment-box-kept` was caught by the pixel checks only (structure passed: `check.08`).
 

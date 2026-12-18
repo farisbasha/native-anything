@@ -18,6 +18,6 @@ better when a form is rebuilt anyway; the payload rules below hold for both.
 | forms.05 | A form without `novalidate` | Add `ngNativeValidate` | `FormsModule` adds `novalidate` to every form, which turns off the browser's own checks (an `input[type=email]`) that ran in the original. |
 | forms.06 | `<fieldset ng-disabled="busy">` | `<fieldset [disabled]="busy()">` | Disables every control inside. |
 | forms.07 | `ng-keyup="$event.keyCode == 13 && add()"` | `(keyup.enter)="add()"` | Keep keyup: on keydown the form could submit first. Prove it with `keys` and `press` in the flow. |
-| forms.08 | `<a href="" ng-click="fn()">` | `<a href="" (click)="fn(); $event.preventDefault()">` | AngularJS cancels the navigation of an empty href; in Angular the empty link reloads the page. |
+| forms.08 | `<a href="" ng-click="fn()">` | `<a href="" (click)="fn(); $event.preventDefault()">` | AngularJS's `a` directive cancels a click on an empty href (angular.js 1.5.11, line 22193); Angular has no such directive, and an empty href points at the page itself. The port's handlers cancel it; the uncancelled case was not run. |
 | forms.09 | Server errors `{ errors: { field: [msg] } }` with `ng-repeat="(field, errors) in errors"` | `@for` over `Object.entries(errors)` | One line per message, field name first, in the API's order (components.16). |
 | forms.10 | A `<button type="button" ng-click>` in a form | The same `type="button"` | A plain `<button>` submits the form. |

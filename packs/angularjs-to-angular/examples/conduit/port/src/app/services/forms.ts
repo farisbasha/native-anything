@@ -1,6 +1,6 @@
 import { marked } from 'marked';
 
-// The e-mail check of AngularJS 1.5's `input[type=email]` (EMAIL_REGEXP in angular.js 1.5.11).
+// The e-mail check of AngularJS 1.5's `input[type=email]` (EMAIL_REGEXP, angular.js 1.5.11 line 23212).
 const EMAIL =
   /^(?=.{1,254}$)(?=.{1,64}@)[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+(\.[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+)*@[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
 

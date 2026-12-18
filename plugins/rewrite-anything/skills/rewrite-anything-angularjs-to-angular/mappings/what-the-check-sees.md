@@ -6,8 +6,10 @@ evidence: packs/angularjs-to-angular/proof/PORT-LOG.md
 ---
 # What the check sees
 
-How the DOM of AngularJS 1.5 and of Angular 22 differ when the templates look alike. Each row was checked in the sources
-(angular.js 1.5.11, @angular/compiler and @angular/core 22.3.4) before the first run; the planted defects corrected check.01 and check.02.
+How the DOM of AngularJS 1.5 and of Angular 22 differ when the templates look alike. The AngularJS side of each row was
+first taken from the `angularjs-to-react` pack and then read in angular.js 1.5.11 (PORT-LOG, "What I read"); the Angular side in
+@angular/compiler and @angular/core 22.3.4. The planted defects corrected check.01 and check.02; check.01 rests on the compiler
+source alone (its defect was missed), check.04's `li` detail was not checked by a run.
 
 | id | AngularJS output | What the port must do | Why |
 |---|---|---|---|
