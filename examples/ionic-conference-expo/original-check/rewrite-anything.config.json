@@ -15,7 +15,6 @@
     { "name": "speakers", "route": "/speakers" },
     { "name": "speaker", "route": "/speaker" },
     { "name": "about", "route": "/about" },
-    { "name": "about-popover", "route": "/about-popover" },
     { "name": "login", "route": "/login" },
     { "name": "signup", "route": "/signup" },
     { "name": "support", "route": "/support" },

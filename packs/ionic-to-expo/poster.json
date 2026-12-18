@@ -1,0 +1,7 @@
+{
+  "title": "Ionic (Angular) to Expo (React Native)",
+  "subtitle": "A hybrid WebView application rebuilt with native views, checked screen by screen",
+  "from": { "label": "Ionic (Angular)" },
+  "to": { "label": "Expo (React Native)" },
+  "example": "ionic-conference-app"
+}

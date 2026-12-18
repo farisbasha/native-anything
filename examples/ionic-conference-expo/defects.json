@@ -13,7 +13,7 @@
     { "id": "d10-speaker-title", "screen": "speakers", "what": "the first speaker's title not shown", "element": "Software Engineer", "region": [90, 168, 287, 22] },
     { "id": "d11-speaker-avatar", "screen": "speaker", "what": "the speaker photo 60 dp instead of 70 dp", "region": [165, 132, 82, 82] },
     { "id": "d12-about-date", "screen": "about", "what": "the conference date one day later", "element": "Date May 17, 2047", "region": [0, 656, 412, 50] },
-    { "id": "d13-popover-item", "screen": "about-popover", "what": "the Showcase item missing", "element": "Showcase", "region": [149, 203, 251, 147] },
+    { "id": "d13-about-location", "screen": "about", "what": "the location select on Austin, TX instead of Madison, WI", "element": "Location, Madison, WI", "region": [16, 610, 381, 46] },
     { "id": "d14-signup-colour", "screen": "login", "what": "the Signup button in the primary colour instead of light", "region": [211, 470, 178, 39] },
     { "id": "d15-support-rows", "screen": "support", "what": "the message field 5 rows high instead of 6", "region": [16, 320, 380, 160] },
     { "id": "d16-account-bold", "screen": "account", "what": "the user name in bold", "element": "Jordan Lee", "region": [0, 281, 412, 32] },

@@ -1,0 +1,199 @@
+# Pre-registration: ionic-to-expo
+
+Written 19 December 2026, before any port file exists. The original was built and captured on the hosted emulator, against
+itself, to choose the screens, to check that each one is reached and stable, and to check the flows (runs listed below). The
+port is not written yet: no port file exists in this repository or anywhere else, and none was built or captured.
+
+Why: the first proof of the `ionic-to-expo` pack. A hybrid application (Angular pages and Ionic web components drawn in the
+Android System WebView, native features through Capacitor plugins) moved to a native one (React Native views through Expo,
+no WebView), keeping every screen, state and behaviour.
+
+## Application
+
+- Repository: https://github.com/ionic-team/ionic-conference-app
+- Commit: `d79ae17f7b3f5c272b3d446e04066cc88a774fc2` (15 December 2026, "test: stop two unit tests waiting on Ionic to render in jsdom (#1947)")
+- Licence: MIT, `LICENSE` at that commit (read; "Copyright 2015-present Drifty Co."). Copied as
+  `examples/ionic-conference-expo/LICENSE-original`.
+- What it is and who uses it: the Ionic team's official sample application for Ionic Angular (a conference schedule with
+  speakers, favourites, a login and a side menu); about 3,600 stars and 3,000 forks, maintained with the framework.
+- Size: 13 pages under `src/app/pages/` (tutorial, schedule, schedule filter modal, session detail, speaker list, speaker
+  detail, about and its popover, map, login, signup, support, account), the side menu in `app.component.html`, three route
+  guards, three services; data from the bundled `src/assets/data/data.json` (1 day, 20 sessions, 13 speakers, 10 tracks).
+  Ionic Angular 9.1.0 (`@ionic/core` 9.1.0, material design mode on Android), Angular 22.3, ionicons 8.1.1, Capacitor 8.7.1
+  (`@capacitor/app`, `haptics`, `keyboard`, `preferences`, `splash-screen`, `status-bar`), leaflet 1.9 for the map. Its own
+  Android project (`android/`, Gradle 8.14, Android Gradle plugin 8.13, compile and target SDK 36, min SDK 24) is committed.
+  Light and dark: it follows the system (`prefers-color-scheme`) unless an appearance is picked in the menu.
+- Candidates: this pair's entry in `packs/wanted.yaml` names this sample, scouted on 18 December (#558). It was checked again
+  against the wanted rules: permissive licence, no account or server, bundled data, an Android project in the repository. No
+  other Ionic application was built. Not in this repository before: no earlier proof, example or pack uses it.
+
+## Build-time edits to the original (`examples/ionic-conference-expo/original/`)
+
+None changes what a screen shows or does once it is open. Each is listed again in the port's mapping notes.
+
+1. **Route hook** (`original.patch`: `src/app/rwa-route.ts`, two lines in `app.component.ts`, and a `VIEW` intent filter for
+   `ionicconf://` in the manifest). On a cold start from an `ionicconf://<screen>` link, once the start-up navigation has ended
+   and its page has entered, it opens that screen with the router (`navigateByUrl`, the call the app's own links make). For the
+   three states that are not routes it then presses the same button a user presses: the filter button of the schedule toolbar
+   (filter modal), the menu button (side menu), the options button of the About toolbar (popover). The session and speaker
+   detail screens open session 5 ("Migrating to Ionic") and speaker 1 (Burt Bear). A launch without such a link is left alone.
+2. **Release build debug-signed and debuggable** (`original.patch`, `android/app/build.gradle`): the repository has no release
+   keystore. Debuggable so the seed can write the Preferences file with `run-as`.
+3. **The original's own native-build commands**: `npm ci`, `npm run build` (`ng build` with the default options of
+   `angular.json`), `npx cap sync android`, `./gradlew assembleRelease`, as its `.github/workflows/capacitor-sync.yml` builds
+   the web assets for the native projects. Not `ng build --configuration production` (the configuration of its web CI): that one
+   turns on Angular's service worker, which in the WebView shows an "Update available!" toast at the bottom of the screen on
+   some launches and not others (run 50367091401, light: a toast on 9 of 13 screens' captures, none on others). Apart from the
+   toast and the hook's navigation timing (item 1, found and fixed in the same runs), the screens of the two
+   configurations are identical where compared: signup, account, speaker and menu differ only in the toast band (rows 2146 to
+   2337) and in at most 143 pixels of photo rasterisation (run 50367091401 against run 50374600854).
+4. **Toolchain**: Node 22 (the runner's; the original asks for `^22.22.3`), Temurin JDK 21 (Capacitor 8), the runner's
+   Android SDK with platform 36. Dependencies from the original's own `package-lock.json` (`npm ci`).
+
+## Proof kind and setup
+
+- Kind: app (`harness/contrib/pack-app.md`), Android, `rwa prove` with the replica comparator and element frames.
+- Device: hosted `ubuntu-latest`, Android emulator API 34 `google_apis` x86_64, profile **pixel_6** (1080 x 2400, 420 dpi,
+  411.4 x 914.3 dp), the emulator image's own Android System WebView, `.github/workflows/android-proof.yml`, the original built
+  in the job by `examples/ionic-conference-expo/original/build-original.sh` (`original_build`). Emulator captures only.
+  Light and dark: separate runs (`appearance`), font scale 1.0, the emulator's locale (en-US) and time zone.
+- Data: `examples/ionic-conference-expo/seed/seed.mjs` writes the same state into both apps before every session and every
+  flow: logged in as the fictional "Jordan Lee" (`hasLoggedIn`, `username`), the tutorial not yet done, no appearance picked.
+  The original keeps it in Capacitor Preferences (`shared_prefs/CapacitorStorage.xml`); the port keeps the same keys in
+  AsyncStorage (`databases/RKStorage`). Everything else comes from the bundled `data.json`, which the port bundles unchanged.
+- Network: the account screen loads its avatar from `https://www.gravatar.com/avatar?d=mm&s=140` (the generic silhouette).
+  The port loads the same URL. It is the only network request of a registered screen; the map, which needs map tiles and
+  marker images from the network, is not registered.
+
+## What the original's captures show (original against itself)
+
+Config: `examples/ionic-conference-expo/original-check/rewrite-anything.config.json` (the original on both sides), noise floor
+with 5 captures per screen.
+
+- Run 50367091401 (light, production configuration): the service-worker toast (build-time edit 3) and, on login, signup,
+  support and session, the whole page 2 to 52 px lower in some captures than in others.
+- Runs 50374600854 (light) and 50374614638 (dark), the original's native-build commands: no toast. The filter modal and the
+  popover open (18 and 6 elements, not the 42 and 18 of the screens under them). Every screen's 5 captures score 100 % ink and
+  0 px largest cluster in dark; in light all but login, signup and support, where 1 capture of 5 shows the page 2 to 52 px
+  lower. Cause: the hook navigated while the start-up page (`/tutorial`) was still sliding in, and the second transition cut the
+  first one short. The hook now waits for the start-up page to enter (item 1). The photos (speaker, about) differ between
+  captures by at most 16 of 255 in a channel (image rasterisation); the judge scores those pairs 100 % ink, 0 px.
+- Runs 50382248289 (light) and 50382263375 (dark), the hook waiting for the start-up page, plus the four flows on both sides:
+  every screen's 5 captures 100 % ink, 0 px. Two problems left: in light the About popover opened over its button in the proof
+  capture and under it in the 5 noise captures (the hook pressed while the page was still sliding in), and `logout-login` stopped
+  after its fourth checkpoint (`hideKeyboard` presses Back when no soft keyboard is up: the emulator has a hardware keyboard).
+  The hook now presses after the page has entered; `hideKeyboard` was removed from the flow.
+- **Runs 50393282325 (light) and 50393296410 (dark): the hook and the flows as registered.** Noise floor with 5 captures:
+  every registered screen scores 100 % ink, 0 px largest cluster, 0 dp frame delta between every pair of captures, in both
+  appearances, and the proof of the original against itself passes all 12 registered screens in both. Pixel differences the
+  judge scores as equal: the speaker photos (speakers, light, 1 capture of 5, rows 387 to 491) and the about photo (light, 1 of
+  5): rasterisation of the same image, at most 16 of 255 in a channel. All four flows reach every checkpoint on both sides, and
+  all 16 checkpoints pass original against original, in light and in dark (32 of 32).
+- **The About popover is not a registered screen.** Opened by the hook (a `click()` on the options button), its place still
+  varied in dark run 50393296410 (3 different places in 5 captures, 85.85 % ink between them), while a tap on the button in the
+  `about-popover` flow put it in the same place on every run (checkpoint 02-popover passes original against original in runs
+  50382248289, 50382263375, 50393282325 and 50393296410). So the popover is judged only as that flow checkpoint. The hook still
+  knows the `about-popover` link (the build is the one of these runs); no screen uses it.
+
+Facts of the original the port must keep (from its source and these captures):
+
+- Android draws Ionic's material design mode: 56 dp toolbars with a shadow, the bottom tab bar on the tab pages, a full-height
+  side menu over a dimmed page, a full-screen filter modal, a popover under the options button.
+- The status bar is hidden by the app (`StatusBar.hide()` on start); the top band above the toolbar is the display cutout.
+- The tutorial opens first on every start until "Skip" or "Continue" is pressed (`ion_did_tutorial`); the seed leaves it unset.
+- Favourites are kept in memory only (`UserService.favorites`): they are gone after a restart.
+
+## What will be compared
+
+Screens (first viewport), light and dark: 12 screens, **24 results**.
+
+| Id | Route | State | Why it matters |
+|---|---|---|---|
+| tutorial | `/tutorial` | the first slide, the Skip button | images, centred text with bold runs |
+| schedule | `/schedule` | the schedule list: group dividers, sessions with track bars, filter chips, the share button, the tab bar | the main list, track colours, the tab bar |
+| schedule-filter | `/schedule-filter` | the filter modal: favourites toggle, ten checked tracks, footer buttons | a modal with a toggle and checkboxes |
+| menu | `/menu` | the side menu open over the schedule: conference pages, account (logged in), appearance radio group, tutorial | a drawer with selected item and section headers |
+| session | `/session` | session 5: title, track, description, time and place, five action rows, the favourite and share buttons | long wrapped text, a detail page in the tab stack |
+| speakers | `/speakers` | the speaker cards with avatars and their sessions | cards, round images |
+| speaker | `/speaker` | speaker 1: header photo, name, biography, three social chips | a header without a toolbar background, chips |
+| about | `/about` | the about page over the venue photo: text, location select, date, wifi | a page under a transparent toolbar, a select |
+| login | `/login` | the login form: logo, two filled inputs, two buttons | form fields with stacked labels |
+| signup | `/signup` | the signup form | a second form |
+| support | `/support` | the support form: a six-row text area and the submit button | a text area |
+| account | `/account` | the account page of the seeded user: avatar, name, five rows | an inset list, a network image |
+
+Behaviour: four Maestro flows (`examples/ionic-conference-expo/flows/`), judged by `rwa flows run` in the same hosted runs
+(`flows` input), each checkpoint like a screen, light and dark:
+
+| Flow | Checkpoints |
+|---|---|
+| [tutorial-to-session.yaml](../../../examples/ionic-conference-expo/flows/tutorial-to-session.yaml) | 01-tutorial, 02-schedule, 03-session, 04-favorite, 05-schedule-star |
+| [filter-tracks.yaml](../../../examples/ionic-conference-expo/flows/filter-tracks.yaml) | 01-filter, 02-angular-only, 03-schedule-filtered |
+| [logout-login.yaml](../../../examples/ionic-conference-expo/flows/logout-login.yaml) | 01-menu, 02-menu-logged-out, 03-login, 04-filled, 05-schedule |
+| [about-popover.yaml](../../../examples/ionic-conference-expo/flows/about-popover.yaml) | 01-about, 02-popover, 03-support |
+
+16 checkpoints per appearance: **32 flow results** next to the 24 screen results.
+
+## Pass criteria
+
+- A screen or checkpoint passes only with the default Android thresholds of `rwa prove` (ink match against the original, solid
+  diff clusters, element frames): no waiver, no mask, no flat colour, no threshold change. The status and navigation bars are
+  masked by the driver as for every Android proof.
+- The noise floor of the original is measured in the same runs (`noise_floor`, 3 captures).
+- The first viewport of each screen is what is judged; a screen whose capture of the original does not settle fails.
+- The application passes with **24 of 24 screens and 32 of 32 checkpoints**, no failed step. Otherwise it fails and is reported
+  with the numbers as they are. The first complete run of the port is kept before any fix.
+- A checkpoint or screen may be left out only by the A/A rule of `docs/flows.md` (the original disagrees with itself in at least
+  5 runs per appearance, published as a dated amendment before it is used).
+- The ledger run is the light, all-screens run on `main` with the original built in the job by the committed script.
+- No comparator, driver, threshold, screen list, route or flow change after the port starts; a necessary one is a dated
+  amendment below.
+- The port is written from the original's source (its templates, styles, TypeScript and `data.json`), the source of its
+  dependencies at the locked versions (`@ionic/core` 9.1.0 styles and components, ionicons 8.1.1 SVGs) and the pack's files.
+  No coordinate, size, colour or text value read from a capture of the original or from the judge's output goes into the port.
+  A port that only draws the screens without the original's behaviour does not count.
+
+## Planted defects (fixed now)
+
+Each is a build-time switch of the port (`RWA_DEFECT=<id> ./build.sh`), built and proved alone on the screen it touches, light.
+Caught = that screen does not pass AND the failure points at the defect: a reason names the element, or a solid diff cluster
+overlaps the region listed in `examples/ionic-conference-expo/defects.json` (`scripts/android-defects.mjs`, with the guards of
+#646 and #649: a capture of another app or a defect build identical to the faithful one scores error, never caught). Scored
+only where the faithful port passes the screen; elsewhere "other finding only" (`scripts/app-defects-md.mjs`).
+
+| Id | Screen | Defect |
+|---|---|---|
+| d01-track-bar | schedule | Ionic Tooling's track bar in the Ionic colour instead of the Tooling colour |
+| d02-time-dash | schedule | session times joined by a hyphen instead of an em dash |
+| d03-favorites-chip | schedule | the Favorites chip drawn selected |
+| d04-food-unchecked | schedule-filter | the Food track unchecked |
+| d05-favorites-toggle | schedule-filter | the Favorites only toggle on |
+| d06-menu-selected | menu | Speakers highlighted instead of Schedule |
+| d07-menu-order | menu | Support above Account |
+| d08-session-location | session | the location line not shown |
+| d09-session-track-colour | session | the track name in the medium grey instead of the track colour |
+| d10-speaker-title | speakers | the first speaker's title not shown |
+| d11-speaker-avatar | speaker | the speaker photo 60 dp instead of 70 dp |
+| d12-about-date | about | the conference date one day later |
+| d13-about-location | about | the location select on Austin, TX instead of Madison, WI |
+| d14-signup-colour | login | the Signup button in the primary colour instead of light |
+| d15-support-rows | support | the message field 5 rows high instead of 6 |
+| d16-account-bold | account | the user name in bold |
+| d17-tutorial-skip | tutorial | Skip in the medium grey instead of the primary colour |
+| d18-signup-button | signup | the Create button not full width |
+
+## Not compared
+
+- The map page (OpenStreetMap tiles and unpkg marker images over the network); the port carries it as far as the page and its
+  list of locations, unjudged.
+- The production web configuration of the original and its service worker (build-time edit 3); the web and PWA builds.
+- Scrolling below the first viewport, swipe gestures (the sliding favourite options of a session row, the tutorial slides),
+  the search bar, the date popover and the location select of the About page, the share button's social list, the toasts and
+  alerts of the account and support pages, the external links (they leave the application), haptics.
+- Page transitions and other animations between checkpoints; the splash screen.
+- Other languages, RTL, font scale, rotation, tablets (the split pane shows the menu beside the page from 992 px), iOS (the
+  original's iOS project needs CocoaPods and Xcode; not attempted in this proof), a physical phone.
+
+## Amendments
+
+<!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->

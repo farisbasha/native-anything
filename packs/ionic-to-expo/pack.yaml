@@ -1,0 +1,35 @@
+# From the wanted catalogue (packs/wanted.yaml, entry ionic-to-expo): Native views instead of a WebView for the same screens.
+# Proof: app. Difficulty L: Ionic components and Angular services are rebuilt as React Native views and hooks.
+# Note: Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original. Scouted 18 Dec, not started: ionic-conference-app at d79ae17f7b3f5c272b3d446e04066cc88a774fc2 (MIT, licence read) is Ionic Angular 9 + Capacitor 8.7 (not Cordova). Screens: tutorial, schedule, schedule filter, session detail, speakers, speaker detail, about and its popover, login, signup, support, account (behind login). It follows the system theme, so the emulator's light and dark drive it; state is in Capacitor Preferences (ion_did_tutorial, hasLoggedIn). The map loads OpenStreetMap tiles and unpkg markers over the network: leave it out and list it under Not covered. It has no deep-link entry: pre-register a small build-time patch that opens a route on start, as the Minimal-Todo proof did.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/ionic-to-expo` after every change. Each unfinished marker is a warning until you remove it.
+schema_version: 0
+id: ionic-to-expo
+title: "Ionic (Angular) to Expo (React Native)"
+mode: app
+from:
+  framework: ionic
+  tested_versions: ["Ionic Angular 9.1.0 (@ionic/core 9.1.0, Angular 22.3, Capacitor 8.7.1, Android System WebView of the API 34 emulator image): ionic-conference-app, built on the hosted runner"]
+to:
+  framework: expo
+  platform: android
+  tested_versions: ["Expo SDK 58 (React Native 0.88): not ported yet"]
+driver: android
+platforms: [android]
+comparator: replica
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT   # checked when the entry was added; check it again
+  source: https://github.com/ionic-team/ionic-conference-app (pinned in proof/PREREG.md; build and seed in examples/ionic-conference-expo)
+commands:
+  - run: npx rewrite-anything doctor --platform android
+    purpose: Check adb and that a device or emulator is online before the first port.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}   # TODO(pack): optional: report: proof/proof-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
