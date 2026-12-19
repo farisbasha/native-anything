@@ -742,7 +742,8 @@ export async function walkHostTree(
             ...base,
             kind: 'textbox',
             role: 'textbox',
-            name: collapse(label ?? (placeholder || value)),
+            // label, else placeholder (Android's hint), never the value: the value is announced as the field's text
+            name: collapse(label ?? placeholder),
             text: collapse(value),
             interactive: true,
             ...(disabled || p.editable === false ? { disabled: true } : {}),

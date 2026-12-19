@@ -146,7 +146,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const alt = el.getAttribute('alt');
     if (alt) return collapse(alt);
     const tag = el.tagName.toUpperCase();
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return collapse(el.getAttribute('placeholder') || el.value || '');
+    // A field's name is its label, else its placeholder, never its value: Chrome's accessibility tree lists placeholder as the
+    // last name source and keeps the value apart (an unlabelled date field or select is unnamed; test/field-names.test.ts).
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return collapse(el.getAttribute('placeholder') || '');
     return '';
   };
   const visible = (el, cs) => {
