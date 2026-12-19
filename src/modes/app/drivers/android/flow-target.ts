@@ -36,3 +36,8 @@ export function planTap(items: TreeItem[], label: string, nth: number, visible: 
     tap: [Math.round((hit.rect.x + hit.rect.w / 2) * visible.scale), Math.round((y + h / 2) * visible.scale)],
   };
 }
+
+/** How far (dp) to scroll the main scroll view before typing into a field with this frame. Not implemented yet. */
+export function planReveal(_rect: { y: number; h: number }, _visible: Visible): number {
+  throw new Error('planReveal: not implemented');
+}
