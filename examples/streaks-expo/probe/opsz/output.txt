@@ -1,0 +1,25 @@
+# swiftc -O opsz.swift -o opsz && ./opsz   (macOS 26.3, arm64, /System/Library/Fonts/SFNS.ttf: opsz axis 17..96, default 28)
+weight 400 size 24  base(29) opszAttr=Optional(auto)
+  A system 24 line 261.407  advances 262.142   variation=[1869640570: 24] opszAttr=Optional(auto) weightTrait= 0
+  B RN opsz29 line 256.055  advances 256.758   variation=[1869640570: 29] opszAttr=Optional(24) weightTrait= 0
+  B2 RN opsz29+wght line 256.055  advances 256.758   variation=[1869640570: 29] opszAttr=Optional(24) weightTrait= 0
+  C Skia copy (no trak) line 254.438  advances 255.141   variation=[1869640570: 29] opszAttr=Optional(29) weightTrait= 0
+  Ct Skia copy with trak line 261.715  advances 262.418   variation=[1869640570: 29] opszAttr=Optional(29) weightTrait= 0
+weight 500 size 24  base(29) opszAttr=Optional(auto)
+  A system 24 line 268.726  advances 269.378   variation=[1869640570: 24, 2003265652: 510] opszAttr=Optional(auto) weightTrait= 0.2300000041723251
+  B RN opsz29 line 263.521  advances 264.149   variation=[2003265652: 510, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.2100000083446503
+  B2 RN opsz29+wght line 262.843  advances 263.477   variation=[2003265652: 500, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.2000000029802322
+  C Skia copy (no trak) line 261.225  advances 261.860   variation=[2003265652: 500, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.2000000029802322
+  Ct Skia copy with trak line 268.503  advances 269.138   variation=[2003265652: 500, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.2000000029802322
+weight 800 (Flutter registers w800 as wght 780) size 24  base(29) opszAttr=Optional(auto)
+  A system 24 line 292.009  advances 292.397   variation=[2003265652: 860, 1869640570: 24] opszAttr=Optional(auto) weightTrait= 0.5600000023841858
+  B RN opsz29 line 287.275  advances 287.664   variation=[2003265652: 860, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.7200000286102295
+  B2 RN opsz29+wght line 281.847  advances 282.290   variation=[2003265652: 780, 1869640570: 29] opszAttr=Optional(24) weightTrait= 0.5600000023841858
+  C Skia copy (no trak) line 280.230  advances 280.673   variation=[2003265652: 780, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.5600000023841858
+  Ct Skia copy with trak line 287.507  advances 287.950   variation=[2003265652: 780, 1869640570: 29] opszAttr=Optional(29) weightTrait= 0.5600000023841858
+default family: .AppleSystemUIFont
+size 11 w 0.23 | native adv 186.924 line 186.333 var [1869640570: 17, 2003265652: 510] | skia base size 12.0 opszAttr Optional(auto) adv 184.797 line 184.206 var [1869640570: 17, 2003265652: 510] | native trak-off line 184.206
+size 12 w 0.00 | native adv 197.426 line 196.781 var [1869640570: 17] | skia base size 12.0 opszAttr Optional(auto) adv 197.426 line 196.781 var [1869640570: 17] | native trak-off line 196.781
+size 14 w 0.00 | native adv 225.367 line 224.615 var [1869640570: 17] | skia base size 12.0 opszAttr Optional(auto) adv 230.330 line 229.578 var [1869640570: 17] | native trak-off line 229.578
+size 14 w 0.23 | native adv 230.233 line 229.481 var [1869640570: 17, 2003265652: 510] | skia base size 12.0 opszAttr Optional(auto) adv 235.196 line 234.444 var [1869640570: 17, 2003265652: 510] | native trak-off line 234.444
+size 16 w 0.23 | native adv 258.483 line 257.623 var [1869640570: 17, 2003265652: 510] | skia base size 12.0 opszAttr Optional(auto) adv 268.795 line 267.936 var [1869640570: 17, 2003265652: 510] | native trak-off line 267.936

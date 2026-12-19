@@ -2,6 +2,82 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.14 (2026-12-19)
+
+### Added
+
+- `backbone-to-react`: the React 19 port of its first application (Notes, Backbone 1.1.2), its web proof (25 states at two viewports, 50 of
+  50 locally and in a hosted preview), seventeen planted defects (17 caught, hosted) and the rules the port log added (`view.11`,
+  `router.08`).
+- `backbone-to-react` pack (experimental): rules written before the port, and the pre-registered web proof of its first application,
+  the Notes application of *Backbone.js Testing* (Backbone 1.1.2, Underscore templates, hash router, REST sync).
+- `rwa detect` recognises Backbone.js applications: `backbone` in package.json or bower.json, or an HTML page (at the root or in app/,
+  public/, static/, www/) that loads Backbone with a script tag. Marionette is reported as a feature; jQuery in the same folder loses.
+- `rwa detect`: a Nuxt 2 application (the `nuxt` package at major version 2) is detected as `nuxt2`, so the plan offers the
+  packs that start from Nuxt 2. Nuxt 3 and later applications are unchanged.
+- `nextjs-pages-to-app-router`: a second proven path, pages on the App Router with the API routes kept in `pages/api` (application `saas-starter-kit-pages-api`), with its API and web proofs and planted defects PA1 to PA10 and PW1 to PW6.
+- `nuxt2-to-nuxt3` pack (experimental): the Nuxt 3 port of Nuxt Hacker News (pages, Pinia store, Nitro server routes), its web
+  proof (21 states at two sizes, with and without JavaScript) and API proof (40 requests), and the rules its port log produced.
+- `nuxt2-to-nuxt3` pack (experimental): pre-registered on Nuxt Hacker News (21 page states at two sizes, 40 server-route requests, 20 planted defects), with the original's rig and its offline Hacker News API.
+- `django-to-go` pack (Django to Go): pre-registration of its API proof on the Django Ninja RealWorld original.
+- `laravel-to-go`: a pack for porting a Laravel API to Go (net/http, database/sql with pgx), with a Go port of the Laravel RealWorld backend proven against the original by `rwa prove api` (responses, headers, database rows, mails, webhooks, access matrix) and 17 planted defects.
+- `spring-to-ktor` pack (Spring Boot to Kotlin Ktor): pre-registration of its API proof on the RealWorld Spring Boot original.
+- `spring-to-ktor` pack: port a Spring Boot backend to Kotlin on Ktor (Exposed, Jackson), with rules for Spring Security's filters as Ktor plugins. Proven on the RealWorld Spring Boot original in hosted CI: 652 of 652 items, 14 of 17 planted defects caught (3 predicted misses).
+
+### Fixed
+
+- The docs site, its facts and `rwa pack done` count planted defects from the newest DEFECTS.md section that cites a hosted run and lists every defect (a re-run table's "This run" column included), else the first table. Before, every table's rows were added together.
+- `nextjs-api-to-express`, `nextjs-api-to-fastify`, `nextjs-api-to-hono`: the example ports send JSON as `application/json` without a charset, send no `Cache-Control` on the NextAuth answers, and read a NextAuth POST body only when its content type is JSON or a form, as next-auth 4.24 does (rules `routing.05`, `auth.14`, `auth.15`).
+- `nextjs-pages-to-app-router`: the pages-first example port gets patched `semver`, `undici` and `basic-ftp` (through `release-it` 21, a dev tool); `nodemailer` and `i18next` stay on their majors, for the reasons in the port log.
+- Docs site: pack pages link each application's run correctly, show the sample's note outside its link, say when an experimental pack's newest ledger proof fails, keep long result lists short, and show a pack's `## Known difference` sections under known gaps.
+- Web capture: the static server answers 400 to a path that is not valid percent-encoding (a literal `%PUBLIC_URL%` left in a page) instead of stopping with `URIError` (#614).
+
+### Changed
+
+- `backbone-to-react`: the Notes port keeps Showdown 0.3.1 (no patched release exists for its three advisories) and sanitises its
+  output with DOMPurify before rendering; rule `sync.09`.
+- `rwa web capture` waits after every load and action for the page's own timeouts of up to 5 s (a toast, a flash message) before it captures, and the Expo capture script captures a state no sooner than 6.5 s after its last action. A native capture cannot be taken inside such a timeout, so transient UI shorter than that is no longer compared on either side.
+- `rwa pack done` and the proof check: every scored section of a DEFECTS.md must cite the hosted run(s) it was scored from (a run id), or say "no run cited" for an old local table, which is kept. An `error` result (not judged) counts as decided (#651).
+- `react-web-to-expo` pack: four rules from the tenth sample. `a11y.10` keeps a closed off-canvas menu mounted when the web only moves it off screen, `a11y.09` says which web state becomes which `accessibilityState` (`aria-current` none), `text.14` decides a glyph before a label by its parent's `display`, and `stack.10` builds a top bar from the CSS box model.
+- Ledger freshness: an item is flaky only when its result differed between runs with the same judge commit and port tree; items that changed when the judge or the port changed (a stricter judge, a fix) are listed apart as `changed`. Pack pages show the two separately.
+- flutter-to-expo on iOS: headline styles ask for Flutter's optical size 29 through React Native's `fontVariationSettings`; check
+  circles and labelled cards expose Flutter's iOS semantics (switch value, container with the label first); stat tiles are centred
+  like Flutter's `Row`.
+- The gating judge self-test keeps the placeholder elements of empty iOS text fields, as a proof sees them: **87 of 123 planted defects caught (70.7 %)**, false alarms 4 of 15 benign and 0 of 5 clean, real 6 of 6. The earlier set without them (84 of 115, 73 %) is reported with `RWA_SELFTEST_PLACEHOLDERS=0` (#514).
+- App proofs: `"textBoxRule": false` in a config turns off the text-box rule of the frame check (for React Native on both sides, where both report the same text box); the report then lists no text-box waiver. The rule's reason now names Compose and Flutter, not only SwiftUI. coronika (react-native-to-expo) sets it.
+- Web planted defects: a port page that did not render (blank, or the application's own error page: an uncaught exception and none of the original's landmarks and headings) while both sides were captured and the original loaded is marked `notLoaded: "port"`; runners print `blank`, and the row counts as caught when the clean control rendered the same states. A missing capture, an original that did not load or a build failure stays `error`. Proof verdicts do not change: such a state still fails.
+- Web capture: the element tree reads open shadow roots, as they are drawn and read by a screen reader (the flat tree: a host's shadow children, the nodes assigned to a slot, with the slot's look). The Next.js App Router's route announcer is now in the tree, like the Pages Router's; a control is named by the text slotted into it. Closed shadow roots stay out (#637).
+
+### Docs
+
+- cra-to-vite: planted defects re-run after the capture-server fix (#614): 4 of 10 judged defects caught, 5 errors (run 50371037777).
+- cra-to-vite: planted defects re-run after #696 (run 50400053056): 4 of 11 judged defects caught, 4 errors; relative-base passed every check this time (recorded, not explained yet).
+- vue2-to-vue3, angularjs-to-react, jquery-to-react (both applications): planted defects re-run on hosted runners and cited (#651): vue2-to-vue3 11 of 16, angularjs-to-react 12 of 14, jquery-to-react 10 of 14 and 14 of 16. The earlier local tables are kept.
+- Docs: "How we keep ourselves honest" dates its live statuses, says most (not every) verified packs have a planted-defect score, and cites both judge-change rules.
+- Docs: "How we keep ourselves honest", the times our own numbers went down (the stricter header check, the planted-defect scoring guards, the A/A rule, poster labels, known differences), with the pull requests behind each.
+- Docs: "How we keep ourselves honest" records that the last four API surfaces proved before the stricter header check passed it when run again.
+- Docs: web to Expo "What is proven" covers samples 3 to 10 (one GO, seven NO-GO), with sections for samples 8, 9 and 10.
+- `react-web-to-expo`: the eleventh sample's port (ExpenseFlow), made from the pack alone by a fresh agent, with its launch table and no-copying audit.
+- express-to-axum, express-to-go, codeigniter-to-laravel and gatsby-to-nextjs (API) proved again from main under the stricter header check: 675 of 675, 593 of 593, 199 of 199 and 103 of 103 (ledger runs 50379298518, 50379320133, 50381955732, 50381974833); reports, facts and posters from those runs.
+- nextjs-pages-to-app-router: the Vary header every App Router response carries is written up as a known difference (issue #638).
+- react-native-to-expo: text width (issue #639) and the keyboard inset are written up as known differences.
+- `laravel-to-go`: the committed report is the ledger run from main (471 of 471).
+- `nextjs-api-to-express`, `nextjs-api-to-fastify`, `nextjs-api-to-hono`: the committed proof reports are the ledger runs after the port fixes (19 of 199 pass, the other 180 differ only in the `Vary` header Next.js sets on every App Router response); `nextjs-to-laravel`'s note now says which of its `Cache-Control` differences a Laravel port can match.
+- `nextjs-pages-to-app-router`: pre-registration of a second path, pages moved to the App Router with the API routes kept in `pages/api`, with its predictions and sixteen planted defects.
+- nextjs-pages-to-app-router: web ledger run 50403722492 on main passes 46 of 46 since the element tree reads open shadow roots (#637); the committed web report is that run's. The pack stays experimental: its newest API ledger run fails (`Vary`).
+- Posters: Backbone.js to React (verified, 50 of 50) in the web frontend kind and the overview, Laravel to Go in the Rust and Go kind and
+  the overview; jQuery to React shown as experimental after its second application's failed run. A ten-row kind layout, and tighter
+  overview gaps when 18 px rows do not fit.
+- README: poster descriptions match the posters again (Symfony to Laravel on the full-stack illustration, the new web, mobile and Rust packs, experimental packs named as such).
+- `spring-to-ktor`: the committed report is the ledger run from main (652 of 652); Spring Boot to Kotlin (Ktor) on the backend posters.
+
+### Internal
+
+- The proof check prints the ledger commit it read (`rwa ledger pull` writes it to `proofs/.commit`), and a demotion it reports names each error finding behind "N error(s) in this check".
+- jquery-to-react: the planted-defect runners fetch the port's pinned stylesheets on a fresh machine, as the port's build does (#651).
+- The Ledger facts workflow also refreshes each committed showcase report the proof ledger contradicts, from the ledger entry's own report and its run's artifact (`scripts/refresh-showcase.mjs`), unless the pack names a `Showcase run:`; a new ledger run no longer turns main red until a report is swapped by hand.
+- vue2-to-vue3 and jquery-to-react: the planted-defect runners capture the original themselves on a fresh machine, and the angularjs-to-react runner copies its stylesheet where the port's build looks for it, so all three run in the hosted web-mutants workflow (#651).
+
 ## 0.4.0-alpha.13 (2026-12-18)
 
 ### Added

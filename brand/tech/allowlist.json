@@ -600,6 +600,17 @@
       "reason": "Text only, no logo: the project publishes no logo or trademark guideline (its site and repository name none; checked the team page and the repository), so the name is shown as text with our own category glyph, unaltered. Every poster carries the no-endorsement line.",
       "owner": "VoidZero Inc. and Vite contributors",
       "clause": "\"© 2019-present VoidZero Inc. and Vite contributors\" (site footer); no logo or trademark guideline is published."
+    },
+    {
+      "id": "nuxt",
+      "name": "Nuxt",
+      "category": "web",
+      "decision": "text",
+      "guidelineUrl": "https://nuxt.com/design-kit",
+      "checked": "2026-12-19",
+      "reason": "Text only, no logo: the design kit sets how the logo is drawn (the mountains with the wordmark, never recoloured, stretched or redrawn) for Nuxt's own surfaces and grants no third-party use, so the name is shown as text with our own category glyph, unaltered. Every poster carries the no-endorsement line.",
+      "owner": "NuxtLabs and Nuxt contributors",
+      "clause": "\"The triangular mountains can be used on their own as an icon, profile picture or badge, but the wordmark should never be used without this symbol on the side.\" (design kit); \"never recolor, stretch, or redraw the logo\" (nuxt.com/design.md, written for official Nuxt surfaces)."
     }
   ]
 }

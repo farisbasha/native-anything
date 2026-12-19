@@ -1,0 +1,292 @@
+{
+  "title": "Nuxt Hacker News: Nuxt 2 serverMiddleware (h3 0.2) to Nuxt 3 Nitro routes",
+  "outDir": "results",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "old": {
+    "name": "nuxt2",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_OLD:-18431}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/hn/news?page=1",
+      "timeoutMs": 180000
+    }
+  },
+  "new": {
+    "name": "nuxt3",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_NEW:-18432}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/hn/news?page=1",
+      "timeoutMs": 180000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "feeds/news-1",
+          "method": "GET",
+          "path": "/api/hn/news?page=1",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/news-9",
+          "method": "GET",
+          "path": "/api/hn/news?page=9",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/news-10",
+          "method": "GET",
+          "path": "/api/hn/news?page=10",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/news-11",
+          "method": "GET",
+          "path": "/api/hn/news?page=11",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/news-default",
+          "method": "GET",
+          "path": "/api/hn/news",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/news-0",
+          "method": "GET",
+          "path": "/api/hn/news?page=0",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/newest-1",
+          "method": "GET",
+          "path": "/api/hn/newest?page=1",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/newest-3",
+          "method": "GET",
+          "path": "/api/hn/newest?page=3",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/newest-4",
+          "method": "GET",
+          "path": "/api/hn/newest?page=4",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/newest-default",
+          "method": "GET",
+          "path": "/api/hn/newest",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/ask-1",
+          "method": "GET",
+          "path": "/api/hn/ask?page=1",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/ask-2",
+          "method": "GET",
+          "path": "/api/hn/ask?page=2",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/show-1",
+          "method": "GET",
+          "path": "/api/hn/show?page=1",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/show-0",
+          "method": "GET",
+          "path": "/api/hn/show?page=0",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/jobs-0",
+          "method": "GET",
+          "path": "/api/hn/jobs?page=0",
+          "area": "feeds"
+        },
+        {
+          "id": "feeds/jobs-1",
+          "method": "GET",
+          "path": "/api/hn/jobs?page=1",
+          "area": "feeds"
+        },
+        {
+          "id": "items/story-comments",
+          "method": "GET",
+          "path": "/api/hn/item/40011",
+          "area": "items"
+        },
+        {
+          "id": "items/ask",
+          "method": "GET",
+          "path": "/api/hn/item/41021",
+          "area": "items"
+        },
+        {
+          "id": "items/job",
+          "method": "GET",
+          "path": "/api/hn/item/43011",
+          "area": "items"
+        },
+        {
+          "id": "items/comment",
+          "method": "GET",
+          "path": "/api/hn/item/50001",
+          "area": "items"
+        },
+        {
+          "id": "items/deleted-comment",
+          "method": "GET",
+          "path": "/api/hn/item/50012",
+          "area": "items"
+        },
+        {
+          "id": "items/story-no-url",
+          "method": "GET",
+          "path": "/api/hn/item/40014",
+          "area": "items"
+        },
+        {
+          "id": "users/ada_l",
+          "method": "GET",
+          "path": "/api/hn/user/ada_l",
+          "area": "users"
+        },
+        {
+          "id": "users/plain_user",
+          "method": "GET",
+          "path": "/api/hn/user/plain_user",
+          "area": "users"
+        },
+        {
+          "id": "users/grace_h",
+          "method": "GET",
+          "path": "/api/hn/user/grace_h",
+          "area": "users"
+        },
+        {
+          "id": "users/ken_t",
+          "method": "GET",
+          "path": "/api/hn/user/ken_t",
+          "area": "users"
+        },
+        {
+          "id": "methods/post-feed",
+          "method": "POST",
+          "path": "/api/hn/news?page=1",
+          "area": "methods"
+        },
+        {
+          "id": "methods/put-item",
+          "method": "PUT",
+          "path": "/api/hn/item/50013",
+          "area": "methods"
+        },
+        {
+          "id": "methods/delete-user",
+          "method": "DELETE",
+          "path": "/api/hn/user/ada_l",
+          "area": "methods"
+        },
+        {
+          "id": "methods/patch-feed",
+          "method": "PATCH",
+          "path": "/api/hn/jobs",
+          "area": "methods"
+        },
+        {
+          "id": "methods/post-user",
+          "method": "POST",
+          "path": "/api/hn/user/plain_user",
+          "area": "methods"
+        },
+        {
+          "id": "methods/head-feed",
+          "method": "HEAD",
+          "path": "/api/hn/news?page=2",
+          "area": "methods"
+        },
+        {
+          "id": "no-answer/unknown-feed",
+          "method": "GET",
+          "path": "/api/hn/nope",
+          "area": "no-answer"
+        },
+        {
+          "id": "no-answer/page-leading-zero",
+          "method": "GET",
+          "path": "/api/hn/news?page=01",
+          "area": "no-answer"
+        },
+        {
+          "id": "no-answer/page-not-number",
+          "method": "GET",
+          "path": "/api/hn/news?page=abc",
+          "area": "no-answer"
+        },
+        {
+          "id": "no-answer/item-empty",
+          "method": "GET",
+          "path": "/api/hn/item/",
+          "area": "no-answer"
+        },
+        {
+          "id": "no-answer/item-unknown",
+          "method": "GET",
+          "path": "/api/hn/item/99999",
+          "area": "no-answer"
+        },
+        {
+          "id": "no-answer/user-unknown",
+          "method": "GET",
+          "path": "/api/hn/user/nobody_here",
+          "area": "no-answer"
+        },
+        {
+          "id": "no-answer/user-empty",
+          "method": "GET",
+          "path": "/api/hn/user/",
+          "area": "no-answer"
+        },
+        {
+          "id": "no-answer/root",
+          "method": "GET",
+          "path": "/api/hn",
+          "area": "no-answer"
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "matrix": {
+    "enabled": false
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 8000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "normalise": {
+    "body": {
+      "ids": false,
+      "timestamps": false,
+      "tokens": false,
+      "uuids": false,
+      "captured": false
+    }
+  }
+}

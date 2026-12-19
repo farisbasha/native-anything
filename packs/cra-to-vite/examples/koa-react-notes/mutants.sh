@@ -47,9 +47,8 @@ verdict() {
 console_verdict() {
   python3 -c 'import json,sys; d=json.load(sys.stdin); s=d.get("states",d); vals=s.values() if isinstance(s,dict) else s; print("fail" if any((v.get("verdict") if isinstance(v,dict) else None)=="fail" for v in vals) else "pass")' || echo error
 }
-worst() { # the worst of several verdicts: fail > error > pass
-  case " $* " in *" fail "*) echo fail ;; *" error "*) echo error ;; *) echo pass ;; esac
-}
+# worst (fail > error > blank > pass) over the viewports, shared with the other runners
+. "$here/../../../../scripts/web-proof/mutants-lib.sh"
 
 # mutate <name> "<states>" <build-env> then triples of: <file> <text to find> <replacement> (each text must occur once in its
 # file; an empty replacement deletes it; the file "-" with the text "rm" and a path as the third deletes that path)

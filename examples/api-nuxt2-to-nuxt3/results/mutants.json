@@ -1,0 +1,84 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "page-offset-fixed",
+      "defect": "The feed route slices from (page - 1) * 10, fixing the original's offset.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/hn/ask: value of `[0].id`, `[0].points`, `[0].time`, `[0].title`, `[0].user`, `[1].comments_count` (+44) differs",
+      "findings": 22,
+      "top": [
+        "GET /api/hn/ask: value of `[0].id`, `[0].points`, `[0].time`, `[0].title`, `[0].user`, `[1].comments_count` (+44) differs",
+        "GET /api/hn/ask: nuxt3 adds field(s) `[5]`, `[6]`, `[7]`, `[8]`, `[9]` that nuxt2 does not return",
+        "GET /api/hn/ask: nuxt3 omits field(s) `[0].content` that nuxt2 returns",
+        "GET /api/hn/ask: value of `[0].comments_count`, `[0].id`, `[0].points`, `[0].time`, `[0].title`, `[0].user` (+23) differs"
+      ]
+    },
+    {
+      "id": "cache-header-swr",
+      "defect": "The API answers Cache-Control s-maxage=10 (the pages' value) instead of 100.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/hn/ask: header cache-control is \"s-maxage=10, stale-while-revalidate\" on nuxt3, \"s-maxage=100, stale-while-revalidate\" on nuxt2",
+      "findings": 32,
+      "top": [
+        "GET /api/hn/ask: header cache-control is \"s-maxage=10, stale-while-revalidate\" on nuxt3, \"s-maxage=100, stale-while-revalidate\" on nuxt2",
+        "GET /api/hn/ask: header cache-control is \"s-maxage=10, stale-while-revalidate\" on nuxt3, \"s-maxage=100, stale-while-revalidate\" on nuxt2",
+        "GET /api/hn/jobs: header cache-control is \"s-maxage=10, stale-while-revalidate\" on nuxt3, \"s-maxage=100, stale-while-revalidate\" on nuxt2",
+        "GET /api/hn/jobs: header cache-control is \"s-maxage=10, stale-while-revalidate\" on nuxt3, \"s-maxage=100, stale-while-revalidate\" on nuxt2"
+      ]
+    },
+    {
+      "id": "user-field-renamed",
+      "defect": "The user route returns created instead of created_time.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/hn/user/ada_l: nuxt3 adds field(s) `created` that nuxt2 does not return",
+      "findings": 12,
+      "top": [
+        "DELETE /api/hn/user/ada_l: nuxt3 adds field(s) `created` that nuxt2 does not return",
+        "DELETE /api/hn/user/ada_l: nuxt3 omits field(s) `created_time` that nuxt2 returns",
+        "POST /api/hn/user/plain_user: nuxt3 adds field(s) `created` that nuxt2 does not return",
+        "POST /api/hn/user/plain_user: nuxt3 omits field(s) `created_time` that nuxt2 returns"
+      ]
+    },
+    {
+      "id": "errors-answered",
+      "defect": "The API answers its errors with h3's error body instead of leaving them unanswered.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/hn/item/: nuxt2 gave no response (The operation was aborted due to timeout)",
+      "findings": 8,
+      "top": [
+        "GET /api/hn/item/: nuxt2 gave no response (The operation was aborted due to timeout)",
+        "GET /api/hn/item/99999: nuxt2 gave no response (The operation was aborted due to timeout)",
+        "GET /api/hn/news: nuxt2 gave no response (The operation was aborted due to timeout)",
+        "GET /api/hn/news: nuxt2 gave no response (The operation was aborted due to timeout)"
+      ]
+    },
+    {
+      "id": "methods-get-only",
+      "defect": "The API answers only GET; other methods fall through to the page renderer.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/hn/user/ada_l returns 404 on nuxt3; nuxt2 returns 200",
+      "findings": 42,
+      "top": [
+        "DELETE /api/hn/user/ada_l returns 404 on nuxt3; nuxt2 returns 200",
+        "HEAD /api/hn/news returns 404 on nuxt3; nuxt2 returns 200",
+        "PATCH /api/hn/jobs returns 404 on nuxt3; nuxt2 returns 200",
+        "POST /api/hn/news returns 404 on nuxt3; nuxt2 returns 200"
+      ]
+    }
+  ]
+}

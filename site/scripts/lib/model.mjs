@@ -118,13 +118,14 @@ function noGoGates(root) {
  * (`examples/api-<pack>/results/mutants.json`, every row except the unmodified baseline, predicted misses included). Lists written before a run and not yet scored count
  * as not run. Undefined when no committed file has a result.
  */
-export function plantedDefects(root, id, tableRows, notePaths) {
-  // the first DEFECTS.md that exists, in the order `rwa pack done` looks: proof/, then one folder per application
+export function plantedDefects(root, id, newestDefectTable, notePaths) {
+  // the first DEFECTS.md that exists, in the order `rwa pack done` looks: proof/, then one folder per application; scored by the
+  // table `rwa pack done` reads: the newest section that cites a hosted run and lists every defect, else the first table
   const md = notePaths(root, id, 'DEFECTS.md').find((f) => exists(path.join(root, f)));
   if (md) {
-    const t = tableRows(fs.readFileSync(path.join(root, md), 'utf8'));
+    const t = newestDefectTable(fs.readFileSync(path.join(root, md), 'utf8'));
     const ri = t.header.indexOf('result');
-    const results = ri < 0 ? [] : t.rows.map((r) => (r[ri] ?? '').toLowerCase().replace(/[*`]/g, '').trim());
+    const results = ri < 0 ? [] : t.rows.map((r) => (r[ri] ?? '').toLowerCase().replace(/[*`]/g, '').trim().split(/\s/)[0] ?? '');
     const decided = results.filter((x) => x === 'caught' || x === 'missed');
     // `error`: the defect was run but nothing could be judged (the page did not load, the build failed, the defect was not in the build)
     const errors = results.filter((x) => x === 'error').length;
@@ -143,7 +144,8 @@ export function plantedDefects(root, id, tableRows, notePaths) {
 export async function loadModel({ root, dist, base, repo, requireLedger = false }) {
   const { buildCatalog } = await import(path.join(dist, 'core/packs/catalog.js'));
   const { parseManifest, declaredSurfaces } = await import(path.join(dist, 'core/packs/manifest.js'));
-  const { tableRows, notePaths } = await import(path.join(dist, 'core/packs/done.js'));
+  const { notePaths } = await import(path.join(dist, 'core/packs/done.js'));
+  const { newestDefectTable } = await import(path.join(dist, 'core/packs/defects-runs.js'));
   const { loadLedgerFor, decidingEntries, entryApp, entrySurface, PRIMARY_APP } = await import(path.join(dist, 'core/ledger/ledger.js'));
   const { shownEntry, shownBySurface } = await import(path.join(root, 'scripts/showcase.mjs'));
   const { loadWanted, wantedRows, CATEGORIES: wantedCategories } = await import(path.join(dist, 'core/packs/wanted.js'));
@@ -198,7 +200,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       provenance: e.provenance,
       isolation: e.isolation,
       declaredSurfaces: declaredSurfaces(manifest),
-      planted: plantedDefects(root, e.id, tableRows, notePaths),
+      planted: plantedDefects(root, e.id, newestDefectTable, notePaths),
       surfaces: Object.fromEntries(Object.entries(bySurface).map(([k, x]) => [k, { pass: x.report?.summary?.pass, total: x.report?.summary?.total, run: x.meta.run.id }])),
       run: latest ? { id: latest.meta.run.id, url: latest.meta.run.url, key: latest.key, sha256: latest.meta.report.sha256, judge: latest.meta.judge.sha, workflow: latest.meta.run.workflow, provenance: latest.meta.provenance, stack: latest.meta.stack } : undefined,
       hasPoster: exists(path.join(root, `brand/posters/packs/pack-${e.id}.png`)),

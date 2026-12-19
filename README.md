@@ -25,7 +25,7 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.13`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.14`).
 
 <p align="center">
   <a href="#verified-packs"><img src="docs/badges/verified-packs.svg" alt="Packs the proof ledger counts as verified"></a>
@@ -170,6 +170,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Angular to React](packs/angular-to-react) | app | verified | 2026-12-16 | [report](packs/angular-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49912899361) | Web ✓ |
 | [AngularJS to Angular](packs/angularjs-to-angular) | app | verified | 2026-12-18 | [report](packs/angularjs-to-angular/proof/results/fixed-run.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50220717472) | Web ✓ |
 | [AngularJS to React](packs/angularjs-to-react) | app | verified | 2026-12-17 | [report](packs/angularjs-to-react/proof/results/first-local-run.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50076872504) | Web ✓ |
+| [Backbone.js to React](packs/backbone-to-react) | app | verified | 2026-12-18 | [report](packs/backbone-to-react/proof/results/ledger-50407726959.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50407726959) | Web ✓ |
 | [CodeIgniter 3 to Laravel](packs/codeigniter-to-laravel) | api | verified | 2026-12-18 | [report](examples/api-codeigniter-to-laravel/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50381955732) | Web ✓, API ✓ |
 | [Create React App to Vite](packs/cra-to-vite) | app | verified | 2026-12-18 | [report](packs/cra-to-vite/proof/results/local-run.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50242540813) | Web ✓ |
 | [Django to Rust (Axum)](packs/django-to-axum) | api | verified | 2026-12-18 | [report](examples/api-django-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50247712538) | none |
@@ -186,9 +187,10 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Flask to Rust (Axum)](packs/flask-to-axum) | api | verified | 2026-12-18 | [report](examples/api-flask-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50249676662) | none |
 | [Flask to FastAPI](packs/flask-to-fastapi) | api | verified | 2026-12-18 | [report](examples/api-flask-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50252923008) | none |
 | [Gatsby to Next.js](packs/gatsby-to-nextjs) | app | verified | 2026-12-18 | [report](packs/gatsby-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50381974833) | Web ✓, API ✓ |
-| [jQuery to React](packs/jquery-to-react) | app | verified | 2026-12-17 | [report](packs/jquery-to-react/proof/results/ledger-50101104715.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50101104715) | Web ✓ |
 | [Laravel to Rust (Axum)](packs/laravel-to-axum) | api | verified | 2026-12-18 | [report](examples/api-laravel-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50250777027) | none |
 | [Laravel to Express](packs/laravel-to-express) | api | verified | 2026-12-18 | [report](packs/laravel-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50272014341) | none |
+| [Laravel to Go](packs/laravel-to-go) | api | verified | 2026-12-18 | [report](examples/api-laravel-to-go/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50406855904) | none |
+| [Nuxt 2 to Nuxt 3](packs/nuxt2-to-nuxt3) | app | verified | 2026-12-19 | [report](packs/nuxt2-to-nuxt3/proof/results/ledger-50412098524.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50412098524) | Web ✓ |
 | [Ruby on Rails to Rust (Axum)](packs/rails-to-axum) | api | verified | 2026-12-18 | [report](examples/api-rails-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50338706561) | none |
 | [Rails to Express](packs/rails-to-express) | api | verified | 2026-12-18 | [report](examples/api-rails-to-express/results/rails-vs-express/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50338766638) | none |
 | [React (Vite) to Next.js](packs/react-vite-to-nextjs) | app | verified | 2026-12-17 | [report](packs/react-vite-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50053060354) | Web ✓ |
@@ -201,7 +203,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Vue 2 to Vue 3](packs/vue2-to-vue3) | app | verified | 2026-12-17 | [report](packs/vue2-to-vue3/proof/results/local-run.proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/50145875333) | Web ✓ |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.13`). Experimental packs (web to Expo, Next.js to Expo and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.14`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ### Pick a migration to build

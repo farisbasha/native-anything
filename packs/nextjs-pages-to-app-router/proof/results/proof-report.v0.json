@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T06:12:31.403Z",
+  "generated": "2026-12-19T00:01:53.994Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.10"
+    "version": "0.4.0-alpha.13"
   },
   "title": "saas-starter-kit: Next.js 15 Pages Router to App Router (pages)",
   "mode": "app",
@@ -589,7 +589,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 36,
+          "matched": 33,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -797,7 +797,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 20,
+          "matched": 17,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1012,7 +1012,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 82,
+          "matched": 79,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1194,7 +1194,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 20,
+          "matched": 17,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1262,7 +1262,7 @@
     },
     {
       "id": "dashboard-redirect@galaxy-a22-5g",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "inkMatch": 100,
@@ -1270,7 +1270,7 @@
         "largestClusterPx": 0,
         "surfaceClusterPx": 0,
         "structure": {
-          "verdict": "fail",
+          "verdict": "pass",
           "coverage": 1,
           "matched": 28,
           "missing": 0,
@@ -1284,10 +1284,7 @@
           }
         },
         "console": "pass"
-      },
-      "reasons": [
-        "structure, missing: accessibility label \"BoxyHQ\" (visually hidden in the original) is not in the port"
-      ]
+      }
     },
     {
       "id": "forgot-password@galaxy-a22-5g",
@@ -1405,7 +1402,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 19,
+          "matched": 16,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1620,7 +1617,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 64,
+          "matched": 61,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -1767,11 +1764,11 @@
   ],
   "summary": {
     "total": 46,
-    "pass": 45,
+    "pass": 46,
     "candidate": 0,
     "close": 0,
-    "fail": 1,
-    "verdict": "fail"
+    "fail": 0,
+    "verdict": "pass"
   },
   "waivers": [],
   "environment": {
@@ -1781,7 +1778,7 @@
       "chrome": "Google Chrome 159.0.8154.58",
       "node": "v22.24.0",
       "runner": "ubuntu26 20261214.36.1",
-      "rewrite-anything": "0.4.0-alpha.10"
+      "rewrite-anything": "0.4.0-alpha.13"
     }
   }
 }

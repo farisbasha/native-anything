@@ -72,7 +72,9 @@ export default function HabitDetailScreen() {
           </View>
         </View>
         <View style={{ height: 20 }} />
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        {/* Flutter's Row keeps its default crossAxisAlignment.center: a tile shorter than the tallest (a one-line label next to a
+            wrapped one) is centred vertically, not stretched (habit_detail_screen.dart). */}
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <StatTile c={c} value={`${store.streak(habit)}`} label="Current streak" icon="local_fire_department_rounded" color={habit.color} />
           <StatTile c={c} value={`${defect('d8-best-streak') ? store.streak(habit) : store.bestStreak(habit)}`} label="Best streak" icon="emoji_events_rounded" color={habit.color} />
           <StatTile c={c} value={`${Math.round(store.rate(habit) * 100)}%`} label="Last 30 days" icon="percent_rounded" color={habit.color} />
@@ -80,6 +82,7 @@ export default function HabitDetailScreen() {
         <View style={{ height: 14 }} />
         <SectionCard
           c={c}
+          keepActions
           title={`This week: ${store.doneThisWeek(habit)} of ${habit.goalDays}`}
           label={`This week: ${store.doneThisWeek(habit)} of ${habit.goalDays}\n${Array.from({ length: 7 }, (_, i) => weekdayLetter(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))).join('\n')}`}
         >
@@ -113,7 +116,7 @@ function WeekRow({ c, habit, start }: { c: Colors; habit: Habit; start: Date }) 
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
         return (
           <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-            <Txt v="labelMedium" color={c.onSurfaceVariant}>
+            <Txt v="labelMedium" color={c.onSurfaceVariant} accessible={false}>
               {weekdayLetter(d)}
             </Txt>
             <CheckCircle c={c} checked={store.isDone(habit, d)} color={habit.color} enabled={!store.isFuture(d)} onPress={() => store.toggle(habit, d)} />

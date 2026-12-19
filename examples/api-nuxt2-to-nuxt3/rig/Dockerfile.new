@@ -1,0 +1,17 @@
+# The port: the same application on Nuxt 3. Built from the port directory; this Dockerfile comes from the judge checkout.
+# RWA_FRESH=1 (build arg FRESH=1): the monthly fresh run resolves the newest versions the ranges allow. The same one line as
+# the original's changes: the Hacker News Firebase address in server/utils/hn.js becomes the offline mock (network alias
+# hn-mock); the build fails if that line is not there.
+FROM mirror.gcr.io/library/node:22-slim
+ARG FRESH=0
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN if [ "$FRESH" = 1 ]; then rm package-lock.json && npm install --no-audit --no-fund; else npm ci --no-audit --no-fund; fi
+COPY . ./
+RUN grep -qx "export const baseURL = 'https://hacker-news.firebaseio.com/v0'" server/utils/hn.js \
+ && sed -i "s#^export const baseURL = .*#export const baseURL = 'http://hn-mock:18421/v0'#" server/utils/hn.js
+ENV NUXT_TELEMETRY_DISABLED=1 TZ=UTC
+RUN npx nuxt build
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
+EXPOSE 3000
+CMD ["node", ".output/server/index.mjs"]

@@ -1,0 +1,30 @@
+{
+  "private": true,
+  "name": "nuxt-hn",
+  "description": "Nuxt Hacker News, ported to Nuxt 3",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@pinia/nuxt": "^0.11.3",
+    "nuxt": "^3.21.11",
+    "pinia": "^3.0.4",
+    "ufo": "^1.6.1",
+    "vue": "^3.5.40",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "stylus": "^0.64.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "glob": "^15.0.8",
+    "minimatch": "^11.0.18",
+    "readdir-glob": "^4.0.0",
+    "tar": "^8.1.10"
+  }
+}

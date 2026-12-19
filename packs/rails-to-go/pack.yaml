@@ -1,0 +1,39 @@
+# From the wanted catalogue (packs/wanted.yaml, entry rails-to-go): Moves a Ruby API to one static binary.
+# Proof: api. Difficulty L: Same hidden Rails conventions as any port, plus Go's strict JSON types.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready rails-to-go` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: rails-to-go
+title: "Ruby on Rails to Go"
+mode: api
+from:
+  framework: rails
+  tested_versions: ["Rails 8.0.3", "Ruby 3.4", "Doorkeeper", "Devise", "PostgreSQL 17"]
+to:
+  framework: go
+  tested_versions: ["Go 1.26", "net/http", "database/sql", "pgx 5", "golang.org/x/crypto bcrypt", "PostgreSQL 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/ruby-china/ruby-china
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+  - run: go build ./...
+    purpose: Build the Go service (inside its Dockerfile in the proof rig).
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-rails-to-go/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-rails-to-go/results/proof-report.v0.json
+#   board: ../../examples/api-rails-to-go/results/report.html
+proof: {}

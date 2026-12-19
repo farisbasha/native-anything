@@ -10,7 +10,7 @@ import path from 'node:path';
 
 import { c } from '../util/log.js';
 import { COPYLEFT, checkPack, licenceIdsIn, PERMISSIVE, TODO_MARK } from './check.js';
-import { uncitedDefectSections } from './defects-runs.js';
+import { newestDefectTable, uncitedDefectSections } from './defects-runs.js';
 import { boundaryRoot, findPacksRoot } from './manifest.js';
 
 export interface DoneLine {
@@ -435,11 +435,15 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneRes
       fix: 'harness/contrib/pack/4-prove.md',
     });
   else {
-    const t = tableRows(defects);
+    // the newest cited run's full table, else the first one (defects-runs.ts)
+    const t = newestDefectTable(defects);
     const ri = t.header.indexOf('result');
     const wi = t.header.findIndex((h) => h.startsWith('why'));
     const rows = t.rows.filter((r) => r.some((x) => x && !x.includes(TODO_MARK)));
-    const results = rows.map((r) => (ri >= 0 ? (r[ri] ?? '').toLowerCase() : ''));
+    // the first word: "caught (flip)" in a re-run table is caught
+    const results = rows.map((r) =>
+      ri >= 0 ? ((r[ri] ?? '').toLowerCase().replace(/[`*]/g, '').trim().split(/\s/)[0] ?? '') : '',
+    );
     // `error`: the defect was not judged (the page did not load, the build failed), neither caught nor missed (#650)
     const undecided = results.filter((x) => x !== 'caught' && x !== 'missed' && x !== 'error').length;
     const unexplained = rows.filter((r, i) => results[i] === 'missed' && !(wi >= 0 && r[wi])).length;
@@ -450,8 +454,7 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneRes
       ...(undecided ? [`${undecided} row(s) without "caught" or "missed"`] : []),
       ...(unexplained ? [`${unexplained} missed row(s) without a reason in "Why missed"`] : []),
       ...uncitedDefectSections(defects).map(
-        (u) =>
-          `"${u.heading}" (line ${u.line}) cites no hosted run (a run id, or "no run cited" for an old section)`,
+        (u) => `"${u.heading}" (line ${u.line}) cites no hosted run (name the run id it was scored from)`,
       ),
     ];
     lines.push({

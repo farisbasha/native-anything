@@ -1,0 +1,46 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "root": ".",
+  "defects": [
+    {
+      "id": "page-offset-fixed",
+      "defect": "The feed route slices from (page - 1) * 10, fixing the original's offset.",
+      "file": "server/utils/hn.js",
+      "old": "    Number(page) * 10,\n    Number(page) * 10 + 10,",
+      "new": "    (Number(page) - 1) * 10,\n    (Number(page) - 1) * 10 + 10,",
+      "expectedCaught": true
+    },
+    {
+      "id": "cache-header-swr",
+      "defect": "The API answers Cache-Control s-maxage=10 (the pages' value) instead of 100.",
+      "file": "server/middleware/1.hn.js",
+      "old": "res.setHeader('Cache-Control', 's-maxage=100, stale-while-revalidate')",
+      "new": "res.setHeader('Cache-Control', 's-maxage=10, stale-while-revalidate')",
+      "expectedCaught": true
+    },
+    {
+      "id": "user-field-renamed",
+      "defect": "The user route returns created instead of created_time.",
+      "file": "server/utils/hn.js",
+      "old": "    created_time: user.created,",
+      "new": "    created: user.created,",
+      "expectedCaught": true
+    },
+    {
+      "id": "errors-answered",
+      "defect": "The API answers its errors with h3's error body instead of leaving them unanswered.",
+      "file": "server/middleware/1.hn.js",
+      "old": "    // never answered, as in the original\n    return new Promise(() => {})",
+      "new": "    throw createError({ statusCode: error.statusCode || 500, statusMessage: error.statusMessage || 'Server Error' })",
+      "expectedCaught": true
+    },
+    {
+      "id": "methods-get-only",
+      "defect": "The API answers only GET; other methods fall through to the page renderer.",
+      "file": "server/middleware/1.hn.js",
+      "old": "  if (reqUrl === null) return\n",
+      "new": "  if (reqUrl === null || event.method !== 'GET') return\n",
+      "expectedCaught": true
+    }
+  ]
+}
