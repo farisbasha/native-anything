@@ -1,0 +1,1159 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-19T01:09:37.607Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.14"
+  },
+  "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "nextjs"
+    },
+    "to": {
+      "framework": "laravel"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy, x-action-redirect",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "42 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset",
+      "Database state after the run, through the logical mapping: tables users, teams, team_members, invitations, activity_logs"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 47,
+    "items": [
+      {
+        "id": "api/user-anon",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "api/team-anon",
+        "locator": "GET /api/team"
+      },
+      {
+        "id": "signin/ok",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "api/user-signed-in",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "api/team-signed-in",
+        "locator": "GET /api/team"
+      },
+      {
+        "id": "api/user-bad-cookie",
+        "locator": "GET /api/user"
+      },
+      {
+        "id": "api/team-bad-cookie",
+        "locator": "GET /api/team"
+      },
+      {
+        "id": "stripe/checkout-no-session",
+        "locator": "GET /api/stripe/checkout"
+      },
+      {
+        "id": "stripe/checkout-unknown-session",
+        "locator": "GET /api/stripe/checkout?session_id=cs_test_unknown"
+      },
+      {
+        "id": "stripe/webhook-unsigned",
+        "locator": "POST /api/stripe/webhook"
+      },
+      {
+        "id": "guard/dashboard-anon",
+        "locator": "GET /dashboard"
+      },
+      {
+        "id": "guard/general-anon",
+        "locator": "GET /dashboard/general"
+      },
+      {
+        "id": "guard/dashboard-bad-cookie",
+        "locator": "GET /dashboard"
+      },
+      {
+        "id": "guard/action-anon",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "signin/wrong-password",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/unknown-email",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/invalid-email",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/short-password",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signin/foreign-origin",
+        "locator": "POST /sign-in"
+      },
+      {
+        "id": "signup/ok",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/existing-email",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/invalid-email",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/unknown-invitation",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signup/seeded-invitation",
+        "locator": "POST /sign-up"
+      },
+      {
+        "id": "signout/signed-in",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "account/update-ok",
+        "locator": "POST /dashboard/general"
+      },
+      {
+        "id": "account/update-empty-name",
+        "locator": "POST /dashboard/general"
+      },
+      {
+        "id": "account/update-invalid-email",
+        "locator": "POST /dashboard/general"
+      },
+      {
+        "id": "password/wrong-current",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/same-as-current",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/confirm-differs",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/too-short",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "password/ok",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "delete/wrong-password",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "delete/ok",
+        "locator": "POST /dashboard/security"
+      },
+      {
+        "id": "invite/ok",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "invite/pending-again",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "invite/existing-member",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "invite/invalid-role",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "team/remove-member",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "billing/portal-no-customer",
+        "locator": "POST /dashboard"
+      },
+      {
+        "id": "billing/checkout",
+        "locator": "POST /pricing"
+      },
+      {
+        "id": "db:users",
+        "locator": "logical table users"
+      },
+      {
+        "id": "db:teams",
+        "locator": "logical table teams"
+      },
+      {
+        "id": "db:team_members",
+        "locator": "logical table team_members"
+      },
+      {
+        "id": "db:invitations",
+        "locator": "logical table invitations"
+      },
+      {
+        "id": "db:activity_logs",
+        "locator": "logical table activity_logs"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "nextjs was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 42,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 0,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "api/user-anon",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:api/user-anon:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/user: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "api/team-anon",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:api/team-anon:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/team: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signin/ok",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": [
+          {
+            "id": "response:signin/ok:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "api/user-signed-in",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:api/user-signed-in:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/user: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "api/team-signed-in",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:api/team-signed-in:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/team: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "api/user-bad-cookie",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:api/user-bad-cookie:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/user: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "api/team-bad-cookie",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:api/team-bad-cookie:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/team: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "stripe/checkout-no-session",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": [
+          {
+            "id": "response:stripe/checkout-no-session:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/stripe/checkout: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "stripe/checkout-unknown-session",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": [
+          {
+            "id": "response:stripe/checkout-unknown-session:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "GET /api/stripe/checkout: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "stripe/webhook-unsigned",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": [
+          {
+            "id": "response:stripe/webhook-unsigned:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /api/stripe/webhook: header vary is \"(absent)\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "guard/dashboard-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/general-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/dashboard-bad-cookie",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/action-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "signin/wrong-password",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signin/wrong-password:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signin/unknown-email",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signin/unknown-email:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signin/invalid-email",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signin/invalid-email:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signin/short-password",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signin/short-password:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-in: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signin/foreign-origin",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:signin/foreign-origin:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-in: header vary is \"(absent)\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signup/ok",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": [
+          {
+            "id": "response:signup/ok:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signup/existing-email",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signup/existing-email:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signup/invalid-email",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signup/invalid-email:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signup/unknown-invitation",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signup/unknown-invitation:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signup/seeded-invitation",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": [
+          {
+            "id": "response:signup/seeded-invitation:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /sign-up: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "signout/signed-in",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:signout/signed-in:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "account/update-ok",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:account/update-ok:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "account/update-empty-name",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:account/update-empty-name:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "account/update-invalid-email",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:account/update-invalid-email:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/general: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "password/wrong-current",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:password/wrong-current:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "password/same-as-current",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:password/same-as-current:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "password/confirm-differs",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:password/confirm-differs:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "password/too-short",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:password/too-short:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "password/ok",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:password/ok:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "delete/wrong-password",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:delete/wrong-password:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "delete/ok",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": [
+          {
+            "id": "response:delete/ok:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard/security: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "invite/ok",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:invite/ok:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "invite/pending-again",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:invite/pending-again:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "invite/existing-member",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:invite/existing-member:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "invite/invalid-role",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:invite/invalid-role:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "team/remove-member",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:team/remove-member:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "billing/portal-no-customer",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": [
+          {
+            "id": "response:billing/portal-no-customer:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /dashboard: header vary is \"x-inertia\" on laravel, \"accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "billing/checkout",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": [
+          {
+            "id": "response:billing/checkout:header:vary",
+            "severity": "low",
+            "category": "header",
+            "summary": "POST /pricing: header vary is \"x-inertia\" on laravel, \"next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc\" on nextjs"
+          }
+        ]
+      },
+      "reasons": [
+        "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
+      ]
+    },
+    {
+      "id": "db:users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:teams",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:team_members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:invitations",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:activity_logs",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 47,
+    "pass": 9,
+    "candidate": 0,
+    "close": 38,
+    "fail": 0,
+    "verdict": "fail"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.14",
+      "old": "nextjs (http://127.0.0.1:18241)",
+      "new": "laravel (http://127.0.0.1:18242)"
+    }
+  }
+}
