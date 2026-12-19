@@ -17,6 +17,7 @@ mkdir -p "$work/mutants"
 sub="$here/../saas-starter-kit-mutant"
 cleanup() { rm -rf "$sub"; docker rm -f -v rwa-npaw-old rwa-npaw-new rwa-npaw-pg >/dev/null 2>&1 || true; }
 trap cleanup EXIT
+. "$root/scripts/web-proof/mutants-lib.sh" # defect_logs
 subpair() { # <states...>: a copy of this folder whose flow keeps only these states
   rm -rf "$sub" && mkdir -p "$sub"
   cp "$here"/*.sh "$here/web-proof.json" "$sub/"
@@ -61,6 +62,7 @@ PY
       const bad=r.results.filter(x=>x.status!=="pass").map(x=>x.id);console.log((r.summary.verdict==="pass"?"pass":"fail")+" "+(bad.join(",")||"-"))' "$dir/judge/proof-report.v0.json")
   fi
   rm -f "$dir/dist/port-image.tar.gz"
+  [ "$verdict" = error ] && defect_logs "$dir"
   printf '%s\t%s\t%s\t%s\n' "$name" "$states" "$verdict" "$failing" | tee -a "$work/mutants/results.tsv"
 }
 

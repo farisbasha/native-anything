@@ -7,3 +7,16 @@ verdict_of() { local tag=$1; shift; local f="$work/mutants/$name/cmp-$tag.json";
 # The worst of several verdicts of one check (one per viewport): fail > error > blank > pass. `blank` (only the port's page did not
 # render, #696) is kept: dropping it to pass scored a defect that blanked every nested page as missed (cra-to-vite relative-base).
 worst() { case " $* " in *" fail "*) echo fail ;; *" error "*) echo error ;; *" blank "*) echo blank ;; *) echo pass ;; esac; }
+
+# A defect whose port did not build, capture or judge is scored `error`, and only results.tsv, cmp-*.json and the run's own log are
+# uploaded, so the reason was lost (nextjs-pages-to-app-router PW1, runs 50408822777 and 50423521024). `defect_logs <dir>` prints the
+# last lines of the step logs a mutate() leaves in <dir> (build.log, capture.log, judge.log) to stdout, which the workflow keeps in
+# mutants.log. Lines are cut at 400 characters; a missing log is skipped.
+defect_logs() {
+  local dir=$1 n=${2:-80} f
+  for f in build capture judge; do
+    [ -s "$dir/$f.log" ] || continue
+    echo "----- $(basename "$dir"): last $n lines of $f.log -----"
+    tail -n "$n" "$dir/$f.log" | cut -c1-400
+  done
+}
