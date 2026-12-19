@@ -1,0 +1,61 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "nuxt2-to-nuxt3",
+  "original": {
+    "repo": "https://github.com/nuxt/hackernews",
+    "sha": "8b4413eb4388c3e0ac31cd53aa339084b604a9bd"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-19T00:04:55.194Z",
+  "result": "pass",
+  "run": {
+    "id": "50412098524",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50412098524",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "15811e08975fb09a05d0b819b209a22479c948cb"
+  },
+  "port": {
+    "sha": "15811e08975fb09a05d0b819b209a22479c948cb",
+    "tree": "749531398e6ec2cb63a431d8aca610b5f4279640"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "aee4d3b82951eb2be24d8acadbeba42414fb96677485f2dfa1e06a3cf0a90d70",
+    "verdict": "pass",
+    "generated": "2026-12-19T00:03:14.281Z"
+  },
+  "stack": [
+    {
+      "id": "nuxt",
+      "version": "3.21"
+    },
+    {
+      "id": "pinia",
+      "version": "3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:aee4d3b82951eb2be24d8acadbeba42414fb96677485f2dfa1e06a3cf0a90d70"
+  },
+  "waivers": 0
+}
