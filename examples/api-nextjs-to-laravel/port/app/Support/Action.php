@@ -18,6 +18,18 @@ final class Action
         return ActionJsonResponse::fromJsonString(json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $status);
     }
 
+    /**
+     * `Response.json(value)` outside an action (a route handler, or Next.js's CSRF abort before the action handler runs): the
+     * same body, and no Cache-Control (marked for NextCacheControl).
+     */
+    public static function plainJson(mixed $value, int $status = 200): JsonResponse
+    {
+        $r = JsonResponse::fromJsonString(json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $status);
+        $r->headers->set(CacheControl::NONE_MARK, '1');
+
+        return $r;
+    }
+
     public static function state(mixed $value): JsonResponse
     {
         return self::json($value);

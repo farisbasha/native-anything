@@ -20,7 +20,8 @@ class SameOrigin
             $port = parse_url($origin, PHP_URL_PORT);
             $originHost = $host === null ? null : ($port ? "$host:$port" : $host);
             if ($originHost !== $request->headers->get('host')) {
-                return \App\Support\Action::json(null, 500);
+                // aborted before the action handler sets its Cache-Control: the original sends none here
+                return \App\Support\Action::plainJson(null, 500);
             }
         }
 
