@@ -1,0 +1,49 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "rails-to-go",
+  "original": {
+    "repo": "https://github.com/ruby-china/ruby-china",
+    "sha": "0bad08a46d205544af189fa53d1b70a2b32a1e20"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-19T07:06:03.701Z",
+  "result": "pass",
+  "run": {
+    "id": "50456593488",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50456593488",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "2bcf7b92c633caf4a8ebe62616a226373ae1755f"
+  },
+  "port": {
+    "sha": "2bcf7b92c633caf4a8ebe62616a226373ae1755f",
+    "tree": "a60c4f8954dc3125800d10497b1e250c3a05c875"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "d32a7d1dd802feb92bea978768d4b52bb5ea1d125e228260961ceb9ac8a52881",
+    "verdict": "pass",
+    "generated": "2026-12-19T07:05:19.384Z"
+  },
+  "stack": [
+    {
+      "id": "go",
+      "version": "go1.26.12"
+    },
+    {
+      "id": "pgx",
+      "version": "v5.13.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:d32a7d1dd802feb92bea978768d4b52bb5ea1d125e228260961ceb9ac8a52881"
+  },
+  "waivers": 0
+}
