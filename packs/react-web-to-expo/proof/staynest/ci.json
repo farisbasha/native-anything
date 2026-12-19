@@ -1,0 +1,15 @@
+{
+  "web": { "repo": "https://github.com/PreciousBharath/STAYNEST-HOTEL-BOOKING-APP", "sha": "d9dc3cb0d7a6894d9ad2e11f7736ac04677ab32f",
+           "install": "npm install --ignore-scripts --no-audit --no-fund", "build": "npx vite build", "dist": "dist", "device": "android-emulator-34" },
+  "flow": "packs/react-web-to-expo/proof/staynest/flow.json",
+  "port": "packs/react-web-to-expo/examples/staynest-expo",
+  "androidPackage": "dev.rewriteanything.staynest", "scheme": "staynest-expo",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": {
+    "input[placeholder='Your name']": "Your name",
+    "input[placeholder='you@example.com']": "you@example.com",
+    "input[placeholder='Password']": "Password",
+    "input[placeholder='Repeat password']": "Repeat password",
+    "input[placeholder='Hotel name, area…']": "Hotel name, area…"
+  }
+}

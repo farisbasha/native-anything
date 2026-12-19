@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "StayNest",
+    "slug": "staynest-expo",
+    "version": "1.0.0",
+    "scheme": "staynest-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router"
+    ],
+    "android": {
+      "package": "dev.rewriteanything.staynest",
+      "predictiveBackGestureEnabled": false
+    }
+  }
+}
