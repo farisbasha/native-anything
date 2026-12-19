@@ -216,8 +216,10 @@ export async function captureScreen(
       reopen: async () => {
         await terminate(d.udid, bundleId);
         await navigate();
-        shot = await ensureNotBlank(await stableShot(d.udid, out, cfg.settleTimeout), { screen: screen.name, side }, () =>
-          stableShot(d.udid, out, cfg.settleTimeout),
+        shot = await ensureNotBlank(
+          await stableShot(d.udid, out, cfg.settleTimeout),
+          { screen: screen.name, side },
+          () => stableShot(d.udid, out, cfg.settleTimeout),
         );
       },
       save: evidence,

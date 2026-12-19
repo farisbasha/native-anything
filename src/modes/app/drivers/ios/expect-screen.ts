@@ -9,7 +9,9 @@ import { extractElements, matchesIgnore } from '../../comparators/frames.js';
 
 /** The `expect` labels that no element of the hierarchy carries. */
 export function missingExpected(hierarchy: unknown, expect: readonly string[]): string[] {
-  const labels = extractElements(hierarchy, { topPt: 0, bottomPt: Number.POSITIVE_INFINITY }).map((e) => e.label);
+  const labels = extractElements(hierarchy, { topPt: 0, bottomPt: Number.POSITIVE_INFINITY }).map(
+    (e) => e.label,
+  );
   const candidates = new Set<string>();
   for (const l of labels) {
     candidates.add(l);
@@ -24,7 +26,9 @@ export function onScreenSummary(hierarchy: unknown, max = 8): string {
     JSON.stringify(e.label.split('\n')[0]),
   );
   if (!labels.length) return 'no labelled element';
-  return labels.length > max ? `${labels.slice(0, max).join(', ')} and ${labels.length - max} more` : labels.join(', ');
+  return labels.length > max
+    ? `${labels.slice(0, max).join(', ')} and ${labels.length - max} more`
+    : labels.join(', ');
 }
 
 export interface ExpectDeps {
