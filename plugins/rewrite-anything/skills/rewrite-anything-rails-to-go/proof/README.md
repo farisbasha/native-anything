@@ -11,8 +11,8 @@ Status comes from the proof ledger, not from this file. See
 
 ## Result
 
-Hosted branch run 50423900247: 953 of 953 (846 requests, 99 access rows, 8 database tables), 0 findings, noise floor
-0 of 846, no waiver; the run without probes before it (50422335968) gave 384 of 384. A branch run does not write the
+Hosted branch run 50453945381 (after the last rebase on `main`): 953 of 953 (846 requests, 99 access rows, 8 database tables), 0 findings, noise floor
+0 of 846, no waiver; the full run 50423900247 before the rebase gave the same, the run without probes 50422335968 384 of 384. A branch run does not write the
 ledger: the ledger run from `main` follows the merge. Planted defects (hosted runs 50430766148 and 50430768963): 16 of
 18 caught, both misses predicted; see [DEFECTS.md](DEFECTS.md).
 
