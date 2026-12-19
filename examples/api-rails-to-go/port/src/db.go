@@ -9,6 +9,7 @@ import (
 	_ "embed"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -23,6 +24,38 @@ const tsLayout = "2006-01-02 15:04:05.000000"
 
 // now is the time Rails writes into a `timestamp` column: UTC, microseconds.
 func now() time.Time { return time.Now().UTC().Truncate(time.Microsecond) }
+
+// jsonTime is an ActiveSupport JSON time: UTC, three digits (cut, not rounded), `Z`. The input is a `timestamp` as
+// the row reader writes it (`2006-01-02 15:04:05.000000`), rule data.02.
+func jsonTime(v any) any {
+	s, ok := v.(string)
+	if !ok {
+		return nil
+	}
+	if len(s) < 19 {
+		return s
+	}
+	frac := ""
+	if len(s) > 20 {
+		frac = s[20:]
+	}
+	frac = (frac + "000")[:3]
+	return fmt.Sprintf("%sT%s.%sZ", s[:10], s[11:19], frac)
+}
+
+// cacheVersion is a record's cache version: `updated_at` with microseconds, digits only.
+func cacheVersion(v any) string {
+	s, ok := v.(string)
+	if !ok || len(s) < 19 {
+		return ""
+	}
+	frac := ""
+	if len(s) > 20 {
+		frac = s[20:]
+	}
+	frac = (frac + "000000")[:6]
+	return strings.ReplaceAll(s[:10], "-", "") + strings.ReplaceAll(s[11:19], ":", "") + frac
+}
 
 func cell(v any) any {
 	switch x := v.(type) {

@@ -1,5 +1,153 @@
 {
   "schema": "rewrite-anything/seeded-defect-patches@0",
   "pair": "rails->go",
-  "defects": []
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. The first twelve translate the rails-to-axum table into the Go port; the last six are mistakes a Go port makes (a nil slice, the mux's own 404, RFC 3339 times, map key order, a lost cookie, a lost Vary). Predictions are in packs/rails-to-go/proof/PREREG.md, written before the port.",
+  "defects": [
+    {
+      "id": "topic-delete-no-owner-check",
+      "defect": "any user can delete any topic",
+      "file": "routes.go",
+      "old": "\tif !can(me, \"destroy\", subject{kind: \"Topic\", record: topic}) {\n\t\treturn nil, accessDenied(\"\")\n\t}\n\tif err := destroyTopicBy(topic, me); err != nil {",
+      "new": "\tif err := destroyTopicBy(topic, me); err != nil {",
+      "expectedCaught": true
+    },
+    {
+      "id": "reply-hard-delete",
+      "defect": "a deleted reply is removed from the table instead of soft deleted",
+      "file": "topics.go",
+      "old": "if err := exec(\"update replies set deleted_at = $1, updated_at = $1 where id = $2\", t, id); err != nil {",
+      "new": "if err := exec(\"delete from replies where id = $2 and $1::timestamp is not null\", t, id); err != nil {",
+      "expectedCaught": true
+    },
+    {
+      "id": "json-time-without-milliseconds",
+      "defect": "JSON times lose their milliseconds (2026-01-01T00:00:00Z)",
+      "file": "db.go",
+      "old": "return fmt.Sprintf(\"%sT%s.%sZ\", s[:10], s[11:19], frac)",
+      "new": "return fmt.Sprintf(\"%sT%sZ\", s[:10], s[11:19]) + frac[:0]",
+      "expectedCaught": true
+    },
+    {
+      "id": "like-own-topic-allowed",
+      "defect": "a user can like their own topic or reply",
+      "file": "routes.go",
+      "old": "\t\t\tif !eq(target.V(\"user_id\"), me.V(\"id\")) {\n\t\t\t\terr = createAction(def, idOf(me), idOf(target))",
+      "new": "\t\t\tif true {\n\t\t\t\terr = createAction(def, idOf(me), idOf(target))",
+      "expectedCaught": true
+    },
+    {
+      "id": "access-denied-as-404",
+      "defect": "403 AccessDenied answers 404 ResourceNotFound",
+      "file": "main.go",
+      "old": "return jsonAnswer(403, O(\"error\", \"AccessDenied\", \"message\", msg))",
+      "new": "return jsonAnswer(404, O(\"error\", \"ResourceNotFound\"))",
+      "expectedCaught": true
+    },
+    {
+      "id": "topic-node-name-missing",
+      "defect": "topic JSON has no node_name",
+      "file": "views.go",
+      "old": "\t\to.Set(\"node_name\", nodeName)\n",
+      "new": "\t\t_ = nodeName\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "last-reply-login-omitempty",
+      "defect": "last_reply_user_login is left out when it is null (omitempty) instead of written as null",
+      "file": "views.go",
+      "old": "\t\to.Set(\"last_reply_user_login\", topic.V(\"last_reply_user_login\"))\n",
+      "new": "\t\tif v := topic.V(\"last_reply_user_login\"); v != nil {\n\t\t\to.Set(\"last_reply_user_login\", v)\n\t\t}\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "recent-topics-oldest-first",
+      "defect": "type=recent lists the oldest topic first",
+      "file": "routes.go",
+      "old": "\tcase \"recent\":\n\t\torder = \"id desc\"",
+      "new": "\tcase \"recent\":\n\t\torder = \"id asc\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "ban-without-ability",
+      "defect": "any signed in user can ban a topic",
+      "file": "routes.go",
+      "old": "\tif !can(me, \"ban\", subject{kind: \"Topic\", record: topic}) {\n\t\treturn nil, accessDenied(\"The current user does not have the authority to block other people's topics.\")\n\t}\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "offset-off-by-one",
+      "defect": "the topic list skips one row more than offset",
+      "file": "routes.go",
+      "old": "order by %s limit %s offset %d\", strings.Join(wh, \" and \"), order, limitSQL(l), o)",
+      "new": "order by %s limit %s offset %d\", strings.Join(wh, \" and \"), order, limitSQL(l), o+1)",
+      "expectedCaught": true
+    },
+    {
+      "id": "email-always-visible",
+      "defect": "every user's email is shown, not only to the owner or when public",
+      "file": "views.go",
+      "old": "if own || user.V(\"email_public\") == true {",
+      "new": "if own || true {",
+      "expectedCaught": true
+    },
+    {
+      "id": "popular-includes-five-likes",
+      "defect": "type=popular lists topics with exactly 5 likes",
+      "file": "routes.go",
+      "old": "wh = append(wh, \"likes_count > 5\")",
+      "new": "wh = append(wh, \"likes_count >= 5\")",
+      "expectedCaught": false,
+      "missReason": "no topic of the seed or the corpus has exactly five likes, so the boundary between more than five and five or more is never reached (missed the same way by the Express and Axum ports)"
+    },
+    {
+      "id": "liked-ids-nil-slice",
+      "defect": "user_liked_reply_ids collected into a nil slice: null instead of [] for a reader without likes",
+      "file": "routes.go",
+      "old": "\tliked := make([]any, 0)\n",
+      "new": "\tvar liked []any\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "api-404-plain-text",
+      "defect": "an unknown /api/v3 path answered with http.NotFound (404 page not found, text/plain) instead of the ResourceNotFound JSON",
+      "file": "main.go",
+      "old": "\tif rt.h == nil {\n\t\treturn publicError(accept, 404, \"Not Found\")\n\t}\n",
+      "new": "\tif strings.HasSuffix(rt.pattern.String(), \"(.*)$\") {\n\t\treturn newAnswer(404, \"text/plain; charset=utf-8\", []byte(\"404 page not found\\n\"), kindException)\n\t}\n\tif rt.h == nil {\n\t\treturn publicError(accept, 404, \"Not Found\")\n\t}\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "times-rfc3339nano",
+      "defect": "JSON times written with time.RFC3339Nano (up to nine digits, trailing zeros dropped)",
+      "file": "db.go",
+      "old": "return fmt.Sprintf(\"%sT%s.%sZ\", s[:10], s[11:19], frac)",
+      "new": "if t, err := time.Parse(tsLayout, s); err == nil {\n\t\treturn t.Format(time.RFC3339Nano) + frac[:0]\n\t}\n\treturn fmt.Sprintf(\"%sT%s.%sZ\", s[:10], s[11:19], frac)",
+      "expectedCaught": true
+    },
+    {
+      "id": "views-go-map-key-order",
+      "defect": "the topic view's keys come out sorted, as from a Go map through encoding/json",
+      "file": "views.go",
+      "old": "\to.Set(\"abilities\", ab)\n\treturn o, nil\n}\n\n// replyJSON",
+      "new": "\to.Set(\"abilities\", ab)\n\tfor i := 1; i < len(o.keys); i++ {\n\t\tfor j := i; j > 0 && o.keys[j] < o.keys[j-1]; j-- {\n\t\t\to.keys[j], o.keys[j-1] = o.keys[j-1], o.keys[j]\n\t\t}\n\t}\n\treturn o, nil\n}\n\n// replyJSON",
+      "expectedCaught": false,
+      "missReason": "the judge compares bodies by key and value, not by the order of the keys"
+    },
+    {
+      "id": "password-grant-no-session-cookie",
+      "defect": "the password grant answers without the _homeland_session cookie",
+      "file": "main.go",
+      "old": "\t\tif o.sessionReset {\n\t\t\tsessionCookie(a)\n\t\t}\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "rendered-without-vary-accept",
+      "defect": "rendered answers lack Vary: Accept",
+      "file": "frame.go",
+      "old": "\tif a.kind == kindRendered {\n\t\tvaryAccept(a.header, accept, formatParam)\n\t}\n",
+      "new": "",
+      "expectedCaught": true
+    }
+  ]
 }

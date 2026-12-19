@@ -5,7 +5,6 @@ package main
 
 import (
 	"fmt"
-	"strings"
 	"sync"
 )
 
@@ -54,38 +53,6 @@ func asE(err error) *E {
 
 func parameterMissing(name string) error {
 	return paramMissing("param is missing or the value is empty or invalid: " + name)
-}
-
-// jsonTime is an ActiveSupport JSON time: UTC, three digits (cut, not rounded), `Z`. The input is a `timestamp` as
-// the row reader writes it (`2006-01-02 15:04:05.000000`), rule data.02.
-func jsonTime(v any) any {
-	s, ok := v.(string)
-	if !ok {
-		return nil
-	}
-	if len(s) < 19 {
-		return s
-	}
-	frac := ""
-	if len(s) > 20 {
-		frac = s[20:]
-	}
-	frac = (frac + "000")[:3]
-	return fmt.Sprintf("%sT%s.%sZ", s[:10], s[11:19], frac)
-}
-
-// cacheVersion is a record's cache version: `updated_at` with microseconds, digits only.
-func cacheVersion(v any) string {
-	s, ok := v.(string)
-	if !ok || len(s) < 19 {
-		return ""
-	}
-	frac := ""
-	if len(s) > 20 {
-		frac = s[20:]
-	}
-	frac = (frac + "000000")[:6]
-	return strings.ReplaceAll(s[:10], "-", "") + strings.ReplaceAll(s[11:19], ":", "") + frac
 }
 
 // fragments is `json.cache! [name, record, flags]`: an entry is used again while the record's `updated_at` is

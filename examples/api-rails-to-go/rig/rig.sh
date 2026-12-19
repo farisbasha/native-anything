@@ -116,7 +116,7 @@ case "${1:-}" in
     tar -C "$RIG_DIR/src" --exclude=.git -cf - ruby-china | tar -C "$ctx" -xf -
     cp "$HERE/entrypoint.sh" "$ctx/"
     docker build -q -t $OLD_IMAGE -f "$HERE/Dockerfile.old" "$ctx" ;;
-  build-new) docker buildx build ${DOCKER_BUILD_FLAGS:-} --load -q -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
+  build-new) docker buildx build ${DOCKER_BUILD_FLAGS:-} --load --progress=plain -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
   up)
     start_pg
     start_redis old
