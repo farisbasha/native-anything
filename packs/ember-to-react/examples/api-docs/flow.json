@@ -97,6 +97,20 @@
       "note": "the sidebar toggle on the index: private packages, namespaces and classes in the table of contents (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     },
     {
+      "name": "version-select-open",
+      "start": "/ember/6.7/classes/Service",
+      "actions": [
+        {
+          "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
+        },
+        {
+          "press": "Enter",
+          "selector": ".ember-power-select-trigger"
+        }
+      ],
+      "note": "the version select opened with the keyboard (Enter on the trigger): the search field and the two versions, 6.7 highlighted (the first action opens the sidebar on the phone, see version-switch)"
+    },
+    {
       "name": "version-switch",
       "start": "/ember/6.7/classes/Service",
       "actions": [
@@ -104,13 +118,20 @@
           "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
         },
         {
-          "click": ".ember-power-select-trigger"
+          "press": "Enter",
+          "selector": ".ember-power-select-trigger"
         },
         {
-          "tap": "6.6"
+          "keys": {
+            "selector": ".ember-power-select-search-input",
+            "text": "6.6"
+          }
+        },
+        {
+          "press": "Enter"
         }
       ],
-      "note": "the version select: from 6.7 to 6.6 on a class page, the same class in 6.6 (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
+      "note": "the version select: opened with Enter, 6.6 typed into its search field, Enter chooses it; from 6.7 to 6.6 on a class page, the same class in 6.6 (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     },
     {
       "name": "version-switch-missing",
@@ -120,13 +141,20 @@
           "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
         },
         {
-          "click": ".ember-power-select-trigger"
+          "press": "Enter",
+          "selector": ".ember-power-select-trigger"
         },
         {
-          "tap": "6.6"
+          "keys": {
+            "selector": ".ember-power-select-search-input",
+            "text": "6.6"
+          }
+        },
+        {
+          "press": "Enter"
         }
       ],
-      "note": "switching to a version without the class: the 404 message with a link to that version's index (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
+      "note": "switching to a version without the class (RouterService is not in 6.6): the 404 message of the error template with a link to that version's index (sidebar opened first on the phone, as in version-switch)"
     },
     {
       "name": "class-not-found",
@@ -171,7 +199,7 @@
           "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
         },
         {
-          "click": "[data-test-class=\"Service\"] a"
+          "click": ".sub-table-of-contents.classes a[href$=\"/classes/Service\"]"
         }
       ],
       "note": "a link of the sidebar to another class (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"

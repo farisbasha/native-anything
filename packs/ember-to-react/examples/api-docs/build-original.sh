@@ -23,6 +23,15 @@ test "$(git -C "$src" rev-parse HEAD)" = "$PIN"
 rm -rf "$src/ember-api-docs-data" && mkdir -p "$src/ember-api-docs-data"
 cp -R "$here/data/json-docs" "$here/data/rev-index" "$src/ember-api-docs-data/"
 
+# One line of the checkout changes: prember's list of addresses to prerender becomes empty. Upstream, `ember build` prerenders
+# every address of the data with FastBoot, and FastBoot fetches the documents from config.APP.domain, which is
+# https://api.emberjs.com in production: the build would read the live site. Without it the build reads nothing from the network
+# and the built folder is the client application (index.html for every address), which is what a visitor's browser renders
+# after the prerendered HTML is replaced on boot.
+sed -i.bak 's#urls: premberUrls(),#urls: [],#' "$src/ember-cli-build.js"
+grep -q 'urls: \[\],' "$src/ember-cli-build.js"
+rm -f "$src/ember-cli-build.js.bak"
+
 (
   cd "$src"
   corepack enable >/dev/null 2>&1 || npm install -g --silent pnpm@10
