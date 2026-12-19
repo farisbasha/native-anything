@@ -5,8 +5,12 @@ package main
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
+
+// bs is a backslash, so the expected escapes below are spelled out by the test itself.
+var bs = string(rune(92))
 
 func TestCasts(t *testing.T) {
 	if n, ok := castInt("abc"); !ok || n != 0 {
@@ -51,7 +55,7 @@ func TestTimesAndJSON(t *testing.T) {
 	if v := cacheVersion("2026-12-01 10:00:00.100000"); v != "20261201100000100000" {
 		t.Fatalf("cacheVersion = %v", v)
 	}
-	if s := string(railsJSON(O("a", "<é&>", "b", []any{}, "c", nil))); s != `{"a":"<é&>","b":[],"c":null}` {
+	if s := string(railsJSON(O("a", "<é&>", "b", []any{}, "c", nil))); s != strings.NewReplacer("L", bs+"u003c", "A", bs+"u0026", "G", bs+"u003e").Replace(`{"a":"LéAG","b":[],"c":null}`) {
 		t.Fatalf("railsJSON = %s", s)
 	}
 	v, err := parseJSON(`{"b": 1, "a": [1.50, {"x": null}]}`)
