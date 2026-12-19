@@ -52,6 +52,7 @@ also quotes the clause of the guideline it relies on.
 | CodeIgniter | text | name as text | [guideline](https://codeigniter.com/the-fine-print) | 2026-12-18 |  |
 | Gatsby | text | name as text | [guideline](https://www.gatsbyjs.com/guidelines/logo) | 2026-12-18 |  |
 | Vite | text | name as text | [guideline](https://vite.dev/team) | 2026-12-18 |  |
+| Nuxt | text | name as text | [guideline](https://nuxt.com/design-kit) | 2026-12-19 |  |
 
 ## Why, for decisions made after a closer reading
 
