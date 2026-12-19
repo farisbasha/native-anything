@@ -37,6 +37,10 @@ const { rnTreeToTree, calibrateOrigin } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/structural/adapters/rn-tree.js')).href
 );
 const { planTap, planReveal } = await import(pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/flow-target.js')).href);
+// The web window of the run (`web.device` in ci.json): a field is centred in the same area the web driver centres it in. An edge-to-edge
+// app's window also covers the gesture area, which the web window leaves out (hosted emulator: 856 dp window, 808 dp web window).
+const { PROFILES: WEB_PROFILES } = await import(pathToFileURL(path.join(dist, 'src/modes/app/drivers/web/capture.js')).href);
+const WEB_HEIGHT = WEB_PROFILES[process.env.RWA_WEB_DEVICE ?? '']?.height;
 const { launchRoutes, opensVerdict } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/launch-check.js')).href
 );
@@ -240,7 +244,8 @@ async function typeInto(tree, selector, text) {
   if (collector) {
     const now = await inAppTree();
     const f = find(now, label, 0, (i) => i.role === 'textbox');
-    const dy = planReveal(f.rect, { top: now.contentTop, bottom: now.contentBottom, scale });
+    const bottom = WEB_HEIGHT ? Math.min(now.contentBottom, now.contentTop + WEB_HEIGHT) : now.contentBottom;
+    const dy = planReveal(f.rect, { top: now.contentTop, bottom, scale });
     if (dy) {
       await collector.command({ scrollBy: dy }, 20000);
       await settle(`reveal ${label}`);

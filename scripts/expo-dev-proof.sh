@@ -50,7 +50,7 @@ start_metro() {
   trap 'stop_metro' EXIT
   for _ in $(seq 1 120); do grep -q "Waiting on" "$1" && break; sleep 1; done
   export ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}" RWA_DIST="$ROOT/dist" RWA_TREE=1
-  export RWA_APP_PACKAGE="$(cfg androidPackage)" RWA_APP_SCHEME="$(cfg scheme)" RWA_METRO_PORT=8081 RWA_FIELD_NAMES="$(cfg fieldNames)"
+  export RWA_APP_PACKAGE="$(cfg androidPackage)" RWA_APP_SCHEME="$(cfg scheme)" RWA_METRO_PORT=8081 RWA_FIELD_NAMES="$(cfg fieldNames)" RWA_WEB_DEVICE="$(cfg web.device)"
   [ -n "$RWA_FIELD_NAMES" ] || RWA_FIELD_NAMES='{}'; export RWA_FIELD_NAMES
 }
 stop_metro() {
