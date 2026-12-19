@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$1"
 for proj in */*.csproj; do
   dir=$(cd "$(dirname "$proj")" && pwd)
-  grep -o '<HintPath>[^<]*</HintPath>' "$proj" | sed 's#</*HintPath>##g; s#\\#/#g' | while read -r rel; do
+  { grep -o "<HintPath>[^<]*</HintPath>" "$proj" || true; } | sed 's#</*HintPath>##g; s#\\#/#g' | while read -r rel; do
     target=$(realpath -m "$dir/$rel")
     [ -e "$target" ] && continue
     cur=/
