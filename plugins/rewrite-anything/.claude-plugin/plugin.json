@@ -1,7 +1,7 @@
 {
   "name": "rewrite-anything",
   "description": "Rewrite any application, prove nothing changed: the rwa-loop skill (rules per phase, rwa next, the judge), one skill per pack, MCP server.",
-  "version": "0.4.0-alpha.13",
+  "version": "0.4.0-alpha.14",
   "author": {
     "name": "Faris Basha"
   },
