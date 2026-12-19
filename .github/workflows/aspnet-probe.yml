@@ -41,10 +41,11 @@ jobs:
           for run in 1 2; do
             docker rm -f hc-old-run >/dev/null 2>&1 || true
             docker run --rm --network hc -e HC_CONN="$HC_CONN" hc-old mono bin/dbtool.exe restore "$HC_MASTER" HomeCinema /var/opt/mssql/data/hc.bak
-            docker run -d --name hc-old-run --network hc -p 127.0.0.1:18401:8080 -e HC_CONN="$HC_CONN" hc-old
+            docker run -d --name hc-old-run --network hc -p 127.0.0.1:18401:8080 -e HC_CONN="$HC_CONN" -e HC_DEBUG=1 hc-old
             for i in $(seq 1 120); do curl -fs -m 30 -o /dev/null http://127.0.0.1:18401/api/genres && break; sleep 1; done
             bash probe/requests.sh http://127.0.0.1:18401 "out/run$run"
             docker logs hc-old-run > "out/xsp-$run.log" 2>&1
+            sed -e 's/<[^>]*>/ /g' "out/run$run/02-genres.b" | grep -v -E '^\s*$' | grep -v -E '[{}]' | head -60
           done
           docker exec hc-sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Rwa-probe-2026!' -d HomeCinema -Q 'select top 5 Id, Message from Error order by Id' > out/errors.txt 2>&1 || true
       - name: Compare the two runs
