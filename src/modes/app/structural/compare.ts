@@ -1163,9 +1163,17 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   for (let i = 1; i < ordered.length; i++) {
     const a = ordered[i - 1];
     const b = ordered[i];
-    const rr = relOf(a.ref.at ?? a.ref.rect, b.ref.at ?? b.ref.rect);
-    const cr = relOf(a.cand.at ?? a.cand.rect, b.cand.at ?? b.cand.rect);
-    if (rr !== cr) {
+    const ra = a.ref.at ?? a.ref.rect;
+    const rb = b.ref.at ?? b.ref.rect;
+    const ca = a.cand.at ?? a.cand.rect;
+    const cb = b.cand.at ?? b.cand.rect;
+    const rr = relOf(ra, rb);
+    const cr = relOf(ca, cb);
+    // A relation is a fault only when the two items moved relative to each other by more than the position tolerance: a few dp
+    // across the same-row threshold is what the position check accepts (eleventh sample, reports: 3.4 dp, test/relation-tolerance).
+    const dRef = rb.y + rb.h / 2 - (ra.y + ra.h / 2);
+    const dCand = cb.y + cb.h / 2 - (ca.y + ca.h / 2);
+    if (rr !== cr && Math.abs(dRef - dCand) > tol.position) {
       findings.push({
         kind: 'relation',
         severity: 'error',
