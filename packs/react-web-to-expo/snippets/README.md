@@ -55,3 +55,10 @@ numbers it printed on Linux and macOS: `proof/platform/select-width.txt`.
 
 `date-width.mjs` prints the width Chrome gives an `<input type="date">` with no width of its own, for a font and padding (`form.12`):
 `CI=1 node packs/react-web-to-expo/snippets/date-width.mjs dist "13.5px Inter" "9px 12px"`. Measured values: `proof/platform/date-width.txt`.
+
+## Measure how Chrome draws a control the page does not style
+
+`ua-controls.mjs` prints, for a bare `button`, `select`, text and date `input`, `textarea` and checkbox, the border, background, colour, padding,
+font, radius and size Chrome gives it, optionally under the page's own CSS (`form.14`):
+`CI=1 node packs/react-web-to-expo/snippets/ua-controls.mjs dist "button,input{font:inherit}"`. Measured values: `proof/platform/ua-controls.txt`.
+Run it on Linux for a hosted run: macOS Chrome draws a select on white.

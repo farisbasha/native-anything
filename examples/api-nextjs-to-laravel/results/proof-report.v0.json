@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-18T17:39:22.146Z",
+  "generated": "2026-12-19T01:09:37.607Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.12"
+    "version": "0.4.0-alpha.14"
   },
   "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
   "mode": "api",
@@ -257,12 +257,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:api/user-anon:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/user: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:api/user-anon:header:vary",
             "severity": "low",
             "category": "header",
@@ -271,7 +265,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -284,12 +277,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:api/team-anon:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/team: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:api/team-anon:header:vary",
             "severity": "low",
             "category": "header",
@@ -298,7 +285,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -311,12 +297,6 @@
         "newStatus": 303,
         "findings": [
           {
-            "id": "response:signin/ok:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs"
-          },
-          {
             "id": "response:signin/ok:header:vary",
             "severity": "low",
             "category": "header",
@@ -325,7 +305,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -338,12 +317,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:api/user-signed-in:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/user: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:api/user-signed-in:header:vary",
             "severity": "low",
             "category": "header",
@@ -352,7 +325,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -365,12 +337,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:api/team-signed-in:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/team: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:api/team-signed-in:header:vary",
             "severity": "low",
             "category": "header",
@@ -379,7 +345,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -392,12 +357,6 @@
         "newStatus": 500,
         "findings": [
           {
-            "id": "response:api/user-bad-cookie:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/user: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:api/user-bad-cookie:header:vary",
             "severity": "low",
             "category": "header",
@@ -406,7 +365,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -419,12 +377,6 @@
         "newStatus": 500,
         "findings": [
           {
-            "id": "response:api/team-bad-cookie:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/team: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:api/team-bad-cookie:header:vary",
             "severity": "low",
             "category": "header",
@@ -433,7 +385,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -446,12 +397,6 @@
         "newStatus": 307,
         "findings": [
           {
-            "id": "response:stripe/checkout-no-session:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/stripe/checkout: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:stripe/checkout-no-session:header:vary",
             "severity": "low",
             "category": "header",
@@ -460,7 +405,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -473,12 +417,6 @@
         "newStatus": 307,
         "findings": [
           {
-            "id": "response:stripe/checkout-unknown-session:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /api/stripe/checkout: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:stripe/checkout-unknown-session:header:vary",
             "severity": "low",
             "category": "header",
@@ -487,7 +425,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -500,12 +437,6 @@
         "newStatus": 400,
         "findings": [
           {
-            "id": "response:stripe/webhook-unsigned:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /api/stripe/webhook: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:stripe/webhook-unsigned:header:vary",
             "severity": "low",
             "category": "header",
@@ -514,89 +445,48 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
     {
       "id": "guard/dashboard-anon",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 307,
         "newStatus": 307,
-        "findings": [
-          {
-            "id": "response:guard/dashboard-anon:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /dashboard: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          }
-        ]
-      },
-      "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "guard/general-anon",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 307,
         "newStatus": 307,
-        "findings": [
-          {
-            "id": "response:guard/general-anon:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          }
-        ]
-      },
-      "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "guard/dashboard-bad-cookie",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 307,
         "newStatus": 307,
-        "findings": [
-          {
-            "id": "response:guard/dashboard-bad-cookie:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "GET /dashboard: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          }
-        ]
-      },
-      "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "guard/action-anon",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 307,
         "newStatus": 307,
-        "findings": [
-          {
-            "id": "response:guard/action-anon:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          }
-        ]
-      },
-      "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it)."
-      ]
+        "findings": []
+      }
     },
     {
       "id": "signin/wrong-password",
@@ -607,12 +497,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signin/wrong-password:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signin/wrong-password:header:vary",
             "severity": "low",
             "category": "header",
@@ -621,7 +505,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -634,12 +517,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signin/unknown-email:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signin/unknown-email:header:vary",
             "severity": "low",
             "category": "header",
@@ -648,7 +525,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -661,12 +537,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signin/invalid-email:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signin/invalid-email:header:vary",
             "severity": "low",
             "category": "header",
@@ -675,7 +545,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -688,12 +557,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signin/short-password:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signin/short-password:header:vary",
             "severity": "low",
             "category": "header",
@@ -702,7 +565,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -715,12 +577,6 @@
         "newStatus": 500,
         "findings": [
           {
-            "id": "response:signin/foreign-origin:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-in: header cache-control is \"no-cache, private\" on laravel, \"(absent)\" on nextjs"
-          },
-          {
             "id": "response:signin/foreign-origin:header:vary",
             "severity": "low",
             "category": "header",
@@ -729,7 +585,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -742,12 +597,6 @@
         "newStatus": 303,
         "findings": [
           {
-            "id": "response:signup/ok:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs"
-          },
-          {
             "id": "response:signup/ok:header:vary",
             "severity": "low",
             "category": "header",
@@ -756,7 +605,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -769,12 +617,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signup/existing-email:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signup/existing-email:header:vary",
             "severity": "low",
             "category": "header",
@@ -783,7 +625,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -796,12 +637,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signup/invalid-email:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signup/invalid-email:header:vary",
             "severity": "low",
             "category": "header",
@@ -810,7 +645,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -823,12 +657,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signup/unknown-invitation:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signup/unknown-invitation:header:vary",
             "severity": "low",
             "category": "header",
@@ -837,7 +665,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -850,12 +677,6 @@
         "newStatus": 303,
         "findings": [
           {
-            "id": "response:signup/seeded-invitation:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /sign-up: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs"
-          },
-          {
             "id": "response:signup/seeded-invitation:header:vary",
             "severity": "low",
             "category": "header",
@@ -864,7 +685,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -877,12 +697,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:signout/signed-in:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:signout/signed-in:header:vary",
             "severity": "low",
             "category": "header",
@@ -891,7 +705,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -904,12 +717,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:account/update-ok:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:account/update-ok:header:vary",
             "severity": "low",
             "category": "header",
@@ -918,7 +725,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -931,12 +737,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:account/update-empty-name:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:account/update-empty-name:header:vary",
             "severity": "low",
             "category": "header",
@@ -945,7 +745,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -958,12 +757,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:account/update-invalid-email:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/general: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:account/update-invalid-email:header:vary",
             "severity": "low",
             "category": "header",
@@ -972,7 +765,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -985,12 +777,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:password/wrong-current:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:password/wrong-current:header:vary",
             "severity": "low",
             "category": "header",
@@ -999,7 +785,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1012,12 +797,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:password/same-as-current:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:password/same-as-current:header:vary",
             "severity": "low",
             "category": "header",
@@ -1026,7 +805,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1039,12 +817,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:password/confirm-differs:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:password/confirm-differs:header:vary",
             "severity": "low",
             "category": "header",
@@ -1053,7 +825,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1066,12 +837,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:password/too-short:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:password/too-short:header:vary",
             "severity": "low",
             "category": "header",
@@ -1080,7 +845,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1093,12 +857,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:password/ok:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:password/ok:header:vary",
             "severity": "low",
             "category": "header",
@@ -1107,7 +865,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1120,12 +877,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:delete/wrong-password:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:delete/wrong-password:header:vary",
             "severity": "low",
             "category": "header",
@@ -1134,7 +885,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1147,12 +897,6 @@
         "newStatus": 303,
         "findings": [
           {
-            "id": "response:delete/ok:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard/security: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs"
-          },
-          {
             "id": "response:delete/ok:header:vary",
             "severity": "low",
             "category": "header",
@@ -1161,7 +905,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1174,12 +917,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:invite/ok:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:invite/ok:header:vary",
             "severity": "low",
             "category": "header",
@@ -1188,7 +925,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1201,12 +937,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:invite/pending-again:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:invite/pending-again:header:vary",
             "severity": "low",
             "category": "header",
@@ -1215,7 +945,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1228,12 +957,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:invite/existing-member:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:invite/existing-member:header:vary",
             "severity": "low",
             "category": "header",
@@ -1242,7 +965,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1255,12 +977,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:invite/invalid-role:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:invite/invalid-role:header:vary",
             "severity": "low",
             "category": "header",
@@ -1269,7 +985,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1282,12 +997,6 @@
         "newStatus": 200,
         "findings": [
           {
-            "id": "response:team/remove-member:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:team/remove-member:header:vary",
             "severity": "low",
             "category": "header",
@@ -1296,7 +1005,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1309,12 +1017,6 @@
         "newStatus": 303,
         "findings": [
           {
-            "id": "response:billing/portal-no-customer:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /dashboard: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store, private\" on nextjs"
-          },
-          {
             "id": "response:billing/portal-no-customer:header:vary",
             "severity": "low",
             "category": "header",
@@ -1323,7 +1025,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).",
         "Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1336,12 +1037,6 @@
         "newStatus": 303,
         "findings": [
           {
-            "id": "response:billing/checkout:header:cache-control",
-            "severity": "low",
-            "category": "header",
-            "summary": "POST /pricing: header cache-control is \"no-cache, private\" on laravel, \"max-age=0, must-revalidate, no-cache, no-store\" on nextjs"
-          },
-          {
             "id": "response:billing/checkout:header:vary",
             "severity": "low",
             "category": "header",
@@ -1350,7 +1045,6 @@
         ]
       },
       "reasons": [
-        "Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).",
         "Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer)."
       ]
     },
@@ -1447,9 +1141,9 @@
   ],
   "summary": {
     "total": 47,
-    "pass": 5,
+    "pass": 9,
     "candidate": 0,
-    "close": 42,
+    "close": 38,
     "fail": 0,
     "verdict": "fail"
   },
@@ -1457,7 +1151,7 @@
   "environment": {
     "tools": {
       "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.12",
+      "rewrite-anything": "0.4.0-alpha.14",
       "old": "nextjs (http://127.0.0.1:18241)",
       "new": "laravel (http://127.0.0.1:18242)"
     }

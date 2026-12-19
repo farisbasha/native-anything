@@ -10,56 +10,15 @@ main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}h1{font-size:28px;mar
 code,pre{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:var(--code);padding:8px 10px;border-radius:8px;overflow:auto;margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
 td.same{color:var(--muted)}td.diff{background:rgba(220,60,60,.14);font-weight:600}td.door{background:var(--fail);color:#fff;font-weight:700}.s-pass{color:var(--pass)}.s-fail{color:var(--fail)}.s-close,.s-candidate{color:var(--close)}
-details{margin:6px 0}summary{cursor:pointer;color:var(--muted)}ul.lim{color:var(--muted);font-size:13px}footer{color:var(--muted);font-size:13px;margin-top:28px}</style></head><body><main><h1>saas-starter: full-stack Next.js to Laravel (route handlers and server actions)</h1><p class="sub">nextjs &rarr; laravel &middot; 2026-12-18T17:39:22.146Z &middot; schema <code>rewrite-anything/proof-report@0</code> &middot; the script decides, no model is involved</p>
-<span class="pill fail">NO MATCH</span><span class="pill">5 of 47 items pass</span>
-<div class="tiles"><div class="tile"><b>42</b><span>requests replayed</span></div><div class="tile"><b>0</b><span>high findings</span></div><div class="tile"><b>0</b><span>medium findings</span></div><div class="tile"><b>80</b><span>low findings</span></div><div class="tile"><b>0/42</b><span>differ between two runs of the original (noise floor)</span></div><div class="tile"><b>0</b><span>waived</span></div></div>
-<h2>Fix these first (80)</h2><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updateAccount
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88
-
-------rwa-5b066dcd2966783dab9eff88
-Content-Disposition: form-data; name=&quot;name&quot;
-
-
-------rwa-5b066dcd2966783dab9eff88
-Content-Disposition: form-data; name=&quot;email&quot;
-
-test@test.com
-------rwa-5b066dcd2966783dab9eff88--
-
-
-OLD sent:
-POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f794d49fe5e6afb8810ac5a70e3295533b192b34a
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88
-
-------rwa-5b066dcd2966783dab9eff88
-Content-Disposition: form-data; name=&quot;1_name&quot;
-
-
-------rwa-5b066dcd2966783dab9eff88
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-test@test.com
-------rwa-5b066dcd2966783dab9eff88
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-5b066dcd2966783dab9eff88--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-empty-name:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+details{margin:6px 0}summary{cursor:pointer;color:var(--muted)}ul.lim{color:var(--muted);font-size:13px}footer{color:var(--muted);font-size:13px;margin-top:28px}</style></head><body><main><h1>saas-starter: full-stack Next.js to Laravel (route handlers and server actions)</h1><p class="sub">nextjs &rarr; laravel &middot; 2026-12-19T01:09:37.607Z &middot; schema <code>rewrite-anything/proof-report@0</code> &middot; the script decides, no model is involved</p>
+<span class="pill fail">NO MATCH</span><span class="pill">9 of 47 items pass</span>
+<div class="tiles"><div class="tile"><b>42</b><span>requests replayed</span></div><div class="tile"><b>0</b><span>high findings</span></div><div class="tile"><b>0</b><span>medium findings</span></div><div class="tile"><b>38</b><span>low findings</span></div><div class="tile"><b>0/42</b><span>differ between two runs of the original (noise floor)</span></div><div class="tile"><b>0</b><span>waived</span></div></div>
+<h2>Fix these first (38)</h2><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updateAccount
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88
@@ -77,8 +36,8 @@ test@test.com
 
 OLD sent:
 POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f794d49fe5e6afb8810ac5a70e3295533b192b34a
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7f62a768639f497508aff0e86f462b7589234ed1b8
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-5b066dcd2966783dab9eff88
 
@@ -95,53 +54,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-5b066dcd2966783dab9eff88--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-empty-name:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updateAccount
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138
-
-------rwa-ac3fcb1211c5186bf2122138
-Content-Disposition: form-data; name=&quot;name&quot;
-
-Tess
-------rwa-ac3fcb1211c5186bf2122138
-Content-Disposition: form-data; name=&quot;email&quot;
-
-tess
-------rwa-ac3fcb1211c5186bf2122138--
-
-
-OLD sent:
-POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f794d49fe5e6afb8810ac5a70e3295533b192b34a
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138
-
-------rwa-ac3fcb1211c5186bf2122138
-Content-Disposition: form-data; name=&quot;1_name&quot;
-
-Tess
-------rwa-ac3fcb1211c5186bf2122138
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-tess
-------rwa-ac3fcb1211c5186bf2122138
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-ac3fcb1211c5186bf2122138--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-invalid-email:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-empty-name:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updateAccount
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138
@@ -159,8 +77,8 @@ tess
 
 OLD sent:
 POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f794d49fe5e6afb8810ac5a70e3295533b192b34a
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7f62a768639f497508aff0e86f462b7589234ed1b8
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-ac3fcb1211c5186bf2122138
 
@@ -177,53 +95,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-ac3fcb1211c5186bf2122138--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-invalid-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updateAccount
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355
-
-------rwa-2b6764eeb9b6ece03ec5f355
-Content-Disposition: form-data; name=&quot;name&quot;
-
-Tess Tester
-------rwa-2b6764eeb9b6ece03ec5f355
-Content-Disposition: form-data; name=&quot;email&quot;
-
-test@test.com
-------rwa-2b6764eeb9b6ece03ec5f355--
-
-
-OLD sent:
-POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f794d49fe5e6afb8810ac5a70e3295533b192b34a
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355
-
-------rwa-2b6764eeb9b6ece03ec5f355
-Content-Disposition: form-data; name=&quot;1_name&quot;
-
-Tess Tester
-------rwa-2b6764eeb9b6ece03ec5f355
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-test@test.com
-------rwa-2b6764eeb9b6ece03ec5f355
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-2b6764eeb9b6ece03ec5f355--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-ok:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-invalid-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/general: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updateAccount
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355
@@ -241,8 +118,8 @@ test@test.com
 
 OLD sent:
 POST /dashboard/general
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f794d49fe5e6afb8810ac5a70e3295533b192b34a
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7f62a768639f497508aff0e86f462b7589234ed1b8
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-2b6764eeb9b6ece03ec5f355
 
@@ -259,60 +136,36 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-2b6764eeb9b6ece03ec5f355--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/team
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-anon:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:account/update-ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/team
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-anon:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/team
-Cookie: session=garbage &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-bad-cookie:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-anon:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/team
-Cookie: session=garbage &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-bad-cookie:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/team
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-signed-in:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+Cookie: session=garbage &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-bad-cookie:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/team: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/team
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-signed-in:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/user
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-anon:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/team-signed-in:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/user
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-anon:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/user
-Cookie: session=garbage &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-bad-cookie:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-anon:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/user
-Cookie: session=garbage &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-bad-cookie:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/user
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-signed-in:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+Cookie: session=garbage &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-bad-cookie:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/user: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/user
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-signed-in:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /pricing: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:api/user-signed-in:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /pricing: header vary is &quot;x-inertia&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
+  &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /pricing
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: checkoutAction
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b
@@ -326,8 +179,8 @@ price_base
 
 OLD sent:
 POST /pricing
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f89ce386b0943197c44ba538021a226a448aa0ce2
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7f6eaf375076a6a8362a8198b0a89e004b17527e86
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b
 
@@ -340,45 +193,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [&quot;$K1&quot;]
 ------rwa-fa222ed6b3bd47fc2c04463b--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:billing/checkout:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /pricing: header vary is &quot;x-inertia&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:billing/checkout:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /pricing
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: checkoutAction
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b
-
-------rwa-fa222ed6b3bd47fc2c04463b
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-price_base
-------rwa-fa222ed6b3bd47fc2c04463b--
-
-
-OLD sent:
-POST /pricing
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f89ce386b0943197c44ba538021a226a448aa0ce2
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-fa222ed6b3bd47fc2c04463b
-
-------rwa-fa222ed6b3bd47fc2c04463b
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-price_base
-------rwa-fa222ed6b3bd47fc2c04463b
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[&quot;$K1&quot;]
-------rwa-fa222ed6b3bd47fc2c04463b--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:billing/checkout:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: customerPortalAction
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a
@@ -388,8 +208,8 @@ Content-Type: multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a
 
 OLD sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f16a034350a9edbf0c70f7228023f5f7b713d7465
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7f45fe779ad49cee0d1a011fc5993f9db5d9c85a2f
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a
 
@@ -398,70 +218,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [&quot;$K1&quot;]
 ------rwa-9099c124f5da19ded2d0322a--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:billing/portal-no-customer:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
-  &quot;new&quot;: &quot;x-inertia&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: customerPortalAction
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a
-
-------rwa-9099c124f5da19ded2d0322a--
-
-
-OLD sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f16a034350a9edbf0c70f7228023f5f7b713d7465
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-9099c124f5da19ded2d0322a
-
-------rwa-9099c124f5da19ded2d0322a
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[&quot;$K1&quot;]
-------rwa-9099c124f5da19ded2d0322a--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:billing/portal-no-customer:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM &lt;redacted&gt;
-X-Action: deleteAccount
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb
-
-------rwa-54cf55b31139bab350315aeb
-Content-Disposition: form-data; name=&quot;password&quot;
-
-signup1234
-------rwa-54cf55b31139bab350315aeb--
-
-
-OLD sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA &lt;redacted&gt;
-Next-Action: 7f24605a61b9a506eabe37449f708c039c9eb74802
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb
-
-------rwa-54cf55b31139bab350315aeb
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-signup1234
-------rwa-54cf55b31139bab350315aeb
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-54cf55b31139bab350315aeb--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete/ok:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:billing/portal-no-customer:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuNjg3WiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.m3Op9QtViRO_hiox0ZgRpXSe300qhJaCTT6bsV6Ra7s &lt;redacted&gt;
 X-Action: deleteAccount
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb
@@ -475,8 +237,8 @@ signup1234
 
 OLD sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA &lt;redacted&gt;
-Next-Action: 7f24605a61b9a506eabe37449f708c039c9eb74802
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuODc5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.2fbLHUQZHT_qqobyQWpyITQFWvITYjNc1nYTckbxGoI &lt;redacted&gt;
+Next-Action: 7fbbcafee140fe102d4f2826644364ec16fe533776
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-54cf55b31139bab350315aeb
 
@@ -489,45 +251,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-54cf55b31139bab350315aeb--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM &lt;redacted&gt;
-X-Action: deleteAccount
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b
-
-------rwa-c4cd37f2057c5d3e60c43b8b
-Content-Disposition: form-data; name=&quot;password&quot;
-
-notmypassword
-------rwa-c4cd37f2057c5d3e60c43b8b--
-
-
-OLD sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA &lt;redacted&gt;
-Next-Action: 7f24605a61b9a506eabe37449f708c039c9eb74802
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b
-
-------rwa-c4cd37f2057c5d3e60c43b8b
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-notmypassword
-------rwa-c4cd37f2057c5d3e60c43b8b
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-c4cd37f2057c5d3e60c43b8b--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete/wrong-password:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTkuMTY4WiIsImlhdCI6MTc5NzYxNTU1OSwiZXhwIjoxNzk3NzAxOTU5fQ.C3X7_IS1SM3QpeDarqeym5Pp37cqG72pqtJcmvbRWNM &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuNjg3WiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.m3Op9QtViRO_hiox0ZgRpXSe300qhJaCTT6bsV6Ra7s &lt;redacted&gt;
 X-Action: deleteAccount
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b
@@ -541,8 +270,8 @@ notmypassword
 
 OLD sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTcuMzIzWiIsImlhdCI6MTc5NzYxNTU1NywiZXhwIjoxNzk3NzAxOTU3fQ.tvac0Zrkc0tI1rPRweuiCHuSXXznv6ez4SMnpzZebLA &lt;redacted&gt;
-Next-Action: 7f24605a61b9a506eabe37449f708c039c9eb74802
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjozfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuODc5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.2fbLHUQZHT_qqobyQWpyITQFWvITYjNc1nYTckbxGoI &lt;redacted&gt;
+Next-Action: 7fbbcafee140fe102d4f2826644364ec16fe533776
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-c4cd37f2057c5d3e60c43b8b
 
@@ -555,47 +284,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-c4cd37f2057c5d3e60c43b8b--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete/wrong-password:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete/wrong-password:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
+  &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard
-X-Action: signOut
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84
-
-------rwa-65e5e39ffeb9ae5e22aacb84--
-
-
-OLD sent:
-POST /dashboard
-Next-Action: 001c7a57ffe52bde17f586dbab98ddbbfef35103d4
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-65e5e39ffeb9ae5e22aacb84
-
-------rwa-65e5e39ffeb9ae5e22aacb84
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[&quot;$K1&quot;]
-------rwa-65e5e39ffeb9ae5e22aacb84--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:guard/action-anon:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /dashboard
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:guard/dashboard-anon:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /dashboard
-Cookie: session=garbage &lt;redacted&gt;</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:guard/dashboard-bad-cookie:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /dashboard/general: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /dashboard/general
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:guard/general-anon:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: inviteTeamMember
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4
@@ -613,8 +307,8 @@ member
 
 OLD sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fa34cbfbf44668fb459554b97e202fefe95674cc6
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4
 
@@ -631,53 +325,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-a1c3777ebac3cde69adea7c4--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/existing-member:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/existing-member:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: inviteTeamMember
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4
-
-------rwa-a1c3777ebac3cde69adea7c4
-Content-Disposition: form-data; name=&quot;email&quot;
-
-member@test.com
-------rwa-a1c3777ebac3cde69adea7c4
-Content-Disposition: form-data; name=&quot;role&quot;
-
-member
-------rwa-a1c3777ebac3cde69adea7c4--
-
-
-OLD sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-a1c3777ebac3cde69adea7c4
-
-------rwa-a1c3777ebac3cde69adea7c4
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-member@test.com
-------rwa-a1c3777ebac3cde69adea7c4
-Content-Disposition: form-data; name=&quot;1_role&quot;
-
-member
-------rwa-a1c3777ebac3cde69adea7c4
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-a1c3777ebac3cde69adea7c4--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/existing-member:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: inviteTeamMember
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1
@@ -695,8 +348,8 @@ admin
 
 OLD sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fa34cbfbf44668fb459554b97e202fefe95674cc6
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1
 
@@ -713,53 +366,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-6f5a7b810e372e35d55709e1--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/invalid-role:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/invalid-role:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: inviteTeamMember
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1
-
-------rwa-6f5a7b810e372e35d55709e1
-Content-Disposition: form-data; name=&quot;email&quot;
-
-x@test.com
-------rwa-6f5a7b810e372e35d55709e1
-Content-Disposition: form-data; name=&quot;role&quot;
-
-admin
-------rwa-6f5a7b810e372e35d55709e1--
-
-
-OLD sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-6f5a7b810e372e35d55709e1
-
-------rwa-6f5a7b810e372e35d55709e1
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-x@test.com
-------rwa-6f5a7b810e372e35d55709e1
-Content-Disposition: form-data; name=&quot;1_role&quot;
-
-admin
-------rwa-6f5a7b810e372e35d55709e1
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-6f5a7b810e372e35d55709e1--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/invalid-role:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: inviteTeamMember
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de
@@ -777,8 +389,8 @@ member
 
 OLD sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fa34cbfbf44668fb459554b97e202fefe95674cc6
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de
 
@@ -795,53 +407,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-bd1cc703e5d39d7fb159b9de--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/ok:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: inviteTeamMember
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de
-
-------rwa-bd1cc703e5d39d7fb159b9de
-Content-Disposition: form-data; name=&quot;email&quot;
-
-new.person@test.com
-------rwa-bd1cc703e5d39d7fb159b9de
-Content-Disposition: form-data; name=&quot;role&quot;
-
-member
-------rwa-bd1cc703e5d39d7fb159b9de--
-
-
-OLD sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-bd1cc703e5d39d7fb159b9de
-
-------rwa-bd1cc703e5d39d7fb159b9de
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-new.person@test.com
-------rwa-bd1cc703e5d39d7fb159b9de
-Content-Disposition: form-data; name=&quot;1_role&quot;
-
-member
-------rwa-bd1cc703e5d39d7fb159b9de
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-bd1cc703e5d39d7fb159b9de--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: inviteTeamMember
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c
@@ -859,8 +430,8 @@ owner
 
 OLD sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fa34cbfbf44668fb459554b97e202fefe95674cc6
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c
 
@@ -877,53 +448,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-43c7034c666db02f48bbda7c--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/pending-again:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/pending-again:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: inviteTeamMember
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c
-
-------rwa-43c7034c666db02f48bbda7c
-Content-Disposition: form-data; name=&quot;email&quot;
-
-new.person@test.com
-------rwa-43c7034c666db02f48bbda7c
-Content-Disposition: form-data; name=&quot;role&quot;
-
-owner
-------rwa-43c7034c666db02f48bbda7c--
-
-
-OLD sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5fa2e365fbe9b328313849fa90622f2badf2cb28
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-43c7034c666db02f48bbda7c
-
-------rwa-43c7034c666db02f48bbda7c
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-new.person@test.com
-------rwa-43c7034c666db02f48bbda7c
-Content-Disposition: form-data; name=&quot;1_role&quot;
-
-owner
-------rwa-43c7034c666db02f48bbda7c
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-43c7034c666db02f48bbda7c--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:invite/pending-again:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updatePassword
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8
@@ -945,8 +475,8 @@ newpassword2
 
 OLD sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fb67b1e5646d9f7c70dd2bb8850926207304901f4
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8
 
@@ -967,61 +497,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-e31fd1dc5bb84f544fcfa5a8--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/confirm-differs:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/confirm-differs:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updatePassword
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8
-
-------rwa-e31fd1dc5bb84f544fcfa5a8
-Content-Disposition: form-data; name=&quot;currentPassword&quot;
-
-admin123
-------rwa-e31fd1dc5bb84f544fcfa5a8
-Content-Disposition: form-data; name=&quot;newPassword&quot;
-
-newpassword1
-------rwa-e31fd1dc5bb84f544fcfa5a8
-Content-Disposition: form-data; name=&quot;confirmPassword&quot;
-
-newpassword2
-------rwa-e31fd1dc5bb84f544fcfa5a8--
-
-
-OLD sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-e31fd1dc5bb84f544fcfa5a8
-
-------rwa-e31fd1dc5bb84f544fcfa5a8
-Content-Disposition: form-data; name=&quot;1_currentPassword&quot;
-
-admin123
-------rwa-e31fd1dc5bb84f544fcfa5a8
-Content-Disposition: form-data; name=&quot;1_newPassword&quot;
-
-newpassword1
-------rwa-e31fd1dc5bb84f544fcfa5a8
-Content-Disposition: form-data; name=&quot;1_confirmPassword&quot;
-
-newpassword2
-------rwa-e31fd1dc5bb84f544fcfa5a8
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-e31fd1dc5bb84f544fcfa5a8--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/confirm-differs:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updatePassword
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8
@@ -1043,8 +524,8 @@ newpassword1
 
 OLD sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fb67b1e5646d9f7c70dd2bb8850926207304901f4
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8
 
@@ -1065,61 +546,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-5fb0fbe356928f90463899a8--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/ok:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updatePassword
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8
-
-------rwa-5fb0fbe356928f90463899a8
-Content-Disposition: form-data; name=&quot;currentPassword&quot;
-
-admin123
-------rwa-5fb0fbe356928f90463899a8
-Content-Disposition: form-data; name=&quot;newPassword&quot;
-
-newpassword1
-------rwa-5fb0fbe356928f90463899a8
-Content-Disposition: form-data; name=&quot;confirmPassword&quot;
-
-newpassword1
-------rwa-5fb0fbe356928f90463899a8--
-
-
-OLD sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-5fb0fbe356928f90463899a8
-
-------rwa-5fb0fbe356928f90463899a8
-Content-Disposition: form-data; name=&quot;1_currentPassword&quot;
-
-admin123
-------rwa-5fb0fbe356928f90463899a8
-Content-Disposition: form-data; name=&quot;1_newPassword&quot;
-
-newpassword1
-------rwa-5fb0fbe356928f90463899a8
-Content-Disposition: form-data; name=&quot;1_confirmPassword&quot;
-
-newpassword1
-------rwa-5fb0fbe356928f90463899a8
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-5fb0fbe356928f90463899a8--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updatePassword
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4
@@ -1141,8 +573,8 @@ admin123
 
 OLD sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fb67b1e5646d9f7c70dd2bb8850926207304901f4
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4
 
@@ -1163,61 +595,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-b3843b7622f9fa6c492a4fb4--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/same-as-current:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/same-as-current:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updatePassword
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4
-
-------rwa-b3843b7622f9fa6c492a4fb4
-Content-Disposition: form-data; name=&quot;currentPassword&quot;
-
-admin123
-------rwa-b3843b7622f9fa6c492a4fb4
-Content-Disposition: form-data; name=&quot;newPassword&quot;
-
-admin123
-------rwa-b3843b7622f9fa6c492a4fb4
-Content-Disposition: form-data; name=&quot;confirmPassword&quot;
-
-admin123
-------rwa-b3843b7622f9fa6c492a4fb4--
-
-
-OLD sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-b3843b7622f9fa6c492a4fb4
-
-------rwa-b3843b7622f9fa6c492a4fb4
-Content-Disposition: form-data; name=&quot;1_currentPassword&quot;
-
-admin123
-------rwa-b3843b7622f9fa6c492a4fb4
-Content-Disposition: form-data; name=&quot;1_newPassword&quot;
-
-admin123
-------rwa-b3843b7622f9fa6c492a4fb4
-Content-Disposition: form-data; name=&quot;1_confirmPassword&quot;
-
-admin123
-------rwa-b3843b7622f9fa6c492a4fb4
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-b3843b7622f9fa6c492a4fb4--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/same-as-current:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updatePassword
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0
@@ -1239,8 +622,8 @@ short
 
 OLD sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fb67b1e5646d9f7c70dd2bb8850926207304901f4
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0
 
@@ -1261,61 +644,12 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-3849e675ab36b7ce520076e0--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/too-short:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/too-short:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updatePassword
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0
-
-------rwa-3849e675ab36b7ce520076e0
-Content-Disposition: form-data; name=&quot;currentPassword&quot;
-
-admin123
-------rwa-3849e675ab36b7ce520076e0
-Content-Disposition: form-data; name=&quot;newPassword&quot;
-
-short
-------rwa-3849e675ab36b7ce520076e0
-Content-Disposition: form-data; name=&quot;confirmPassword&quot;
-
-short
-------rwa-3849e675ab36b7ce520076e0--
-
-
-OLD sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-3849e675ab36b7ce520076e0
-
-------rwa-3849e675ab36b7ce520076e0
-Content-Disposition: form-data; name=&quot;1_currentPassword&quot;
-
-admin123
-------rwa-3849e675ab36b7ce520076e0
-Content-Disposition: form-data; name=&quot;1_newPassword&quot;
-
-short
-------rwa-3849e675ab36b7ce520076e0
-Content-Disposition: form-data; name=&quot;1_confirmPassword&quot;
-
-short
-------rwa-3849e675ab36b7ce520076e0
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-3849e675ab36b7ce520076e0--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/too-short:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: updatePassword
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a
@@ -1337,8 +671,8 @@ newpassword1
 
 OLD sent:
 POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7fb67b1e5646d9f7c70dd2bb8850926207304901f4
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a
 
@@ -1359,120 +693,7 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-ab9f0fde8580766b1b1cd30a--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/wrong-current:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard/security: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
-  &quot;new&quot;: &quot;x-inertia&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: updatePassword
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a
-
-------rwa-ab9f0fde8580766b1b1cd30a
-Content-Disposition: form-data; name=&quot;currentPassword&quot;
-
-notmypassword
-------rwa-ab9f0fde8580766b1b1cd30a
-Content-Disposition: form-data; name=&quot;newPassword&quot;
-
-newpassword1
-------rwa-ab9f0fde8580766b1b1cd30a
-Content-Disposition: form-data; name=&quot;confirmPassword&quot;
-
-newpassword1
-------rwa-ab9f0fde8580766b1b1cd30a--
-
-
-OLD sent:
-POST /dashboard/security
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7f5e6c603ac70bbaea2d0d91c9a0135233c4a5d05c
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-ab9f0fde8580766b1b1cd30a
-
-------rwa-ab9f0fde8580766b1b1cd30a
-Content-Disposition: form-data; name=&quot;1_currentPassword&quot;
-
-notmypassword
-------rwa-ab9f0fde8580766b1b1cd30a
-Content-Disposition: form-data; name=&quot;1_newPassword&quot;
-
-newpassword1
-------rwa-ab9f0fde8580766b1b1cd30a
-Content-Disposition: form-data; name=&quot;1_confirmPassword&quot;
-
-newpassword1
-------rwa-ab9f0fde8580766b1b1cd30a
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-ab9f0fde8580766b1b1cd30a--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/wrong-current:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-in
-Origin: http://evil.example
-X-Action: signIn
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-38830fae3243b63f2d2d39c5
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;email&quot;
-
-test@test.com
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;password&quot;
-
-admin123
-------rwa-38830fae3243b63f2d2d39c5--
-
-
-OLD sent:
-POST /sign-in
-Origin: http://evil.example
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-38830fae3243b63f2d2d39c5
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-test@test.com
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-admin123
-------rwa-38830fae3243b63f2d2d39c5
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-38830fae3243b63f2d2d39c5--...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/foreign-origin:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;(absent)&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:password/wrong-current:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;(absent)&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -1508,7 +729,7 @@ admin123
 OLD sent:
 POST /sign-in
 Origin: http://evil.example
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
+Next-Action: 7f8e7f837f614e6626da12984452887e8783086185
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-38830fae3243b63f2d2d39c5
 
@@ -1536,69 +757,7 @@ admin123
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-38830fae3243b63f2d2d39c5--...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/foreign-origin:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-in
-X-Action: signIn
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-e0a4a009dc6160092bc2cf6f
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;email&quot;
-
-not-an-email
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;password&quot;
-
-admin12345
-------rwa-e0a4a009dc6160092bc2cf6f--
-
-
-OLD sent:
-POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-e0a4a009dc6160092bc2cf6f
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-not-an-email
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-admin12345
-------rwa-e0a4a009dc6160092bc2cf6f
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-e0a4a009dc6160092bc2cf6f-...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/invalid-email:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-38830fae3243b63f2d2d39c5--...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/foreign-origin:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -1632,7 +791,7 @@ admin12345
 
 OLD sent:
 POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
+Next-Action: 7f8e7f837f614e6626da12984452887e8783086185
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-e0a4a009dc6160092bc2cf6f
 
@@ -1660,69 +819,7 @@ admin12345
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-e0a4a009dc6160092bc2cf6f-...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/invalid-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-in
-X-Action: signIn
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-0e64d6c09ad3a2c7433e889c
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;email&quot;
-
-test@test.com
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;password&quot;
-
-admin123
-------rwa-0e64d6c09ad3a2c7433e889c--
-
-
-OLD sent:
-POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-0e64d6c09ad3a2c7433e889c
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-test@test.com
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-admin123
-------rwa-0e64d6c09ad3a2c7433e889c
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-0e64d6c09ad3a2c7433e889c--...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/ok:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-e0a4a009dc6160092bc2cf6f-...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/invalid-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -1756,7 +853,7 @@ admin123
 
 OLD sent:
 POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
+Next-Action: 7f8e7f837f614e6626da12984452887e8783086185
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-0e64d6c09ad3a2c7433e889c
 
@@ -1784,70 +881,7 @@ admin123
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-0e64d6c09ad3a2c7433e889c--...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-in
-X-Action: signIn
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-59dcc83f0383c65196b23636
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;email&quot;
-
-test@test.com
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;password&quot;
-
-short
-------rwa-59dcc83f0383c65196b23636--
-
-
-OLD sent:
-POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-59dcc83f0383c65196b23636
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-test@test.com
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-short
-------rwa-59dcc83f0383c65196b23636
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-59dcc83f0383c65196b23636--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/short-password:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-0e64d6c09ad3a2c7433e889c--...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -1881,7 +915,7 @@ short
 
 OLD sent:
 POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
+Next-Action: 7f8e7f837f614e6626da12984452887e8783086185
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-59dcc83f0383c65196b23636
 
@@ -1910,69 +944,7 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-59dcc83f0383c65196b23636--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/short-password:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-in
-X-Action: signIn
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-02cf26256c5401b71ebf848a
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;email&quot;
-
-nobody@test.com
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;password&quot;
-
-admin12345
-------rwa-02cf26256c5401b71ebf848a--
-
-
-OLD sent:
-POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-02cf26256c5401b71ebf848a
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-nobody@test.com
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-admin12345
-------rwa-02cf26256c5401b71ebf848a
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-02cf26256c5401b71ebf84...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/unknown-email:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/short-password:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -2006,7 +978,7 @@ admin12345
 
 OLD sent:
 POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
+Next-Action: 7f8e7f837f614e6626da12984452887e8783086185
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-02cf26256c5401b71ebf848a
 
@@ -2034,69 +1006,7 @@ admin12345
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-02cf26256c5401b71ebf84...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/unknown-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-in
-X-Action: signIn
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-935910b06b1a559bd58cb19e
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;email&quot;
-
-test@test.com
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;password&quot;
-
-wrongpass1
-------rwa-935910b06b1a559bd58cb19e--
-
-
-OLD sent:
-POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-935910b06b1a559bd58cb19e
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-test@test.com
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-wrongpass1
-------rwa-935910b06b1a559bd58cb19e
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-935910b06b1a559bd58cb19e...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/wrong-password:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-02cf26256c5401b71ebf84...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/unknown-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-in: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -2130,7 +1040,7 @@ wrongpass1
 
 OLD sent:
 POST /sign-in
-Next-Action: 7fed01c6d35384927e99ae51b4c35dcbb1a3580401
+Next-Action: 7f8e7f837f614e6626da12984452887e8783086185
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-935910b06b1a559bd58cb19e
 
@@ -2158,37 +1068,12 @@ wrongpass1
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-935910b06b1a559bd58cb19e...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/wrong-password:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: signOut
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532
-
-------rwa-a57a95b2dee06565ec87c532--
-
-
-OLD sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 001c7a57ffe52bde17f586dbab98ddbbfef35103d4
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532
-
-------rwa-a57a95b2dee06565ec87c532
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[&quot;$K1&quot;]
-------rwa-a57a95b2dee06565ec87c532--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signout/signed-in:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-935910b06b1a559bd58cb19e...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signin/wrong-password:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: signOut
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532
@@ -2198,8 +1083,8 @@ Content-Type: multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532
 
 OLD sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 001c7a57ffe52bde17f586dbab98ddbbfef35103d4
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 00a8244b0e5f80ff4f1f2c964b474c01243560ab10
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-a57a95b2dee06565ec87c532
 
@@ -2208,69 +1093,7 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [&quot;$K1&quot;]
 ------rwa-a57a95b2dee06565ec87c532--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signout/signed-in:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-up
-X-Action: signUp
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-4b54a6d61e3d57f31a741f03
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;email&quot;
-
-test@test.com
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;password&quot;
-
-admin12345
-------rwa-4b54a6d61e3d57f31a741f03--
-
-
-OLD sent:
-POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-4b54a6d61e3d57f31a741f03
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-test@test.com
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-admin12345
-------rwa-4b54a6d61e3d57f31a741f03
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-4b54a6d61e3d57f31a741f03...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/existing-email:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signout/signed-in:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -2304,7 +1127,7 @@ admin12345
 
 OLD sent:
 POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
+Next-Action: 7fe011654bc599d6cfff7bf330eb359ac32f24f1eb
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-4b54a6d61e3d57f31a741f03
 
@@ -2332,70 +1155,7 @@ admin12345
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-4b54a6d61e3d57f31a741f03...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/existing-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-up
-X-Action: signUp
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-92afb0dfc4c82c42e427533b
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;email&quot;
-
-nope
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;password&quot;
-
-admin12345
-------rwa-92afb0dfc4c82c42e427533b--
-
-
-OLD sent:
-POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-92afb0dfc4c82c42e427533b
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-nope
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-admin12345
-------rwa-92afb0dfc4c82c42e427533b
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-92afb0dfc4c82c42e427533b--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/invalid-email:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-4b54a6d61e3d57f31a741f03...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/existing-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -2429,7 +1189,7 @@ admin12345
 
 OLD sent:
 POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
+Next-Action: 7fe011654bc599d6cfff7bf330eb359ac32f24f1eb
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-92afb0dfc4c82c42e427533b
 
@@ -2458,69 +1218,7 @@ Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
 ------rwa-92afb0dfc4c82c42e427533b--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/invalid-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-up
-X-Action: signUp
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-d29b206febcf34e426206108
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;email&quot;
-
-signup@test.com
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;password&quot;
-
-signup1234
-------rwa-d29b206febcf34e426206108--
-
-
-OLD sent:
-POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-d29b206febcf34e426206108
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-signup@test.com
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-signup1234
-------rwa-d29b206febcf34e426206108
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-d29b206febcf34e4262061...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/ok:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/invalid-email:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -2554,7 +1252,7 @@ signup1234
 
 OLD sent:
 POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
+Next-Action: 7fe011654bc599d6cfff7bf330eb359ac32f24f1eb
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-d29b206febcf34e426206108
 
@@ -2582,69 +1280,7 @@ signup1234
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-d29b206febcf34e4262061...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store, private on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store, private&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-up
-X-Action: signUp
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-1181d7cd361c1accedcf0c94
-
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-1
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;email&quot;
-
-invited@test.com
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;password&quot;
-
-invited123
-------rwa-1181d7cd361c1accedcf0c94--
-
-
-OLD sent:
-POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-1181d7cd361c1accedcf0c94
-
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-1
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-invited@test.com
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-invited123
-------rwa-1181d7cd361c1accedcf0c94
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-1181d7cd361c1accedcf...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/seeded-invitation:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-d29b206febcf34e4262061...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/ok:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -2678,7 +1314,7 @@ invited123
 
 OLD sent:
 POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
+Next-Action: 7fe011654bc599d6cfff7bf330eb359ac32f24f1eb
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-1181d7cd361c1accedcf0c94
 
@@ -2706,69 +1342,7 @@ invited123
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-1181d7cd361c1accedcf...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/seeded-invitation:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /sign-up
-X-Action: signUp
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-bccace3a75cfa58a069da93b
-
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;redirect&quot;
-
-
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;priceId&quot;
-
-
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;inviteId&quot;
-
-999
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;email&quot;
-
-ghost@test.com
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;password&quot;
-
-ghost12345
-------rwa-bccace3a75cfa58a069da93b--
-
-
-OLD sent:
-POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-bccace3a75cfa58a069da93b
-
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;1_redirect&quot;
-
-
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;1_priceId&quot;
-
-
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;1_inviteId&quot;
-
-999
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;1_email&quot;
-
-ghost@test.com
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;1_password&quot;
-
-ghost12345
-------rwa-bccace3a75cfa58a069da93b
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-bccace3a75cfa58a069d...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/unknown-invitation:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-1181d7cd361c1accedcf...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/seeded-invitation:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /sign-up: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
@@ -2802,7 +1376,7 @@ ghost12345
 
 OLD sent:
 POST /sign-up
-Next-Action: 7f4ab3574551947dfe161e0ea2e993208e68409e6b
+Next-Action: 7fe011654bc599d6cfff7bf330eb359ac32f24f1eb
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-bccace3a75cfa58a069da93b
 
@@ -2830,73 +1404,26 @@ ghost12345
 Content-Disposition: form-data; name=&quot;0&quot;
 
 [{},&quot;$K1&quot;]
-------rwa-bccace3a75cfa58a069d...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/unknown-invitation:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/stripe/checkout: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/stripe/checkout
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/checkout-no-session:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/stripe/checkout: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+------rwa-bccace3a75cfa58a069d...</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:signup/unknown-invitation:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/stripe/checkout: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/stripe/checkout
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/checkout-no-session:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/stripe/checkout: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>GET /api/stripe/checkout?session_id=cs_test_unknown
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/checkout-unknown-session:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/stripe/checkout: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/checkout-no-session:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>GET /api/stripe/checkout: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>GET /api/stripe/checkout?session_id=cs_test_unknown
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/checkout-unknown-session:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /api/stripe/webhook: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;(absent)&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: (absent) on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>POST /api/stripe/webhook
-Content-Type: application/json
-
-{&quot;type&quot;:&quot;customer.subscription.updated&quot;}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/webhook-unsigned:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /api/stripe/webhook: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/checkout-unknown-session:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /api/stripe/webhook: header vary is &quot;(absent)&quot; on laravel, &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;&quot;
 }</pre></details><details><summary>repro request</summary><pre>POST /api/stripe/webhook
 Content-Type: application/json
 
-{&quot;type&quot;:&quot;customer.subscription.updated&quot;}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/webhook-unsigned:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header cache-control is &quot;no-cache, private&quot; on laravel, &quot;max-age=0, must-revalidate, no-cache, no-store&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header cache-control: max-age=0, must-revalidate, no-cache, no-store on laravel for this request (whether and how long caches keep it).</div><details><summary>evidence</summary><pre>{
-  &quot;old&quot;: &quot;max-age=0, must-revalidate, no-cache, no-store&quot;,
-  &quot;new&quot;: &quot;no-cache, private&quot;
-}</pre></details><details><summary>repro request</summary><pre>NEW sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
-X-Action: removeTeamMember
-Accept: application/json
-Content-Type: multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec
-
-------rwa-3e5cd3aedf89f40d58fadfec
-Content-Disposition: form-data; name=&quot;memberId&quot;
-
-2
-------rwa-3e5cd3aedf89f40d58fadfec--
-
-
-OLD sent:
-POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7ff7dc04a0781340cbb4a38ce3f424f7a723d4b2bf
-Accept: text/x-component
-Content-Type: multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec
-
-------rwa-3e5cd3aedf89f40d58fadfec
-Content-Disposition: form-data; name=&quot;1_memberId&quot;
-
-2
-------rwa-3e5cd3aedf89f40d58fadfec
-Content-Disposition: form-data; name=&quot;0&quot;
-
-[{},&quot;$K1&quot;]
-------rwa-3e5cd3aedf89f40d58fadfec--
-</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:team/remove-member:header:cache-control</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
+{&quot;type&quot;:&quot;customer.subscription.updated&quot;}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:stripe/webhook-unsigned:header:vary</code></div></div><div class="card low"><span class="chip low">low</span><span class="chip">response</span><span class="chip">header</span> <b>POST /dashboard: header vary is &quot;x-inertia&quot; on laravel, &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot; on nextjs</b><div class="fix"><b>Fix:</b> Set header vary: accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc on laravel for this request (which request headers select a cached answer).</div><details><summary>evidence</summary><pre>{
   &quot;old&quot;: &quot;accept-encoding, next-router-prefetch, next-router-segment-prefetch, next-router-state-tree, rsc&quot;,
   &quot;new&quot;: &quot;x-inertia&quot;
 }</pre></details><details><summary>repro request</summary><pre>NEW sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTguODE2WiIsImlhdCI6MTc5NzYxNTU1OCwiZXhwIjoxNzk3NzAxOTU4fQ.oigKB6Fl-LIpfgNOmrCIZWGCc4zUckfTfGe4N-vBLFA &lt;redacted&gt;
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzQuMzUzWiIsImlhdCI6MTc5NzY0MjU3NCwiZXhwIjoxNzk3NzI4OTc0fQ.5yqlaGXe0YjJ3eMf55hWOBGGF9Ny4l6oMNvsYCRUdao &lt;redacted&gt;
 X-Action: removeTeamMember
 Accept: application/json
 Content-Type: multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec
@@ -2910,8 +1437,8 @@ Content-Disposition: form-data; name=&quot;memberId&quot;
 
 OLD sent:
 POST /dashboard
-Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMTlUMTc6Mzk6MTYuOTMyWiIsImlhdCI6MTc5NzYxNTU1NiwiZXhwIjoxNzk3NzAxOTU2fQ.d3DK1yuhN9wiOD6f1t68k7tLpG8toz0D5HrXgp4F3ww &lt;redacted&gt;
-Next-Action: 7ff7dc04a0781340cbb4a38ce3f424f7a723d4b2bf
+Cookie: session=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjoxfSwiZXhwaXJlcyI6IjIwMjYtMTItMjBUMDE6MDk6MzIuNDk5WiIsImlhdCI6MTc5NzY0MjU3MiwiZXhwIjoxNzk3NzI4OTcyfQ.FzO9th_UgiyPF4dcfsW7nqV9PrGgX1dDkERo0uYPe-4 &lt;redacted&gt;
+Next-Action: 7f73438ef1f919d66668f0c82836b18cbc4bcbe34a
 Accept: text/x-component
 Content-Type: multipart/form-data; boundary=----rwa-3e5cd3aedf89f40d58fadfec
 
@@ -2926,6 +1453,6 @@ Content-Disposition: form-data; name=&quot;0&quot;
 ------rwa-3e5cd3aedf89f40d58fadfec--
 </pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:team/remove-member:header:vary</code></div></div>
 <h2>Database state (logical tables)</h2><table><tr><th>table</th><th>nextjs raw | live | soft-deleted</th><th>laravel raw | live | soft-deleted</th></tr><tr><td>users</td><td>5 | 5 | 0</td><td>5 | 5 | 0</td></tr><tr><td>teams</td><td>2 | 2 | 0</td><td>2 | 2 | 0</td></tr><tr><td>team_members</td><td>3 | 3 | 0</td><td>3 | 3 | 0</td></tr><tr><td>invitations</td><td>2 | 2 | 0</td><td>2 | 2 | 0</td></tr><tr><td>activity_logs</td><td>15 | 15 | 0</td><td>15 | 15 | 0</td></tr></table>
-<h2>Every corpus item</h2><details><summary>47 items</summary><table><tr><th>id</th><th>request</th><th>old</th><th>new</th><th>result</th></tr><tr><td><code>api/user-anon</code></td><td>GET /api/user</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>api/team-anon</code></td><td>GET /api/team</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/ok</code></td><td>POST /sign-in</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>api/user-signed-in</code></td><td>GET /api/user</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>api/team-signed-in</code></td><td>GET /api/team</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>api/user-bad-cookie</code></td><td>GET /api/user</td><td>500</td><td>500</td><td class="s-close">close</td></tr><tr><td><code>api/team-bad-cookie</code></td><td>GET /api/team</td><td>500</td><td>500</td><td class="s-close">close</td></tr><tr><td><code>stripe/checkout-no-session</code></td><td>GET /api/stripe/checkout</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>stripe/checkout-unknown-session</code></td><td>GET /api/stripe/checkout?session_id=cs_test_unknown</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>stripe/webhook-unsigned</code></td><td>POST /api/stripe/webhook</td><td>400</td><td>400</td><td class="s-close">close</td></tr><tr><td><code>guard/dashboard-anon</code></td><td>GET /dashboard</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>guard/general-anon</code></td><td>GET /dashboard/general</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>guard/dashboard-bad-cookie</code></td><td>GET /dashboard</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>guard/action-anon</code></td><td>POST /dashboard</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>signin/wrong-password</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/unknown-email</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/invalid-email</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/short-password</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/foreign-origin</code></td><td>POST /sign-in</td><td>500</td><td>500</td><td class="s-close">close</td></tr><tr><td><code>signup/ok</code></td><td>POST /sign-up</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>signup/existing-email</code></td><td>POST /sign-up</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signup/invalid-email</code></td><td>POST /sign-up</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signup/unknown-invitation</code></td><td>POST /sign-up</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signup/seeded-invitation</code></td><td>POST /sign-up</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>signout/signed-in</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>account/update-ok</code></td><td>POST /dashboard/general</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>account/update-empty-name</code></td><td>POST /dashboard/general</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>account/update-invalid-email</code></td><td>POST /dashboard/general</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/wrong-current</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/same-as-current</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/confirm-differs</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/too-short</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/ok</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>delete/wrong-password</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>delete/ok</code></td><td>POST /dashboard/security</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>invite/ok</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>invite/pending-again</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>invite/existing-member</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>invite/invalid-role</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>team/remove-member</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>billing/portal-no-customer</code></td><td>POST /dashboard</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>billing/checkout</code></td><td>POST /pricing</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>db:users</code></td><td>logical table users</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:teams</code></td><td>logical table teams</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:team_members</code></td><td>logical table team_members</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:invitations</code></td><td>logical table invitations</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:activity_logs</code></td><td>logical table activity_logs</td><td></td><td></td><td class="s-pass">pass</td></tr></table></details>
+<h2>Every corpus item</h2><details><summary>47 items</summary><table><tr><th>id</th><th>request</th><th>old</th><th>new</th><th>result</th></tr><tr><td><code>api/user-anon</code></td><td>GET /api/user</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>api/team-anon</code></td><td>GET /api/team</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/ok</code></td><td>POST /sign-in</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>api/user-signed-in</code></td><td>GET /api/user</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>api/team-signed-in</code></td><td>GET /api/team</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>api/user-bad-cookie</code></td><td>GET /api/user</td><td>500</td><td>500</td><td class="s-close">close</td></tr><tr><td><code>api/team-bad-cookie</code></td><td>GET /api/team</td><td>500</td><td>500</td><td class="s-close">close</td></tr><tr><td><code>stripe/checkout-no-session</code></td><td>GET /api/stripe/checkout</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>stripe/checkout-unknown-session</code></td><td>GET /api/stripe/checkout?session_id=cs_test_unknown</td><td>307</td><td>307</td><td class="s-close">close</td></tr><tr><td><code>stripe/webhook-unsigned</code></td><td>POST /api/stripe/webhook</td><td>400</td><td>400</td><td class="s-close">close</td></tr><tr><td><code>guard/dashboard-anon</code></td><td>GET /dashboard</td><td>307</td><td>307</td><td class="s-pass">pass</td></tr><tr><td><code>guard/general-anon</code></td><td>GET /dashboard/general</td><td>307</td><td>307</td><td class="s-pass">pass</td></tr><tr><td><code>guard/dashboard-bad-cookie</code></td><td>GET /dashboard</td><td>307</td><td>307</td><td class="s-pass">pass</td></tr><tr><td><code>guard/action-anon</code></td><td>POST /dashboard</td><td>307</td><td>307</td><td class="s-pass">pass</td></tr><tr><td><code>signin/wrong-password</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/unknown-email</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/invalid-email</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/short-password</code></td><td>POST /sign-in</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signin/foreign-origin</code></td><td>POST /sign-in</td><td>500</td><td>500</td><td class="s-close">close</td></tr><tr><td><code>signup/ok</code></td><td>POST /sign-up</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>signup/existing-email</code></td><td>POST /sign-up</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signup/invalid-email</code></td><td>POST /sign-up</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signup/unknown-invitation</code></td><td>POST /sign-up</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>signup/seeded-invitation</code></td><td>POST /sign-up</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>signout/signed-in</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>account/update-ok</code></td><td>POST /dashboard/general</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>account/update-empty-name</code></td><td>POST /dashboard/general</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>account/update-invalid-email</code></td><td>POST /dashboard/general</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/wrong-current</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/same-as-current</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/confirm-differs</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/too-short</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>password/ok</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>delete/wrong-password</code></td><td>POST /dashboard/security</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>delete/ok</code></td><td>POST /dashboard/security</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>invite/ok</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>invite/pending-again</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>invite/existing-member</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>invite/invalid-role</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>team/remove-member</code></td><td>POST /dashboard</td><td>200</td><td>200</td><td class="s-close">close</td></tr><tr><td><code>billing/portal-no-customer</code></td><td>POST /dashboard</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>billing/checkout</code></td><td>POST /pricing</td><td>303</td><td>303</td><td class="s-close">close</td></tr><tr><td><code>db:users</code></td><td>logical table users</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:teams</code></td><td>logical table teams</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:team_members</code></td><td>logical table team_members</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:invitations</code></td><td>logical table invitations</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:activity_logs</code></td><td>logical table activity_logs</td><td></td><td></td><td class="s-pass">pass</td></tr></table></details>
 <h2>What this report claims, and what it does not</h2><p class="sub">request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell</p><ul class="lim"><li>Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy, x-action-redirect</li><li>JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)</li><li>42 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset</li><li>Database state after the run, through the logical mapping: tables users, teams, team_members, invitations, activity_logs</li></ul><p class="sub">Not covered:</p><ul class="lim"><li>Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches</li><li>Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)</li><li>Performance, load and latency</li><li>Streaming, websockets, file uploads and background jobs</li><li>Authentication beyond headers a request carries (no OAuth dance, no browser sessions)</li><li>Password-hash and token portability between the two backends</li><li>Database tables that have no logical mapping in the config; only mapped tables and named checks are compared</li><li>gRPC, GraphQL subscriptions and message queues</li></ul>
 <footer>Noise floor: nextjs was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators No request differed between runs of the original: the normalisation is sufficient for this corpus.</footer></main></body></html>
