@@ -54,46 +54,52 @@ Not covered on iOS:
 - **The blinking caret.** Both sides show a steady caret in capture mode (`PREREG-IOS.md`).
 - Planted defects d6 and d7, which are on stats: not run on iOS.
 
-Newest branch run, 50395991133 (port at `f2e/ios-opsz`, not a ledger run): **1 of 3 pass**.
+Ledger run on main 50417528490 (19 Dec, the port of #738): **1 of 3** (today 98.07 % close, habit 99.47 % pass, new 99.49 % close),
+recorded as `fail`. Newest branch run, 50425916771 (`f2e/ios-next`, not a ledger run): **1 of 3 pass**.
 
-| Screen | Verdict | Ink match | Largest cluster | Where |
+| Screen | Verdict | Ink match | Largest cluster | What is left |
 |---|---|---|---|---|
-| today | close | 98.07 % | 1 px² | small text of the done tiles ("Drink water", "Read 20 pages" and their streak lines), 1 px off |
-| habit | pass | 99.46 % | 1 px² | all frames matched |
-| new | close | 99.49 % | 72 px² | frame check: the merged "Name" field label, "Goal" clipped by the keyboard in Flutter's semantics |
+| today | close | 98.75 % | 1 px² | pixels pass; frame check: "Meditate" (the fourth tile) is cut by the navigation bar in Flutter's semantics (d=11) |
+| habit | pass | 99.47 % | 1 px² | all frames matched |
+| new | close | 99.49 % | 72 px² | frame check: "Goal" is cut by the keyboard in Flutter's semantics (d=9) |
 
-The same run's `new` capture once showed Today instead of the sheet (65 %); a `new`-only rerun (50404910619) and the defect run
-(50404926396) both measured 99.49 %, as above.
+What moved today from 98.07 to 98.75 %: the strikethrough is centred on its position, as Skia's `draw_line_as_rect` draws it (the
+rule had it hanging below). The name field is now one element like Flutter's (`ios-widgets.md`). What is left on today and new is one
+platform difference: Flutter clips every semantics rect to its scroll viewport, and UIKit reports full frames (`ios-widgets.md`,
+"Known difference"). No threshold, waiver or mask was changed.
 
-What moved the numbers since 50226789053 (today 96.31, habit 96.51, new 99.33): the Display face at Flutter's optical size 29 through
-React Native's documented `fontVariationSettings` (today's summary card went from a 233 px² cluster to 1 px²), the stat tiles centred
-like Flutter's `Row`, and Flutter's iOS semantics for the check circles (a switch with value 1 or 0) and for cards that hold them
-(a container with the label first). Each rule comes from the Flutter, Skia or React Native source; the optical-size rule was checked
-with a CoreText probe (`examples/streaks-expo/probe/opsz`). No threshold, waiver or mask was changed.
+Still open: the streak lines of all four today tiles are 0.33 pt (1 px) lower in the port (vertical ink centroid 0.97 px lower; the
+titles match within 0.3 px). Flutter's even-leading baseline and React Native's `RCTApplyBaselineOffset` give the same baseline for SF
+(its `hhea` line gap is 0), so the cause is not the line-box rule; no source rule was found, and the port is not nudged.
 
-What is left on today is small body text (11 to 16 pt). There both sides draw SF at optical size 17 (the axis minimum) and the
-tracking is already cancelled, so no source rule remains; the 1 px offset has no known cause and is reported as it is.
+**Wrong-screen guard.** One earlier capture of `new` showed Today instead of the sheet (branch run 50395991133, 65 %). That run printed
+no warning, and its native capture took 27.6 s against 13 to 17 s for the others, so the sheet was not on screen when the frame
+settled; the cause in the app was not found. The iOS driver now checks each capture of either app against the screen's `expect`
+labels (`rewrite-anything.ios.config.json`: labels no planted defect changes), opens the screen once more on a miss and fails the
+capture on a second miss, keeping the accessibility tree of each attempt next to the frame. In 50425916771 every capture (reference,
+noise floor and port) passed it on the first read.
 
-### Planted defects on iOS (run 50404926396, branch)
+### Planted defects on iOS (branch run 50425929052)
 
 | Defect | Screen | Result | Ink |
 |---|---|---|---|
-| d1 summary percent | today | caught | 97.96 % |
-| d2 habit name | today | caught | 97.65 % |
-| d3 tile gap | today | caught | 83.87 % |
-| d4 week selection | today | caught | 87.04 % |
-| d5 FAB icon | today | caught | 95.84 % |
+| d1 summary percent | today | caught | 98.65 % |
+| d2 habit name | today | caught | 98.25 % |
+| d3 tile gap | today | caught | 84.04 % |
+| d4 week selection | today | caught | 87.70 % |
+| d5 FAB icon | today | caught | 96.52 % |
 | d6 bar colour | stats | not run (stats is not covered on iOS) | - |
 | d7 streak order | stats | not run | - |
-| d8 best streak | habit | **missed** | 99.46 % |
-| d9 heatmap title | habit | caught | 99.42 % |
+| d8 best streak | habit | **missed** | 99.47 % |
+| d9 heatmap title | habit | caught | 99.43 % |
 | d10 goal default | new | other finding only | 99.49 % |
 | d11 colour order | new | caught | 98.22 % |
+| d12 best streak off by one | habit | caught (frame check: "2" instead of "3") | 99.38 % |
 
-**7 of 9 caught** (2 not run). Only habit passes faithfully, so only d8 and d9 test whether the judge separates a defect from a pass:
-d9 is caught by the frame check. d8 is missed because the seeded habit's current and best streaks are both 3, so the defect changes no
-pixel on this screen. The defects on today and new are caught, but those screens are not passing faithfully either, so they do not
-show that the judge would separate them from a pass.
+**8 of 10 caught** (2 not run). d8 changes no pixel on this seed (current and best streak are both 3), so it says nothing about the
+judge. d12, the visible variant of the same wrong-number bug, was registered before it ran (`PREREG-IOS.md`, amendment 2) and is
+caught. Only habit passes faithfully, so d8, d9 and d12 are the defects that show the judge separating a defect from a pass; the
+catches on today and new count less, because those screens are not passing faithfully either.
 
 Rules for iOS: [`mappings/ios-rules.md`](../mappings/ios-rules.md) and [`mappings/ios-original.md`](../mappings/ios-original.md).
 

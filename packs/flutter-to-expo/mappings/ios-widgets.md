@@ -27,3 +27,11 @@ React Native source at the pinned versions (Flutter 3.50.3, React Native 0.88). 
   actionable child (the week's check circles, a habit tile's `CheckCircle`) therefore exposes both. An `accessible` React Native view
   hides its children, so the port keeps the container not accessible, puts the label on a first element that fills it (`A11yLabel`,
   with the button role and the tap for an `InkWell`), and marks the merged texts `accessible={false}`.
+- `TextField` with an `InputDecorator`: one node whose frame is the decorator (the 56 pt outlined box) and whose label merges the
+  floating label and the hint. The port's `TextInput` covers that box (padding keeps the text in place) and the floating label is
+  not its own element on iOS.
+- **Known difference, not portable:** Flutter clips every semantics rect to its scroll viewport and hides nodes clipped away
+  (`_SemanticsGeometry` in `rendering/object.dart`; hidden nodes are skipped in `SemanticsObject.mm`). A tile cut by the navigation
+  bar or a field under the keyboard is reported clipped. UIKit reports a view's full frame, and React Native has no idiomatic way to
+  clip it, so such elements stay off by the clipped height in the frame check.
+
