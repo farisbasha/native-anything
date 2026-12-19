@@ -37,7 +37,12 @@ export function planTap(items: TreeItem[], label: string, nth: number, visible: 
   };
 }
 
-/** How far (dp) to scroll the main scroll view before typing into a field with this frame. Not implemented yet. */
-export function planReveal(_rect: { y: number; h: number }, _visible: Visible): number {
-  throw new Error('planReveal: not implemented');
+/**
+ * How far (dp) to scroll the main scroll view before typing into a field with this frame: 0 when it is fully in view (inside the
+ * edges a tap uses), else what puts its centre at the centre of the visible area. Chrome's `focus()`, which the web driver calls
+ * before it types, does the same: scroll into view if needed, centred (test/type-reveal.test.ts). Positive: the content moves up.
+ */
+export function planReveal(rect: { y: number; h: number }, visible: Visible): number {
+  if (rect.y >= visible.top + EDGE && rect.y + rect.h <= visible.bottom - EDGE) return 0;
+  return Math.round(rect.y + rect.h / 2 - (visible.top + visible.bottom) / 2);
 }

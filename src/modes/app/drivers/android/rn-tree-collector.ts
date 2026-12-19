@@ -10,7 +10,7 @@ import { isRnDump, type RnDump } from '../../structural/adapters/rn-tree.js';
  * Binds to 127.0.0.1 only.
  */
 /** What the app can be told to do: things adb cannot do exactly. */
-export type RnCommand = { scroll: number } | { blur: true };
+export type RnCommand = { scroll: number } | { scrollBy: number } | { blur: true };
 
 export interface TreeCollector {
   port: number;

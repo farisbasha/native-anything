@@ -36,7 +36,7 @@ const { uiautomatorToTree } = await import(
 const { rnTreeToTree, calibrateOrigin } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/structural/adapters/rn-tree.js')).href
 );
-const { planTap } = await import(pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/flow-target.js')).href);
+const { planTap, planReveal } = await import(pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/flow-target.js')).href);
 const { launchRoutes, opensVerdict } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/launch-check.js')).href
 );
@@ -235,7 +235,17 @@ function shellText(text) {
 async function typeInto(tree, selector, text) {
   const label = FIELD_NAMES[selector];
   if (!label) throw new Error(`no field name for selector ${selector}: add it to FIELD_NAMES`);
-  // brought into view first, as a tap is: a field below the fold cannot be typed into from where it is
+  // brought into view first as the web driver's focus() does (centred, only when not fully visible), so both sides type with the
+  // field at the same place; without the in-app tree, swiped into view as a tap is
+  if (collector) {
+    const now = await inAppTree();
+    const f = find(now, label, 0, (i) => i.role === 'textbox');
+    const dy = planReveal(f.rect, { top: now.contentTop, bottom: now.contentBottom, scale });
+    if (dy) {
+      await collector.command({ scrollBy: dy }, 20000);
+      await settle(`reveal ${label}`);
+    }
+  }
   const plan = await reach(label, 0, (items) => items.filter((i) => i.role === 'textbox'));
   const hit = find(treeNow(), label, 0, (i) => i.role === 'textbox');
   adb('shell', 'input', 'tap', ...plan.tap.map(String));

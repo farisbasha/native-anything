@@ -1099,13 +1099,13 @@ export async function mainScroller(root: Fiber, frameOf: WalkEnv['frameOf']): Pr
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Does what the harness asks. Throws when it cannot, so the state fails instead of being captured as something else. */
-async function perform(op: { scroll?: number; blur?: boolean }): Promise<void> {
+async function perform(op: { scroll?: number; scrollBy?: number; blur?: boolean }): Promise<void> {
   if (op.blur) {
     require('react-native').Keyboard.dismiss();
     await wait(400);
     return;
   }
-  if (typeof op.scroll !== 'number') throw new Error(`unknown command ${JSON.stringify(op)}`);
+  if (typeof op.scroll !== 'number' && typeof op.scrollBy !== 'number') throw new Error(`unknown command ${JSON.stringify(op)}`);
   const root = fiberOfRef(rootRef);
   if (!root) throw new Error('rwa-rn-tree: RwaTreeRoot is not mounted');
   const main = await mainScroller(root, hostFrameOf);
@@ -1114,15 +1114,26 @@ async function perform(op: { scroll?: number; blur?: boolean }): Promise<void> {
     .nativeFabricUIManager;
   const node = (main.view.stateNode as { node?: unknown } | null)?.node;
   if (!fabric?.dispatchCommand || !node) throw new Error('this React Native cannot be told to scroll (the new architecture is needed)');
-  fabric.dispatchCommand(node, 'scrollTo', [0, op.scroll, false]);
+  const offset = async () => {
+    const content = main.view.child ? await contentFrame(main.view) : null;
+    return content ? { at: main.frame.y - content.y, max: Math.max(0, content.h - main.frame.h) } : null;
+  };
+  // `scrollBy` (bringing a field into view before typing) moves from where the screen is, and stops at either end as a browser does
+  let target = op.scroll as number;
+  if (typeof op.scrollBy === 'number') {
+    const now = await offset();
+    if (!now) throw new Error('cannot read the scroll offset of the main scroll view');
+    target = Math.min(now.max, Math.max(0, now.at + op.scrollBy));
+  }
+  fabric.dispatchCommand(node, 'scrollTo', [0, target, false]);
   let at = Number.NaN;
   for (let i = 0; i < 10; i++) {
     await wait(150);
-    const content = main.view.child ? await contentFrame(main.view) : null;
-    if (content) at = main.frame.y - content.y;
-    if (Math.abs(at - op.scroll) <= 2) return;
+    const o = await offset();
+    if (o) at = o.at;
+    if (Math.abs(at - target) <= 2) return;
   }
-  throw new Error(`cannot scroll to ${op.scroll}: the screen is at ${Math.round(at)}`);
+  throw new Error(`cannot scroll to ${target}: the screen is at ${Math.round(at)}`);
 }
 
 /** The frame of the first host view inside a scrolling view: its content, moved by the scroll offset. */
@@ -1140,7 +1151,7 @@ export function startPolling(endpoint: string, intervalMs = 400): () => void {
     try {
       const res = await fetch(`${endpoint}/request`);
       if (res.status === 200) {
-        const { id, op } = (await res.json()) as { id: string; op?: { scroll?: number; blur?: boolean } };
+        const { id, op } = (await res.json()) as { id: string; op?: { scroll?: number; scrollBy?: number; blur?: boolean } };
         let body: string;
         try {
           if (op) {
