@@ -36,9 +36,18 @@ git add / git commit (plain messages)
 /Users/basha/rwa-local/expogate7/s12/fbcheck.sh export     (after removing the unused ref)
   TSC-OK
   EXPORT-OK
-/Users/basha/rwa-local/expogate7/s12/launch.sh             (see LAUNCH.md and the section "Launches" below)
-node dist/src/cli.js agents sync
+/Users/basha/rwa-local/expogate7/s12/fbcheck.sh            (after the badge change) TSC-OK
+/Users/basha/rwa-local/expogate7/s12/launch.sh             run 50455241100: routes 9/9 open, states 15/15 reached
+/Users/basha/rwa-local/expogate7/s12/fbcheck.sh export     (commit ab1472d4, after the range fix) TSC-OK, EXPORT-OK
+node dist/src/cli.js agents sync                           (wrote the plugin copies of proof/staynest/ci.json and LAUNCH.md)
+node dist/src/cli.js pack check packs/react-web-to-expo    (after the sync)
+  FAIL react-web-to-expo experimental 1 error(s), 10 warning(s)
+  error pack is 5.1 MB; the cap is 5 MB
 ```
+
+The pack was 4.8 MB before the port; this port adds 284,083 bytes (the byte copy of `rwa-rn-tree.ts` is 48,859 of them). Getting
+under the cap would mean removing about 85 KB from other examples or changing the cap, and neither is the port's to change; left for a
+maintainer.
 
 No `npm install`, `tsc` or `expo export` on this Mac; no emulator.
 
@@ -105,3 +114,8 @@ See `packs/react-web-to-expo/proof/staynest/LAUNCH.md` for the last table. Each 
    ("4500", "14") drawn in black over the track: Android did not draw the `transparent` text colour. Fixed by drawing the value field
    under the track and thumb in the card's surface colour (gap 9). The profile role badge was still a View in this run; it is a nested
    Text (text.11) from the next commit.
+
+The session was stopped by the coordinator while the screenshots of run 50455241100 were being read, and resumed. After the
+resume: the remaining screenshots were checked, `fbcheck.sh export` was run once on commit ab1472d4 (TSC-OK, EXPORT-OK), and no
+further launch was run, since the changes after run 50455241100 (range field drawing order and colour, the badge as nested Text)
+do not change any route or any state's path. `LAUNCH.md` holds the table of run 50455241100.
