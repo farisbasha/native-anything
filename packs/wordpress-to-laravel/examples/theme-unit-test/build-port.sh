@@ -22,7 +22,8 @@ if [ -n "${RWA_PREPARED:-}" ] && [ -d "$RWA_PREPARED/content" ]; then
   cp -R "$RWA_PREPARED/content" "$work/app/content"
   cp -R "$RWA_PREPARED/wp-content" "$RWA_PREPARED/wp-includes" "$work/app/public/"
 else
-  "$nx/prepare-port.sh" "$work/app" ${RWA_ORIGINAL_DIST:-}
+  "$nx/site.sh" build "$work/site"
+  "$nx/prepare-port.sh" "$work/app" "$work/site"
   if [ -n "${RWA_PREPARED:-}" ]; then
     mkdir -p "$RWA_PREPARED"
     cp -R "$work/app/content" "$RWA_PREPARED/content"
@@ -31,6 +32,15 @@ else
 fi
 docker build -q -t "$image" --build-context conf="$here/php" --build-arg "RWA_FRESH=${RWA_FRESH:-0}" \
   --build-arg "SITE_URL=$(. "$nx/pins.env" && echo "$ORIGIN")" ${DOCKER_BUILD_FLAGS:-} -f "$here/php/Dockerfile" "$work/app" >/dev/null
+# DEBUG (branch wp-laravel/mirror only, never merged): mirror both sides for porting without WordPress at hand
+"$nx/site.sh" start "$work/site"
+node "$nx/mirror.mjs" http://127.0.0.1:18110 "$nx/urls.json" "$out/mirror-old"
+"$nx/site.sh" down
+docker run -d --name rwa-mirror-new -p 127.0.0.1:18110:80 "$image" >/dev/null
+for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:18110/ && break; sleep 1; done
+node "$nx/mirror.mjs" http://127.0.0.1:18110 "$nx/urls.json" "$out/mirror-new"
+docker logs rwa-mirror-new > "$out/new.log" 2>&1; docker rm -f rwa-mirror-new
+rm -rf "$out/mirror-new/assets"; cp "$work/app/content/content.json" "$out/content.json"; exit 0
 [ "${RWA_SKIP_SAVE:-0}" = 1 ] && { echo "built: $image"; exit 0; }
 rm -f "$out/image.tar.gz"
 docker save "$image" | gzip -1 > "$out/image.tar.gz"
