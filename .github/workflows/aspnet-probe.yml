@@ -1,0 +1,83 @@
+name: aspnet probe (scratch, never merged)
+# Feasibility probe for aspnet-webapi2-to-aspnet-core: can the HomeCinema original (chsakell/spa-webapi-angularjs,
+# MIT, pinned) build and answer deterministically on hosted runners? Mono 6.12 + xsp4 + SQL Server 2022 (Linux) and
+# .NET Framework 4.8 + IIS Express + LocalDB (Windows). Each side runs the same requests twice from one DB snapshot.
+on:
+  push:
+    branches: [aspnet-core/probe]
+permissions:
+  contents: read
+env:
+  OLD_REPO: https://github.com/chsakell/spa-webapi-angularjs
+  OLD_SHA: eab08c8c4003f9c4054b4656849d59b57510c57c
+jobs:
+  mono:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Fetch the pinned original
+        run: |
+          git clone -q "$OLD_REPO" probe/src && git -C probe/src checkout -q "$OLD_SHA"
+          [ "$(git -C probe/src rev-parse HEAD)" = "$OLD_SHA" ] && head -n 1 probe/src/licence
+      - name: SQL Server 2022 (Linux container)
+        run: |
+          docker network create hc
+          docker run -d --name hc-sql --network hc -e ACCEPT_EULA=Y -e 'MSSQL_SA_PASSWORD=Rwa-probe-2026!' \
+            mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+      - name: Build the original on Mono
+        run: time docker build -t hc-old -f probe/Dockerfile.mono probe
+      - name: Seed once, snapshot
+        run: |
+          for i in $(seq 1 60); do docker exec hc-sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Rwa-probe-2026!' -Q 'select 1' >/dev/null 2>&1 && break; sleep 2; done
+          C='Data Source=hc-sql;Initial Catalog=HomeCinema;User ID=sa;Password=Rwa-probe-2026!;MultipleActiveResultSets=true;Encrypt=false'
+          M='Data Source=hc-sql;Initial Catalog=master;User ID=sa;Password=Rwa-probe-2026!;Encrypt=false'
+          echo "HC_CONN=$C" >> "$GITHUB_ENV"; echo "HC_MASTER=$M" >> "$GITHUB_ENV"
+          docker run --rm --network hc -e HC_CONN="$C" hc-old mono bin/dbtool.exe seed bin/HomeCinema.Data.dll "$C"
+          docker run --rm --network hc -e HC_CONN="$C" hc-old mono bin/dbtool.exe backup "$M" HomeCinema /var/opt/mssql/data/hc.bak
+      - name: Two runs from the snapshot
+        run: |
+          mkdir -p out
+          for run in 1 2; do
+            docker rm -f hc-old-run >/dev/null 2>&1 || true
+            docker run --rm --network hc -e HC_CONN="$HC_CONN" hc-old mono bin/dbtool.exe restore "$HC_MASTER" HomeCinema /var/opt/mssql/data/hc.bak
+            docker run -d --name hc-old-run --network hc -p 127.0.0.1:18401:8080 -e HC_CONN="$HC_CONN" hc-old
+            for i in $(seq 1 120); do curl -fs -m 30 -o /dev/null http://127.0.0.1:18401/api/genres && break; sleep 1; done
+            bash probe/requests.sh http://127.0.0.1:18401 "out/run$run"
+            docker logs hc-old-run > "out/xsp-$run.log" 2>&1
+          done
+          docker exec hc-sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Rwa-probe-2026!' -d HomeCinema -Q 'select top 5 Id, Message from Error order by Id' > out/errors.txt 2>&1 || true
+      - name: Compare the two runs
+        if: always()
+        run: |
+          cd out && for f in run1/*.b; do n=$(basename "$f"); cmp -s "run1/$n" "run2/$n" || echo "BODY DIFFERS: $n"; done
+          for f in run1/*.h; do n=$(basename "$f"); diff <(grep -v -i -E '^date:' "run1/$n") <(grep -v -i -E '^date:' "run2/$n") >/dev/null || echo "HEADERS DIFFER: $n"; done
+          echo done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: {name: probe-mono, path: out, retention-days: 7}
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Fetch the pinned original
+        shell: bash
+        run: |
+          git clone -q "$OLD_REPO" src && git -C src checkout -q "$OLD_SHA"
+          [ "$(git -C src rev-parse HEAD)" = "$OLD_SHA" ]
+      - name: Build, seed, two runs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          ./probe/windows.ps1 -Src "$PWD\src" -Out "$PWD\out"
+      - name: Compare the two runs
+        if: always()
+        shell: bash
+        run: |
+          cd out && for f in run1/*.b; do n=$(basename "$f"); cmp -s "run1/$n" "run2/$n" || echo "BODY DIFFERS: $n"; done
+          for f in run1/*.h; do n=$(basename "$f"); diff <(grep -v -i -E '^date:' "run1/$n") <(grep -v -i -E '^date:' "run2/$n") >/dev/null || echo "HEADERS DIFFER: $n"; done
+          echo done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: {name: probe-windows, path: out, retention-days: 7}
