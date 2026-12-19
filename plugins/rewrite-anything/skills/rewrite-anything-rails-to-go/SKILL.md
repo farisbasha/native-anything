@@ -45,4 +45,10 @@ Ids are short; the full id is `rails-to-go/<id>`. Every file below starts with f
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (3) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (5) |
 | [mappings/headers.md](mappings/headers.md) | port, fix | global, headers | `headers.*` (3) |
+| [mappings/json.md](mappings/json.md) | port, fix | global, requests, render | `json.*` (5) |
+| [mappings/markdown.md](mappings/markdown.md) | port, fix | render, markdown | `markdown.*` (2) |
+| [mappings/render.md](mappings/render.md) | port, fix | render, cache | `render.*` (2) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, errors | `routing.*` (5) |

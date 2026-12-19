@@ -31,9 +31,6 @@ commands:
   - run: go build ./...
     purpose: Build the Go service (inside its Dockerfile in the proof rig).
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-rails-to-go/results/ and
-# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
-# proof:
-#   report: ../../examples/api-rails-to-go/results/proof-report.v0.json
-#   board: ../../examples/api-rails-to-go/results/report.html
-proof: {}
+proof:
+  report: ../../examples/api-rails-to-go/results/proof-report.v0.json
+  board: ../../examples/api-rails-to-go/results/report.html
