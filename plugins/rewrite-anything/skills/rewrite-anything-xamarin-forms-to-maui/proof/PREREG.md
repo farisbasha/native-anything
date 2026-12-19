@@ -46,9 +46,12 @@ Community Toolkit for MAUI, MAUI's own image and font resources).
 
 ## Build of the original (`examples/xappy-maui/original/`)
 
-Xamarin.Android never shipped for Linux, and the hosted macOS images no longer carry Xamarin. The original is built in the
-proof job on the hosted Ubuntu runner by `build-original.sh` (`original_build`) with the toolchain of its date, every download
-pinned by SHA-256 or digest:
+Xamarin.Android never shipped for Linux. The original is built in the proof job on the hosted Ubuntu runner, where the
+proof's emulator runs, by `build-original.sh` (`original_build`) with the toolchain of its date. Pinned by SHA-256 or image
+digest: the Xamarin.Android package, the `mono` image, the JDK and the two SkiaSharp native packages. Pinned by version only:
+the Android SDK components (sdkmanager), the Debian 10 packages libzip4 and libfontconfig1 (from archive.debian.org; the
+archive is frozen) and the NuGet packages, which the original's projects reference by exact version (restored from nuget.org
+without a lock file).
 
 - **Xamarin.Android 11.1.0.17**, the official macOS package (Visual Studio 2019 16.8, Visual Studio for Mac 8.8, current when
   Xamarin.Forms 5.0.0.2012 shipped). Its MSBuild tasks and targets, reference assemblies (`MonoAndroid` v10.0) and the Android

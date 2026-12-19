@@ -3,11 +3,12 @@
 # pinned commit, applies original.patch (the route hook, see packs/xamarin-forms-to-maui/proof/PREREG.md) and leaves
 # $ORIG_OUT/original.apk (Release, x86_64, assemblies embedded, debug-signed).
 #
-# Toolchain of February 2021, every download pinned by SHA-256:
+# Toolchain of February 2021 (pinned by SHA-256 or digest unless a line says otherwise):
 # - Xamarin.Android 11.1.0.17 (Visual Studio 2019 16.8 / Visual Studio for Mac 8.8), the official macOS package. Its managed
 #   MSBuild tasks, targets, reference assemblies and Android runtime libraries are used as they are.
 # - Mono 6.12.0.182 with msbuild 16.10 (the official `mono` Docker image, pinned by digest).
-# - Temurin JDK 11.0.25, Android platform 29, build-tools 29.0.2, NDK r21e.
+# - Temurin JDK 11.0.25; by version only: Android platform 29, build-tools 29.0.2, NDK r21e (sdkmanager), libzip4 and
+#   libfontconfig1 from the frozen Debian 10 archive, the NuGet packages the projects name by exact version.
 # Xamarin.Android never shipped for Linux, so the few HOST programs that the macOS package has only as Mach-O binaries are
 # replaced by Linux builds of the same programs: aapt2 (build-tools 29.0.2), the GNU as/ld/strip that link
 # libxamarin-app.so (NDK r21e, the binutils Xamarin.Android 11 bundles), libzip 1.5 (Debian 10) and, for the build-time image
