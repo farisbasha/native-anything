@@ -75,7 +75,7 @@ mutate PW1-page-session-lost "account account-name-saved" \
   void req;
   void res;
 
-  return null;"
+  return null as Awaited<ReturnType<typeof getSession>>;"
 mutate PW2-server-access-check-dropped audit-logs-member-denied \
   'app/(account)/teams/[slug]/audit-logs/page.tsx' "    throwIfNotAllowed(teamMember, 'team_audit_log', 'read');" "    throwIfNotAllowed(teamMember, 'team', 'read');"
 mutate PW3-members-reversed team-members \

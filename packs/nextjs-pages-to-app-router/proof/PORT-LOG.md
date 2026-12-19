@@ -161,6 +161,12 @@ found a difference, add one entry. Then turn the entries that will happen again 
   not the cause (or not the only one); the cause stays unknown until the build log is kept or the patch is built by hand. PW5 was
   not caught this time (caught at one state before): counted as missed. Pages: 3 of 6 caught at both viewports (PW2, PW3, PW4),
   PW6 missed as predicted, PW5 missed, PW1 not run. Open.
+- pages-api 8. With `defect_logs` (#763) the third web defect run (50447879289) kept PW1's build log: **TypeScript, not lint**.
+  Both PW1 patches make the helper's return type `null`, so `session?.user` in `teams/[slug]/audit-logs/page.tsx` narrows to
+  `never` ("Property 'user' does not exist on type 'never'"). The guess in entries pages-api 6 and 7 was wrong. The patch now
+  returns `null` typed as the original `getSession` result, so it builds; the defect is unchanged. Same run: PW2, PW3, PW4 caught
+  at both viewports again, PW5 and PW6 missed (PW5 missed in two of three runs). PW1 is not yet judged; it runs in the next
+  web defect run. Not a rule.
 
 ## Turned into rules
 
