@@ -157,6 +157,10 @@ found a difference, add one entry. Then turn the entries that will happen again 
   keeps only the results table, not the build log, so the cause is not proven; the likely one is the port's lint in `next build`
   rejecting the patch's `(await getSession(...)) && null` (as A3 and A6 of the first path, entry 25). The patch now returns `null`
   after referencing the call's inputs; the defect itself (no session for server components) is unchanged. Not a rule.
+- pages-api 7. Second web defect run (50423521024, after #750): PW1 still did not build, so the lint guess of entry pages-api 6 was
+  not the cause (or not the only one); the cause stays unknown until the build log is kept or the patch is built by hand. PW5 was
+  not caught this time (caught at one state before): counted as missed. Pages: 3 of 6 caught at both viewports (PW2, PW3, PW4),
+  PW6 missed as predicted, PW5 missed, PW1 not run. Open.
 
 ## Turned into rules
 

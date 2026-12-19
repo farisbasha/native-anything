@@ -61,6 +61,7 @@ first path's pages and layouts, the original's 42 API routes in `pages/api` unch
 | 50408822777 | web defects (`main`) | control clean; PW2, PW3, PW4 caught at both viewports, PW5 at one; PW6 missed as predicted; PW1 did not build | port log pages-api 6 (#750) |
 | 50417490688 | API, **ledger** (`main`, after #722) | **372 of 372**, noise 0 of 328: attested pass ([results](../../../examples/api-nextjs-pages-to-app-router-pages-api/results)) | |
 | 50417494496 | web, **ledger** (`main`, after #722) | **46 of 46**, noise floor 0 px: attested pass ([results](../examples/saas-starter-kit-pages-api/results)) | |
+| 50423521024 | web defects (`main`, after #750) | control clean; PW2, PW3, PW4 caught at both viewports; PW5 and PW6 missed; **PW1 again did not build** | PW5 was caught at one state in the first run and not in this one: a flaky catch, not counted. PW1's cause is still unknown (the artifact keeps no build log); open |
 
 Both surfaces of this application pass on the ledger: no `Vary` difference, because a `pages/api` route never reaches the App
 Router's `setVaryHeader`. As pre-registered, the pack still stays `experimental`: `verified` needs the newest proof of every
