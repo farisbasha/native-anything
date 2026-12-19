@@ -1,0 +1,141 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "rails->go",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "topic-delete-no-owner-check",
+      "defect": "any user can delete any topic",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "replies: 2 row(s) stored by rails are not stored by go after the same requests",
+      "findings": 24,
+      "top": [
+        "replies: 2 row(s) stored by rails are not stored by go after the same requests",
+        "topics: 1 row(s) stored by rails are not stored by go after the same requests",
+        "DELETE /api/v3/topics/{{t_erin}} as other-user: rails denied (403), go allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/v3/topics/{{t_ghost}} as other-user: rails denied (403), go allowed (200) - NEW OPENED A DOOR"
+      ]
+    },
+    {
+      "id": "reply-hard-delete",
+      "defect": "a deleted reply is removed from the table instead of soft deleted",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "replies: rails keeps 2 soft-deleted row(s); go keeps 1",
+      "findings": 5,
+      "top": [
+        "replies: rails keeps 2 soft-deleted row(s); go keeps 1",
+        "GET /api/v3/topics/{{t_alice}}/replies: go omits field(s) `replies[4]` that rails returns",
+        "GET /api/v3/topics/{{t_alice}}/replies: value of `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) differs",
+        "GET /api/v3/topics/{{t_alice}}/replies: go omits field(s) `replies[4]` that rails returns"
+      ]
+    },
+    {
+      "id": "json-time-without-milliseconds",
+      "defect": "JSON times lose their milliseconds (2026-01-01T00:00:00Z)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/hello: value of `user.created_at` differs",
+      "findings": 101,
+      "top": [
+        "GET /api/v3/hello: value of `user.created_at` differs",
+        "GET /api/v3/hello: value of `user.created_at` differs",
+        "GET /api/v3/hello: value of `user.created_at` differs",
+        "GET /api/v3/hello: value of `user.created_at` differs"
+      ]
+    },
+    {
+      "id": "like-own-topic-allowed",
+      "defect": "a user can like their own topic or reply",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "actions: 1 row(s) stored by go that rails does not store",
+      "findings": 13,
+      "top": [
+        "actions: 1 row(s) stored by go that rails does not store",
+        "topics.likes_count: stored value differs for 1 row(s), e.g. {author=alice, title=Edited through the API, body=Edited body.}: \"0\" vs \"1\"",
+        "POST /api/v3/likes: value of `count` differs",
+        "GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[5].mention.likes_count`, `notifications[5].topic.likes_count` differs"
+      ]
+    },
+    {
+      "id": "access-denied-as-404",
+      "defect": "403 AccessDenied answers 404 ResourceNotFound",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/v3/topics/{{t_alice}}/replies returns 404 on go; rails returns 403",
+      "findings": 28,
+      "top": [
+        "POST /api/v3/topics/{{t_alice}}/replies returns 404 on go; rails returns 403",
+        "DELETE /api/v3/replies/{{r_carol}} returns 404 on go; rails returns 403",
+        "POST /api/v3/replies/{{r_bob}} returns 404 on go; rails returns 403",
+        "POST /api/v3/topics/{{t_bob}}/action returns 404 on go; rails returns 403"
+      ]
+    },
+    {
+      "id": "topic-node-name-missing",
+      "defect": "topic JSON has no node_name",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/notifications: go omits field(s) `notifications[0].topic.node_name`, `notifications[1].topic.node_name`, `notifications[2].topic.node_name`, `notifications[3].topic.node_name`, `notifications[5].mention.node_name`, `notifications[5].topic.node_name` (+1) that rails returns",
+      "findings": 60,
+      "top": [
+        "GET /api/v3/notifications: go omits field(s) `notifications[0].topic.node_name`, `notifications[1].topic.node_name`, `notifications[2].topic.node_name`, `notifications[3].topic.node_name`, `notifications[5].mention.node_name`, `notifications[5].topic.node_name` (+1) that rails returns",
+        "GET /api/v3/notifications: go omits field(s) `notifications[0].topic.node_name` that rails returns",
+        "GET /api/v3/notifications: go omits field(s) `notifications[0].topic.node_name`, `notifications[1].topic.node_name` that rails returns",
+        "GET /api/v3/notifications: go omits field(s) `notifications[0].topic.node_name`, `notifications[1].topic.node_name`, `notifications[2].topic.node_name`, `notifications[3].mention.node_name`, `notifications[3].topic.node_name`, `notifications[4].topic.node_name` (+2) that rails returns"
+      ]
+    },
+    {
+      "id": "last-reply-login-omitempty",
+      "defect": "last_reply_user_login is left out when it is null (omitempty) instead of written as null",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/notifications: go omits field(s) `notifications[1].topic.last_reply_user_login`, `notifications[2].topic.last_reply_user_login`, `notifications[3].topic.last_reply_user_login`, `notifications[6].topic.last_reply_user_login` that rails returns",
+      "findings": 48,
+      "top": [
+        "GET /api/v3/notifications: go omits field(s) `notifications[1].topic.last_reply_user_login`, `notifications[2].topic.last_reply_user_login`, `notifications[3].topic.last_reply_user_login`, `notifications[6].topic.last_reply_user_login` that rails returns",
+        "POST /api/v3/topics: go omits field(s) `topic.last_reply_user_login` that rails returns",
+        "POST /api/v3/topics: go omits field(s) `topic.last_reply_user_login` that rails returns",
+        "POST /api/v3/topics: go omits field(s) `topic.last_reply_user_login` that rails returns"
+      ]
+    },
+    {
+      "id": "recent-topics-oldest-first",
+      "defect": "type=recent lists the oldest topic first",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[1].closed_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login` (+10) differs",
+      "findings": 6,
+      "top": [
+        "GET /api/v3/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[1].closed_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login` (+10) differs",
+        "GET /api/v3/topics: value of `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].likes_count`, `topics[2].replies_count`, `topics[2].title` (+12) differs",
+        "GET /api/v3/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[0].user.name`, `topics[1].suggested_at`, `topics[2].closed_at` (+11) differs",
+        "GET /api/v3/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[0].user.name`, `topics[1].suggested_at`, `topics[2].closed_at` (+11) differs"
+      ]
+    },
+    {
+      "id": "ban-without-ability",
+      "defect": "any signed in user can ban a topic",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/v3/topics/{{t_bob}}/ban with the credentials the corpus uses: rails denied (403), go allowed (200) - NEW OPENED A DOOR",
+      "findings": 12,
+      "top": [
+        "POST /api/v3/topics/{{t_bob}}/ban with the credentials the corpus uses: rails denied (403), go allowed (200) - NEW OPENED A DOOR",
+        "POST /api/v3/topics/{{t_bob}}/ban as other-user: rails denied (403), go allowed (200) - NEW OPENED A DOOR",
+        "POST /api/v3/topics/{{t_carol}}/ban as other-user: rails denied (403), go allowed (200) - NEW OPENED A DOOR",
+        "POST /api/v3/topics/{{t_bob}}/ban returns 200 on go; rails returns 403"
+      ]
+    }
+  ]
+}

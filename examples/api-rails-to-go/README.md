@@ -30,6 +30,14 @@ backreference and lookaround patterns are hand-written scanners, because Go's RE
 (`port/src/markdown.go`). `go vet` runs in the image build; the unit tests (`go test ./src` in `port/`, `port/src/port_test.go`) passed in the first hosted builds and are not part of the image, so a planted defect reaches the judge. Nothing was
 built or run on the porting machine: every build and run was on a GitHub-hosted runner.
 
+## Can the proof fail? Seeded defects
+
+Eighteen planted Go porting mistakes, one at a time against Ruby China (hosted runs 50430766148 and 50430768963): 16
+caught, including three missing ability checks, a hard delete, two wrong time formats, a lost key, a key dropped by
+`omitempty`, a nil slice encoded as `null`, `http.NotFound` for an unknown API path, a lost session cookie and a lost
+`Vary: Accept`. Missed, as predicted before the port: no topic has exactly five likes, and the judge compares bodies
+by key, not key order. Table: [packs/rails-to-go/proof/DEFECTS.md](../../packs/rails-to-go/proof/DEFECTS.md).
+
 ## Reproduce
 
 In CI: Actions tab, workflow "API proof (hosted)", `pair` = `rails-to-go`; planted defects: "API seeded defects

@@ -1,0 +1,133 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "rails->go",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "offset-off-by-one",
+      "defect": "the topic list skips one row more than offset",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/topics: go omits field(s) `topics[9]` that rails returns",
+      "findings": 47,
+      "top": [
+        "GET /api/v3/topics: go omits field(s) `topics[9]` that rails returns",
+        "GET /api/v3/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[3].user.name`, `topics[4].user.name`, `topics[5].last_reply_user_id` (+6) differs",
+        "GET /api/v3/topics: value of `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].abilities.close`, `topics[2].abilities.destroy`, `topics[2].abilities.open` (+32) differs",
+        "GET /api/v3/topics: go omits field(s) `topics[7]` that rails returns"
+      ]
+    },
+    {
+      "id": "email-always-visible",
+      "defect": "every user's email is shown, not only to the owner or when public",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/users/erin: value of `user.email` differs",
+      "findings": 4,
+      "top": [
+        "GET /api/v3/users/erin: value of `user.email` differs",
+        "GET /api/v3/users/dave: value of `user.email` differs",
+        "GET /api/v3/users/frank: value of `user.email` differs",
+        "GET /api/v3/users/erin: value of `user.email` differs"
+      ]
+    },
+    {
+      "id": "popular-includes-five-likes",
+      "defect": "type=popular lists topics with exactly 5 likes",
+      "expectedCaught": false,
+      "missReason": "no topic of the seed or the corpus has exactly five likes, so the boundary between more than five and five or more is never reached (missed the same way by the Express and Axum ports)",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "liked-ids-nil-slice",
+      "defect": "user_liked_reply_ids collected into a nil slice: null instead of [] for a reader without likes",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/topics/{{t_bob}}/replies: type of `meta.user_liked_reply_ids` differs",
+      "findings": 7,
+      "top": [
+        "GET /api/v3/topics/{{t_bob}}/replies: type of `meta.user_liked_reply_ids` differs",
+        "GET /api/v3/topics/{{t_alice}}/replies: type of `meta.user_liked_reply_ids` differs",
+        "GET /api/v3/topics/1/replies: type of `meta.user_liked_reply_ids` differs",
+        "GET /api/v3/topics/1/replies: type of `meta.user_liked_reply_ids` differs"
+      ]
+    },
+    {
+      "id": "api-404-plain-text",
+      "defect": "an unknown /api/v3 path answered with http.NotFound (404 page not found, text/plain) instead of the ResourceNotFound JSON",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/does-not-exist: content type is \"text/plain\" on go, \"application/json\" on rails",
+      "findings": 6,
+      "top": [
+        "GET /api/v3/does-not-exist: content type is \"text/plain\" on go, \"application/json\" on rails",
+        "GET /api/v3/does-not-exist: header referrer-policy is \"(absent)\" on go, \"strict-origin-when-cross-origin\" on rails",
+        "GET /api/v3/does-not-exist: header x-content-type-options is \"(absent)\" on go, \"nosniff\" on rails",
+        "GET /api/v3/does-not-exist: header x-frame-options is \"(absent)\" on go, \"sameorigin\" on rails"
+      ]
+    },
+    {
+      "id": "times-rfc3339nano",
+      "defect": "JSON times written with time.RFC3339Nano (up to nine digits, trailing zeros dropped)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/v3/hello: value of `user.created_at` differs",
+      "findings": 101,
+      "top": [
+        "GET /api/v3/hello: value of `user.created_at` differs",
+        "GET /api/v3/hello: value of `user.created_at` differs",
+        "GET /api/v3/hello: value of `user.created_at` differs",
+        "GET /api/v3/hello: value of `user.created_at` differs"
+      ]
+    },
+    {
+      "id": "views-go-map-key-order",
+      "defect": "the topic view's keys come out sorted, as from a Go map through encoding/json",
+      "expectedCaught": false,
+      "missReason": "the judge compares bodies by key and value, not by the order of the keys",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "password-grant-no-session-cookie",
+      "defect": "the password grant answers without the _homeland_session cookie",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /oauth/token: go does not set cookie _homeland_session, rails sets it [HttpOnly; SameSite=lax; Path=/; Expires=+129600min]",
+      "findings": 20,
+      "top": [
+        "POST /oauth/token: go does not set cookie _homeland_session, rails sets it [HttpOnly; SameSite=lax; Path=/; Expires=+129600min]",
+        "POST /oauth/token: go does not set cookie _homeland_session, rails sets it [HttpOnly; SameSite=lax; Path=/; Expires=+129600min]",
+        "POST /oauth/token: go does not set cookie _homeland_session, rails sets it [HttpOnly; SameSite=lax; Path=/; Expires=+129600min]",
+        "POST /oauth/token: go does not set cookie _homeland_session, rails sets it [HttpOnly; SameSite=lax; Path=/; Expires=+129600min]"
+      ]
+    },
+    {
+      "id": "rendered-without-vary-accept",
+      "defect": "rendered answers lack Vary: Accept",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/v3/devices: header vary is \"origin\" on go, \"accept, origin\" on rails",
+      "findings": 245,
+      "top": [
+        "POST /api/v3/devices: header vary is \"origin\" on go, \"accept, origin\" on rails",
+        "POST /api/v3/devices: header vary is \"origin\" on go, \"accept, origin\" on rails",
+        "POST /api/v3/devices: header vary is \"origin\" on go, \"accept, origin\" on rails",
+        "POST /api/v3/devices: header vary is \"origin\" on go, \"accept, origin\" on rails"
+      ]
+    }
+  ]
+}
