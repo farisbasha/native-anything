@@ -29,8 +29,9 @@ Written before any port file and committed on its own. No port code exists yet.
   itself, because Rails answers before any controller in four ways (the 404 page for an action the controller lacks,
   `ResourceNotFound` from the `/api/v3/*path` catch-all, an empty 404 for a single-segment path of the web app, the web
   app's catch-all) and `http.ServeMux` would answer those itself (301 for unclean paths, its own 404 and 405 texts).
-  `database/sql` with the `pgx/v5` stdlib driver and hand-written SQL in the order the callbacks run; no ORM and no web
-  framework. `golang.org/x/crypto/bcrypt` for Devise's password with its pepper. The Markdown subset with hand-written
+  The `pgx/v5` native interface (`pgxpool`) with hand-written SQL in the order the callbacks run, because the views read
+  `select *` rows by column name and the native interface keeps each column's PostgreSQL type (integer arrays,
+  timestamps) and binds Go slices to array parameters; no ORM and no web framework. `golang.org/x/crypto/bcrypt` for Devise's password with its pepper. The Markdown subset with hand-written
   scanners where the Express port's patterns use a backreference or lookaround, which Go's RE2 does not have.
 - Runner: a hosted GitHub ubuntu runner (workflow "API proof (hosted)"); nothing is built or run on a maintainer's
   machine.
