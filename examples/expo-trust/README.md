@@ -10,3 +10,4 @@ No screenshots: painted colours are not measured from these files.
 
 - `habit-tracker/captures`, `habit-tracker/rn-tree`: the third sample's element trees (`uiautomator` and in-app tree, both sides), moved here from the pack to make room for the eighth sample's port.
 - `gymlog/rerun-inline-runs`, `gymlog/web-pre`: the fifth sample's re-run with inline text runs and its web pre-check captures, moved here from the pack (the pack has a 5 MB cap; nothing reads them).
+- `todomvc/captures`: the fourth sample's element trees (both sides), moved here from the pack to make room for the twelfth sample's port.
