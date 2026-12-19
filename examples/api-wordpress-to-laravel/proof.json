@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "wordpress-to-laravel",
+  "title": "Theme Unit Test: WordPress 7.2 (Twenty Twenty-One) to Laravel 13, every old address",
+  "pack": "wordpress-to-laravel",
+  "config": "../../packs/wordpress-to-laravel/examples/theme-unit-test/addresses.api.json",
+  "newImage": "rwa-wp-laravel",
+  "portDir": "../../packs/wordpress-to-laravel/examples/theme-unit-test/port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "laravel", "version": "13", "probe": "php -r 'require \"/var/www/app/vendor/autoload.php\"; echo Illuminate\\Foundation\\Application::VERSION;'" },
+    { "id": "php", "version": "8.3", "probe": "php -r 'echo PHP_VERSION;'" }
+  ]
+}

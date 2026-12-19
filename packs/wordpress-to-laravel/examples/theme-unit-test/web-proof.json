@@ -1,0 +1,18 @@
+{
+  "schema": 0,
+  "id": "wordpress-to-laravel-theme-unit-test",
+  "title": "Theme Unit Test: WordPress 7.2 (Twenty Twenty-One) to Laravel 13 (Blade)",
+  "pack": "wordpress-to-laravel",
+  "from": { "framework": "wordpress", "version": "7.2" },
+  "to": { "framework": "laravel", "version": "13" },
+  "flow": "../../../wordpress-to-nextjs/examples/theme-unit-test/flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "originalServer": { "script": "start-original.sh", "port": 18110, "startSeconds": 300 },
+  "portServer": { "script": "start-port.sh", "port": 18110, "startSeconds": 300 },
+  "pageChecks": { "console": true },
+  "stack": [{ "id": "laravel", "version": "13" }, { "id": "php", "version": "8.3" }],
+  "failOn": "any"
+}

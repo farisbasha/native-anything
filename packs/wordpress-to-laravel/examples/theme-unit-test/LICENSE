@@ -1,0 +1,11 @@
+Licences of this folder (packs/wordpress-to-laravel/examples/theme-unit-test/)
+
+- port/: GPL-2.0-or-later. The Laravel port reproduces the markup, styles, icons and feed whitespace of Twenty Twenty-One and of
+  WordPress's own templates (both GPL-2.0-or-later); a port of GPL code may be a derivative work. Full text in port/LICENSE.
+  Nothing from port/ is copied into the rest of the pack or into src/.
+- Everything else in this folder (build and start scripts, php/, api-config.mjs, addresses.api.json, web-proof.json, README.md,
+  mutants.sh): MIT, as the rest of rewrite-anything, see examples/LICENSE.md of this pack.
+- The original is never copied here: it is the one of packs/wordpress-to-nextjs/examples/theme-unit-test/ (WordPress, the theme
+  and the importer GPL-2.0-or-later, the Theme Unit Test content without a licence file), fetched at its pins when a proof runs.
+
+SPDX-License-Identifier: GPL-2.0-or-later (port/) AND MIT (the rest)

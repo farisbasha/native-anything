@@ -1,0 +1,6 @@
+# written at build time, never committed: dependencies, compiled views and content, the content export of the site (no licence to
+# commit it) and the files copied from the pinned theme zip and WordPress image
+/vendor/
+/content/
+/public/wp-content/
+/public/wp-includes/

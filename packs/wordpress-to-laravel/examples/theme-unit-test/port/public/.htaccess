@@ -1,0 +1,11 @@
+# Every address that is not a file of public/ (the uploads, the theme's and WordPress's styles and scripts) goes to Laravel, as
+# WordPress's own .htaccess sends it to index.php. No trailing-slash rule: Laravel's stock one answers /about/ with a 308 to /about,
+# WordPress answers /about with a 301 to /about/ (rule http.06). Apache serves the files, with their Accept-Ranges and ETag.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
