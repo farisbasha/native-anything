@@ -1,0 +1,24 @@
+{
+  "schema": 0,
+  "id": "rails-to-go",
+  "title": "Ruby China JSON API: Rails 8 to Go (net/http, pgx)",
+  "pack": "rails-to-go",
+  "config": "rails-vs-go.api.json",
+  "newImage": "rwa-rg-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "go",
+      "version": "1.26",
+      "probe": "cat /app/versions/go"
+    },
+    {
+      "id": "pgx",
+      "version": "5.x",
+      "probe": "cat /app/versions/pgx"
+    }
+  ],
+  "buildCache": "go.sum"
+}

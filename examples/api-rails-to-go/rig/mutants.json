@@ -1,0 +1,5 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "rails->go",
+  "defects": []
+}

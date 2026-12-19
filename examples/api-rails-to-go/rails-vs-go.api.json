@@ -1,0 +1,180 @@
+{
+  "title": "Ruby China JSON API: Rails to Go",
+  "outDir": "results",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "old": {
+    "name": "rails",
+    "baseUrl": "http://127.0.0.1:18321",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/v3/nodes",
+      "timeoutMs": 120000
+    }
+  },
+  "new": {
+    "name": "go",
+    "baseUrl": "http://127.0.0.1:18322",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/v3/nodes",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../api-rails-to-express/rails-vs-express.api.json"
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "chain": {
+    "autoCaptureKeys": []
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "normalise": {
+    "body": {
+      "ignore": [
+        "meta.time"
+      ]
+    }
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "login"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          }
+        }
+      },
+      "topics": {
+        "key": [
+          "author",
+          "title",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "replies": {
+        "key": [
+          "topic",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "notifications": {
+        "key": [
+          "recipient",
+          "actor",
+          "notify_type",
+          "target_type",
+          "second_target_type",
+          "is_read"
+        ]
+      },
+      "actions": {
+        "key": [
+          "action_type",
+          "target_type",
+          "actor",
+          "target"
+        ]
+      },
+      "devices": {
+        "key": [
+          "login",
+          "platform",
+          "token"
+        ]
+      },
+      "tokens": {
+        "key": [
+          "login",
+          "revoked",
+          "scopes"
+        ]
+      },
+      "nodes": {
+        "key": [
+          "name"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh rails"
+      },
+      "tables": {
+        "users": "select login, name, email, state, topics_count, replies_count, followers_count, following_count, failed_attempts, sign_in_count, (locked_at is not null) as locked, (confirmed_at is not null) as confirmed from users",
+        "topics": "select t.title, t.body, u.login as author, n.name as node, t.grade, (t.closed_at is not null) as closed, (t.deleted_at is not null) as deleted, t.lock_node, t.replies_count, t.likes_count, coalesce(t.last_reply_user_login,'') as last_reply_user_login, coalesce(t.who_deleted,'') as who_deleted from topics t left join users u on u.id=t.user_id left join nodes n on n.id=t.node_id",
+        "replies": "select t.title as topic, u.login as author, r.body, coalesce(r.action,'') as action, r.likes_count, (r.deleted_at is not null) as deleted from replies r join topics t on t.id=r.topic_id left join users u on u.id=r.user_id",
+        "notifications": "select u.login as recipient, coalesce(a.login,'') as actor, n.notify_type, coalesce(n.target_type,'') as target_type, coalesce(n.second_target_type,'') as second_target_type, (n.read_at is not null) as is_read from notifications n join users u on u.id=n.user_id left join users a on a.id=n.actor_id",
+        "actions": "select a.action_type, a.target_type, u.login as actor, coalesce(case a.target_type when 'Topic' then (select title from topics where id=a.target_id) when 'User' then (select login from users where id=a.target_id) when 'Reply' then (select body from replies where id=a.target_id) end,'') as target from actions a join users u on u.id=a.user_id",
+        "devices": "select u.login, d.platform, d.token from devices d join users u on u.id=d.user_id",
+        "tokens": "select coalesce(u.login,'') as login, (t.revoked_at is not null) as revoked, coalesce(t.scopes,'') as scopes from oauth_access_tokens t left join users u on u.id=t.resource_owner_id",
+        "nodes": "select name, summary, sort, topics_count from nodes"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh go"
+      },
+      "tables": {
+        "users": "select login, name, email, state, topics_count, replies_count, followers_count, following_count, failed_attempts, sign_in_count, (locked_at is not null) as locked, (confirmed_at is not null) as confirmed from users",
+        "topics": "select t.title, t.body, u.login as author, n.name as node, t.grade, (t.closed_at is not null) as closed, (t.deleted_at is not null) as deleted, t.lock_node, t.replies_count, t.likes_count, coalesce(t.last_reply_user_login,'') as last_reply_user_login, coalesce(t.who_deleted,'') as who_deleted from topics t left join users u on u.id=t.user_id left join nodes n on n.id=t.node_id",
+        "replies": "select t.title as topic, u.login as author, r.body, coalesce(r.action,'') as action, r.likes_count, (r.deleted_at is not null) as deleted from replies r join topics t on t.id=r.topic_id left join users u on u.id=r.user_id",
+        "notifications": "select u.login as recipient, coalesce(a.login,'') as actor, n.notify_type, coalesce(n.target_type,'') as target_type, coalesce(n.second_target_type,'') as second_target_type, (n.read_at is not null) as is_read from notifications n join users u on u.id=n.user_id left join users a on a.id=n.actor_id",
+        "actions": "select a.action_type, a.target_type, u.login as actor, coalesce(case a.target_type when 'Topic' then (select title from topics where id=a.target_id) when 'User' then (select login from users where id=a.target_id) when 'Reply' then (select body from replies where id=a.target_id) end,'') as target from actions a join users u on u.id=a.user_id",
+        "devices": "select u.login, d.platform, d.token from devices d join users u on u.id=d.user_id",
+        "tokens": "select coalesce(u.login,'') as login, (t.revoked_at is not null) as revoked, coalesce(t.scopes,'') as scopes from oauth_access_tokens t left join users u on u.id=t.resource_owner_id",
+        "nodes": "select name, summary, sort, topics_count from nodes"
+      }
+    }
+  },
+  "matrix": {
+    "isolatedWrites": true
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "json": {
+            "grant_type": "password",
+            "username": "bob",
+            "password": "password123",
+            "client_id": "rwa-client-id",
+            "client_secret": "rwa-client-secret"
+          },
+          "captures": [
+            {
+              "var": "tok_role",
+              "from": "body.access_token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Bearer {{tok_role}}"
+      }
+    }
+  ],
+  "waivers": []
+}
