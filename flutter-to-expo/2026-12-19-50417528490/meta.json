@@ -1,0 +1,62 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "flutter-to-expo",
+  "kind": "prove",
+  "mode": "app",
+  "surface": "ios",
+  "recorded": "2026-12-19T01:15:49.376Z",
+  "result": "fail",
+  "run": {
+    "id": "50417528490",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50417528490",
+    "workflow": "iOS proof (hosted macOS)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "96593bcb92966aa06566547338e6aa2a657a0de3"
+  },
+  "port": {
+    "sha": "96593bcb92966aa06566547338e6aa2a657a0de3",
+    "tree": "87b680de4cba3c636b172a1f02cc6e3da0d3edc3"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "123acda6cf4c7715c7b7455f21c902e2f519036838ad9e7707e2777d8841b84b",
+    "verdict": "fail",
+    "generated": "2026-12-19 01:14"
+  },
+  "stack": [
+    {
+      "id": "expo",
+      "version": "~58.1.3"
+    },
+    {
+      "id": "react-native",
+      "version": "0.88.2"
+    },
+    {
+      "id": "flutter",
+      "version": "3.50.3"
+    },
+    {
+      "id": "ios",
+      "version": "26.5"
+    },
+    {
+      "id": "xcode",
+      "version": "Xcode 26.6"
+    },
+    {
+      "id": "runner",
+      "version": "macos26 20261215.0569.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:123acda6cf4c7715c7b7455f21c902e2f519036838ad9e7707e2777d8841b84b"
+  },
+  "waivers": 1,
+  "isolation": "shared-user"
+}

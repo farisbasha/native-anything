@@ -1,0 +1,198 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-19 01:14",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.13"
+  },
+  "title": "Streaks: Flutter to React Native (Expo), iOS",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "flutter"
+    },
+    "to": {
+      "framework": "react-native-expo"
+    }
+  },
+  "boundary": {
+    "unit": "screen, first viewport, still frame",
+    "covers": [
+      "Pixel \"ink\" match: pixels that are not a flat surface colour, status bar and home indicator masked",
+      "Solid diff clusters (missing or moved elements)",
+      "Labelled element frames (x, y, height) from the accessibility tree"
+    ],
+    "excludes": [
+      "Anything below the first viewport (scrolling content)",
+      "Dark mode, Dynamic Type, RTL, other locales and other device sizes",
+      "Animations, gestures and any behaviour (still frames only)",
+      "Network, storage and side effects"
+    ]
+  },
+  "corpus": {
+    "kind": "routes",
+    "count": 3,
+    "items": [
+      {
+        "id": "today",
+        "locator": "/",
+        "note": "Today: summary ring, week strip, five seeded habits (live date)"
+      },
+      {
+        "id": "habit",
+        "locator": "/habit/h1",
+        "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap"
+      },
+      {
+        "id": "new",
+        "locator": "/new",
+        "note": "New habit bottom sheet over Today, the name field autofocused with the system keyboard; capture mode: steady caret on both sides (PREREG-IOS.md)"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "Each original state captured 3 times; all 3 pair(s) per screen compared with the same pixel and frame comparators as the judge.",
+    "mode": "light",
+    "runs": 3,
+    "captures": 3,
+    "pairs": 3,
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "worstFrameDeltaPt": 0,
+    "unstable": [],
+    "items": [
+      {
+        "id": "today",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "habit",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "new",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      }
+    ],
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8,
+      "textColourDelta": 64
+    },
+    "note": "The defaults already clear the floor; thresholds unchanged."
+  },
+  "comparator": {
+    "id": "replica",
+    "description": "Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved.",
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8,
+      "textColourDelta": 64
+    },
+    "flats": [
+      "#FFF8F4",
+      "#FFF1E5",
+      "#FFDDB8",
+      "#F9ECE0"
+    ]
+  },
+  "results": [
+    {
+      "id": "today",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 98.07,
+        "firstInkMatch": 98.07,
+        "contentMatch": 99.83,
+        "rawMatch": 99.85,
+        "largestClusterPx": 1,
+        "frames": null
+      },
+      "at": "2026-12-19T01:12:16.304Z"
+    },
+    {
+      "id": "habit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.47,
+        "firstInkMatch": 99.47,
+        "contentMatch": 99.9,
+        "rawMatch": 99.92,
+        "largestClusterPx": 1,
+        "frames": {
+          "rnElements": 15,
+          "nativeElements": 23,
+          "matched": 15,
+          "missing": 0,
+          "withinPt": 15,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-19T01:13:28.445Z"
+    },
+    {
+      "id": "new",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.49,
+        "firstInkMatch": 99.49,
+        "contentMatch": 99.75,
+        "rawMatch": 99.82,
+        "largestClusterPx": 72,
+        "frames": {
+          "rnElements": 51,
+          "nativeElements": 56,
+          "matched": 51,
+          "missing": 0,
+          "withinPt": 49,
+          "textBox": 0,
+          "worstDeltaPt": 34
+        }
+      },
+      "at": "2026-12-19T01:14:27.207Z"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "pass": 1,
+    "candidate": 0,
+    "close": 2,
+    "fail": 0,
+    "verdict": "fail"
+  },
+  "waivers": [
+    {
+      "id": "text-box-rule",
+      "scope": "all",
+      "rule": "An element passes when its origin (or centre or trailing edge) and height match.",
+      "reason": "React Native reports a stretched text box, SwiftUI, Compose and Flutter the glyph box, so widths differ by design; counted separately as textBox. Off (`textBoxRule: false`) when both sides are React Native."
+    }
+  ],
+  "environment": {
+    "device": "RWA CI iPhone 16",
+    "appearance": "light",
+    "tools": {
+      "runner": "macos-26",
+      "ios": "26.5",
+      "xcode": "Xcode 26.6",
+      "appearance": "light"
+    }
+  }
+}
