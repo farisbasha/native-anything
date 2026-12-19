@@ -107,7 +107,11 @@ The original on both sides (`examples/xappy-maui/original-check/rewrite-anything
   screens; run 50411465784 is the same check with it: 12 of 12 screens at 100 % ink, 0 px, 0 dp, noise floor 0, and flow match 3 of 3 flows, 11 of 11 checkpoints.
 - Runs 50381155838 and 50398070049: `latest-news` stayed on "Loading..." (it downloads the Xamarin blog feed), and opening
   `other-login` stopped the emulator both times (`adb` lost the device while the page started its Lottie animation; the run
-  then hung until its timeout).
+  then hung until its timeout). Diagnostic run 50424872141 (a branch-only script after the proof, logcat recorded): the link
+  opens `MainActivity` ("Displayed ... +5s271ms"), the app logs no error, and 35 to 40 s later the emulator process is gone:
+  no qemu process, `adb devices` empty, the emulator log ends without an error. The host emulator dies, not the app; it
+  renders with `-gpu swiftshader_indirect` (`scripts/android-emulator.sh`, shared by every Android proof), which this pack
+  does not change. The page stays out.
 - Run 50416492802: `login` alone (the code-only page in C# markup) and `todo-add` again: 100 % ink, 0 px, 0 dp for every
   noise pair; the three flow variants used to find the darkening (below) ran every step, 17 of 17 checkpoints identical on
   both passes. Run 50419562655 is the final check, from this branch: all 13 screens 100 % ink, 0 px, 0 dp for every noise pair, and flow match 3 of 3 flows, 11 of 11 checkpoints.
