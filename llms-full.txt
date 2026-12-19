@@ -2355,7 +2355,7 @@ Ids are short; the full id is `rails-to-go/<id>`. Every file below starts with f
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
 | [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (3) |

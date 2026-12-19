@@ -54,6 +54,10 @@ was built or run on a maintainer's machine: every build, unit test and proof ran
    noise floor 0 of 846, no waiver; every behaviour header and cookie of #502 matched on the first try, because the
    header layers (`port/src/frame.go`) were written from rails-to-axum `headers.01` to `headers.07` before the run.
    Rules `headers.01` to `headers.03`.
+10. **The unit tests stopped a planted defect at the build** (defect run 50423904270): `json-time-without-milliseconds`
+    did not build, because `TestTimesAndJSON` ran in the image build and failed on the patched time format, so the
+    runner reported an error, not a result. The defect table measures the judge, so the image now runs `go vet` only;
+    the unit tests stay in `port/src/port_test.go` for `go test ./src`. Rule `done-when.04`.
 
 ## Turned into rules
 
@@ -62,6 +66,7 @@ was built or run on a maintainer's machine: every build, unit test and proof ran
 - `json.01`, `json.02`: from entry 3
 - `data.01`, `data.02`, `data.03`: from entry 4
 - `headers.01`, `headers.02`, `headers.03`: from entry 9
+- `done-when.04`: from entry 10
 
 ## Not turned into rules
 
