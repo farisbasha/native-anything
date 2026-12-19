@@ -301,8 +301,10 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const CHROME = 343 + (legend ? LEGEND_PX : 0); // padding, lockup, headline, gaps, footer (and a legend) and the two columns' headings, in px
   // rows fit the canvas (down to 18 px for a tall column or a footer legend; the text is a fixed 15 px). When 18 px rows leave no
   // spare pixel (ten web packs next to the CodeIgniter legend; CHROME is an estimate), the gaps around the grid give up the difference.
+  // With seventeen rows or more (eleven web packs) 18 px rows no longer fit even then: they go down to 17 px, which still holds the
+  // 16 px line of the tight layout.
   const fit = Math.floor((canvasH - CHROME) / tallest);
-  const rowH = Math.max(18, Math.min(28, fit));
+  const rowH = Math.max(tallest >= 17 ? 17 : 18, Math.min(28, fit));
   const tight = fit < 19;
   const plate = rowH - 4;
   const verified = Object.values(f.packs).filter((p) => p.verdict).length;
