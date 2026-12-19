@@ -187,7 +187,12 @@ export function Profile({ stats = [] }: { stats?: { label: string; value: number
         <View style={{ flexShrink: 1, width: '100%' }}>
           <H1>{user.name}</H1>
           <T style={{ color: t.c.muted, marginBottom: 8 }}>
-            {user.email} · <Badge text={user.role} /> · Joined {monthYear(user.joined)}
+            {user.email} ·{' '}
+            {/* text.11: the inline .badge as a nested Text with its background; its 9 dp side padding as three no-break spaces at 12px */}
+            <S style={[{ fontSize: 12, fontWeight: '700', color: t.accent, backgroundColor: t.accentSoft, textTransform: 'capitalize' }]}>
+              {'\u00a0\u00a0\u00a0' + user.role + '\u00a0\u00a0\u00a0'}
+            </S>{' '}
+            · Joined {monthYear(user.joined)}
           </T>
           {/* .avatar-pick: a wrapping row, gap 6, margin-top 8; 34 x 34 buttons, radius 10, 1 dp border, surface-2, 18px */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
