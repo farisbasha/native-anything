@@ -8,6 +8,6 @@ Written with [the pre-registration](../../packs/react-web-to-expo/proof/staynest
 - **The tenth sample's causes are in this application too** (same author and shell): the closed off-canvas sidebar (`a11y.10`), glyphs before labels
   in flex rows (`text.14`), a top bar with a badge (`stack.10`), selects (`form.13`). A pass or fail here says how well those rules carry over within one
   shell, not across applications.
-- **The check:** written by the lane that chose the sample; changed since the eleventh registration by #756 (field names) and TYPE_PR (typing scroll).
+- **The check:** written by the lane that chose the sample; changed since the eleventh registration by #756 (field names) and #765 (typing scroll).
   #758 (relation tolerance) is not in this judge. The right-edge gap is still open.
 - **Not measured:** iOS, dark mode, behaviour beyond the scripted flows, charts as drawn, shadows, gradients, font family, animation, a release build.

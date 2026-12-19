@@ -4,14 +4,14 @@ Written 19 December 2026, **before the port exists and before any native (Androi
 Chrome only to check the requirements below and to choose the states. Nothing was ported, and the port is not dry-run.
 
 Why a twelfth sample: the eleventh (ExpenseFlow) was NO-GO, 6 of 14. Since then the pack has `form.13` and `form.14`, both sides name a form field as
-the accessibility tree does (#756), and the Android capture brings a field into view before typing as Chrome's `focus()` does (TYPE_PR).
+the accessibility tree does (#756), and the Android capture brings a field into view before typing as Chrome's `focus()` does (#765).
 
 ## Judge
 
-**The run is judged by rewrite-anything commit `JUDGE_COMMIT`** (`judge_ref` of `expo-dev-proof.yml`), main after #756 and TYPE_PR. Only the port
+**The run is judged by rewrite-anything commit `fb6601c068da7ed120e1f79ed7452f6390e681ec`** (`judge_ref` of `expo-dev-proof.yml`), main after #756 and #765. Only the port
 folder (`packs/react-web-to-expo/examples/staynest-expo`) and this folder come from the run's own ref. The run counts only if its `judge.json`
 shows `judgeCommit` equal to the commit above, `walkerEqualsJudgeSnippet: true`, `workflowSameAsJudge: true` and `flowSha256` equal to
-`FLOW_SHA`.
+`5ae41fe96742483c09e198acecf5d08ac11d3a072fbb3bddc51f68d6655f1fae`.
 
 **What the check compares less than at the eleventh run:** a form field whose only name was its own value is unnamed on both sides (Chrome's
 accessibility tree names it so), so a value is compared as the field's value and no longer as its name. Everything else is compared as at the
@@ -31,8 +31,8 @@ eleventh run. **Not in this judge:** #758 (relation findings and the position to
   not independent of the tenth.
 - Requirement 4 details, read at the pin: a visible validation message ("Passwords do not match" on the register form); in-page dialogs ("New listing"
   on the host page, "Cancel booking?" on trips); lists (explore, trips, wishlist); pages longer than the screen; a closed off-canvas menu.
-- Requirements checked on the web side (headless Chromium on Linux, `--device android-emulator-34`, 384 x 808 dp, with the web driver of the judge
-  commit): all 15 states reached; every page exactly 384 dp wide (`doc.w`); captures `pa` and `pc` identical (`rwa web compare`: 15 of 15 at 0.0 dp,
+- Requirements checked on the web side (headless Chromium on Linux, `--device android-emulator-34`, 384 x 808 dp, with a build whose web driver
+  is byte-identical to the judge commit's, on the fb box): all 15 states reached; every page exactly 384 dp wide (`doc.w`); captures `pa` and `pc` identical (`rwa web compare`: 15 of 15 at 0.0 dp,
   0 %, dE 0); every tree lists Plus Jakarta Sans 400 to 700; no item centred within 8 dp of the right edge. A second capture (`pb`) had no web font in
   its profile tree (Google Fonts did not answer the fb box that time) and differed in that state only; the third agreed with the first.
   **`/hotel/:id` is 422 dp wide at this width and is not a state** (so its booking dialog is not either).
