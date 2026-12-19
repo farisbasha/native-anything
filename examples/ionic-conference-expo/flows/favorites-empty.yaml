@@ -1,0 +1,19 @@
+appId: io.ionic.conference.angular
+name: Show only favourites when there are none (the empty schedule), then all sessions again
+---
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "(?i)skip"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Favorites"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "No Sessions Found"
+- takeScreenshot: 01-no-sessions
+- tapOn: "Favorites"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Breakfast"
+- takeScreenshot: 02-all-sessions
