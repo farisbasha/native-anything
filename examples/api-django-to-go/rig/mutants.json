@@ -1,0 +1,163 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "django->go",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. Each is a mistake a Go port of a Django service makes: the standard library's own answers, a nil slice, a JWT middleware's 401, a content-type gate, byte lengths, or a Django behaviour dropped.",
+  "defects": [
+    {
+      "id": "mux-405-plain-text",
+      "defect": "a wrong method answered with http.Error(w, \"Method Not Allowed\", 405), the mux's own answer, instead of Django's HTML page",
+      "file": "django.go",
+      "old": "\t\tsend(w, &Reply{Status: 405, HTML: \"Method not allowed\", Allow: strings.Join(p.methods, \", \")})",
+      "new": "\t\tw.Header().Set(\"Allow\", strings.Join(p.methods, \", \"))\n\t\thttp.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)",
+      "expectedCaught": true
+    },
+    {
+      "id": "mux-404-plain-text",
+      "defect": "an unknown path answered with http.NotFound, instead of Django's HTML 404 page",
+      "file": "django.go",
+      "old": "\tif _, pattern := s.mux.Handler(r); pattern == \"\" {\n\t\tsend(w, htmlReply(404, notFoundPage))",
+      "new": "\tif _, pattern := s.mux.Handler(r); pattern == \"\" {\n\t\thttp.NotFound(w, r)",
+      "expectedCaught": true
+    },
+    {
+      "id": "middleware-inside-mux",
+      "defect": "the security headers and Vary: origin added by a wrapper around each route handler, so the 404 page answered outside the routes has none",
+      "file": "main.go",
+      "old": "\t\tmux.Handle(p.path, p)\n\t}\n\treturn djangoMiddleware(resolver{mux})",
+      "new": "\t\tmux.Handle(p.path, djangoMiddleware(p))\n\t}\n\treturn resolver{mux}",
+      "expectedCaught": true
+    },
+    {
+      "id": "nil-tag-slice",
+      "defect": "an article with no tags answers \"tagList\": null (a nil Go slice) instead of []",
+      "file": "articles.go",
+      "old": "\t\ttagList := append([]string{}, tags[a.ID]...)",
+      "new": "\t\ttagList := tags[a.ID]",
+      "expectedCaught": true
+    },
+    {
+      "id": "rfc3339nano-times",
+      "defect": "timestamps written with time.RFC3339Nano, which keeps up to nine digits and drops trailing zeros",
+      "file": "articles.go",
+      "old": "\tt = t.UTC().Truncate(time.Microsecond)\n\tif t.Nanosecond() == 0 {",
+      "new": "\tt = t.UTC().Truncate(time.Microsecond)\n\tif true {\n\t\treturn t.Format(time.RFC3339Nano)\n\t}\n\tif t.Nanosecond() == 0 {",
+      "expectedCaught": true
+    },
+    {
+      "id": "json-content-type-gate",
+      "defect": "the body is read only with Content-Type: application/json, anything else is 415",
+      "file": "ninja.go",
+      "old": "func bodyRoot(r *http.Request, name string) (any, error) {\n\traw, err := io.ReadAll(r.Body)",
+      "new": "func bodyRoot(r *http.Request, name string) (any, error) {\n\tif !strings.HasPrefix(r.Header.Get(\"Content-Type\"), \"application/json\") {\n\t\treturn nil, htmlReply(415, \"\")\n\t}\n\traw, err := io.ReadAll(r.Body)",
+      "expectedCaught": true
+    },
+    {
+      "id": "jwt-error-optional-401",
+      "defect": "a bad token on a pass_even route answers 401, as a JWT middleware does, instead of reading the request as anonymous",
+      "file": "auth.go",
+      "old": "\t\tif required {\n\t\t\treturn nil, err\n\t\t}\n\t\treturn nil, nil\n\t}\n\treturn u, err",
+      "new": "\t\tif required {\n\t\t\treturn nil, err\n\t\t}\n\t\treturn nil, unauthorized()\n\t}\n\treturn u, err",
+      "expectedCaught": true
+    },
+    {
+      "id": "jwt-error-required-401",
+      "defect": "a bad token on a required route answers the 401 JSON instead of Django's HTML 500 page",
+      "file": "auth.go",
+      "old": "\t\tif required {\n\t\t\treturn nil, err\n\t\t}\n\t\treturn nil, nil\n\t}\n\treturn u, err",
+      "new": "\t\tif required {\n\t\t\treturn nil, unauthorized()\n\t\t}\n\t\treturn nil, nil\n\t}\n\treturn u, err",
+      "expectedCaught": true
+    },
+    {
+      "id": "byte-length-username",
+      "defect": "max_length of the username counted with len() (bytes) instead of characters",
+      "file": "ninja.go",
+      "old": "\tif max > 0 && pyLen(s) > max {",
+      "new": "\tif max > 0 && len(s) > max {",
+      "expectedCaught": false,
+      "missReason": "No request sends a username of 31 to 60 characters with non-ASCII letters, so bytes and characters agree (the too-long probe sends 300 ASCII characters)."
+    },
+    {
+      "id": "iso-always-millis",
+      "defect": "a time is always written with three fraction digits, also when its microsecond is 0 (Django then writes none)",
+      "file": "articles.go",
+      "old": "\tif t.Nanosecond() == 0 {\n\t\treturn t.Format(\"2006-01-02T15:04:05Z\")\n\t}",
+      "new": "\tif t.Nanosecond() < 0 {\n\t\treturn t.Format(\"2006-01-02T15:04:05Z\")\n\t}",
+      "expectedCaught": false,
+      "missReason": "About one timestamp in a million falls on a whole second, so a run almost never writes one; the judge keeps a timestamp's shape but has nothing to compare."
+    },
+    {
+      "id": "follow-direction-reversed",
+      "defect": "the follow row is written with the follower in from_user_id",
+      "file": "accounts.go",
+      "old": "\"insert into accounts_user_followers (from_user_id, to_user_id) values ($1, $2)\", p.ID, me.ID)",
+      "new": "\"insert into accounts_user_followers (from_user_id, to_user_id) values ($1, $2)\", me.ID, p.ID)",
+      "expectedCaught": true
+    },
+    {
+      "id": "pbkdf2-600000",
+      "defect": "passwords hashed with 600,000 iterations (Django 4.2's count) instead of 1,000,000",
+      "file": "auth.go",
+      "old": "envInt(\"PBKDF2_ITERATIONS\", 1_000_000)",
+      "new": "envInt(\"PBKDF2_ITERATIONS\", 600_000)",
+      "expectedCaught": true
+    },
+    {
+      "id": "session-not-stored",
+      "defect": "a token is issued without its jwt_ninja_session row",
+      "file": "auth.go",
+      "old": "\tif err := insertSession(ctx, sessionID, userID, envInt(\"JWT_SESSION_EXPIRE_SECONDS\", 365*3600)); err != nil {\n\t\treturn \"\", err\n\t}",
+      "new": "\t_ = insertSession",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-hard-delete",
+      "defect": "a deleted comment is removed from the table instead of stamped",
+      "file": "comments.go",
+      "old": "\"update comments_comment set deleted_at = now() where id = $1\", cid)",
+      "new": "\"delete from comments_comment where id = $1\", cid)",
+      "expectedCaught": true
+    },
+    {
+      "id": "vary-cookie-dropped",
+      "defect": "the article list answers without Vary: Cookie",
+      "file": "articles.go",
+      "old": "\trep.Vary = \"Cookie\"\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "negative-window-clamped",
+      "defect": "a negative limit or offset is clamped to 0 instead of Django's 500",
+      "file": "articles.go",
+      "old": "\tstop := offset + limit\n\tif offset < 0 || stop < 0 {\n\t\treturn false, serverError()\n\t}",
+      "new": "\toffset, limit = max(offset, 0), max(limit, 0)\n\tstop := offset + limit",
+      "expectedCaught": true
+    },
+    {
+      "id": "mail-to-own-comment",
+      "defect": "the article author is mailed about their own comment",
+      "file": "effects.go",
+      "old": "\tif owner.ID == commenter.ID {\n\t\treturn nil\n\t}",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorite-twice-200",
+      "defect": "favoriting an article twice answers 200 (the original's unlisted 409 is a 500)",
+      "file": "articles.go",
+      "old": "\tif a.IsFavorite {\n\t\treturn nil, serverError()\n\t}",
+      "new": "\tif a.IsFavorite {\n\t\treturn articleReply(r.Context(), a, &me.ID, 200)\n\t}",
+      "expectedCaught": false,
+      "missReason": "No request of the corpus favorites the same article twice, so the original's 500 there is never compared (the Axum table missed it for the same reason)."
+    },
+    {
+      "id": "cors-origin-not-echoed",
+      "defect": "Access-Control-Allow-Origin: * is not sent for a request with an Origin",
+      "file": "django.go",
+      "old": "\t\tif m.origin {\n\t\t\tsetDefault(h, \"Access-Control-Allow-Origin\", \"*\")\n\t\t}",
+      "new": "",
+      "expectedCaught": false,
+      "missReason": "No request of the corpus sends an Origin header, so neither side sends Access-Control-Allow-Origin."
+    }
+  ]
+}

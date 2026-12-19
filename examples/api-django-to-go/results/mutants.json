@@ -1,0 +1,251 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "django->go",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "mux-405-plain-text",
+      "defect": "a wrong method answered with http.Error(w, \"Method Not Allowed\", 405), the mux's own answer, instead of Django's HTML page",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/users (DELETE on a POST route): content type is \"text/plain\" on go, \"text/html\" on django",
+      "findings": 9,
+      "top": [
+        "DELETE /api/users (DELETE on a POST route): content type is \"text/plain\" on go, \"text/html\" on django",
+        "DELETE /api/articles (DELETE on a POST route): content type is \"text/plain\" on go, \"text/html\" on django",
+        "DELETE /api/users/login (DELETE on a POST route): content type is \"text/plain\" on go, \"text/html\" on django",
+        "DELETE /api/user (DELETE on a GET route): content type is \"text/plain\" on go, \"text/html\" on django"
+      ]
+    },
+    {
+      "id": "mux-404-plain-text",
+      "defect": "an unknown path answered with http.NotFound, instead of Django's HTML 404 page",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /rwa-unknown-route (route that does not exist): content type is \"text/plain\" on go, \"text/html\" on django",
+      "findings": 1,
+      "top": [
+        "GET /rwa-unknown-route (route that does not exist): content type is \"text/plain\" on go, \"text/html\" on django"
+      ]
+    },
+    {
+      "id": "middleware-inside-mux",
+      "defect": "the security headers and Vary: origin added by a wrapper around each route handler, so the 404 page answered outside the routes has none",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /rwa-unknown-route (route that does not exist): header cross-origin-opener-policy is \"(absent)\" on go, \"same-origin\" on django",
+      "findings": 5,
+      "top": [
+        "GET /rwa-unknown-route (route that does not exist): header cross-origin-opener-policy is \"(absent)\" on go, \"same-origin\" on django",
+        "GET /rwa-unknown-route (route that does not exist): header referrer-policy is \"(absent)\" on go, \"same-origin\" on django",
+        "GET /rwa-unknown-route (route that does not exist): header x-content-type-options is \"(absent)\" on go, \"nosniff\" on django",
+        "GET /rwa-unknown-route (route that does not exist): header x-frame-options is \"(absent)\" on go, \"deny\" on django"
+      ]
+    },
+    {
+      "id": "nil-tag-slice",
+      "defect": "an article with no tags answers \"tagList\": null (a nil Go slice) instead of []",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug}}: type of `article.tagList` differs",
+      "findings": 23,
+      "top": [
+        "PUT /api/articles/{{slug}}: type of `article.tagList` differs",
+        "GET /api/articles/{{slug}}: type of `article.tagList` differs",
+        "POST /api/articles: type of `article.tagList` differs",
+        "POST /api/articles: type of `article.tagList` differs"
+      ]
+    },
+    {
+      "id": "rfc3339nano-times",
+      "defect": "timestamps written with time.RFC3339Nano, which keeps up to nine digits and drops trailing zeros",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+      "findings": 68,
+      "top": [
+        "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs"
+      ]
+    },
+    {
+      "id": "json-content-type-gate",
+      "defect": "the body is read only with Content-Type: application/json, anything else is 415",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles (sent without Content-Type) returns 415 on go; django returns 201",
+      "findings": 87,
+      "top": [
+        "POST /api/articles (sent without Content-Type) returns 415 on go; django returns 201",
+        "POST /api/articles (sent as application/x-www-form-urlencoded) returns 415 on go; django returns 201",
+        "POST /api/articles (JSON body sent as text/plain) returns 415 on go; django returns 201",
+        "PUT /api/user (sent without Content-Type) returns 415 on go; django returns 200"
+      ]
+    },
+    {
+      "id": "jwt-error-optional-401",
+      "defect": "a bad token on a pass_even route answers 401, as a JWT middleware does, instead of reading the request as anonymous",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles/{{slug}}/comments (Authorization is a malformed token) returns 401 on go; django returns 200",
+      "findings": 1,
+      "top": [
+        "GET /api/articles/{{slug}}/comments (Authorization is a malformed token) returns 401 on go; django returns 200"
+      ]
+    },
+    {
+      "id": "jwt-error-required-401",
+      "defect": "a bad token on a required route answers the 401 JSON instead of Django's HTML 500 page",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles (Authorization is a malformed token) returns 401 on go; django returns 500",
+      "findings": 54,
+      "top": [
+        "POST /api/articles (Authorization is a malformed token) returns 401 on go; django returns 500",
+        "PUT /api/articles/{{slug}} (Authorization is a malformed token) returns 401 on go; django returns 500",
+        "DELETE /api/articles/{{slug}} (Authorization is a malformed token) returns 401 on go; django returns 500",
+        "GET /api/user (Authorization is a malformed token) returns 401 on go; django returns 500"
+      ]
+    },
+    {
+      "id": "byte-length-username",
+      "defect": "max_length of the username counted with len() (bytes) instead of characters",
+      "expectedCaught": false,
+      "missReason": "No request sends a username of 31 to 60 characters with non-ASCII letters, so bytes and characters agree (the too-long probe sends 300 ASCII characters).",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "iso-always-millis",
+      "defect": "a time is always written with three fraction digits, also when its microsecond is 0 (Django then writes none)",
+      "expectedCaught": false,
+      "missReason": "About one timestamp in a million falls on a whole second, so a run almost never writes one; the judge keeps a timestamp's shape but has nothing to compare.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "follow-direction-reversed",
+      "defect": "the follow row is written with the follower in from_user_id",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "follows: 3 row(s) stored by go that django does not store",
+      "findings": 22,
+      "top": [
+        "follows: 3 row(s) stored by go that django does not store",
+        "DELETE /api/profiles/feedc_{{uid}}/follow returns 409 on go; django returns 200",
+        "POST /api/profiles/carol{{uid}}/follow returns 500 on go; django returns 409",
+        "DELETE /api/profiles/carol{{uid}}/follow returns 409 on go; django returns 200"
+      ]
+    },
+    {
+      "id": "pbkdf2-600000",
+      "defect": "passwords hashed with 600,000 iterations (Django 4.2's count) instead of 1,000,000",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "users.password: stored value differs for 19 row(s), e.g. {username=role_other_r1}: \"pbkdf2_sha256$1000000\" vs \"pbkdf2_sha256$600000\"",
+      "findings": 1,
+      "top": [
+        "users.password: stored value differs for 19 row(s), e.g. {username=role_other_r1}: \"pbkdf2_sha256$1000000\" vs \"pbkdf2_sha256$600000\""
+      ]
+    },
+    {
+      "id": "session-not-stored",
+      "defect": "a token is issued without its jwt_ninja_session row",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles: 2 row(s) stored by django are not stored by go after the same requests",
+      "findings": 411,
+      "top": [
+        "articles: 2 row(s) stored by django are not stored by go after the same requests",
+        "check \"users_without_session\": django 0, go 19 (registered users that never got a token)",
+        "comments: 3 row(s) stored by django are not stored by go after the same requests",
+        "tags: 5 row(s) stored by django are not stored by go after the same requests"
+      ]
+    },
+    {
+      "id": "comment-hard-delete",
+      "defect": "a deleted comment is removed from the table instead of stamped",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "comments: django keeps 1 soft-deleted row(s); go keeps 0",
+      "findings": 1,
+      "top": [
+        "comments: django keeps 1 soft-deleted row(s); go keeps 0"
+      ]
+    },
+    {
+      "id": "vary-cookie-dropped",
+      "defect": "the article list answers without Vary: Cookie",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: header vary is \"origin\" on go, \"cookie, origin\" on django",
+      "findings": 14,
+      "top": [
+        "GET /api/articles: header vary is \"origin\" on go, \"cookie, origin\" on django",
+        "GET /api/articles: header vary is \"origin\" on go, \"cookie, origin\" on django",
+        "GET /api/articles: header vary is \"origin\" on go, \"cookie, origin\" on django",
+        "GET /api/articles: header vary is \"origin\" on go, \"cookie, origin\" on django"
+      ]
+    },
+    {
+      "id": "negative-window-clamped",
+      "defect": "a negative limit or offset is clamped to 0 instead of Django's 500",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles (limit=-1) returns 200 on go; django returns 500",
+      "findings": 2,
+      "top": [
+        "GET /api/articles (limit=-1) returns 200 on go; django returns 500",
+        "GET /api/articles (limit=-1): content type is \"application/json\" on go, \"text/html\" on django"
+      ]
+    },
+    {
+      "id": "mail-to-own-comment",
+      "defect": "the article author is mailed about their own comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles/{{slug}}/comments: go sends 1 email to cmt_r1@test.com that django does not",
+      "findings": 5,
+      "top": [
+        "POST /api/articles/{{slug}}/comments: go sends 1 email to cmt_r1@test.com that django does not",
+        "POST /api/articles/{{slug}}/comments: go sends 1 email to cmt_r1@test.com that django does not",
+        "POST /api/articles/{{slug}}/comments: go sends 1 email to cmt_r1@test.com that django does not",
+        "POST /api/articles/{{slug}}/comments: go sends 1 email to authz_a_r1@test.com that django does not"
+      ]
+    },
+    {
+      "id": "favorite-twice-200",
+      "defect": "favoriting an article twice answers 200 (the original's unlisted 409 is a 500)",
+      "expectedCaught": false,
+      "missReason": "No request of the corpus favorites the same article twice, so the original's 500 there is never compared (the Axum table missed it for the same reason).",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "cors-origin-not-echoed",
+      "defect": "Access-Control-Allow-Origin: * is not sent for a request with an Origin",
+      "expectedCaught": false,
+      "missReason": "No request of the corpus sends an Origin header, so neither side sends Access-Control-Allow-Origin.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    }
+  ]
+}

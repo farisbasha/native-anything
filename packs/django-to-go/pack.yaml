@@ -28,10 +28,9 @@ commands:
     purpose: Check the machine before the first port.
   - run: npx rewrite-anything prove api --config rewrite-anything.api.json
     purpose: Replay the corpus against the original and the port, then diff responses, database rows, side effects and the access matrix.
+  - run: go build -o realworld ./src
+    purpose: Build the Go service (inside its Dockerfile in the proof rig).
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-django-to-go/results/ and
-# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
-# proof:
-#   report: ../../examples/api-django-to-go/results/proof-report.v0.json
-#   board: ../../examples/api-django-to-go/results/report.html
-proof: {}
+proof:
+  report: ../../examples/api-django-to-go/results/proof-report.v0.json
+  board: ../../examples/api-django-to-go/results/report.html

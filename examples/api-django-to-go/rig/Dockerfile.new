@@ -1,0 +1,24 @@
+# The port (Go, standard library net/http, pgx on PostgreSQL), compiled here. This Dockerfile always comes from the
+# judge checkout. It reads DATABASE_URL, JWT_SECRET, MAIL_*, WEBHOOK_URL and PORT from the rig.
+FROM golang:1.26-bookworm AS build
+WORKDIR /src
+ENV CGO_ENABLED=0 GOFLAGS=-trimpath
+# Modules first, in their own layer; BuildKit cache mounts keep the module and build caches across rebuilds on one
+# machine (the seeded-defect runner rebuilds the port once per defect).
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY src ./src
+# RWA_FRESH=1 (the monthly fresh re-proof) moves every dependency to the newest version its module allows.
+ARG RWA_FRESH=0
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    if [ "$RWA_FRESH" = 1 ]; then go get -u ./... && go mod tidy; fi \
+ && go vet ./src \
+ && go build -o /out/realworld ./src \
+ && mkdir -p /out/versions \
+ && go version | cut -d' ' -f3 > /out/versions/go \
+ && go list -m -f '{{.Version}}' github.com/jackc/pgx/v5 > /out/versions/pgx \
+ && go list -m -f '{{.Version}}' github.com/golang-jwt/jwt/v5 > /out/versions/jwt
+
+FROM debian:bookworm-slim
+COPY --from=build /out /app
+CMD ["/app/realworld"]

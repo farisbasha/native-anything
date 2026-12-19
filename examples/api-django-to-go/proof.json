@@ -1,0 +1,28 @@
+{
+  "schema": 0,
+  "id": "django-to-go",
+  "title": "RealWorld (Conduit): Django Ninja to Go (net/http, pgx)",
+  "pack": "django-to-go",
+  "config": "django-vs-go.api.json",
+  "newImage": "rwa-dg-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "go",
+      "version": "1.26",
+      "probe": "cat /app/versions/go"
+    },
+    {
+      "id": "pgx",
+      "version": "5.x",
+      "probe": "cat /app/versions/pgx"
+    },
+    {
+      "id": "golang-jwt",
+      "version": "5.x",
+      "probe": "cat /app/versions/jwt"
+    }
+  ]
+}
