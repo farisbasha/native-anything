@@ -1,0 +1,206 @@
+{
+  "states": [
+    {
+      "name": "login"
+    },
+    {
+      "name": "register",
+      "start": "/register"
+    },
+    {
+      "name": "register-mismatch",
+      "start": "/register",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[placeholder='Your name']",
+            "text": "Test User"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='you@example.com']",
+            "text": "t@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='Password']",
+            "text": "Abcdef1!x"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='Repeat password']",
+            "text": "Abcdef1!y"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "tap": "Create account"
+        }
+      ]
+    },
+    {
+      "name": "explore",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Menu"
+        }
+      ]
+    },
+    {
+      "name": "explore-no-match",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='Hotel name, area…']",
+            "text": "zzzz"
+          }
+        },
+        {
+          "blur": true
+        }
+      ]
+    },
+    {
+      "name": "trips",
+      "start": "/trips",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "trips-cancel",
+      "start": "/trips",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Cancel"
+        }
+      ]
+    },
+    {
+      "name": "wishlist",
+      "start": "/wishlist",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "insights",
+      "start": "/insights",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "host",
+      "start": "/host",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "host-new",
+      "start": "/host",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "New listing"
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "start": "/profile",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "start": "/settings",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "map",
+      "start": "/map",
+      "actions": [
+        {
+          "tap": "Try the demo account"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    }
+  ]
+}
