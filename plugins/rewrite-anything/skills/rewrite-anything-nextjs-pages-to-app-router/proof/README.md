@@ -26,7 +26,9 @@ ledger.
 | 50258986601 | API, **ledger** (after #623, charset fix) | 129 of 350: attested fail | `Vary` on 221 results; charset on 12 (the shared 405, fixed in #626) |
 | 50265450846 | API, **ledger** (after #626) | **129 of 350**, 221 close, noise 0 of 306: attested fail | only `Vary`: the App Router's `rsc, next-router-*` (appended by Next.js to every App Router response) against `Accept-Encoding` (201) or none (20); open, `api.12` |
 
-The ledger now holds an API failure after an API pass, and a web failure; the pack needs both surfaces, so it stays `experimental`. The committed reports are
+| 50403722492 | web, **ledger** (`main`, after #694) | **46 of 46**, noise floor 0 px: attested pass ([results](results)) | `dashboard-redirect` on the phone passes: since #694 the web element tree reads open shadow roots, so the App Router's route announcer is compared like the Pages Router's (`check.01` closed) |
+
+The newest web ledger run passes (46 of 46); the newest API ledger run of the first application fails (`Vary`, `api.12`), so the pack, which needs both surfaces, stays `experimental`. The committed reports are
 those of the latest ledger runs.
 
 ## Planted defects
@@ -50,7 +52,7 @@ the API routes in `pages/api` ([issue #638](https://github.com/farisbasha/rewrit
   an allowed user, Slack, Mixpanel, reCAPTCHA, Sentry, the `database` session strategy, dark mode, `HIDE_LANDING_PAGE=true`, response
   headers and the CSP, the server HTML of pages other than `landing`, below the first screen, hover, focus, animation, other browsers,
   viewports between 384 and 1280 px, load and concurrency, the document title.
-- Learned while proving: the route announcer after a client navigation is compared only where it sits in the light DOM (`check.01`);
+- Learned while proving: the route announcer after a client navigation was compared only where it sits in the light DOM until #694 (`check.01`);
   the session expiry date (A10); the `apiKey` secret's value (masked; its presence and type are compared); the `/500` path (the App
   Router keeps it for its own error page, `layout.10`); `@retracedhq/logs-viewer`, which also inlines React 18's runtime, is never
   rendered by the proof.
