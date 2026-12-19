@@ -57,6 +57,7 @@ jobs:
         if: always()
         with: {name: probe-mono, path: out, retention-days: 7}
   windows:
+    if: false # done in run 50424980126
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
