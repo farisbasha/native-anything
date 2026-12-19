@@ -26,6 +26,7 @@
     "laravel-to-axum",
     "laravel-to-express",
     "laravel-to-go",
+    "nuxt2-to-nuxt3",
     "rails-to-axum",
     "rails-to-express",
     "react-vite-to-nextjs",

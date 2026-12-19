@@ -47,6 +47,8 @@ export const TECH = {
   wordpress: 'wordpress',
   go: 'go',
   ktor: 'kotlin',
+  nuxt2: 'nuxt',
+  nuxt: 'nuxt',
 };
 
 // poster names: the framework, not its parts ("Android Views (XML layouts, Activities, Fragments)" is "Android Views")
