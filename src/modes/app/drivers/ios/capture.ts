@@ -10,7 +10,8 @@ import { routeKeys } from '../../../../core/legacy-names.js';
 import { sleep } from '../../../../core/util/exec.js';
 import { step, warn } from '../../../../core/util/log.js';
 import { dominantShare, isBlankFrame, lumaStdDev } from '../../../../core/util/png.js';
-import { approvalFlow, runFlow } from './maestro.js';
+import { ensureExpectedScreen } from './expect-screen.js';
+import { approvalFlow, hierarchy, runFlow } from './maestro.js';
 import { type Device, isRunning, launch, openUrl, schemeApproved, screenshot, terminate } from './simctl.js';
 
 export interface StableShot {
@@ -203,6 +204,25 @@ export async function captureScreen(
   }
   shot = await ensureNotBlank(shot, { screen: screen.name, side }, () =>
     stableShot(d.udid, out, cfg.settleTimeout),
+  );
+  // the frame counts only if it is the screen that was asked for (screen.expect); the trees are kept next to the frame
+  const evidence = (tree: unknown, attempt: number) =>
+    fs.writeFileSync(out.replace(/\.png$/, `-expect-${attempt}.json`), JSON.stringify(tree));
+  await ensureExpectedScreen(
+    screen.expect,
+    { screen: screen.name, side },
+    {
+      read: () => hierarchy(d.udid),
+      reopen: async () => {
+        await terminate(d.udid, bundleId);
+        await navigate();
+        shot = await ensureNotBlank(await stableShot(d.udid, out, cfg.settleTimeout), { screen: screen.name, side }, () =>
+          stableShot(d.udid, out, cfg.settleTimeout),
+        );
+      },
+      save: evidence,
+      warn,
+    },
   );
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);

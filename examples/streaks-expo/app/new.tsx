@@ -146,13 +146,21 @@ function NameField({ c, value, onChange, onSubmit, error }: { c: Colors; value: 
           // InputDecorator merges the label and the hint into the field's semantics label (the iOS original reads "Name\ne.g. ...")
           accessibilityLabel={Platform.OS === 'ios' && floated && value === '' ? 'Name\ne.g. Stretch for 10 minutes' : 'Name'}
           caretHidden={steadyCaret}
-          style={[textStyle('bodyLarge', c.onSurface), { padding: 0, margin: 0, height: 24, transform: Platform.OS === 'android' ? [{ translateX: -2 / 2.625 }, { translateY: -2 / 2.625 }] : [] }]}
+          // iOS: Flutter's text field node is the whole InputDecorator (the 56 pt outlined box). The input covers that box and keeps the
+          // text where it was: 1 pt border + 16 pt content padding on each side, and UITextField centres its line in the height.
+          style={[
+            textStyle('bodyLarge', c.onSurface),
+            Platform.OS === 'ios'
+              ? { position: 'absolute', left: -(focused ? 2 : 1), top: -(focused ? 2 : 1), right: -(focused ? 2 : 1), height: 56, margin: 0, paddingVertical: 0, paddingHorizontal: 17, minHeight: undefined }
+              : { padding: 0, margin: 0, height: 24, transform: [{ translateX: -2 / 2.625 }, { translateY: -2 / 2.625 }] },
+          ]}
         />
         {steadyCaret && (
           <View pointerEvents="none" style={{ position: 'absolute', left: 15, top: (56 - 2 * 2 - 24) / 2 - 1, width: 2, height: 24 + 2, borderRadius: 2, backgroundColor: c.primary }} />
         )}
         <View style={{ position: 'absolute', left: 10.5, top: -9, paddingHorizontal: 4, backgroundColor: c.surfaceContainerLow }}>
-          <Txt v="bodySmall" color={error ? '#BA1A1A' : focused ? c.primary : c.onSurfaceVariant}>
+          {/* InputDecorator merges the floating label into the field's node (iOS: one element "Name\ne.g. ..."), so it is not its own */}
+          <Txt v="bodySmall" color={error ? '#BA1A1A' : focused ? c.primary : c.onSurfaceVariant} accessible={Platform.OS !== 'ios'}>
             Name
           </Txt>
         </View>

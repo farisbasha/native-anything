@@ -24,17 +24,27 @@
     {
       "name": "today",
       "route": "/",
-      "note": "Today: summary ring, week strip, five seeded habits (live date)"
+      "note": "Today: summary ring, week strip, five seeded habits (live date)",
+      "expect": [
+        "/^\\d+ of \\d+ done$/"
+      ]
     },
     {
       "name": "habit",
       "route": "/habit/h1",
-      "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap"
+      "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap",
+      "expect": [
+        "/^This week: \\d+ of \\d+$/"
+      ]
     },
     {
       "name": "new",
       "route": "/new",
-      "note": "New habit bottom sheet over Today, the name field autofocused with the system keyboard; capture mode: steady caret on both sides (PREREG-IOS.md)"
+      "note": "New habit bottom sheet over Today, the name field autofocused with the system keyboard; capture mode: steady caret on both sides (PREREG-IOS.md)",
+      "expect": [
+        "Icon",
+        "Color"
+      ]
     }
   ]
 }

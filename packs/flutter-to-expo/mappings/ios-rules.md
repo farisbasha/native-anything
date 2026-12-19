@@ -30,8 +30,8 @@ Platform-adaptive widgets, Row alignment and semantics: [ios-widgets.md](ios-wid
 
 ## 2. Strikethrough
 
-SkParagraph draws `TextDecoration.lineThrough` as a bar whose TOP edge is `baseline - yStrikeoutPosition` and whose height is
-`yStrikeoutSize`, both read from the font's raw OS/2 table (`Decorations.cpp`, `SkScalerContext_mac_ct.cpp`; CoreText has no
+SkParagraph draws `TextDecoration.lineThrough` as a bar CENTRED on `baseline - yStrikeoutPosition` (`draw_line_as_rect` fills
+`y ± thickness / 2`), `yStrikeoutSize` high, both read from the font's raw OS/2 table (`Decorations.cpp`, `SkScalerContext_mac_ct.cpp`; CoreText has no
 strikeout metrics). The raw table of a variable font is its default instance, so the bar does not follow weight or optical size.
 `SFUI.ttf` of the iOS 26.5 runtime: 620 and 120 of 2048 units (`scripts/ios-font-metrics.py`, printed by every iOS proof run into
 `system-font-metrics.txt`). The baseline is Flutter's even-leading one, `(box - (ascent + descent)) / 2 + ascent`; the port takes

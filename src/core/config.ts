@@ -32,6 +32,11 @@ export interface ScreenConfig {
   masks?: Rect[];
   /** Element labels to skip in the frame check (exact or `/regex/`). */
   ignoreLabels?: string[];
+  /**
+   * iOS: labels (exact or `/regex/`, also matched per line of a merged label) that must be on screen before a capture of
+   * either app counts. A miss opens the screen once more; a second miss fails the capture instead of judging another screen.
+   */
+  expect?: string[];
   /** Free text shown on the board (fixture used, what is covered). */
   note?: string;
 }

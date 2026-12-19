@@ -146,7 +146,7 @@ export function Txt({ v, color, weight, strike, style, children, ...rest }: TxtP
   );
   if (!strike) return text;
   if (Platform.OS === 'ios') {
-    // iOS (SkParagraph on CoreText, Decorations.cpp + SkScalerContext_mac_ct.cpp at Flutter 3.50.3's Skia): the bar's TOP edge is the baseline
+    // iOS (SkParagraph on CoreText, Decorations.cpp + SkScalerContext_mac_ct.cpp at Flutter 3.50.3's Skia): the bar's CENTRE is the baseline
     // minus the raw OS/2 yStrikeoutPosition, its height the raw OS/2 yStrikeoutSize, both of the system font file (default instance, so
     // they do not follow weight or optical size). SFUI.ttf of the iOS 26.5 runtime: 620 and 120 of 2048 units
     // (scripts/ios-font-metrics.py, printed by the iOS proof workflow). The baseline is Flutter's even-leading one,
@@ -160,7 +160,15 @@ export function Txt({ v, color, weight, strike, style, children, ...rest }: TxtP
         {w > 0 && metrics && (
           <View
             pointerEvents="none"
-            style={{ position: 'absolute', left: 0, width: w, top: baseline - (620 / 2048) * r.size, height: (120 / 2048) * r.size, backgroundColor: strike }}
+            style={{
+              position: 'absolute',
+              left: 0,
+              width: w,
+              // draw_line_as_rect (Decorations.cpp) fills y +- thickness / 2 around y = baseline - strikeout position: centred, not hanging
+              top: baseline - (620 / 2048) * r.size - (120 / 2048) * r.size * 0.5,
+              height: (120 / 2048) * r.size,
+              backgroundColor: strike,
+            }}
           />
         )}
       </View>

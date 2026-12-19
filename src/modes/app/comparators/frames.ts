@@ -38,7 +38,8 @@ function screenSize(root: HierNode): { w: number; h: number } {
   return best;
 }
 
-function matchesIgnore(label: string, ignore: string[]): boolean {
+/** True when `label` equals one of `patterns` or matches one written as `/regex/flags`. */
+export function matchesIgnore(label: string, ignore: string[]): boolean {
   return ignore.some((p) => {
     const m = /^\/(.*)\/([a-z]*)$/.exec(p);
     return m ? new RegExp(m[1], m[2]).test(label) : p === label;

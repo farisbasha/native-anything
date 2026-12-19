@@ -49,3 +49,12 @@ counted neither as caught nor as missed. The other 9 run on today, habit and new
 - That run's port scored today 73.7 %, habit 55.3 % and new 40.9 %. The causes were structural, not thresholds: the iOS navigation
   bar lacked its bottom inset, the sheet ignored `useSafeArea` and the keyboard inset, the iOS back icon was wrong, and the SF
   tracking rule was missing. These are fixed as rules in `packs/flutter-to-expo/mappings/ios-rules.md`, not from the capture.
+
+## Amendment 2 (19 Dec 2026, after the branch defect run 50404926396, before the run that scores d12)
+
+- d8 (Best streak shows the current streak) changes no pixel on this seed: habit `h1` has a current and a best streak of 3, so the
+  defect build draws the same "3". It was missed (habit passed at 99.46 %). d8 stays in `defects.json` as registered and keeps its
+  result; it says nothing about the judge.
+- A visible variant of the same wrong-number bug is registered as a new row, before any run of it: **d12-best-streak-off-by-one**,
+  the Best streak tile shows one day less than the longest run ("2" instead of "3"), same screen and region as d8. It runs on iOS and
+  on Android (the same `defects.json`).

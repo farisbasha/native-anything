@@ -76,7 +76,7 @@ export default function HabitDetailScreen() {
             wrapped one) is centred vertically, not stretched (habit_detail_screen.dart). */}
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <StatTile c={c} value={`${store.streak(habit)}`} label="Current streak" icon="local_fire_department_rounded" color={habit.color} />
-          <StatTile c={c} value={`${defect('d8-best-streak') ? store.streak(habit) : store.bestStreak(habit)}`} label="Best streak" icon="emoji_events_rounded" color={habit.color} />
+          <StatTile c={c} value={`${defect('d8-best-streak') ? store.streak(habit) : defect('d12-best-streak-off-by-one') ? store.bestStreak(habit) - 1 : store.bestStreak(habit)}`} label="Best streak" icon="emoji_events_rounded" color={habit.color} />
           <StatTile c={c} value={`${Math.round(store.rate(habit) * 100)}%`} label="Last 30 days" icon="percent_rounded" color={habit.color} />
         </View>
         <View style={{ height: 14 }} />

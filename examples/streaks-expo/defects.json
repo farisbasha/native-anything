@@ -128,6 +128,18 @@
         393,
         652
       ]
+    },
+    {
+      "id": "d12-best-streak-off-by-one",
+      "screen": "habit",
+      "what": "Best streak tile counts one day less than the longest run (added 19 Dec: d8 is invisible on this seed, where the current and best streaks are both 3)",
+      "element": "Best streak",
+      "region": [
+        0,
+        100,
+        393,
+        300
+      ]
     }
   ]
 }

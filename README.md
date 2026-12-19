@@ -362,6 +362,8 @@ Claude Code can also install the plugin (the rwa-loop skill, one skill per pack 
   [fixtures.md](packs/expo-to-swiftui/checklists/fixtures.md).
 - `flats` are your surface colour tokens, excluded from the ink score. Do not add text colours.
 - `masks` per screen hide content that differs by nature (a clock). Each mask shows on the board.
+- `expect` per screen (iOS) lists labels that must be on screen before a capture of either app counts (exact or `/regex/`,
+  also one line of a merged label). A wrong screen is opened once more, then the capture fails instead of being judged.
 - `${ENV}` placeholders are expanded, so configs can be shared.
 
 ## Docs
