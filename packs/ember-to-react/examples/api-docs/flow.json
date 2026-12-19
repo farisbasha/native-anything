@@ -65,10 +65,13 @@
       "start": "/ember/6.7/modules/@glimmer%2Ftracking",
       "actions": [
         {
+          "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
+        },
+        {
           "click": ".private-deprecated-toggle"
         }
       ],
-      "note": "the sidebar's private toggle on a package page: private functions appear"
+      "note": "the sidebar's private toggle on a package page: private functions appear (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     },
     {
       "name": "namespace",
@@ -85,36 +88,45 @@
       "start": "/ember/6.7",
       "actions": [
         {
+          "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
+        },
+        {
           "click": ".private-deprecated-toggle"
         }
       ],
-      "note": "the sidebar toggle on the index: private packages, namespaces and classes in the table of contents"
+      "note": "the sidebar toggle on the index: private packages, namespaces and classes in the table of contents (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     },
     {
       "name": "version-switch",
       "start": "/ember/6.7/classes/Service",
       "actions": [
         {
+          "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
+        },
+        {
           "click": ".ember-power-select-trigger"
         },
         {
           "tap": "6.6"
         }
       ],
-      "note": "the version select: from 6.7 to 6.6 on a class page, the same class in 6.6"
+      "note": "the version select: from 6.7 to 6.6 on a class page, the same class in 6.6 (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     },
     {
       "name": "version-switch-missing",
       "start": "/ember/6.7/classes/RouterService",
       "actions": [
         {
+          "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
+        },
+        {
           "click": ".ember-power-select-trigger"
         },
         {
           "tap": "6.6"
         }
       ],
-      "note": "switching to a version without the class: the 404 message with a link to that version's index"
+      "note": "switching to a version without the class: the 404 message with a link to that version's index (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     },
     {
       "name": "class-not-found",
@@ -156,20 +168,26 @@
       "start": "/ember/6.7/classes/Component",
       "actions": [
         {
+          "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
+        },
+        {
           "click": "[data-test-class=\"Service\"] a"
         }
       ],
-      "note": "a link of the sidebar to another class"
+      "note": "a link of the sidebar to another class (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     },
     {
       "name": "project-link",
       "start": "/ember/6.7",
       "actions": [
         {
+          "click": ".es-sidebar-toggle, .es-sidebar-content > .table-of-contents > li:nth-child(2)"
+        },
+        {
           "click": ".spec-ember-data"
         }
       ],
-      "note": "the EmberData project link of the sidebar"
+      "note": "the EmberData project link of the sidebar (the first action opens the sidebar on the phone, where it is collapsed behind a button; on the desktop, where the sidebar is always shown and the button is hidden, it clicks the plain \"Projects\" heading, which has no handler)"
     }
   ]
 }
