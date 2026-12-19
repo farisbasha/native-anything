@@ -1,0 +1,158 @@
+{
+  "title": "A/A check: the HomeCinema original (Web API 2 on Mono) against itself",
+  "outDir": "work/aa-out",
+  "old": {
+    "name": "original",
+    "baseUrl": "http://127.0.0.1:18421",
+    "reset": "RWA_RIG_AA=1 ${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/genres",
+      "timeoutMs": 240000
+    }
+  },
+  "new": {
+    "name": "original-again",
+    "baseUrl": "http://127.0.0.1:18422",
+    "reset": "RWA_RIG_AA=1 ${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/genres",
+      "timeoutMs": 240000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "homecinema.api.json"
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 60000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "created": {
+            "as": "timestamp"
+          }
+        }
+      },
+      "customers": {
+        "key": [
+          "email"
+        ],
+        "columns": {
+          "registered": {
+            "as": "timestamp"
+          },
+          "unique_key": {
+            "as": "presence"
+          }
+        }
+      },
+      "movies": {
+        "key": [
+          "title"
+        ]
+      },
+      "stocks": {
+        "key": [
+          "movie"
+        ]
+      },
+      "rentals": {
+        "key": [
+          "customer",
+          "movie",
+          "copy",
+          "status"
+        ],
+        "columns": {
+          "rented": {
+            "as": "timestamp"
+          },
+          "returned": {
+            "as": "timestamp"
+          }
+        }
+      },
+      "errors": {
+        "key": [
+          "message"
+        ]
+      },
+      "genres": {
+        "key": [
+          "name"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py HomeCinema_old"
+      },
+      "tables": {
+        "users": "select u.Username as username, u.Email as email, u.IsLocked as locked, u.DateCreated as created, (select string_agg(r.Name, ',') from UserRole ur join Role r on r.ID = ur.RoleId where ur.UserId = u.ID) as roles from [User] u",
+        "customers": "select FirstName as first_name, LastName as last_name, Email as email, IdentityCard as identity_card, DateOfBirth as born, Mobile as mobile, RegistrationDate as registered, UniqueKey as unique_key from Customer",
+        "movies": "select m.Title as title, m.Description as description, m.Image as image, g.Name as genre, m.Director as director, m.Writer as writer, m.Producer as producer, m.ReleaseDate as released, m.Rating as rating, m.TrailerURI as trailer from Movie m join Genre g on g.ID = m.GenreId",
+        "stocks": "select m.Title as movie, count(*) as copies, sum(case when s.IsAvailable = 1 then 1 else 0 end) as available from Stock s join Movie m on m.ID = s.MovieId group by m.Title",
+        "rentals": "select c.Email as customer, m.Title as movie, (select count(*) from Stock s2 where s2.MovieId = s.MovieId and s2.ID <= s.ID) as copy, r.Status as status, r.RentalDate as rented, r.ReturnedDate as returned from Rental r join Customer c on c.ID = r.CustomerId join Stock s on s.ID = r.StockId join Movie m on m.ID = s.MovieId",
+        "errors": "select Message as message, count(*) as times from Error group by Message",
+        "genres": "select Name as name from Genre"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py HomeCinema_new"
+      },
+      "tables": {
+        "users": "select u.Username as username, u.Email as email, u.IsLocked as locked, u.DateCreated as created, (select string_agg(r.Name, ',') from UserRole ur join Role r on r.ID = ur.RoleId where ur.UserId = u.ID) as roles from [User] u",
+        "customers": "select FirstName as first_name, LastName as last_name, Email as email, IdentityCard as identity_card, DateOfBirth as born, Mobile as mobile, RegistrationDate as registered, UniqueKey as unique_key from Customer",
+        "movies": "select m.Title as title, m.Description as description, m.Image as image, g.Name as genre, m.Director as director, m.Writer as writer, m.Producer as producer, m.ReleaseDate as released, m.Rating as rating, m.TrailerURI as trailer from Movie m join Genre g on g.ID = m.GenreId",
+        "stocks": "select m.Title as movie, count(*) as copies, sum(case when s.IsAvailable = 1 then 1 else 0 end) as available from Stock s join Movie m on m.ID = s.MovieId group by m.Title",
+        "rentals": "select c.Email as customer, m.Title as movie, (select count(*) from Stock s2 where s2.MovieId = s.MovieId and s2.ID <= s.ID) as copy, r.Status as status, r.RentalDate as rented, r.ReturnedDate as returned from Rental r join Customer c on c.ID = r.CustomerId join Stock s on s.ID = r.StockId join Movie m on m.ID = s.MovieId",
+        "errors": "select Message as message, count(*) as times from Error group by Message",
+        "genres": "select Name as name from Genre"
+      }
+    }
+  },
+  "matrix": {
+    "enabled": true,
+    "authHeaders": [
+      "authorization"
+    ],
+    "methods": [
+      "GET"
+    ]
+  },
+  "roles": [
+    {
+      "name": "other-admin",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/Account/register",
+          "json": {
+            "username": "proofother",
+            "password": "proofpass2",
+            "email": "proofother@example.test"
+          }
+        }
+      ],
+      "headers": {
+        "Authorization": "Basic cHJvb2ZvdGhlcjpwcm9vZnBhc3My"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1128 @@
+{
+  "title": "HomeCinema: ASP.NET Web API 2 (.NET Framework) to ASP.NET Core",
+  "outDir": "results",
+  "old": {
+    "name": "webapi2",
+    "baseUrl": "http://127.0.0.1:18421",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/genres",
+      "timeoutMs": 240000
+    }
+  },
+  "new": {
+    "name": "aspnetcore",
+    "baseUrl": "http://127.0.0.1:18422",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/genres",
+      "timeoutMs": 240000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "genres/01-list",
+          "method": "GET",
+          "path": "/api/genres"
+        },
+        {
+          "id": "movies/01-latest",
+          "method": "GET",
+          "path": "/api/movies/latest"
+        },
+        {
+          "id": "movies/02-default-page",
+          "method": "GET",
+          "path": "/api/movies"
+        },
+        {
+          "id": "movies/03-page",
+          "method": "GET",
+          "path": "/api/movies/1/5"
+        },
+        {
+          "id": "movies/04-filter",
+          "method": "GET",
+          "path": "/api/movies/0/3/the"
+        },
+        {
+          "id": "movies/05-filter-nothing",
+          "method": "GET",
+          "path": "/api/movies/0/3/zzzz"
+        },
+        {
+          "id": "movies/06-page-size-zero",
+          "method": "GET",
+          "path": "/api/movies/0/0"
+        },
+        {
+          "id": "movies/07-page-beyond",
+          "method": "GET",
+          "path": "/api/movies/99/3"
+        },
+        {
+          "id": "movies/08-page-negative",
+          "method": "GET",
+          "path": "/api/movies/-1/3"
+        },
+        {
+          "id": "movies/09-page-not-int",
+          "method": "GET",
+          "path": "/api/movies/abc/3"
+        },
+        {
+          "id": "movies/10-filter-case-space",
+          "method": "GET",
+          "path": "/api/movies/0/10/%20MIN"
+        },
+        {
+          "id": "movies/11-extended-latest",
+          "method": "GET",
+          "path": "/api/moviesextended/latest"
+        },
+        {
+          "id": "movies/12-extended-page",
+          "method": "GET",
+          "path": "/api/moviesextended/0/4/a"
+        },
+        {
+          "id": "negotiation/01-xml",
+          "method": "GET",
+          "path": "/api/genres",
+          "headers": {
+            "Accept": "application/xml"
+          }
+        },
+        {
+          "id": "negotiation/02-browser",
+          "method": "GET",
+          "path": "/api/movies/latest",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          }
+        },
+        {
+          "id": "negotiation/03-text-plain",
+          "method": "GET",
+          "path": "/api/genres",
+          "headers": {
+            "Accept": "text/plain"
+          }
+        },
+        {
+          "id": "negotiation/04-json",
+          "method": "GET",
+          "path": "/api/genres",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        {
+          "id": "negotiation/05-xml-details",
+          "method": "GET",
+          "path": "/api/movies/details/2",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ==",
+            "Accept": "text/xml"
+          }
+        },
+        {
+          "id": "auth/01-anonymous",
+          "method": "GET",
+          "path": "/api/movies/details/1"
+        },
+        {
+          "id": "auth/02-admin",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "auth/03-wrong-password",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6d3Jvbmc="
+          }
+        },
+        {
+          "id": "auth/04-unknown-user",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic bm9ib2R5OmhvbWVjaW5lbWE="
+          }
+        },
+        {
+          "id": "auth/05-not-base64",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic !!notbase64!!"
+          }
+        },
+        {
+          "id": "auth/06-scheme-only",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic"
+          }
+        },
+        {
+          "id": "auth/07-bearer",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Bearer abcdef"
+          }
+        },
+        {
+          "id": "auth/08-no-colon",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw="
+          }
+        },
+        {
+          "id": "auth/09-lowercase-scheme",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "auth/10-public-with-bad-password",
+          "method": "GET",
+          "path": "/api/genres",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6d3Jvbmc="
+          }
+        },
+        {
+          "id": "auth/11-public-with-garbage",
+          "method": "GET",
+          "path": "/api/movies/latest",
+          "headers": {
+            "Authorization": "Basic %%%"
+          }
+        },
+        {
+          "id": "auth/12-extra-colon",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYTpleHRyYQ=="
+          }
+        },
+        {
+          "id": "account/01-login",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "json": {
+            "username": "chsakell",
+            "password": "homecinema"
+          }
+        },
+        {
+          "id": "account/02-login-wrong-password",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "json": {
+            "username": "chsakell",
+            "password": "nope"
+          }
+        },
+        {
+          "id": "account/03-login-unknown",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "json": {
+            "username": "nobody",
+            "password": "homecinema"
+          }
+        },
+        {
+          "id": "account/04-login-invalid",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "json": {
+            "username": ""
+          }
+        },
+        {
+          "id": "account/05-login-broken-json",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "body": "{\"username\":",
+          "contentType": "application/json"
+        },
+        {
+          "id": "account/06-login-form",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "body": "username=chsakell&password=homecinema",
+          "contentType": "application/x-www-form-urlencoded"
+        },
+        {
+          "id": "account/07-login-text",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "body": "chsakell homecinema",
+          "contentType": "text/plain"
+        },
+        {
+          "id": "account/08-register-invalid",
+          "method": "POST",
+          "path": "/api/Account/register",
+          "json": {}
+        },
+        {
+          "id": "account/09-register-short-password",
+          "method": "POST",
+          "path": "/api/Account/register",
+          "json": {
+            "username": "proofuser1",
+            "password": "abc",
+            "email": "proofuser1@example.test"
+          }
+        },
+        {
+          "id": "account/10-register-bad-email",
+          "method": "POST",
+          "path": "/api/Account/register",
+          "json": {
+            "username": "proofuser1",
+            "password": "proofpass1",
+            "email": "not-an-email"
+          }
+        },
+        {
+          "id": "account/11-register",
+          "method": "POST",
+          "path": "/api/Account/register",
+          "json": {
+            "username": "proofuser1",
+            "password": "proofpass1",
+            "email": "proofuser1@example.test"
+          }
+        },
+        {
+          "id": "account/12-register-again",
+          "method": "POST",
+          "path": "/api/Account/register",
+          "json": {
+            "username": "proofuser1",
+            "password": "proofpass1",
+            "email": "proofuser1@example.test"
+          }
+        },
+        {
+          "id": "account/13-login-registered",
+          "method": "POST",
+          "path": "/api/Account/authenticate",
+          "json": {
+            "username": "proofuser1",
+            "password": "proofpass1"
+          }
+        },
+        {
+          "id": "account/14-registered-is-admin",
+          "method": "GET",
+          "path": "/api/customers/details/1",
+          "headers": {
+            "Authorization": "Basic cHJvb2Z1c2VyMTpwcm9vZnBhc3Mx"
+          }
+        },
+        {
+          "id": "account/15-register-anonymous-while-signed-in",
+          "method": "POST",
+          "path": "/api/Account/register",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "username": "proofuser2",
+            "password": "proofpass2",
+            "email": "proofuser2@example.test"
+          }
+        },
+        {
+          "id": "movies/20-details",
+          "method": "GET",
+          "path": "/api/movies/details/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "movies/21-details-missing",
+          "method": "GET",
+          "path": "/api/movies/details/9999",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "movies/22-details-not-int",
+          "method": "GET",
+          "path": "/api/movies/details/x",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "movies/23-add-invalid",
+          "method": "POST",
+          "path": "/api/movies/add",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {}
+        },
+        {
+          "id": "movies/24-add-bad-trailer",
+          "method": "POST",
+          "path": "/api/movies/add",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "Title": "Proof Movie",
+            "Description": "A movie added by the proof corpus.",
+            "Image": "proof.jpg",
+            "GenreId": 2,
+            "Director": "Proof Director",
+            "Writer": "Proof Writer",
+            "Producer": "Proof Producer",
+            "ReleaseDate": "2016-05-04T00:00:00",
+            "Rating": 4,
+            "TrailerURI": "https://vimeo.com/1",
+            "NumberOfStocks": 2
+          }
+        },
+        {
+          "id": "movies/25-add",
+          "method": "POST",
+          "path": "/api/movies/add",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "Title": "Proof Movie",
+            "Description": "A movie added by the proof corpus.",
+            "Image": "proof.jpg",
+            "GenreId": 2,
+            "Director": "Proof Director",
+            "Writer": "Proof Writer",
+            "Producer": "Proof Producer",
+            "ReleaseDate": "2016-05-04T00:00:00",
+            "Rating": 4,
+            "TrailerURI": "https://www.youtube.com/watch?v=proof0001",
+            "NumberOfStocks": 2
+          },
+          "captures": [
+            {
+              "var": "movieId",
+              "from": "body.ID"
+            }
+          ]
+        },
+        {
+          "id": "movies/26-added-details",
+          "method": "GET",
+          "path": "/api/movies/details/{{movieId}}",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "movies/27-added-stocks",
+          "method": "GET",
+          "path": "/api/stocks/movie/{{movieId}}",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "movies/28-update",
+          "method": "POST",
+          "path": "/api/movies/update",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "Title": "Ted 2 (proof)",
+            "Description": "A movie added by the proof corpus.",
+            "Image": "proof.jpg",
+            "GenreId": 2,
+            "Director": "Proof Director",
+            "Writer": "Proof Writer",
+            "Producer": "Proof Producer",
+            "ReleaseDate": "2016-05-04T00:00:00",
+            "Rating": 4,
+            "TrailerURI": "https://www.youtube.com/watch?v=proof0001",
+            "NumberOfStocks": 0,
+            "ID": 2
+          }
+        },
+        {
+          "id": "movies/29-update-missing",
+          "method": "POST",
+          "path": "/api/movies/update",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "Title": "Proof Movie",
+            "Description": "A movie added by the proof corpus.",
+            "Image": "proof.jpg",
+            "GenreId": 2,
+            "Director": "Proof Director",
+            "Writer": "Proof Writer",
+            "Producer": "Proof Producer",
+            "ReleaseDate": "2016-05-04T00:00:00",
+            "Rating": 4,
+            "TrailerURI": "https://www.youtube.com/watch?v=proof0001",
+            "NumberOfStocks": 2,
+            "ID": 9999
+          }
+        },
+        {
+          "id": "movies/30-update-invalid",
+          "method": "POST",
+          "path": "/api/movies/update",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "ID": 2,
+            "Title": ""
+          }
+        },
+        {
+          "id": "movies/31-add-anonymous",
+          "method": "POST",
+          "path": "/api/movies/add",
+          "json": {
+            "Title": "Anonymous movie",
+            "Description": "A movie added by the proof corpus.",
+            "Image": "proof.jpg",
+            "GenreId": 2,
+            "Director": "Proof Director",
+            "Writer": "Proof Writer",
+            "Producer": "Proof Producer",
+            "ReleaseDate": "2016-05-04T00:00:00",
+            "Rating": 4,
+            "TrailerURI": "https://www.youtube.com/watch?v=proof0001",
+            "NumberOfStocks": 2
+          }
+        },
+        {
+          "id": "movies/32-extended-add",
+          "method": "POST",
+          "path": "/api/moviesextended/add",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "Title": "Proof Movie Extended",
+            "Description": "A movie added by the proof corpus.",
+            "Image": "proof.jpg",
+            "GenreId": 2,
+            "Director": "Proof Director",
+            "Writer": "Proof Writer",
+            "Producer": "Proof Producer",
+            "ReleaseDate": "2016-05-04T00:00:00",
+            "Rating": 4,
+            "TrailerURI": "https://www.youtube.com/watch?v=proof0001",
+            "NumberOfStocks": 1
+          }
+        },
+        {
+          "id": "movies/33-extended-details",
+          "method": "GET",
+          "path": "/api/moviesextended/details/3",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "movies/34-extended-update",
+          "method": "POST",
+          "path": "/api/moviesextended/update",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "Title": "Proof Update Extended",
+            "Description": "A movie added by the proof corpus.",
+            "Image": "proof.jpg",
+            "GenreId": 2,
+            "Director": "Proof Director",
+            "Writer": "Proof Writer",
+            "Producer": "Proof Producer",
+            "ReleaseDate": "2016-05-04T00:00:00",
+            "Rating": 4,
+            "TrailerURI": "https://www.youtube.com/watch?v=proof0001",
+            "NumberOfStocks": 2,
+            "ID": 4
+          }
+        },
+        {
+          "id": "movies/35-after-updates",
+          "method": "GET",
+          "path": "/api/movies/0/20",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "movies/36-add-no-body",
+          "method": "POST",
+          "path": "/api/movies/add",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "stocks/01-movie",
+          "method": "GET",
+          "path": "/api/stocks/movie/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "stocks/02-movie-missing",
+          "method": "GET",
+          "path": "/api/stocks/movie/9999",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "stocks/03-anonymous",
+          "method": "GET",
+          "path": "/api/stocks/movie/1"
+        },
+        {
+          "id": "customers/01-search",
+          "method": "GET",
+          "path": "/api/customers/search/0/4",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/02-search-defaults",
+          "method": "GET",
+          "path": "/api/customers/search",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/03-search-filter",
+          "method": "GET",
+          "path": "/api/customers/search/1/10/a",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/04-search-nothing",
+          "method": "GET",
+          "path": "/api/customers/search/0/4/zzzzzz",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/05-details",
+          "method": "GET",
+          "path": "/api/customers/details/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/06-details-missing",
+          "method": "GET",
+          "path": "/api/customers/details/9999",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/07-get-filter",
+          "method": "GET",
+          "path": "/api/customers?filter=A",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/08-get-no-filter",
+          "method": "GET",
+          "path": "/api/customers",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/09-register-invalid",
+          "method": "POST",
+          "path": "/api/customers/register",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "FirstName": "A"
+          }
+        },
+        {
+          "id": "customers/10-register",
+          "method": "POST",
+          "path": "/api/customers/register",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "FirstName": "Proof",
+            "LastName": "Customer",
+            "Email": "proof.customer@example.test",
+            "IdentityCard": "PROOF-0001",
+            "DateOfBirth": "1990-02-03T00:00:00",
+            "Mobile": "1234567890"
+          },
+          "captures": [
+            {
+              "var": "customerId",
+              "from": "body.ID"
+            }
+          ]
+        },
+        {
+          "id": "customers/11-register-again",
+          "method": "POST",
+          "path": "/api/customers/register",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "FirstName": "Proof",
+            "LastName": "Customer",
+            "Email": "proof.customer@example.test",
+            "IdentityCard": "PROOF-0001",
+            "DateOfBirth": "1990-02-03T00:00:00",
+            "Mobile": "1234567890"
+          }
+        },
+        {
+          "id": "customers/12-registered",
+          "method": "GET",
+          "path": "/api/customers/details/{{customerId}}",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/13-update",
+          "method": "POST",
+          "path": "/api/customers/update",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "FirstName": "Proof",
+            "LastName": "Updated",
+            "Email": "proof.customer@example.test",
+            "IdentityCard": "PROOF-0001",
+            "DateOfBirth": "1990-02-03T00:00:00",
+            "Mobile": "0987654321",
+            "ID": "{{customerId}}"
+          }
+        },
+        {
+          "id": "customers/14-update-invalid",
+          "method": "POST",
+          "path": "/api/customers/update",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "FirstName": "Proof",
+            "LastName": "Customer",
+            "Email": "bad",
+            "IdentityCard": "PROOF-0001",
+            "DateOfBirth": "1990-02-03T00:00:00",
+            "Mobile": "1234567890",
+            "ID": "{{customerId}}"
+          }
+        },
+        {
+          "id": "customers/15-after-update",
+          "method": "GET",
+          "path": "/api/customers/search/0/4/updated",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "customers/16-anonymous",
+          "method": "GET",
+          "path": "/api/customers/search/0/4"
+        },
+        {
+          "id": "customers/17-update-missing",
+          "method": "POST",
+          "path": "/api/customers/update",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "json": {
+            "FirstName": "Proof",
+            "LastName": "Customer",
+            "Email": "other@example.test",
+            "IdentityCard": "PROOF-0002",
+            "DateOfBirth": "1990-02-03T00:00:00",
+            "Mobile": "1234567890",
+            "ID": 99999
+          }
+        },
+        {
+          "id": "rentals/01-rent",
+          "method": "POST",
+          "path": "/api/rentals/rent/1/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "captures": [
+            {
+              "var": "rentalId",
+              "from": "body.ID"
+            }
+          ]
+        },
+        {
+          "id": "rentals/02-rent-taken",
+          "method": "POST",
+          "path": "/api/rentals/rent/2/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/03-rent-missing-customer",
+          "method": "POST",
+          "path": "/api/rentals/rent/9999/2",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/04-history",
+          "method": "GET",
+          "path": "/api/rentals/1/rentalhistory",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/05-total-history",
+          "method": "GET",
+          "path": "/api/rentals/rentalhistory",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/06-stock-after-rent",
+          "method": "GET",
+          "path": "/api/stocks/movie/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/07-return",
+          "method": "POST",
+          "path": "/api/rentals/return/{{rentalId}}",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/08-return-missing",
+          "method": "POST",
+          "path": "/api/rentals/return/9999",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/09-history-after-return",
+          "method": "GET",
+          "path": "/api/rentals/1/rentalhistory",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/10-history-missing-movie",
+          "method": "GET",
+          "path": "/api/rentals/9999/rentalhistory",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/11-extended-rent",
+          "method": "POST",
+          "path": "/api/rentalsextended/rent/3/4",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          },
+          "captures": [
+            {
+              "var": "rentalExtId",
+              "from": "body.ID"
+            }
+          ]
+        },
+        {
+          "id": "rentals/12-extended-return",
+          "method": "POST",
+          "path": "/api/rentalsextended/return/{{rentalExtId}}",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/13-rent-get",
+          "method": "GET",
+          "path": "/api/rentals/rent/1/1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "rentals/14-rent-anonymous",
+          "method": "POST",
+          "path": "/api/rentals/rent/1/2"
+        },
+        {
+          "id": "rentals/15-total-after-return",
+          "method": "GET",
+          "path": "/api/rentals/rentalhistory",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "errors/01-unknown-controller",
+          "method": "GET",
+          "path": "/api/nothing-here"
+        },
+        {
+          "id": "errors/02-unknown-action",
+          "method": "GET",
+          "path": "/api/movies/latest/extra"
+        },
+        {
+          "id": "errors/03-wrong-method",
+          "method": "DELETE",
+          "path": "/api/movies/latest"
+        },
+        {
+          "id": "errors/04-put-genres",
+          "method": "PUT",
+          "path": "/api/genres",
+          "json": {
+            "Name": "x"
+          }
+        },
+        {
+          "id": "errors/05-head",
+          "method": "HEAD",
+          "path": "/api/genres"
+        },
+        {
+          "id": "errors/06-options",
+          "method": "OPTIONS",
+          "path": "/api/genres"
+        },
+        {
+          "id": "errors/07-trailing-slash",
+          "method": "GET",
+          "path": "/api/genres/"
+        },
+        {
+          "id": "errors/08-upper-case",
+          "method": "GET",
+          "path": "/API/GENRES"
+        },
+        {
+          "id": "errors/09-query-string",
+          "method": "GET",
+          "path": "/api/movies/details/1?x=1",
+          "headers": {
+            "Authorization": "Basic Y2hzYWtlbGw6aG9tZWNpbmVtYQ=="
+          }
+        },
+        {
+          "id": "errors/10-not-api",
+          "method": "GET",
+          "path": "/nothing-here.txt"
+        },
+        {
+          "id": "errors/11-genre-by-id",
+          "method": "GET",
+          "path": "/api/genres/1"
+        },
+        {
+          "id": "errors/12-double-slash",
+          "method": "GET",
+          "path": "/api//genres"
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 60000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "created": {
+            "as": "timestamp"
+          }
+        }
+      },
+      "customers": {
+        "key": [
+          "email"
+        ],
+        "columns": {
+          "registered": {
+            "as": "timestamp"
+          },
+          "unique_key": {
+            "as": "presence"
+          }
+        }
+      },
+      "movies": {
+        "key": [
+          "title"
+        ]
+      },
+      "stocks": {
+        "key": [
+          "movie"
+        ]
+      },
+      "rentals": {
+        "key": [
+          "customer",
+          "movie",
+          "copy",
+          "status"
+        ],
+        "columns": {
+          "rented": {
+            "as": "timestamp"
+          },
+          "returned": {
+            "as": "timestamp"
+          }
+        }
+      },
+      "errors": {
+        "key": [
+          "message"
+        ]
+      },
+      "genres": {
+        "key": [
+          "name"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py HomeCinema_old"
+      },
+      "tables": {
+        "users": "select u.Username as username, u.Email as email, u.IsLocked as locked, u.DateCreated as created, (select string_agg(r.Name, ',') from UserRole ur join Role r on r.ID = ur.RoleId where ur.UserId = u.ID) as roles from [User] u",
+        "customers": "select FirstName as first_name, LastName as last_name, Email as email, IdentityCard as identity_card, DateOfBirth as born, Mobile as mobile, RegistrationDate as registered, UniqueKey as unique_key from Customer",
+        "movies": "select m.Title as title, m.Description as description, m.Image as image, g.Name as genre, m.Director as director, m.Writer as writer, m.Producer as producer, m.ReleaseDate as released, m.Rating as rating, m.TrailerURI as trailer from Movie m join Genre g on g.ID = m.GenreId",
+        "stocks": "select m.Title as movie, count(*) as copies, sum(case when s.IsAvailable = 1 then 1 else 0 end) as available from Stock s join Movie m on m.ID = s.MovieId group by m.Title",
+        "rentals": "select c.Email as customer, m.Title as movie, (select count(*) from Stock s2 where s2.MovieId = s.MovieId and s2.ID <= s.ID) as copy, r.Status as status, r.RentalDate as rented, r.ReturnedDate as returned from Rental r join Customer c on c.ID = r.CustomerId join Stock s on s.ID = r.StockId join Movie m on m.ID = s.MovieId",
+        "errors": "select Message as message, count(*) as times from Error group by Message",
+        "genres": "select Name as name from Genre"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py HomeCinema_new"
+      },
+      "tables": {
+        "users": "select u.Username as username, u.Email as email, u.IsLocked as locked, u.DateCreated as created, (select string_agg(r.Name, ',') from UserRole ur join Role r on r.ID = ur.RoleId where ur.UserId = u.ID) as roles from [User] u",
+        "customers": "select FirstName as first_name, LastName as last_name, Email as email, IdentityCard as identity_card, DateOfBirth as born, Mobile as mobile, RegistrationDate as registered, UniqueKey as unique_key from Customer",
+        "movies": "select m.Title as title, m.Description as description, m.Image as image, g.Name as genre, m.Director as director, m.Writer as writer, m.Producer as producer, m.ReleaseDate as released, m.Rating as rating, m.TrailerURI as trailer from Movie m join Genre g on g.ID = m.GenreId",
+        "stocks": "select m.Title as movie, count(*) as copies, sum(case when s.IsAvailable = 1 then 1 else 0 end) as available from Stock s join Movie m on m.ID = s.MovieId group by m.Title",
+        "rentals": "select c.Email as customer, m.Title as movie, (select count(*) from Stock s2 where s2.MovieId = s.MovieId and s2.ID <= s.ID) as copy, r.Status as status, r.RentalDate as rented, r.ReturnedDate as returned from Rental r join Customer c on c.ID = r.CustomerId join Stock s on s.ID = r.StockId join Movie m on m.ID = s.MovieId",
+        "errors": "select Message as message, count(*) as times from Error group by Message",
+        "genres": "select Name as name from Genre"
+      }
+    }
+  },
+  "matrix": {
+    "enabled": true,
+    "authHeaders": [
+      "authorization"
+    ],
+    "methods": [
+      "GET"
+    ]
+  },
+  "roles": [
+    {
+      "name": "other-admin",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/Account/register",
+          "json": {
+            "username": "proofother",
+            "password": "proofpass2",
+            "email": "proofother@example.test"
+          }
+        }
+      ],
+      "headers": {
+        "Authorization": "Basic cHJvb2ZvdGhlcjpwcm9vZnBhc3My"
+      }
+    }
+  ]
+}

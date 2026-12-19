@@ -1,64 +1,60 @@
 name: aspnet probe (scratch, never merged)
-# Feasibility probe for aspnet-webapi2-to-aspnet-core: can the HomeCinema original (chsakell/spa-webapi-angularjs,
-# MIT, pinned) build and answer deterministically on hosted runners? Mono 6.12 + xsp4 + SQL Server 2022 (Linux) and
-# .NET Framework 4.8 + IIS Express + LocalDB (Windows). Each side runs the same requests twice from one DB snapshot.
+# Feasibility probe for aspnet-webapi2-to-aspnet-core. Job `aa`: the rig of the proof folder (Mono 6.12 + xsp4 +
+# SQL Server 2022 behind one proxy, frozen clock) and `rwa prove api` from main with the original on both sides
+# (A/A, one noise run). Job `windows`: the same pin on .NET Framework + IIS Express + LocalDB. Job `compare`: the
+# corpus replayed on both hosts, difference by difference.
 on:
   push:
     branches: [aspnet-core/probe]
 permissions:
   contents: read
 env:
-  OLD_REPO: https://github.com/chsakell/spa-webapi-angularjs
-  OLD_SHA: eab08c8c4003f9c4054b4656849d59b57510c57c
+  PROOF: examples/api-aspnet-webapi2-to-aspnet-core
 jobs:
-  mono:
+  aa:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Fetch the pinned original
+        with: {path: probe}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: {ref: main, path: rwa}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: {node-version: 22}
+      - name: Build rwa from main, add the proof folder
         run: |
-          git clone -q "$OLD_REPO" probe/src && git -C probe/src checkout -q "$OLD_SHA"
-          [ "$(git -C probe/src rev-parse HEAD)" = "$OLD_SHA" ] && head -n 1 probe/src/licence
-      - name: SQL Server 2022 (Linux container)
+          cd rwa && npm ci --ignore-scripts && npm run build && git rev-parse HEAD
+          cp -R "../probe/$PROOF" "$PROOF"
+      - name: Rig up (A/A)
+        env: {RWA_RIG_AA: '1'}
         run: |
-          docker network create hc
-          docker run -d --name hc-sql --network hc -e ACCEPT_EULA=Y -e 'MSSQL_SA_PASSWORD=Rwa-probe-2026!' \
-            mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
-      - name: Build the original on Mono
-        run: time docker build -t hc-old -f probe/Dockerfile.mono probe
-      - name: Seed once, snapshot
+          cd "rwa/$PROOF"
+          rig/rig.sh fetch && head -n 1 work/src/old/licence
+          time rig/rig.sh build-old
+          docker run --rm --entrypoint cat rwa-wa-old /tools/mono-version
+          time rig/rig.sh up
+      - name: rwa prove api, the original against itself
+        env: {RWA_RIG_AA: '1'}
         run: |
-          for i in $(seq 1 60); do docker exec hc-sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Rwa-probe-2026!' -Q 'select 1' >/dev/null 2>&1 && break; sleep 2; done
-          C='Data Source=hc-sql;Initial Catalog=HomeCinema;User ID=sa;Password=Rwa-probe-2026!;MultipleActiveResultSets=true;Encrypt=false'
-          M='Data Source=hc-sql;Initial Catalog=master;User ID=sa;Password=Rwa-probe-2026!;Encrypt=false'
-          echo "HC_CONN=$C" >> "$GITHUB_ENV"; echo "HC_MASTER=$M" >> "$GITHUB_ENV"
-          docker run --rm --network hc -e HC_CONN="$C" hc-old mono bin/dbtool.exe seed bin/HomeCinema.Data.dll "$C"
-          docker run --rm --network hc -e HC_CONN="$C" hc-old mono bin/dbtool.exe backup "$M" HomeCinema /var/opt/mssql/data/hc.bak
-      - name: Two runs from the snapshot
+          cd "rwa/$PROOF"
+          export PAIR_DIR=$PWD RIG_DIR=$PWD/work
+          set +e
+          node ../../dist/src/cli.js prove api --config aa.api.json --out "$RUNNER_TEMP/aa" 2>&1 | tail -n 60
+          echo "exit ${PIPESTATUS[0]}"
+          rig/rig.sh logs "$RUNNER_TEMP/aa"
+      - name: Replay the corpus once on the Mono host (cross-check)
+        env: {RWA_RIG_AA: '1'}
         run: |
-          mkdir -p out
-          for run in 1 2; do
-            docker rm -f hc-old-run >/dev/null 2>&1 || true
-            docker run --rm --network hc -e HC_CONN="$HC_CONN" hc-old mono bin/dbtool.exe restore "$HC_MASTER" HomeCinema /var/opt/mssql/data/hc.bak
-            docker run -d --name hc-old-run --network hc -p 127.0.0.1:18401:8080 -e HC_CONN="$HC_CONN" -e HC_DEBUG=1 hc-old
-            for i in $(seq 1 120); do curl -fs -m 30 -o /dev/null http://127.0.0.1:18401/api/genres && break; sleep 1; done
-            bash probe/requests.sh http://127.0.0.1:18401 "out/run$run"
-            docker logs hc-old-run > "out/xsp-$run.log" 2>&1
-            sed -e 's/<[^>]*>/ /g' "out/run$run/02-genres.b" | grep -v -E '^\s*$' | grep -v -E '[{}]' | head -60
-          done
-          docker exec hc-sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Rwa-probe-2026!' -d HomeCinema -Q 'select top 5 Id, Message from Error order by Id' > out/errors.txt 2>&1 || true
-      - name: Compare the two runs
-        if: always()
-        run: |
-          cd out && for f in run1/*.b; do n=$(basename "$f"); cmp -s "run1/$n" "run2/$n" || echo "BODY DIFFERS: $n"; done
-          for f in run1/*.h; do n=$(basename "$f"); diff <(grep -v -i -E '^date:' "run1/$n") <(grep -v -i -E '^date:' "run2/$n") >/dev/null || echo "HEADERS DIFFER: $n"; done
-          echo done
+          cd "rwa/$PROOF" && rig/rig.sh reset old
+          python3 ../../../probe/probe/replay.py homecinema.api.json http://127.0.0.1:18421 "$RUNNER_TEMP/replay-mono" | awk '{print $1}' | sort | uniq -c
+          rig/rig.sh down
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
-        with: {name: probe-mono, path: out, retention-days: 7}
+        with: {name: probe-aa, path: "${{ runner.temp }}/aa", retention-days: 7}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: {name: replay-mono, path: "${{ runner.temp }}/replay-mono", retention-days: 7}
   windows:
-    if: false # done in run 50424980126
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
@@ -66,20 +62,26 @@ jobs:
       - name: Fetch the pinned original
         shell: bash
         run: |
-          git clone -q "$OLD_REPO" src && git -C src checkout -q "$OLD_SHA"
-          [ "$(git -C src rev-parse HEAD)" = "$OLD_SHA" ]
-      - name: Build, seed, two runs
+          . "$PROOF/pins.env"
+          git clone -q "$OLD_REPO" src && git -C src checkout -q "$OLD_SHA" && [ "$(git -C src rev-parse HEAD)" = "$OLD_SHA" ]
+      - name: Build, seed, replay
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
-          ./probe/windows.ps1 -Src "$PWD\src" -Out "$PWD\out"
-      - name: Compare the two runs
-        if: always()
-        shell: bash
-        run: |
-          cd out && for f in run1/*.b; do n=$(basename "$f"); cmp -s "run1/$n" "run2/$n" || echo "BODY DIFFERS: $n"; done
-          for f in run1/*.h; do n=$(basename "$f"); diff <(grep -v -i -E '^date:' "run1/$n") <(grep -v -i -E '^date:' "run2/$n") >/dev/null || echo "HEADERS DIFFER: $n"; done
-          echo done
+          ./probe/windows.ps1 -Src "$PWD\src" -Tools "$PWD\$env:PROOF\rig\old" -Config "$PWD\$env:PROOF\homecinema.api.json" -Out "$PWD\out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
-        with: {name: probe-windows, path: out, retention-days: 7}
+        with: {name: replay-windows, path: out, retention-days: 7}
+  compare:
+    needs: [aa, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with: {name: replay-mono, path: mono}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with: {name: replay-windows, path: win}
+      - run: python3 probe/compare.py mono win/replay | tee compare.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: {name: compare, path: compare.txt, retention-days: 7}

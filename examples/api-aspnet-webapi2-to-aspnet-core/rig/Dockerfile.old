@@ -1,0 +1,25 @@
+# The original: HomeCinema at its pin, built with Mono's msbuild and served by xsp4 (Mono's System.Web) on Mono 6.12
+# (Debian 10). Context: a copy of the clone with rig/old/ as tools/ (rig.sh build-old). .NET Framework itself needs
+# Windows; the proof workflows run Linux containers. What this host does differently from IIS is in
+# packs/aspnet-webapi2-to-aspnet-core/mappings/original.md (measured against a Windows run of the same pin).
+FROM mono:6.12.0.182@sha256:d2ae1881a608fb6401bcebbf0d444fc2fcadf0db27f07c87153a79e7b14e861a
+# Debian 10 is on archive.debian.org now; the Mono repository the image names is still served. libfaketime: the frozen clock.
+RUN printf 'deb http://archive.debian.org/debian buster main\ndeb http://archive.debian.org/debian-security buster/updates main\n' > /etc/apt/sources.list \
+ && apt-get update -o Acquire::Check-Valid-Until=false \
+ && apt-get install -y --no-install-recommends mono-xsp4=4.7.1-0xamarin3+debian10b1 libfaketime \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY src/ ./
+COPY tools/ /tools/
+# packages.config restore; HintPaths spelled with another case get a symlink (fix-case.sh); the web targets come from
+# their NuGet package (Visual Studio's copy is not on Linux)
+RUN nuget restore HomeCinema.sln -NonInteractive \
+ && bash /tools/fix-case.sh /src \
+ && nuget install MSBuild.Microsoft.VisualStudio.Web.targets -Version 14.0.0.3 -OutputDirectory /tools -NonInteractive \
+ && msbuild HomeCinema.sln /p:Configuration=Release /p:RestorePackages=false \
+      /p:VSToolsPath=/tools/MSBuild.Microsoft.VisualStudio.Web.targets.14.0.0.3/tools/VSToolsPath /v:minimal \
+ && mcs -out:/src/HomeCinema.Web/bin/dbtool.exe -r:/src/HomeCinema.Web/bin/EntityFramework.dll /tools/dbtool.cs \
+ && mono --version | head -n 1 | sed 's/.*version \([0-9.]*\).*/\1/' > /tools/mono-version
+WORKDIR /src/HomeCinema.Web
+ENTRYPOINT ["/tools/entry.sh"]
+CMD ["serve"]
