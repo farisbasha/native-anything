@@ -99,21 +99,33 @@ describe('android proof ledger metadata: the stack that was really measured', as
     ]);
   });
 
-  it('an Ionic original names its Ionic, Angular and Capacitor versions and the port its Expo, never Expo for the original', () => {
+  it('an Ionic original names its installed Ionic, Angular and Capacitor versions and the port its Expo', () => {
+    const dep = { '@ionic/angular': '^9.0.0', '@angular/core': '^22.2.3', '@capacitor/android': '8.7.1' };
+    const lock = {
+      packages: {
+        'node_modules/@ionic/angular': { version: '9.1.0' },
+        'node_modules/@angular/core': { version: '22.3.3' },
+        'node_modules/@capacitor/android': { version: '8.7.1' },
+      },
+    };
     const s = ledgerStack({
       pack: 'ionic-to-expo',
-      dep: { '@ionic/angular': '^9.0.0', '@angular/core': '^22.2.3', '@capacitor/android': '8.7.1' },
+      dep,
+      lock,
       portDep: { expo: '~58.1.3', 'react-native': '0.88.2' },
       env: { ...env, EMU_PROFILE: 'pixel_6' },
     });
     assert.deepEqual(s.slice(0, 5), [
-      { id: 'ionic-angular', version: '^9.0.0' },
-      { id: 'angular', version: '^22.2.3' },
+      { id: 'ionic-angular', version: '9.1.0' },
+      { id: 'angular', version: '22.3.3' },
       { id: 'capacitor', version: '8.7.1' },
       { id: 'expo', version: '~58.1.3' },
       { id: 'react-native-port', version: '0.88.2' },
     ]);
     assert.ok(!ids(s).includes('react-native'), JSON.stringify(s));
+    // without the lockfile the ranges are written, and say that they are only declared
+    const d = ledgerStack({ pack: 'ionic-to-expo', dep, portDep: {}, env });
+    assert.equal(d[0].version, '^9.0.0 (declared)');
   });
 
   it('the CLI writes the proof-meta.json the publish workflow reads', () => {
