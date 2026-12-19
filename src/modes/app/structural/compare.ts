@@ -366,7 +366,8 @@ export function normalise(
     if (item.interactive && CONTROL_ROLES.includes(item.role)) {
       // A field is known by its accessible name only; its value is compared as the value (`fieldFindings`). Keying an unnamed
       // field by its value made an unlabelled select `extra` in the port and `missing` in the original (eleventh sample).
-      const label = item.role === 'textbox' ? name : name || text;
+      // A name that is only the field's own value (older recordings, the uiautomator source, which reads an EditText's text) is no name.
+      const label = item.role === 'textbox' ? (name && name !== text ? name : '') : name || text;
       controls.push(mk('control', compact(label), label));
     } else if (text) {
       texts.push(mk('text', compact(text), text));

@@ -1690,7 +1690,7 @@
   {
    "id": "n36",
    "role": "textbox",
-   "name": "",
+   "name": "Food",
    "text": "Food",
    "rect": {
     "x": 44.79998779296875,

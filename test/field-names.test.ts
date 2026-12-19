@@ -203,7 +203,7 @@ describe('field names: the in-app walker names a TextInput as Android announces 
     );
   });
 
-  it('the eleventh sample budget-create, fields named as both drivers now name them: every item matched, no role finding', () => {
+  it('the eleventh sample budget-create as recorded: a field named only by its value is unnamed, every item matched, no role finding', () => {
     const dir = path.join(repo, 'test/fixtures/structural/field-names');
     const read = (f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as ElementTree;
     const r = compareTrees(read('web-a.tree.json'), read('native-a.tree.json'));
