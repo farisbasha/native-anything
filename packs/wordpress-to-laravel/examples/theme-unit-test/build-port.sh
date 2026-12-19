@@ -15,7 +15,7 @@ out="$(mkdir -p "${2:?out dir}" && cd "$2" && pwd)"
 image="${RWA_PORT_IMAGE:-rwa-wp-laravel}"
 work="$(mktemp -d)"
 # files a WordPress container wrote belong to its user: remove them through a container when rm cannot
-trap 'rm -rf "$work" 2>/dev/null || docker run --rm -v "$work:/w" --entrypoint rm "$(. "$nx/pins.env" && echo "$CLI_IMAGE")" -rf /w/site /w/app || true; rm -rf "$work" 2>/dev/null || true' EXIT
+trap 'rm -rf "$work" 2>/dev/null || docker run --rm --user 0 -v "$work:/w" --entrypoint rm "$(. "$nx/pins.env" && echo "$CLI_IMAGE")" -rf /w/site /w/app || true; rm -rf "$work" 2>/dev/null || true' EXIT
 mkdir -p "$work/app"
 cp -R "$src/." "$work/app/"
 rm -rf "$work/app/vendor" "$work/app/content" "$work/app/public/wp-content" "$work/app/public/wp-includes"
