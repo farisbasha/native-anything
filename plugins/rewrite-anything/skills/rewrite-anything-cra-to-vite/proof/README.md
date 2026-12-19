@@ -46,7 +46,7 @@ pass**, no waiver, attested ledger entry `cra-to-vite/2026-12-18-50242540813`.
 
 ## Seeded defects
 
-[DEFECTS.md](DEFECTS.md): **4 of 11 judged defects caught, 4 errors** on a hosted runner (newest run 50400053056, 19 December 2026, after #696; run 50371037777 had 4 of 10 with relative-base an error; rescored 18 December as 5 of 10; first published as 10 of 15 caught), the unchanged
+[DEFECTS.md](DEFECTS.md): **5 of 11 judged defects caught, 4 errors** on a hosted runner (newest run 50423255327, 19 December 2026, after #746: `relative-base` blanks the nested pages and is caught; earlier runs: 4 of 11 (50400053056, a runner bug scored it missed), 4 of 10 (50371037777), rescored 18 December as 5 of 10, first published as 10 of 15), the unchanged
 control passes all four checks. Three misses were pre-registered as invisible (a request body, the document title, StrictMode in a
 production build); two were not: removed sanitize.css imports (masked by Bootstrap's reboot) and a missing `@` alias (Vite 8 reads
 tsconfig `paths`). The catch from the capture server failing on `%PUBLIC_URL%` is now an error, as are the three API defects (their states were not captured) and the type error (the build failed).

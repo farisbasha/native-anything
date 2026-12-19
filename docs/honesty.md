@@ -88,7 +88,8 @@ errors. The old rows are kept next to the new section, so the change is visible.
 logs did not change. After the capture server was fixed (#665), a re-run (run 50371037777) scored `public-url-left` missed, as
 pre-registered, and `relative-base` error (its nested addresses draw a blank page; #696 counts such a page as caught when the clean
 control rendered it): **4 of 10 judged defects caught**, 5 errors. The run after #696 (50400053056) rendered those nested pages,
-so `relative-base` passed every check there (missed; three runs, three outcomes, not explained yet): **4 of 11 judged**, 4 errors.
+so `relative-base` seemed to pass every check there: in fact its pages were blank and the runner's own viewport step dropped
+`blank` (fixed in #746). The run after that fix (50423255327) scores it caught: **5 of 11 judged defects caught**, 4 errors.
 
 **Limits we know of.** #648 and #650 were tested with unit tests, not yet with a hosted defect run. Three web tables
 (vue2-to-vue3, angularjs-to-react, jquery-to-react) cite no run id, so #650 could not check them. A blank page that still
