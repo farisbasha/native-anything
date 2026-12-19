@@ -107,7 +107,7 @@ The original on both sides (`examples/xappy-maui/original-check/rewrite-anything
   then hung until its timeout).
 - Run 50416492802: `login` alone (the code-only page in C# markup) and `todo-add` again: 100 % ink, 0 px, 0 dp for every
   noise pair; the three flow variants used to find the darkening (below) ran every step, 17 of 17 checkpoints identical on
-  both passes. Run RUNID_LAST is the final check: all 13 screens and the three registered flows.
+  both passes. Run 50419562655 is the final check, from this branch: all 13 screens 100 % ink, 0 px, 0 dp for every noise pair, and flow match 3 of 3 flows, 11 of 11 checkpoints.
 
 Facts of the original the port must keep (from the source, seen in the captures):
 
