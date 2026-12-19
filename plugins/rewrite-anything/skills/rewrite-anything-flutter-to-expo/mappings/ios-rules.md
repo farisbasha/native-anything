@@ -18,14 +18,15 @@ Android-only and iOS has none. Building and capturing the original on iOS: [ios-
 - React Native turns any `letterSpacing` into `NSKernAttributeName` (`RCTAttributedTextUtils.mm`). Measured with CoreText on macOS's
   SF: a non-zero kern ADDS to the tracking (width grows by exactly kern × characters, pair kerning kept), and a kern of exactly 0 turns
   pair kerning off. **Rule:** letterSpacing = Flutter's letterSpacing − the tracking at that size (track 0 of `trak`, linear between
-  sizes, units / 2048 × size), never exactly 0 (`flutterSpacing` in `src/type.tsx`). The optical size cannot be set from React Native,
-  so glyph shapes can still differ slightly.
+  sizes, units / 2048 × size), never exactly 0 (`flutterSpacing` in `src/type.tsx`).
+- **Optical size.** Skia's copy keeps the base font's optical size (`SkCTFontCreateExactCopy.cpp`: the system font reports `auto`,
+  so the base size is used): the Display face is opsz 29 at every size. React Native 0.88 documents `fontVariationSettings` ("`opsz`
+  for optical size") and applies it as `kCTFontVariationAttribute` on the system font too (`RCTFontUtils.mm`). **Rule:** Display
+  roles get `'opsz' 29`, plus Flutter's `wght` when not regular (w800 is 780, w900 810: `MatchSystemUIFont`); see `displayFace` in
+  `src/type.tsx`. Text roles (11 to 16 pt) need none: SF's opsz axis starts at 17 (`fvar`, iOS 26.5), so both clamp to 17. Probe:
+  `examples/streaks-expo/probe/opsz` (CoreText on macOS's SF).
 
-## 1b. Platform-adaptive widgets
-- `NavigationBar` wraps its destinations in `SafeArea`: 68 dp plus the bottom inset (on iOS, the home indicator's 34 pt).
-- `BackButtonIcon` is `arrow_back_ios_new_rounded` on iOS (`material/action_buttons.dart`).
-- `showModalBottomSheet(useSafeArea: true, isScrollControlled: true)`: the sheet stays below the top safe area. A padding of
-  `20 + viewInsets.bottom` puts the sheet's own colour behind the keyboard, and the form scrolls inside what is left.
+Platform-adaptive widgets, Row alignment and semantics: [ios-widgets.md](ios-widgets.md).
 
 ## 2. Strikethrough
 

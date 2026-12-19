@@ -1,0 +1,1690 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-19T00:03:14.281Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.13"
+  },
+  "title": "Nuxt Hacker News: Nuxt 2.15 to Nuxt 3 (pages)",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "nuxt2",
+      "platform": "web"
+    },
+    "to": {
+      "framework": "nuxt",
+      "platform": "web"
+    }
+  },
+  "boundary": {
+    "unit": "state (first viewport after the page settled), per viewport",
+    "covers": [
+      "Replica: pixel match of each state's screenshot, ink match, solid diff clusters and flat-surface colour, and at most 0 differing pixel(s) per state (the measured noise floor of the original against itself)",
+      "Structure: the element tree of both pages (texts, controls with name and role, reading order, frames, colours), matched by content",
+      "Console: the port reports no uncaught exception and no console error (hydration errors included) that the original does not report in the same state",
+      "Server HTML: with JavaScript off the port shows the element tree of the original's loaded page in 3 of 21 states (item, news, user)",
+      "2 viewport(s): desktop-1280, galaxy-a22-5g",
+      "Both sides captured by the same browser at the same viewport against the same data; the clock is frozen, Math.random is seeded and animations are off"
+    ],
+    "excludes": [
+      "Behaviour after the first paint (clicks, forms, favourite, follow, editing)",
+      "Scrolling below the first viewport, hover and focus states, animations",
+      "Dark mode, other locales and other browsers (pixel results depend on the browser build and the fonts of the machine)",
+      "Server HTML of the other states (root-redirect, news-more, news-prev, news-last, news-out-of-range, newest, ask-last, show-empty, jobs, invalid-feed, item-collapse, item-reopen, item-from-list, item-ask, item-job, user-plain, user-from-item, logo-home), streaming order and caching"
+    ]
+  },
+  "corpus": {
+    "kind": "states",
+    "count": 42,
+    "items": [
+      {
+        "id": "ask-last@desktop-1280",
+        "locator": "/ask/2",
+        "note": "Ask HN items without url (title links to the item), page 2 of 2"
+      },
+      {
+        "id": "invalid-feed@desktop-1280",
+        "locator": "/nope",
+        "note": "validate() is false: Nuxt 2's built-in 404 page"
+      },
+      {
+        "id": "item@desktop-1280",
+        "locator": "/item/40011",
+        "note": "story with host, nested comments, a deleted comment, v-html texts"
+      },
+      {
+        "id": "item-ask@desktop-1280",
+        "locator": "/item/41021",
+        "note": "an item without url: the title is not a link, 0 comments"
+      },
+      {
+        "id": "item-collapse@desktop-1280",
+        "locator": "/item/40011",
+        "note": "the first comment collapses its two replies"
+      },
+      {
+        "id": "item-from-list@desktop-1280",
+        "locator": "/news",
+        "note": "the optimistic item from the list, then its comments loaded in the browser"
+      },
+      {
+        "id": "item-job@desktop-1280",
+        "locator": "/item/43011",
+        "note": "a job item"
+      },
+      {
+        "id": "item-reopen@desktop-1280",
+        "locator": "/item/40011",
+        "note": "collapse, then open again"
+      },
+      {
+        "id": "jobs@desktop-1280",
+        "locator": "/jobs",
+        "note": "job items: no author, no comment link"
+      },
+      {
+        "id": "logo-home@desktop-1280",
+        "locator": "/ask/2",
+        "note": "the logo links to /: the index page's redirect runs in the browser, back to /news"
+      },
+      {
+        "id": "newest@desktop-1280",
+        "locator": "/news",
+        "note": "feed change in the browser: watch feed -> $fetch, Newest active"
+      },
+      {
+        "id": "news@desktop-1280",
+        "locator": "/news",
+        "note": "server-rendered news feed page 1: stories 40011 to 40020 (the original slices from page * 10), host and timeAgo filters, News active in the header"
+      },
+      {
+        "id": "news-last@desktop-1280",
+        "locator": "/news/10",
+        "note": "last page: 'more >' disabled, 10/10"
+      },
+      {
+        "id": "news-more@desktop-1280",
+        "locator": "/news",
+        "note": "client navigation to /news/2: the store's feed for page 2 and the next-page prefetch"
+      },
+      {
+        "id": "news-out-of-range@desktop-1280",
+        "locator": "/news/11",
+        "note": "page past the last: the page replaces itself with /news/1 after mounting"
+      },
+      {
+        "id": "news-prev@desktop-1280",
+        "locator": "/news/3",
+        "note": "the page watch: back to /news/2"
+      },
+      {
+        "id": "root-redirect@desktop-1280",
+        "locator": "/",
+        "note": "open / : the index page's legacy fetch({ redirect }) sends the server to /news (302)"
+      },
+      {
+        "id": "show-empty@desktop-1280",
+        "locator": "/show",
+        "note": "8 stories and the slice from 10: the spinner and no item"
+      },
+      {
+        "id": "user@desktop-1280",
+        "locator": "/user/ada_l",
+        "note": "user page with about HTML"
+      },
+      {
+        "id": "user-from-item@desktop-1280",
+        "locator": "/item/40011",
+        "note": "the author link: the user loaded in the browser"
+      },
+      {
+        "id": "user-plain@desktop-1280",
+        "locator": "/user/plain_user",
+        "note": "no about, karma 0 shown as -"
+      },
+      {
+        "id": "ask-last@galaxy-a22-5g",
+        "locator": "/ask/2",
+        "note": "Ask HN items without url (title links to the item), page 2 of 2"
+      },
+      {
+        "id": "invalid-feed@galaxy-a22-5g",
+        "locator": "/nope",
+        "note": "validate() is false: Nuxt 2's built-in 404 page"
+      },
+      {
+        "id": "item@galaxy-a22-5g",
+        "locator": "/item/40011",
+        "note": "story with host, nested comments, a deleted comment, v-html texts"
+      },
+      {
+        "id": "item-ask@galaxy-a22-5g",
+        "locator": "/item/41021",
+        "note": "an item without url: the title is not a link, 0 comments"
+      },
+      {
+        "id": "item-collapse@galaxy-a22-5g",
+        "locator": "/item/40011",
+        "note": "the first comment collapses its two replies"
+      },
+      {
+        "id": "item-from-list@galaxy-a22-5g",
+        "locator": "/news",
+        "note": "the optimistic item from the list, then its comments loaded in the browser"
+      },
+      {
+        "id": "item-job@galaxy-a22-5g",
+        "locator": "/item/43011",
+        "note": "a job item"
+      },
+      {
+        "id": "item-reopen@galaxy-a22-5g",
+        "locator": "/item/40011",
+        "note": "collapse, then open again"
+      },
+      {
+        "id": "jobs@galaxy-a22-5g",
+        "locator": "/jobs",
+        "note": "job items: no author, no comment link"
+      },
+      {
+        "id": "logo-home@galaxy-a22-5g",
+        "locator": "/ask/2",
+        "note": "the logo links to /: the index page's redirect runs in the browser, back to /news"
+      },
+      {
+        "id": "newest@galaxy-a22-5g",
+        "locator": "/news",
+        "note": "feed change in the browser: watch feed -> $fetch, Newest active"
+      },
+      {
+        "id": "news@galaxy-a22-5g",
+        "locator": "/news",
+        "note": "server-rendered news feed page 1: stories 40011 to 40020 (the original slices from page * 10), host and timeAgo filters, News active in the header"
+      },
+      {
+        "id": "news-last@galaxy-a22-5g",
+        "locator": "/news/10",
+        "note": "last page: 'more >' disabled, 10/10"
+      },
+      {
+        "id": "news-more@galaxy-a22-5g",
+        "locator": "/news",
+        "note": "client navigation to /news/2: the store's feed for page 2 and the next-page prefetch"
+      },
+      {
+        "id": "news-out-of-range@galaxy-a22-5g",
+        "locator": "/news/11",
+        "note": "page past the last: the page replaces itself with /news/1 after mounting"
+      },
+      {
+        "id": "news-prev@galaxy-a22-5g",
+        "locator": "/news/3",
+        "note": "the page watch: back to /news/2"
+      },
+      {
+        "id": "root-redirect@galaxy-a22-5g",
+        "locator": "/",
+        "note": "open / : the index page's legacy fetch({ redirect }) sends the server to /news (302)"
+      },
+      {
+        "id": "show-empty@galaxy-a22-5g",
+        "locator": "/show",
+        "note": "8 stories and the slice from 10: the spinner and no item"
+      },
+      {
+        "id": "user@galaxy-a22-5g",
+        "locator": "/user/ada_l",
+        "note": "user page with about HTML"
+      },
+      {
+        "id": "user-from-item@galaxy-a22-5g",
+        "locator": "/item/40011",
+        "note": "the author link: the user loaded in the browser"
+      },
+      {
+        "id": "user-plain@galaxy-a22-5g",
+        "locator": "/user/plain_user",
+        "note": "no about, karma 0 shown as -"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "The original was captured twice in the same browser; the two captures were compared with the replica check and, for the structure, with the noise pairs that set its tolerances.",
+    "runs": 2,
+    "captures": 2,
+    "pairs": 21,
+    "mode": "same-browser",
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "items": [
+      {
+        "id": "ask-last@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "invalid-feed@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-ask@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-collapse@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-from-list@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-job@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-reopen@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "jobs@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "logo-home@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "newest@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-last@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-more@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-out-of-range@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-prev@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "root-redirect@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "show-empty@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "user@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "user-from-item@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "user-plain@desktop-1280",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "ask-last@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "invalid-feed@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-ask@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-collapse@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-from-list@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-job@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "item-reopen@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "jobs@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "logo-home@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "newest@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-last@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-more@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-out-of-range@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "news-prev@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "root-redirect@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "show-empty@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "user@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "user-from-item@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      },
+      {
+        "id": "user-plain@galaxy-a22-5g",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0
+      }
+    ],
+    "thresholds": {
+      "pixelBudgetPx": 0,
+      "structureNoiseRuns": 84
+    },
+    "note": "The original differs from itself by at most 0 px in any state and viewport, which is the pixel budget of the replica check (strict: any differing pixel in the port is a real signal)."
+  },
+  "comparator": {
+    "id": "web-same-browser",
+    "description": "Structure (element tree) and replica (pixel) comparison of a web original and its web port captured by the same browser; a state passes only when every check in `comparators` passes. The script decides, no model is involved.",
+    "thresholds": {
+      "pixelBudgetPx": 0,
+      "pixelBudgetSource": "noise-floor",
+      "structure.position": 1,
+      "structure.textSize": 0.02,
+      "structure.boxSize": 0.02,
+      "structure.sizeSlack": 1,
+      "structure.color": 3,
+      "structure.typeScale": 0.02
+    }
+  },
+  "comparators": [
+    {
+      "id": "replica-pixel",
+      "description": "Pixel match of each screenshot (ink match, solid diff clusters, flat-surface colour) plus a budget of differing pixels taken from the original against itself.",
+      "thresholds": {
+        "pixelBudgetPx": 0,
+        "pixelBudgetSource": "noise-floor"
+      }
+    },
+    {
+      "id": "structure",
+      "description": "Element trees matched by content and reading order; texts, controls (name, role), positions, sizes and colours within tolerances derived from the noise pairs.",
+      "thresholds": {
+        "position": 1,
+        "textSize": 0.02,
+        "boxSize": 0.02,
+        "sizeSlack": 1,
+        "color": 3,
+        "typeScale": 0.02
+      }
+    },
+    {
+      "id": "console",
+      "description": "Uncaught exceptions and console errors of the port that the original does not report in the same state.",
+      "thresholds": {
+        "newMessages": 0
+      }
+    },
+    {
+      "id": "without-javascript",
+      "description": "The structure check again: the original's loaded page against the port's address loaded with JavaScript off, for the states the proof lists as server-rendered.",
+      "thresholds": {
+        "position": 1,
+        "textSize": 0.02,
+        "boxSize": 0.02,
+        "sizeSlack": 1,
+        "color": 3,
+        "typeScale": 0.02
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "ask-last@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 33,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "invalid-feed@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 13,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 32,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass",
+        "withoutJavaScript": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 32,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    },
+    {
+      "id": "item-ask@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-collapse@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 27,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-from-list@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 32,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-job@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 15,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-reopen@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 32,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "jobs@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 42,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "logo-home@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 48,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "newest@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 49,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 48,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass",
+        "withoutJavaScript": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 48,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    },
+    {
+      "id": "news-last@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 48,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news-more@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 48,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news-out-of-range@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news-prev@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "root-redirect@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 48,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "show-empty@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "user@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 17,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass",
+        "withoutJavaScript": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 17,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    },
+    {
+      "id": "user-from-item@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 17,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "user-plain@desktop-1280",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 15,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "ask-last@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 32,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "invalid-feed@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 12,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 28,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass",
+        "withoutJavaScript": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 28,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    },
+    {
+      "id": "item-ask@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 13,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-collapse@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 26,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-from-list@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 28,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-job@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "item-reopen@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 28,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "jobs@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 39,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "logo-home@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 37,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "newest@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 35,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 37,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass",
+        "withoutJavaScript": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 37,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    },
+    {
+      "id": "news-last@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 37,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news-more@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 37,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news-out-of-range@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 13,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "news-prev@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 13,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "root-redirect@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 37,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "show-empty@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 13,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "user@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 16,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass",
+        "withoutJavaScript": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 16,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    },
+    {
+      "id": "user-from-item@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 16,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    },
+    {
+      "id": "user-plain@galaxy-a22-5g",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0,
+        "structure": {
+          "verdict": "pass",
+          "coverage": 1,
+          "matched": 14,
+          "missing": 0,
+          "extra": 0,
+          "worst": {
+            "position": 0,
+            "textSize": 0,
+            "boxSize": 0,
+            "color": 0,
+            "typeScale": 0
+          }
+        },
+        "console": "pass"
+      }
+    }
+  ],
+  "summary": {
+    "total": 42,
+    "pass": 42,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [],
+  "environment": {
+    "device": "desktop-1280, galaxy-a22-5g",
+    "appearance": "light",
+    "tools": {
+      "chrome": "Google Chrome 159.0.8154.58",
+      "node": "v22.24.0",
+      "runner": "ubuntu26 20261214.36.1",
+      "rewrite-anything": "0.4.0-alpha.13"
+    }
+  }
+}

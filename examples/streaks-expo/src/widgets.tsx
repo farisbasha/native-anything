@@ -8,23 +8,40 @@ import type { Colors } from './theme';
 import { Txt, lineBox, roles } from './type';
 
 /** Card: elevation 0, radius 20, margin 0 (the original's CardTheme). */
-export function Card({ c, color, style, label, children }: { c: Colors; color?: string; style?: ViewStyle; label?: string; children?: ReactNode }) {
+export function Card({
+  c,
+  color,
+  style,
+  label,
+  keepActions,
+  children,
+}: { c: Colors; color?: string; style?: ViewStyle; label?: string; keepActions?: boolean; children?: ReactNode }) {
+  // keepActions (iOS): the card holds its own controls (the week's check circles). Flutter's iOS bridge makes a node with children a
+  // container whose first element is the node itself, its label at its frame, followed by each child (SemanticsObjectContainer in
+  // SemanticsObject.mm). An accessible React Native view would hide the controls, so the label goes on a first element that fills the card.
+  const container = keepActions && Platform.OS === 'ios';
   return (
     <View
-      accessible={label !== undefined}
-      accessibilityLabel={label}
+      accessible={!container && label !== undefined}
+      accessibilityLabel={container ? undefined : label}
       style={[{ backgroundColor: color ?? c.surfaceContainerLow, borderRadius: 20 }, style]}
     >
+      {container && label !== undefined && <A11yLabel label={label} />}
       {children}
     </View>
   );
 }
 
+/** The first element of a Flutter iOS semantics container: the node's own label over the node's frame (see Card). */
+export function A11yLabel({ label, role, onActivate }: { label: string; role?: 'button'; onActivate?: () => void }) {
+  return <View accessible accessibilityLabel={label} role={role} onAccessibilityTap={onActivate} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />;
+}
+
 /** A titled card used on the Stats and detail pages. */
-export function SectionCard({ c, title, label, children }: { c: Colors; title: string; label?: string; children: ReactNode }) {
+export function SectionCard({ c, title, label, keepActions, children }: { c: Colors; title: string; label?: string; keepActions?: boolean; children: ReactNode }) {
   return (
-    <Card c={c} label={label ?? title} style={{ padding: 18, alignItems: 'stretch' }}>
-      <Txt v="titleMedium" color={c.onSurface}>
+    <Card c={c} label={label ?? title} keepActions={keepActions} style={{ padding: 18, alignItems: 'stretch' }}>
+      <Txt v="titleMedium" color={c.onSurface} accessible={!keepActions}>
         {title}
       </Txt>
       <View style={{ height: 14 }} />
@@ -52,7 +69,14 @@ export function StatTile({ c, value, label, icon, color }: { c: Colors; value: s
 /** Round check button: 34 dp circle, 2 dp border, 6 dp of padding around it. */
 export function CheckCircle({ c, checked, color, enabled, onPress }: { c: Colors; checked: boolean; color: string; enabled: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={enabled ? onPress : undefined} style={{ padding: 6 }}>
+    <Pressable
+      onPress={enabled ? onPress : undefined}
+      style={{ padding: 6 }}
+      // The original wraps the circle in Semantics(button: true, checked:, enabled:). On iOS Flutter exposes a checked node as a native
+      // switch (FlutterSwitchSemanticsObject in SemanticsObject.mm: UISwitch traits, value "1" or "0"); React Native gives role "switch"
+      // with a checked state the same traits and value (RCTViewComponentView.mm). Android keeps its own mapping (proved as it is).
+      {...(Platform.OS === 'ios' ? { role: 'switch' as const, accessibilityState: { checked, disabled: !enabled } } : {})}
+    >
       <View
         style={{
           width: 34,

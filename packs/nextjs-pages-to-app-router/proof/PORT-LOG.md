@@ -152,6 +152,11 @@ found a difference, add one entry. Then turn the entries that will happen again 
   `log-symbols` 7.0.1, `tinyglobby` 0.2.17. Left, with the first path's reasons (entry 27): `nodemailer` (fixed only in a new major
   whose messages the API proof compares; the original pins 7.x) and `i18next` (25 to 27 is two majors of the translation runtime
   the pages use). The API and web ledger runs are repeated on the updated lockfile.
+- pages-api 6. First web defect run (50408822777, from `main`): control clean; PW2, PW3, PW4 caught on both viewports, PW5 on
+  `team-invite-sent` at desktop only, PW6 missed as predicted; **PW1 did not build** (`error`): its patch,
+  `(await getSession(...)) && null`, is an expression the port's lint rejects in `next build` (as A3 and A6 of the first path,
+  entry 25). The patch now returns `null` after referencing the call's inputs; the defect itself (no session for server
+  components) is unchanged. Not a rule.
 
 ## Turned into rules
 

@@ -10,7 +10,7 @@ import { type Habit, useStore } from '../../src/store';
 import { type Colors, useColors, withAlpha } from '../../src/theme';
 import { Txt } from '../../src/type';
 import { shift, within } from '../../src/fx';
-import { Card, CheckCircle, ExtendedFab, LargeAppBar } from '../../src/widgets';
+import { A11yLabel, Card, CheckCircle, ExtendedFab, LargeAppBar } from '../../src/widgets';
 import { habitIconName } from '../../src/habit-icons';
 import { defect } from '../../src/defect';
 
@@ -152,17 +152,20 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
   const streakText = streak > 0 ? `${days(streak)} streak` : 'No streak yet';
   return (
     <Card c={c} style={{ transform: [{ translateX: shift([20]) }] }}>
+      {/* iOS: Flutter's InkWell node holds the CheckCircle node, so the bridge makes it a container (the tile's label first, then the
+          switch; see A11yLabel). An accessible Pressable would hide the switch. */}
       <Pressable
-        accessibilityLabel={`${habit.name}\n${streakText}`}
+        {...(Platform.OS === 'ios' ? { accessible: false } : { accessibilityLabel: `${habit.name}\n${streakText}` })}
         onPress={() => router.push(`/habit/${habit.id}`)}
         style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingTop: 12, paddingRight: 8, paddingBottom: 12, borderRadius: 20, transform: [{ translateY: -NUDGE }] }}
       >
+        {Platform.OS === 'ios' && <A11yLabel label={`${habit.name}\n${streakText}`} role="button" onActivate={() => router.push(`/habit/${habit.id}`)} />}
         <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: withAlpha(habit.color, 0.16), alignItems: 'center', justifyContent: 'center', transform: [{ translateX: within([20], [14]) }] }}>
           <Icon name={habitIconName[habit.icon]} color={habit.color} />
         </View>
         <View style={{ width: 14 }} />
         <View style={{ flex: 1, alignItems: 'flex-start', transform: [{ translateX: within([20], [14 + 48 + 14]) }] }}>
-          <Txt v="titleMedium" color={done ? c.onSurfaceVariant : c.onSurface} strike={done ? c.onSurface : undefined} numberOfLines={1}>
+          <Txt v="titleMedium" color={done ? c.onSurfaceVariant : c.onSurface} strike={done ? c.onSurface : undefined} numberOfLines={1} accessible={false}>
             {habit.name}
           </Txt>
           <View style={{ height: 2 }} />
@@ -171,7 +174,7 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
               <Icon name="local_fire_department_rounded" size={16} color={streak > 0 ? c.primary : c.outline} />
             </View>
             <View style={{ width: 4 }} />
-            <Txt v="bodySmall" color={c.onSurfaceVariant} style={{ transform: [{ translateX: within([20, 14 + 48 + 14], [16 + 4], true) - 2 * NUDGE }, { translateY: NUDGE }] }}>
+            <Txt v="bodySmall" color={c.onSurfaceVariant} style={{ transform: [{ translateX: within([20, 14 + 48 + 14], [16 + 4], true) - 2 * NUDGE }, { translateY: NUDGE }] }} accessible={false}>
               {streakText}
             </Txt>
           </View>

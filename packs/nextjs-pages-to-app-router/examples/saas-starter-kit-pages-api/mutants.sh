@@ -69,7 +69,11 @@ A='app/layout.tsx'
 mutate control-unchanged "landing login team-members team-settings audit-logs-member-denied account account-name-saved" \
   "$A" '<html lang="en" className="h-full" data-theme="boxyhq">' '<html lang="en" className="h-full" data-theme="boxyhq">'
 mutate PW1-page-session-lost "account account-name-saved" \
-  lib/session-app.ts "  return await getSession(req as any, res as any);" "  return (await getSession(req as any, res as any)) && null;"
+  lib/session-app.ts "  return await getSession(req as any, res as any);" "  void getSession;
+  void req;
+  void res;
+
+  return null;"
 mutate PW2-server-access-check-dropped audit-logs-member-denied \
   'app/(account)/teams/[slug]/audit-logs/page.tsx' "    throwIfNotAllowed(teamMember, 'team_audit_log', 'read');" "    throwIfNotAllowed(teamMember, 'team', 'read');"
 mutate PW3-members-reversed team-members \

@@ -63,6 +63,17 @@ found a difference, add one entry. Then turn the entries that will happen again 
   noise floor 0 of 40, the eight unanswered requests unanswered on both sides; web proof run 50381008581, 42 of 42 with the
   structure, replica, console and no-JavaScript checks, noise floor 0 px in all 42. The change of entry 9 (`pages.08`) is
   confirmed there: `invalid-feed` passes the console check at both sizes.
+- 16. Dependabot opened #732 and #734 on the port (`@nuxt/schema` and `@nuxt/vite-builder` to 4.7.1, which moves `nuxt` to 4.7.1);
+  both were closed. `npm audit` on the lockfile after entry 14, advisory by advisory: GHSA-vjh5-4x84-xrqp (route rules skipped
+  for case variants of a path; the port has no `routeRules`), GHSA-f3x9-2chm-73c8 (an encoded slash in the path; same, route
+  rules), GHSA-hf59-9xwc-2g4p and GHSA-xfq5-w38q-pc2x (server islands; the port has none), GHSA-jjm6-p2m9-9w4x (`navigateTo`
+  with a `javascript:` URL; the port navigates only to fixed paths), GHSA-mjrq-cffv-q4qc and GHSA-648h-gw55-m2g7 (the dev server;
+  the proofs run the production build), GHSA-96x6-fvhx-49hg (the message and data of an unhandled error thrown while rendering
+  on the server reach the error page; the port's pages throw none on the proof's data, and the error page shows a fixed text for a
+  404). Every one is fixed only in Nuxt 4 (no 3.x release after 3.21.11): the pre-registered target is Nuxt 3, so these stay as
+  exceptions; moving the port to Nuxt 4 is a new target, not a patch. The original stays pinned.
+- 17. Ledger runs from `main` at `15811e08` (the merge of #724): web 50412098524, 42 of 42, noise 0 px; API 50412103013,
+  40 of 40, noise 0 of 40; both attested. The pre-registered pass criteria are met by the runs that count.
 
 ## Turned into rules
 
@@ -84,5 +95,6 @@ found a difference, add one entry. Then turn the entries that will happen again 
 ## Not turned into rules
 
 - 14: an exception for one pinned target version, written in the proof README.
-- 15: a result, not a rule.
+- 15, 17: results, not rules.
+- 16: exceptions for the pinned target version, listed in the proof README.
 - 12: a mistake of my local loop (a stale server), not of the pair.

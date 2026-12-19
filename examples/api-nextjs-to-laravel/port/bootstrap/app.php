@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // The original keeps no server session, sets no CSRF cookie and does not encrypt its `session` cookie:
         // none of Laravel's default web middleware is used. Routes name their own middleware (routes/web.php).
         $middleware->group('web', []);
+        $middleware->prepend(\App\Http\Middleware\NextCacheControl::class);
         $middleware->prepend(\App\Http\Middleware\NoContentType::class);
         // nor Laravel's CORS answer (Access-Control-Allow-Origin on /api): the original has no CORS handling
         $middleware->remove(\Illuminate\Http\Middleware\HandleCors::class);

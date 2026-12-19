@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-18T20:37:40.808Z",
+  "generated": "2026-12-18T23:49:36.463Z",
   "title": "Nuxt Hacker News: Nuxt 2 serverMiddleware (h3 0.2) to Nuxt 3 Nitro routes",
   "verdict": "pass",
   "old": {

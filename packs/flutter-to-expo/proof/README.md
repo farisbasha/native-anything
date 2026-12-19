@@ -18,7 +18,12 @@ The full-size captures are committed in `examples/streaks-expo/proof/captures` a
 
 **4 of 4 screens pass (the line is 98.5 % ink).**
 
-Showcase run: [50006938500](https://github.com/farisbasha/rewrite-anything/actions/runs/50006938500), dispatched on `main` at `e52de867` (after the css-what and minimatch overrides of the port); the report is that run's, ledger entry `flutter-to-expo/2026-12-17-50006938500`. The ink numbers equal the previous run's to the second decimal. The pack stays `experimental` (one application, no ledger run yet).
+Newest ledger run: [50369384636](https://github.com/farisbasha/rewrite-anything/actions/runs/50369384636), dispatched on `main` at
+`012a9f9d` (the port after #556: defect hooks and the Android-only nudges), ledger entry `flutter-to-expo/2026-12-18-50369384636`,
+result pass, 4 of 4: today 99.32 %, stats 99.09 %, habit 99.04 %, new 99.20 % ink, every frame at 0 dp. Its first attempt (50365739597) never booted the emulator (sdkmanager download error) and
+is in the ledger as `error`. The pack stays `experimental`: it declares iOS and Android, and has no passing iOS ledger entry yet.
+The committed report and the table are the earlier showcase run 50006938500 (main at `e52de867`). The iOS rules of `f2e/ios-opsz` were
+checked on Android with branch run 50384649208: the same four numbers.
 ## Where the proof build differs from the product build
 
 - **Soft keyboard:** the proof build (`examples/streaks-expo/build.sh` sets `EXPO_PUBLIC_RWA_PROOF=1`) does not open the soft keyboard when the
@@ -49,19 +54,46 @@ Not covered on iOS:
 - **The blinking caret.** Both sides show a steady caret in capture mode (`PREREG-IOS.md`).
 - Planted defects d6 and d7, which are on stats: not run on iOS.
 
-Newest branch run, 50226789053 (port at `b08bd840`, not a ledger run): **0 of 3 pass**.
+Newest branch run, 50395991133 (port at `f2e/ios-opsz`, not a ledger run): **1 of 3 pass**.
 
 | Screen | Verdict | Ink match | Largest cluster | Where |
 |---|---|---|---|---|
-| today | fail | 96.31 % | 233 px² | the summary card's text (Display face) and the tile titles |
-| habit | close | 96.51 % | 766 px² | the stat tiles' numbers and labels, the title |
-| new | close | 99.33 % | 72 px² | frame check: "New habit" 3 pt wider, the merged field label, "Goal" clipped by the keyboard in Flutter's semantics |
+| today | close | 98.07 % | 1 px² | small text of the done tiles ("Drink water", "Read 20 pages" and their streak lines), 1 px off |
+| habit | pass | 99.46 % | 1 px² | all frames matched |
+| new | close | 99.49 % | 72 px² | frame check: the merged "Name" field label, "Goal" clipped by the keyboard in Flutter's semantics |
 
-What is left is mostly text. Flutter's Skia draws SF from one optical size for each style (the 29 pt display face, or the default text face),
-while native text uses the optical size of its own point size, and React Native has no documented way to pin it. This is a real
-platform difference (see `docs/flutter.md`, "Why Flutter text and native text differ on iOS"), so these screens are reported as they
-are: no threshold, waiver or mask was changed. The FAB shadow now matches to within one level per channel, using the rule measured with
-the platform probe.
+The same run's `new` capture once showed Today instead of the sheet (65 %); a `new`-only rerun (50404910619) and the defect run
+(50404926396) both measured 99.49 %, as above.
+
+What moved the numbers since 50226789053 (today 96.31, habit 96.51, new 99.33): the Display face at Flutter's optical size 29 through
+React Native's documented `fontVariationSettings` (today's summary card went from a 233 px² cluster to 1 px²), the stat tiles centred
+like Flutter's `Row`, and Flutter's iOS semantics for the check circles (a switch with value 1 or 0) and for cards that hold them
+(a container with the label first). Each rule comes from the Flutter, Skia or React Native source; the optical-size rule was checked
+with a CoreText probe (`examples/streaks-expo/probe/opsz`). No threshold, waiver or mask was changed.
+
+What is left on today is small body text (11 to 16 pt). There both sides draw SF at optical size 17 (the axis minimum) and the
+tracking is already cancelled, so no source rule remains; the 1 px offset has no known cause and is reported as it is.
+
+### Planted defects on iOS (run 50404926396, branch)
+
+| Defect | Screen | Result | Ink |
+|---|---|---|---|
+| d1 summary percent | today | caught | 97.96 % |
+| d2 habit name | today | caught | 97.65 % |
+| d3 tile gap | today | caught | 83.87 % |
+| d4 week selection | today | caught | 87.04 % |
+| d5 FAB icon | today | caught | 95.84 % |
+| d6 bar colour | stats | not run (stats is not covered on iOS) | - |
+| d7 streak order | stats | not run | - |
+| d8 best streak | habit | **missed** | 99.46 % |
+| d9 heatmap title | habit | caught | 99.42 % |
+| d10 goal default | new | other finding only | 99.49 % |
+| d11 colour order | new | caught | 98.22 % |
+
+**7 of 9 caught** (2 not run). Only habit passes faithfully, so only d8 and d9 test whether the judge separates a defect from a pass:
+d9 is caught by the frame check. d8 is missed because the seeded habit's current and best streaks are both 3, so the defect changes no
+pixel on this screen. The defects on today and new are caught, but those screens are not passing faithfully either, so they do not
+show that the judge would separate them from a pass.
 
 Rules for iOS: [`mappings/ios-rules.md`](../mappings/ios-rules.md) and [`mappings/ios-original.md`](../mappings/ios-original.md).
 

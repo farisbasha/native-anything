@@ -73,6 +73,25 @@ export function flutterSpacing(spacing: number, size: number): number {
   return v === 0 ? 1e-4 : v;
 }
 
+// iOS: which SF face Flutter draws. Typography.material2021(platform: iOS) gives headline and titleLarge the CupertinoSystemDisplay family
+// (material/typography.dart). The engine registers that family as MatchSystemUIFont(weight, 29) (txt/platform_mac.mm,
+// kSFProDisplayBreakPoint): the system font created at 29 pt with a `wght` variation of the weight (780 stands for w800, 810 for w900;
+// 400 adds none). Skia copies it to every size with the base font's optical size (SkCTFontCreateExactCopy: the base's optical-size
+// attribute is `auto`, so CTFontGetSize = 29). Native text would get the optical size of its own point size, so the port asks for opsz 29
+// and Flutter's `wght` through React Native's documented `fontVariationSettings` (applied as kCTFontVariationAttribute, RCTFontUtils.mm).
+// Text-face roles need nothing: they are 11 to 16 pt, and SF's opsz axis starts at 17 (fvar of SFUI.ttf, iOS 26.5), so both sides clamp to
+// 17. Measured with CoreText on macOS's SF (examples/streaks-expo/probe/opsz): this gives Flutter's glyph advances plus the size's `trak`
+// tracking, which flutterSpacing already takes away.
+const DISPLAY_ROLES: ReadonlySet<Role> = new Set<Role>(['headlineMedium', 'headlineSmall', 'titleLarge']);
+const DISPLAY_WGHT: Record<string, number> = { '800': 780, '900': 810 };
+
+function displayFace(role: Role, weight: TextStyle['fontWeight']): { fontVariationSettings?: string } {
+  if (Platform.OS !== 'ios' || !DISPLAY_ROLES.has(role)) return {};
+  const w = String(weight ?? '400');
+  const wght = DISPLAY_WGHT[w] ?? Number(w);
+  return { fontVariationSettings: wght === 400 || !Number.isFinite(wght) ? "'opsz' 29" : `'opsz' 29, 'wght' ${wght}` };
+}
+
 /** Line box in dp for a Flutter line of `dp` (fractional): the same number of whole pixels, rounded the Flutter way. */
 export const lineBox = (dp: number): number => (Math.round(dp * ratio) - 0.01) / ratio;
 
@@ -82,6 +101,7 @@ export function textStyle(role: Role, color: string, extra?: { weight?: TextStyl
     color,
     fontSize: r.size,
     fontWeight: extra?.weight ?? r.weight,
+    ...displayFace(role, extra?.weight ?? r.weight),
     letterSpacing: flutterSpacing(r.spacing, r.size),
     lineHeight: lineBox(r.size * r.height),
     includeFontPadding: false,

@@ -11,9 +11,10 @@ this repository's CI on a GitHub-hosted ubuntu runner**.
 | Laravel 9.17 + PHP 8.1 + PostgreSQL 17 | Go 1.26 + net/http + database/sql (pgx 5.13) + PostgreSQL 17, same schema | 471 of 471 (verdict `pass`) | 0 / 0 / 0, two inherited waivers | 0 of 419 requests differ between two runs of the original |
 
 The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
-[results/report.html](results/report.html), the agent file `results/findings.json`: the artifact of the hosted run
-50380086830 on the branch of the pull request (judge and port at the same commit). Pre-registration, port log and
-planted defects: [packs/laravel-to-go/proof](../../packs/laravel-to-go/proof).
+[results/report.html](results/report.html), the agent file `results/findings.json`. They are the artifact of the
+ledger run 50406855904 from `main` (ledger entry `laravel-to-go/2026-12-18-50406855904`); the branch runs 50380086830
+and 50377003916 gave the same numbers. Pre-registration, port log and planted defects:
+[packs/laravel-to-go/proof](../../packs/laravel-to-go/proof).
 
 ## What is compared
 

@@ -36,13 +36,23 @@ No waiver, no ignore rule, no hand-typed tolerance. Reports: [results/branch-run
 
 ## Ledger runs on main
 
-Pending: both proofs dispatched from `main` after the merge.
+Both proofs dispatched from `main` at the merge commit of #724 (`15811e08`), judge and port at that commit, GitHub-hosted ubuntu,
+Chrome 159.0.8154.58, node 22. Both attested in the ledger: `rwa ledger show nuxt2-to-nuxt3`.
+
+| | result | noise floor | ledger entry |
+|---|---|---|---|
+| web, [run 50412098524](https://github.com/farisbasha/rewrite-anything/actions/runs/50412098524) | **42 of 42** (structure, replica, console, without JavaScript) | 0 px in all 42 | `nuxt2-to-nuxt3/2026-12-19-50412098524` |
+| API, [run 50412103013](https://github.com/farisbasha/rewrite-anything/actions/runs/50412103013) | **40 of 40**, no finding | 0 of 40 | `nuxt2-to-nuxt3/2026-12-18-50412103013` |
+
+No waiver, no ignore rule, no hand-typed tolerance. Reports: [results/ledger-50412098524.proof-report.v0.json](results/ledger-50412098524.proof-report.v0.json)
+(linked in `pack.yaml`) and [examples/api-nuxt2-to-nuxt3/results/proof-report.v0.json](../../../examples/api-nuxt2-to-nuxt3/results/proof-report.v0.json).
 
 ## Dependencies
 
 The port's lockfile overrides `tar`, `minimatch`, `glob`, `readdir-glob` and `css-what` to patched versions (port log, entry 14).
-Four moderate advisories on Nuxt 3.21.11 itself remain: they are fixed only in Nuxt 4.7, and concern the dev server, route rules
-and server islands, none of which the built port uses.
+The advisories on Nuxt 3.21.11 itself (`nuxt`, `@nuxt/nitro-server`, `@nuxt/schema`, `@nuxt/vite-builder`; Dependabot #732 and
+#734, closed) are fixed only in Nuxt 4, the next target rather than a patch. Each one, with why the port is not exposed or only
+as far as stated, is in the port log, entry 16.
 
 ## Planted defects
 
