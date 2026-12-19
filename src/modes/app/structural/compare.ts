@@ -370,7 +370,9 @@ export function normalise(
       // Not for uiautomator: it lists an empty field's hint as its text, so there a name equal to the text is the placeholder.
       const valueOnly = name !== '' && name === text && tree.source !== 'android-uiautomator';
       const label = item.role === 'textbox' ? (valueOnly ? '' : name) : name || text;
-      controls.push(mk('control', compact(label), label));
+      // an unnamed field is paired with an unnamed field, never with an unnamed link or button
+      const key = item.role === 'textbox' && !label ? '\u0000field' : compact(label);
+      controls.push(mk('control', key, label));
     } else if (text) {
       texts.push(mk('text', compact(text), text));
     } else if (item.role === 'image') {
