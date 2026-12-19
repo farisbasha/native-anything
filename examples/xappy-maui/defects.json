@@ -1,0 +1,20 @@
+{
+  "about": "Planted defects of the Xappy MAUI port, fixed in packs/xamarin-forms-to-maui/proof/PREREG.md before the port. Regions are dp from the top-left of the screen (status bar included), from the element bounds of the original's hierarchy (run 50381155838); d14 from the indicator's place in that run's onboarding capture (the page has no labelled elements). Built with RWA_DEFECT=<id> ./build.sh.",
+  "defects": [
+    { "id": "d01-primary-swatch", "screen": "working-file", "what": "ThemePrimary swatch filled with ThemeDark", "region": [15, 155, 145, 112] },
+    { "id": "d02-text-styles-case", "screen": "working-file", "what": "Text Styles heading written Text styles", "element": "Text Styles|Text styles", "region": [15, 663, 382, 38] },
+    { "id": "d03-layouts-order", "screen": "controls", "what": "Frame before StackLayout", "element": "StackLayout|Frame", "region": [15, 160, 382, 60] },
+    { "id": "d04-views-heading-size", "screen": "controls", "what": "Views heading one text style smaller", "element": "Views", "region": [15, 342, 382, 28] },
+    { "id": "d05-button-case", "screen": "control-stacklayout", "what": "template button text not in capitals", "element": "BUTTON|Button", "region": [75, 512, 88, 49] },
+    { "id": "d06-switch-off", "screen": "control-stacklayout", "what": "CascadeInputTransparent switch off", "element": "ON|OFF", "region": [349, 844, 48, 28] },
+    { "id": "d07-scenario-order", "screen": "scenarios", "what": "Conversational above Map", "element": "Map|Conversational", "region": [15, 175, 382, 95] },
+    { "id": "d08-no-chevron", "screen": "scenarios", "what": "no chevron on To Do List", "region": [380, 550, 20, 22] },
+    { "id": "d09-item-text", "screen": "todo", "what": "second item named Second Item", "element": "Second item|Second Item", "region": [10, 183, 392, 25] },
+    { "id": "d10-no-add", "screen": "todo", "what": "ADD toolbar item missing", "element": "ADD", "region": [363, 52, 48, 48] },
+    { "id": "d11-placeholder", "screen": "todo-add", "what": "description placeholder Notes", "element": "Description|Notes", "region": [15, 204, 382, 65] },
+    { "id": "d12-price", "screen": "product-details", "what": "price $1,299", "element": "$1,929 + Shipping|$1,299 + Shipping", "region": [138, 379, 136, 30] },
+    { "id": "d13-watch-colour", "screen": "product-details", "what": "WATCH button filled with the ADD TO CART colour", "element": "WATCH", "region": [35, 483, 342, 45] },
+    { "id": "d14-indicator", "screen": "onboarding", "what": "second indicator dot selected", "region": [150, 835, 110, 30] },
+    { "id": "d15-entry-underline", "screen": "todo-add", "what": "Material entry handler without its filled background", "element": "Task", "region": [15, 120, 382, 65] }
+  ]
+}

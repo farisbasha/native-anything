@@ -1,0 +1,7 @@
+{
+  "title": "Xamarin.Forms to .NET MAUI",
+  "subtitle": "Renderers become handlers, Xamarin.Forms namespaces become Microsoft.Maui, checked screen by screen against the original on an Android emulator",
+  "from": { "label": "Xamarin.Forms" },
+  "to": { "label": ".NET MAUI" },
+  "example": "Xappy (Xamarin.Forms 5 showcase)"
+}
