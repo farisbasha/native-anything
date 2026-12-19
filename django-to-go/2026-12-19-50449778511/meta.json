@@ -1,0 +1,53 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "django-to-go",
+  "original": {
+    "repo": "https://github.com/c4ffein/realworld-django-ninja",
+    "sha": "33b88f12b9d1b67bf26c330d5d293478fc97d797"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-19T05:56:32.231Z",
+  "result": "pass",
+  "run": {
+    "id": "50449778511",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50449778511",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "c48f5667b471ab8d9c562dc9416e6799770dbf97"
+  },
+  "port": {
+    "sha": "c48f5667b471ab8d9c562dc9416e6799770dbf97",
+    "tree": "b3c160a36621ad4ed42b27771c9f28831bc4bec3"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "ae1ff50cb81e47bde09c60864a2b9e17347449dc009cc4a2ab979abbd0e87638",
+    "verdict": "pass",
+    "generated": "2026-12-19T05:55:56.056Z"
+  },
+  "stack": [
+    {
+      "id": "go",
+      "version": "go1.26.12"
+    },
+    {
+      "id": "pgx",
+      "version": "v5.13.0"
+    },
+    {
+      "id": "golang-jwt",
+      "version": "v5.4.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:ae1ff50cb81e47bde09c60864a2b9e17347449dc009cc4a2ab979abbd0e87638"
+  },
+  "waivers": 0
+}
