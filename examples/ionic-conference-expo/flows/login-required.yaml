@@ -1,0 +1,28 @@
+appId: io.ionic.conference.angular
+name: Log out, open Login from the menu and press Login with empty fields (the required-field errors)
+---
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "(?i)skip"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Logout"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Login"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(?i)login"
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Username is required"
+- takeScreenshot: 01-required
