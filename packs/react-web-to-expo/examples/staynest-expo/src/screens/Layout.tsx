@@ -1,5 +1,5 @@
 // components/Layout.jsx and the Shell of App.jsx: the sidebar (off-canvas below 860px), the top bar and the page.
-import { useEffect, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { Menu, LogOut, Sun, Moon, Monitor, Sparkles, Coffee, Settings, User, Bell, Search } from 'lucide-react-native';
@@ -248,10 +248,10 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 /** .content (padding 16 below 860px) and .page (a column, gap var(--gap), max 1320): the one vertical scroll view of a screen. */
-export function Page({ children, scrollRef }: { children: ReactNode; scrollRef?: Ref<ScrollView> }) {
+export function Page({ children }: { children: ReactNode }) {
   const t = useTheme();
   return (
-    <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: t.gap }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: t.gap }} keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   );
