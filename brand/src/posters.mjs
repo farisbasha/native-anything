@@ -143,6 +143,7 @@ export const KINDS = [
       { from: 'angularjs', fromLabel: 'AngularJS', to: ['react'], packs: ['angularjs-to-react'] },
       { from: 'angularjs', fromLabel: 'AngularJS', to: ['angular'], packs: ['angularjs-to-angular'] },
       { from: 'jquery', fromLabel: 'jQuery', to: ['react'], packs: ['jquery-to-react'] },
+      { from: 'backbone', fromLabel: 'Backbone.js', to: ['react'], packs: ['backbone-to-react'] },
       { from: 'react', fromLabel: 'React (Vite)', to: ['nextjs'], packs: ['react-vite-to-nextjs'] },
       { from: 'gatsby', to: ['nextjs'], packs: ['gatsby-to-nextjs'] },
       { from: 'react', fromLabel: 'Create React App', to: ['vite'], toLabels: ['Vite'], packs: ['cra-to-vite'] },
@@ -181,6 +182,7 @@ export const KINDS = [
       { from: 'express', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['express-to-axum'] },
       { from: 'express', to: ['go'], packs: ['express-to-go'] },
       { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
+      { from: 'laravel', to: ['go'], packs: ['laravel-to-go'] },
       { from: 'spring-boot', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['spring-to-axum'] },
       { from: 'django', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['django-to-axum'] },
       { from: 'flask', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['flask-to-axum'] },
@@ -237,17 +239,18 @@ const slot = (id, size, label, lockupH = LOCKUP_H) => techSlot(id, { size, label
 /** The kind poster and what it claims (for the checks). */
 export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
   const n = k.rows.length;
-  const plate = n >= 9 ? 25 : n >= 8 ? 27 : n >= 7 ? 30 : n >= 6 ? 34 : n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
+  const plate = n >= 10 ? 23 : n >= 9 ? 25 : n >= 8 ? 27 : n >= 7 ? 30 : n >= 6 ? 34 : n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
   const name = n >= 9 ? 14 : n >= 8 ? 15 : n >= 7 ? 16 : n >= 6 ? 17 : n >= 5 ? 19 : 22;
-  // six or seven rows take about the height of five, and nine the height of eight, so the card still fits the launch sizes (1200 x 627)
-  const base = n >= 9 ? 32 : n >= 8 ? 36 : n >= 7 ? 45 : n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
+  // six or seven rows take about the height of five, nine the height of eight and ten the height of nine, so the card still fits the
+  // launch sizes (1200 x 627)
+  const base = n >= 10 ? 29 : n >= 9 ? 32 : n >= 8 ? 36 : n >= 7 ? 45 : n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
   // a footer legend (an owner's wording) takes LEGEND_PX: the rows give it up between them
   const legend = needsLegend(k.rows.flatMap((r) => [r.from, ...r.to]), `${k.head} ${k.sub}`);
   const rowH = legend ? base - Math.ceil(LEGEND_PX / n) : base;
   const claims = [];
   const rows = k.rows
     .map((r) => {
-      const res = rowResult(f, r, n >= 9 ? 18 : n >= 8 ? 19 : n >= 7 ? 21 : n >= 6 ? 23 : n >= 5 ? 26 : 32);
+      const res = rowResult(f, r, n >= 10 ? 17 : n >= 9 ? 18 : n >= 8 ? 19 : n >= 7 ? 21 : n >= 6 ? 23 : n >= 5 ? 26 : 32);
       for (const id of r.packs) claims.push({ pack: id, claim: res.claim });
       const tos = r.to.map((t, i) => slot(t, plate, r.toLabels?.[i])).join('');
       return `<div class="row" style="height:${rowH}px;font-size:${name}px"><div class="pair" data-box="pair-${r.packs[0]}">${slot(r.from, plate, r.fromLabel)}${arrow(TH.mute, 30)}<div class="tos">${tos}</div></div>${res.html}</div>`;
@@ -279,9 +282,9 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   // the two tallest columns share a grid row, so the grid is as short as it can be
   const GROUPS = [
     [
-      ['Web frontend', ['vue-to-react', 'vue2-to-vue3', 'angular-to-react', 'angularjs-to-react', 'angularjs-to-angular', 'jquery-to-react', 'react-vite-to-nextjs', 'gatsby-to-nextjs', 'cra-to-vite']],
+      ['Web frontend', ['vue-to-react', 'vue2-to-vue3', 'angular-to-react', 'angularjs-to-react', 'angularjs-to-angular', 'jquery-to-react', 'backbone-to-react', 'react-vite-to-nextjs', 'gatsby-to-nextjs', 'cra-to-vite']],
       ['Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono', 'spring-to-ktor']],
-      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'rails-to-axum', 'express-to-go', 'spring-to-go']],
+      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'rails-to-axum', 'express-to-go', 'spring-to-go', 'laravel-to-go']],
     ],
     [
       ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo', 'android-views-to-compose']],
@@ -295,8 +298,11 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const tallest = GROUPS.reduce((n, g) => n + Math.max(...g.map(([, ids]) => ids.length)), 0);
   const legend = needsLegend(GROUPS.flat().flatMap(([, ids]) => ids.flatMap((id) => [f.packs[id]?.fromTech, f.packs[id]?.toTech].filter(Boolean))));
   const CHROME = 343 + (legend ? LEGEND_PX : 0); // padding, lockup, headline, gaps, footer (and a legend) and the two columns' headings, in px
-  // rows fit the canvas (down to 18 px for a tall column or a footer legend; the text is a fixed 15 px)
-  const rowH = Math.max(18, Math.min(28, Math.floor((canvasH - CHROME) / tallest)));
+  // rows fit the canvas (down to 18 px for a tall column or a footer legend; the text is a fixed 15 px). When 18 px rows leave no
+  // spare pixel (ten web packs next to the CodeIgniter legend; CHROME is an estimate), the gaps around the grid give up the difference.
+  const fit = Math.floor((canvasH - CHROME) / tallest);
+  const rowH = Math.max(18, Math.min(28, fit));
+  const tight = fit < 19;
   const plate = rowH - 4;
   const verified = Object.values(f.packs).filter((p) => p.verdict).length;
   const line = (id) => {
@@ -311,11 +317,11 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   };
   const col = (title, ids) => `<div class="col"><h2>${esc(title)}</h2><ul>${ids.map(line).join('')}</ul></div>`;
   const body = `<style>
-.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${tight ? 10 : 20}px ${20}px;margin-top:${tight ? 8 : 18}px}
 .col{background:var(--card);border:1px solid var(--card-line);border-radius:${T.radius.panel}px;padding:12px 18px 6px;color:var(--ink)}
 .col h2{font-size:14px;font-weight:600;color:var(--mute);letter-spacing:0;margin-bottom:2px}
 .col ul{list-style:none}
-.col li{display:flex;align-items:center;gap:7px;height:${rowH}px;border-top:1px solid var(--line);font-size:15px}
+.col li{display:flex;align-items:center;gap:7px;height:${rowH}px;border-top:1px solid var(--line);font-size:15px${tight ? ';line-height:16px' : ''}}
 .col li:first-child{border-top:0}
 .col .plate{border-radius:7px}
 .col .slot{gap:7px}
