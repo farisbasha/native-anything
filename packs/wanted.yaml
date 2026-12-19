@@ -958,7 +958,7 @@ entries:
   - id: rails-to-go
     category: backend
     from: {framework: rails, name: Ruby on Rails}
-    to: {framework: gin, name: Go (Gin)}
+    to: {framework: go, name: Go}
     proof: api
     difficulty: L
     difficulty_why: "Same hidden Rails conventions as any port, plus Go's strict JSON types."
