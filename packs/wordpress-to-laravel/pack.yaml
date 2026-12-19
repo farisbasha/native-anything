@@ -24,7 +24,7 @@ entry:
   skill: SKILL.md
   poster: poster.json
 examples:
-  licence: MIT   # the port (GPL-2.0-or-later, with its own LICENSE) comes after the pre-registration
+  licence: MIT AND GPL-2.0-or-later   # the port folder reproduces the GPL theme's markup: GPL-2.0-or-later (examples/theme-unit-test/LICENSE)
   source: this repository (examples/theme-unit-test); the original is the one of packs/wordpress-to-nextjs, fetched at its pins, never copied
 commands:
   - run: npx rewrite-anything doctor

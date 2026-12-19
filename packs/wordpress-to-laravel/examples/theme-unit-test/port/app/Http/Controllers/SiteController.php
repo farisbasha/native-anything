@@ -7,6 +7,7 @@ use App\Wp\Feeds;
 use App\Wp\Resolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\Response as BaseResponse;
 
 /**
  * Answers every address the way WordPress answered it: the page (200), a 301 with WordPress's absolute Location and an empty
@@ -16,7 +17,7 @@ class SiteController
 {
     private const HTML = 'text/html; charset=UTF-8';
 
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request): BaseResponse
     {
         // the raw request target: percent-encoding and the trailing slash as the visitor sent them (rule routes.01)
         $target = (string) $request->server('REQUEST_URI', '/');

@@ -1,0 +1,37 @@
+[
+ {
+  "id": "wrong-pagination",
+  "defect": "Listings show 9 posts per page instead of 10.",
+  "file": "app/Wp/Site.php",
+  "old": "return (int) (Content::site()['site']['options']['posts_per_page'] ?? 10);",
+  "new": "return (int) (Content::site()['site']['options']['posts_per_page'] ?? 10) - 1;"
+ },
+ {
+  "id": "missing-category",
+  "defect": "Template: Comments (post 1148) loses its second category.",
+  "file": "app/Wp/Content.php",
+  "old": "        return json_decode(str_replace('{{origin}}', self::origin(), $raw), true, 512, JSON_THROW_ON_ERROR);",
+  "new": "        $site = json_decode(str_replace('{{origin}}', self::origin(), $raw), true, 512, JSON_THROW_ON_ERROR);\n        foreach ($site['posts'] as &$p) {\n            if ($p['id'] === 1148) {\n                $p['categories'] = array_values(array_filter($p['categories'], fn ($c, $i) => $i !== 1, ARRAY_FILTER_USE_BOTH));\n            }\n        }\n        unset($p);\n\n        return $site;"
+ },
+ {
+  "id": "changed-menu",
+  "defect": "Two items of the primary menu swapped.",
+  "file": "app/Wp/Theme.php",
+  "old": "                usort($items, fn ($a, $b) => $a['order'] <=> $b['order']);\n",
+  "new": "                usort($items, fn ($a, $b) => $a['order'] <=> $b['order']);\n                if ($location === 'primary') {\n                    [$items[0], $items[1]] = [$items[1], $items[0]];\n                }\n"
+ },
+ {
+  "id": "wrong-date-format",
+  "defect": "Post dates written Y-m-d instead of F j, Y.",
+  "file": "app/Wp/Dates.php",
+  "old": "return self::at($d)->format('F j, Y');",
+  "new": "return self::at($d)->format('Y-m-d');"
+ },
+ {
+  "id": "lost-alt-text",
+  "defect": "alt emptied on the images of a single view's content.",
+  "file": "resources/views/parts/single.blade.php",
+  "old": "{!! ($post['pages'][$page - 1] ?? '').\\App\\Wp\\Theme::pageLinks($post, $page) !!}",
+  "new": "{!! preg_replace('/alt=\"[^\"]*\"/', 'alt=\"\"', $post['pages'][$page - 1] ?? '').\\App\\Wp\\Theme::pageLinks($post, $page) !!}"
+ }
+]

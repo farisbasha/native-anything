@@ -1,0 +1,150 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "root": ".",
+  "defects": [
+    {
+      "id": "broken-permalink",
+      "defect": "Posts are linked as /<slug>/ instead of their dated address (the title link of a listing).",
+      "file": "resources/views/parts/entry-excerpt.blade.php",
+      "old": "$href = \\App\\Wp\\Content::url($post['path'] ?? '/');",
+      "new": "$href = \\App\\Wp\\Content::url('/'.$post['slug'].'/');",
+      "expectedCaught": true
+    },
+    {
+      "id": "missing-redirect",
+      "defect": "/?p=<id> answers 404 instead of the 301 to the post.",
+      "file": "app/Wp/Resolver.php",
+      "old": "                $id = $params['p'] ?? $params['page_id'];",
+      "new": "                if (array_key_exists('p', $params)) {\n                    return self::notFound();\n                }\n                $id = $params['p'] ?? $params['page_id'];",
+      "expectedCaught": true
+    },
+    {
+      "id": "wrong-pagination",
+      "defect": "Listings show 9 posts per page instead of 10.",
+      "file": "app/Wp/Site.php",
+      "old": "return (int) (Content::site()['site']['options']['posts_per_page'] ?? 10);",
+      "new": "return (int) (Content::site()['site']['options']['posts_per_page'] ?? 10) - 1;",
+      "expectedCaught": true
+    },
+    {
+      "id": "missing-category",
+      "defect": "Template: Comments (post 1148) loses its second category.",
+      "file": "app/Wp/Content.php",
+      "old": "        return json_decode(str_replace('{{origin}}', self::origin(), $raw), true, 512, JSON_THROW_ON_ERROR);",
+      "new": "        $site = json_decode(str_replace('{{origin}}', self::origin(), $raw), true, 512, JSON_THROW_ON_ERROR);\n        foreach ($site['posts'] as &$p) {\n            if ($p['id'] === 1148) {\n                $p['categories'] = array_values(array_filter($p['categories'], fn ($c, $i) => $i !== 1, ARRAY_FILTER_USE_BOTH));\n            }\n        }\n        unset($p);\n\n        return $site;",
+      "expectedCaught": true
+    },
+    {
+      "id": "changed-menu",
+      "defect": "Two items of the primary menu swapped.",
+      "file": "app/Wp/Theme.php",
+      "old": "                usort($items, fn ($a, $b) => $a['order'] <=> $b['order']);\n",
+      "new": "                usort($items, fn ($a, $b) => $a['order'] <=> $b['order']);\n                if ($location === 'primary') {\n                    [$items[0], $items[1]] = [$items[1], $items[0]];\n                }\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "missing-feed-item",
+      "defect": "The oldest item of every posts feed dropped (posts_per_rss - 1 items).",
+      "file": "app/Wp/Feeds.php",
+      "old": "$posts = array_slice(Resolver::listOf($l, true), 0, self::rssPer());",
+      "new": "$posts = array_slice(Resolver::listOf($l, true), 0, self::rssPer() - 1);",
+      "expectedCaught": true
+    },
+    {
+      "id": "wrong-date-format",
+      "defect": "Post dates written Y-m-d instead of F j, Y.",
+      "file": "app/Wp/Dates.php",
+      "old": "return self::at($d)->format('F j, Y');",
+      "new": "return self::at($d)->format('Y-m-d');",
+      "expectedCaught": true
+    },
+    {
+      "id": "lost-alt-text",
+      "defect": "alt emptied on the images of a single view's content.",
+      "file": "resources/views/parts/single.blade.php",
+      "old": "{!! ($post['pages'][$page - 1] ?? '').\\App\\Wp\\Theme::pageLinks($post, $page) !!}",
+      "new": "{!! preg_replace('/alt=\"[^\"]*\"/', 'alt=\"\"', $post['pages'][$page - 1] ?? '').\\App\\Wp\\Theme::pageLinks($post, $page) !!}",
+      "expectedCaught": true
+    },
+    {
+      "id": "canonical-without-slash",
+      "defect": "The canonical link of a single view without its trailing slash.",
+      "file": "app/Wp/Head.php",
+      "old": "$links[] = ['rel' => 'canonical', 'href' => $origin.$p['path'].($r['page'] > 1 ? $r['page'].'/' : '')];",
+      "new": "$links[] = ['rel' => 'canonical', 'href' => rtrim($origin.$p['path'].($r['page'] > 1 ? $r['page'].'/' : ''), '/')];",
+      "expectedCaught": true
+    },
+    {
+      "id": "feed-content-type",
+      "defect": "The RSS 2 feeds served as text/xml instead of application/rss+xml.",
+      "file": "app/Wp/Feeds.php",
+      "old": "default => [self::rss2($l, $self, $posts), 'application/rss+xml', $build],",
+      "new": "default => [self::rss2($l, $self, $posts), 'text/xml', $build],",
+      "expectedCaught": true
+    },
+    {
+      "id": "framework-cache-control",
+      "defect": "The middleware no longer removes Symfony's default Cache-Control: no-cache, private.",
+      "file": "app/Http/Middleware/WordPressHeaders.php",
+      "old": "            $response->headers->remove('Cache-Control');\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "session-cookies",
+      "defect": "The site's routes in Laravel's web middleware group: a session cookie and XSRF-TOKEN on every answer.",
+      "file": "bootstrap/app.php",
+      "old": "Route::group([], base_path('routes/site.php'));",
+      "new": "Route::middleware('web')->group(base_path('routes/site.php'));",
+      "expectedCaught": true
+    },
+    {
+      "id": "cacheable-404",
+      "defect": "The 404 answer without WordPress's nocache headers.",
+      "file": "app/Http/Controllers/SiteController.php",
+      "old": "        if ($r['kind'] === 'notfound') {\n            $request->attributes->set('wp.nocache', true);\n",
+      "new": "        if ($r['kind'] === 'notfound') {\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "redirect-302",
+      "defect": "Redirects answered with Laravel's redirect(): status 302 and an HTML body.",
+      "file": "app/Http/Controllers/SiteController.php",
+      "old": "return new Response('', 301, ['Location' => $location, 'Content-Type' => self::HTML]);",
+      "new": "return redirect()->away($location);",
+      "expectedCaught": true
+    },
+    {
+      "id": "trailing-slash-rule",
+      "defect": "Laravel's stock .htaccess rule that redirects an address with a trailing slash to the one without it put back.",
+      "file": "public/.htaccess",
+      "old": "RewriteRule ^index\\.php$ - [L]\n",
+      "new": "RewriteRule ^index\\.php$ - [L]\nRewriteCond %{REQUEST_FILENAME} !-d\nRewriteCond %{REQUEST_URI} (.+)/$\nRewriteRule ^ %1 [L,R=308,NE]\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "no-compression",
+      "defect": "Compression switched off for the site (mod_deflate skips every answer): no gzip, no Vary.",
+      "file": "public/.htaccess",
+      "old": "<IfModule mod_rewrite.c>\n",
+      "new": "SetEnv no-gzip 1\n<IfModule mod_rewrite.c>\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "escaped-title",
+      "defect": "The post title of the single view escaped ({{ }}) instead of written as HTML.",
+      "file": "resources/views/parts/single.blade.php",
+      "old": "<h1 class=\"entry-title\">{!! $post['title'] !!}</h1>",
+      "new": "<h1 class=\"entry-title\">{{ $post['title'] }}</h1>",
+      "expectedCaught": true
+    },
+    {
+      "id": "feed-whitespace",
+      "defect": "One tab lost before <link> in every RSS 2 item.",
+      "file": "app/Wp/Feeds.php",
+      "old": "            .\"\\t\\t<link>$link</link>\\n\"\n            .\"\\t\\t\".($c ?",
+      "new": "            .\"\\t<link>$link</link>\\n\"\n            .\"\\t\\t\".($c ?",
+      "expectedCaught": true
+    }
+  ]
+}

@@ -5,7 +5,8 @@
 # build of the original and the files of the pinned theme and WordPress image (never committed).
 # RWA_FRESH=1 (the monthly fresh run): Composer resolves the newest versions the port's ranges allow, the lock file ignored.
 # RWA_PREPARED=<dir>: a folder with content/ and public/ of an earlier prepare (the API rig passes its own, so the seeded-defect
-# runs do not build the original again).
+# runs do not build the original again). RWA_ORIGINAL_DIST=<dir>: an original build-original.sh already made, exported instead
+# of building a fresh one.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 nx="$(cd "$here/../../../wordpress-to-nextjs/examples/theme-unit-test" && pwd)"
@@ -21,7 +22,7 @@ if [ -n "${RWA_PREPARED:-}" ] && [ -d "$RWA_PREPARED/content" ]; then
   cp -R "$RWA_PREPARED/content" "$work/app/content"
   cp -R "$RWA_PREPARED/wp-content" "$RWA_PREPARED/wp-includes" "$work/app/public/"
 else
-  "$nx/prepare-port.sh" "$work/app"
+  "$nx/prepare-port.sh" "$work/app" ${RWA_ORIGINAL_DIST:-}
   if [ -n "${RWA_PREPARED:-}" ]; then
     mkdir -p "$RWA_PREPARED"
     cp -R "$work/app/content" "$RWA_PREPARED/content"

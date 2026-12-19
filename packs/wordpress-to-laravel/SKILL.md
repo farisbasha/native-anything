@@ -10,7 +10,8 @@ the same markup, answer every old address of the site the way WordPress did (the
 same 404), with the same behaviour headers, and prove it two ways against the running original: every address with
 `rwa prove api`, the pages with the web capture and compare. A template is done when its addresses and its states pass.
 
-Status: experimental, proof pending. The first application is pre-registered in [proof/PREREG.md](proof/PREREG.md). The pack's
+Status: experimental, proof pending. The first application is pre-registered in [proof/PREREG.md](proof/PREREG.md); the port is
+[examples/theme-unit-test/port](examples/theme-unit-test/port). The pack's
 status comes from the proof ledger (`rwa ledger show wordpress-to-laravel`), not from this file.
 
 Requirements: Docker (the original runs in containers), PHP 8.3 and Composer inside the port's image, Chrome or Chromium
@@ -47,3 +48,4 @@ Ids are short; the full id is `wordpress-to-laravel/<id>`. Cite them in your map
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (4) |
 | [mappings/http.md](mappings/http.md) | port, fix | http | `http.*` (5) |
+| [mappings/laravel-server.md](mappings/laravel-server.md) | scaffold, port, fix | http | `routes.*` (2), `http.*` (2), `blade.*` (3), `runtime.*` (2) |

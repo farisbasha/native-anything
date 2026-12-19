@@ -15,7 +15,8 @@ COPY --from=mirror.gcr.io/library/composer:2@sha256:872f2298b722b665f5f3e6d8589d
 COPY --from=conf site.conf /etc/apache2/sites-available/000-default.conf
 RUN printf 'opcache.enable=1\nopcache.validate_timestamps=0\nmemory_limit=256M\nexpose_php=On\ndate.timezone=UTC\n' > /usr/local/etc/php/conf.d/rwa.ini
 ENV COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_NO_INTERACTION=1 APP_ENV=production APP_DEBUG=false \
-    APP_KEY=base64:cndhLXRoZW1lLXVuaXQtdGVzdC1wcm9vZi1rZXktMzI= LOG_CHANNEL=stderr
+    APP_KEY=base64:cndhLXRoZW1lLXVuaXQtdGVzdC1wcm9vZi1rZXktMzI= LOG_CHANNEL=stderr \
+    SESSION_DRIVER=array CACHE_STORE=array
 ARG SITE_URL=http://127.0.0.1:18110
 ENV SITE_URL=${SITE_URL}
 WORKDIR /var/www/app
