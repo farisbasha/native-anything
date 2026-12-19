@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-19T06:33:45.270Z",
+  "generated": "2026-12-19T07:05:19.384Z",
   "title": "Ruby China JSON API: Rails to Go",
   "verdict": "pass",
   "old": {

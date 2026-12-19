@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-19T06:33:45.270Z",
+  "generated": "2026-12-19T07:05:19.384Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.14"
+    "version": "0.4.0-alpha.15"
   },
   "title": "Ruby China JSON API: Rails to Go",
   "mode": "api",
@@ -15336,7 +15336,7 @@
   "environment": {
     "tools": {
       "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.14",
+      "rewrite-anything": "0.4.0-alpha.15",
       "old": "rails (http://127.0.0.1:18321)",
       "new": "go (http://127.0.0.1:18322)"
     }

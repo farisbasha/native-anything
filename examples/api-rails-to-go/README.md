@@ -14,8 +14,8 @@ China itself. The port covers `/api/v3/*` and `POST /oauth/token`; the web pages
 | compared | responses with every behaviour header and cookie (#502), 8 logical DB tables, access matrix (anonymous, a second user, as written) with isolated write trials |
 
 Board: [results/report.html](results/report.html). Agent file: `results/findings.json`. They are the artifact of the
-hosted branch run 50453945381 after the last rebase on `main` (the same numbers as the Axum port's ledger run 50338706561 of this original); the run
-without probes 50422335968 gave 384 of 384 and the full run 50423900247 before the rebase 953 of 953. Pre-registration, port log and planted defects:
+ledger run 50456593488 from `main` (ledger entry `rails-to-go/2026-12-19-50456593488`); the branch runs 50453945381
+and 50423900247 gave the same numbers, the run without probes 50422335968 384 of 384. Pre-registration, port log and planted defects:
 [packs/rails-to-go/proof](../../packs/rails-to-go/proof).
 
 ## How the port was made

@@ -185,6 +185,7 @@ export const KINDS = [
       { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
       { from: 'laravel', to: ['go'], packs: ['laravel-to-go'] },
       { from: 'django', to: ['go'], packs: ['django-to-go'] },
+      { from: 'rails', to: ['go'], packs: ['rails-to-go'] },
       { from: 'spring-boot', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['spring-to-axum'] },
       { from: 'django', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['django-to-axum'] },
       { from: 'flask', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['flask-to-axum'] },
@@ -286,7 +287,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     [
       ['Web frontend', ['vue-to-react', 'vue2-to-vue3', 'angular-to-react', 'angularjs-to-react', 'angularjs-to-angular', 'jquery-to-react', 'backbone-to-react', 'react-vite-to-nextjs', 'gatsby-to-nextjs', 'cra-to-vite', 'nuxt2-to-nuxt3']],
       ['Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono', 'spring-to-ktor']],
-      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'rails-to-axum', 'express-to-go', 'spring-to-go', 'laravel-to-go', 'django-to-go']],
+      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'rails-to-axum', 'express-to-go', 'spring-to-go', 'laravel-to-go', 'django-to-go', 'rails-to-go']],
     ],
     [
       ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo', 'android-views-to-compose']],

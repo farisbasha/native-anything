@@ -3,7 +3,7 @@
 Report: [proof-report.v0.json](../../../examples/api-rails-to-go/results/proof-report.v0.json) (schema v0, check it
 with `rwa report validate <file>`), board: [report.html](../../../examples/api-rails-to-go/results/report.html), agent
 file `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)` on a GitHub-hosted ubuntu
-runner against Ruby China itself; the run is named in
+runner against Ruby China itself: the ledger run 50456593488 from `main`, named in
 [examples/api-rails-to-go/README.md](../../../examples/api-rails-to-go/README.md).
 
 Status comes from the proof ledger, not from this file. See
@@ -11,9 +11,10 @@ Status comes from the proof ledger, not from this file. See
 
 ## Result
 
-Hosted branch run 50453945381 (after the last rebase on `main`): 953 of 953 (846 requests, 99 access rows, 8 database tables), 0 findings, noise floor
-0 of 846, no waiver; the full run 50423900247 before the rebase gave the same, the run without probes 50422335968 384 of 384. A branch run does not write the
-ledger: the ledger run from `main` follows the merge. Planted defects (hosted runs 50430766148 and 50430768963): 16 of
+Ledger run 50456593488 from `main` (entry `rails-to-go/2026-12-19-50456593488`): 953 of 953 (846 requests, 99 access
+rows, 8 database tables), 0 findings, noise floor 0 of 846, no waiver. The committed report is a copy of this run. The
+branch runs 50453945381 (after the last rebase) and 50423900247 gave the same numbers, the run without probes
+50422335968 384 of 384. Planted defects (hosted runs 50430766148 and 50430768963): 16 of
 18 caught, both misses predicted; see [DEFECTS.md](DEFECTS.md).
 
 ## Not covered
