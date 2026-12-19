@@ -1,0 +1,2002 @@
+{
+ "schema": "rwa.element-tree.v0",
+ "source": "rn-tree",
+ "viewport": {
+  "w": 384,
+  "h": 856.1777777777778,
+  "scale": 2.8125
+ },
+ "contentTop": 24,
+ "contentBottom": 856.1777777777778,
+ "items": [
+  {
+   "id": "n0",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 21.333328247070312,
+    "y": 52.62225341796875,
+    "w": 22.044448852539062,
+    "h": 22.04443359375
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#315efb",
+    "icon": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 12.800003051757812,
+      "y": 44.0888671875,
+      "w": 39.11109924316406,
+      "h": 39.11114501953125
+     },
+     "bg": "#315efb",
+     "radius": 11,
+     "borders": {}
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n1",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 118.04443359375,
+    "w": 48,
+    "h": 45.15557861328125
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n2",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 131.20001220703125,
+    "w": 19.20001220703125,
+    "h": 18.84442138671875
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n3",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 169.95556640625,
+    "w": 48,
+    "h": 44.79997253417969
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n4",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 183.11111450195312,
+    "w": 19.20001220703125,
+    "h": 19.199996948242188
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n5",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 222.22222900390625,
+    "w": 48,
+    "h": 44.79998779296875
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#eef2ff",
+    "surface": {
+     "rect": {
+      "x": 8.177780151367188,
+      "y": 222.22222900390625,
+      "w": 48,
+      "h": 44.79998779296875
+     },
+     "bg": "#eef2ff",
+     "radius": 9,
+     "borders": {}
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n6",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 235.37779235839844,
+    "w": 19.20001220703125,
+    "h": 19.20001220703125
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#eef2ff",
+    "inControl": true,
+    "icon": "#315efb",
+    "surface": {
+     "rect": {
+      "x": 8.177780151367188,
+      "y": 222.22222900390625,
+      "w": 48,
+      "h": 44.79998779296875
+     },
+     "bg": "#eef2ff",
+     "radius": 9,
+     "borders": {}
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n7",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 274.1333312988281,
+    "w": 48,
+    "h": 45.155548095703125
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n8",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 287.28887939453125,
+    "w": 19.20001220703125,
+    "h": 18.844451904296875
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n9",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 326.04443359375,
+    "w": 48,
+    "h": 45.155548095703125
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n10",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 339.1999816894531,
+    "w": 19.20001220703125,
+    "h": 18.844451904296875
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n11",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 377.9555358886719,
+    "w": 48,
+    "h": 44.79998779296875
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n12",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 391.111083984375,
+    "w": 19.20001220703125,
+    "h": 19.20001220703125
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n13",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 430.2221984863281,
+    "w": 48,
+    "h": 44.79998779296875
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n14",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 443.37774658203125,
+    "w": 19.20001220703125,
+    "h": 19.20001220703125
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n15",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 482.1333312988281,
+    "w": 48,
+    "h": 45.155548095703125
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n16",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 495.28887939453125,
+    "w": 19.20001220703125,
+    "h": 18.84442138671875
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n17",
+   "role": "link",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 8.177780151367188,
+    "y": 766.933349609375,
+    "w": 48,
+    "h": 45.15557861328125
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n18",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 22.75555419921875,
+    "y": 780.0889282226562,
+    "w": 19.20001220703125,
+    "h": 18.84442138671875
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "inControl": true,
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 0,
+      "y": 24.177764892578125,
+      "w": 65.06666564941406,
+      "h": 807.822265625
+     },
+     "bg": "#ffffff",
+     "radius": 0,
+     "borders": {
+      "r": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n19",
+   "role": "heading",
+   "name": "",
+   "text": "Budget Management",
+   "rect": {
+    "x": 78.22221374511719,
+    "y": 46.22222900390625,
+    "w": 293.33331298828125,
+    "h": 33.066650390625
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#172033",
+    "fontSize": 27,
+    "fontWeight": 700,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Budget Management",
+     "fg": "#172033",
+     "fontWeight": 700
+    }
+   ],
+   "textRect": {
+    "x": 78.22221374511719,
+    "y": 46.22222900390625,
+    "w": 275.2166748046875,
+    "h": 33.06666564941406
+   },
+   "look": {
+    "bg": "#f5f7fb",
+    "runs": [
+     {
+      "text": "Budget Management",
+      "fg": "#172033",
+      "fontSize": 27,
+      "fontWeight": 700
+     }
+    ],
+    "align": "left",
+    "lines": 1
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n20",
+   "role": "text",
+   "name": "",
+   "text": "Plan your spending and stay within your limits.",
+   "rect": {
+    "x": 78.22221374511719,
+    "y": 86.04443359375,
+    "w": 293.33331298828125,
+    "h": 16
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#929bad",
+    "fontSize": 13,
+    "fontWeight": 400,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Plan your spending and stay within your limits.",
+     "fg": "#929bad",
+     "fontWeight": 400
+    }
+   ],
+   "textRect": {
+    "x": 78.22221374511719,
+    "y": 86.04443359375,
+    "w": 287.7583312988281,
+    "h": 16
+   },
+   "look": {
+    "bg": "#f5f7fb",
+    "runs": [
+     {
+      "text": "Plan your spending and stay within your limits.",
+      "fg": "#929bad",
+      "fontSize": 13,
+      "fontWeight": 400
+     }
+    ],
+    "align": "left",
+    "lines": 1
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n21",
+   "role": "button",
+   "name": "Create Budget",
+   "text": "",
+   "rect": {
+    "x": 78.22221374511719,
+    "y": 117.33331298828125,
+    "w": 292.977783203125,
+    "h": 41.95556640625
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#315efb",
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 117.33331298828125,
+      "w": 292.977783203125,
+      "h": 41.95556640625
+     },
+     "bg": "#315efb",
+     "radius": 9,
+     "borders": {}
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n22",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 94.22221374511719,
+    "y": 129.4222412109375,
+    "w": 18.133338928222656,
+    "h": 17.77777099609375
+   },
+   "depth": 14,
+   "interactive": false,
+   "look": {
+    "bg": "#315efb",
+    "inControl": true,
+    "icon": "#ffffff",
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 117.33331298828125,
+      "w": 292.977783203125,
+      "h": 41.95556640625
+     },
+     "bg": "#315efb",
+     "radius": 9,
+     "borders": {}
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n23",
+   "role": "text",
+   "name": "",
+   "text": "Create Budget",
+   "rect": {
+    "x": 120.17777252197266,
+    "y": 130.4888916015625,
+    "w": 83.9111099243164,
+    "h": 15.28887939453125
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#ffffff",
+    "fontSize": 12,
+    "fontWeight": 600,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Create Budget",
+     "fg": "#ffffff",
+     "fontWeight": 600
+    }
+   ],
+   "textRect": {
+    "x": 120.17777252197266,
+    "y": 130.4888916015625,
+    "w": 83.87638854980469,
+    "h": 15.288888931274414
+   },
+   "look": {
+    "bg": "#315efb",
+    "inControl": true,
+    "runs": [
+     {
+      "text": "Create Budget",
+      "fg": "#ffffff",
+      "fontSize": 12,
+      "fontWeight": 600
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 117.33331298828125,
+      "w": 292.977783203125,
+      "h": 41.95556640625
+     },
+     "bg": "#315efb",
+     "radius": 9,
+     "borders": {}
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n24",
+   "role": "text",
+   "name": "",
+   "text": "Total Budget",
+   "rect": {
+    "x": 95.28889465332031,
+    "y": 203.02223205566406,
+    "w": 79.64443969726562,
+    "h": 16
+   },
+   "depth": 15,
+   "interactive": false,
+   "style": {
+    "fg": "#778196",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Total Budget",
+     "fg": "#778196",
+     "fontWeight": 500
+    }
+   ],
+   "textRect": {
+    "x": 95.28889465332031,
+    "y": 203.02223205566406,
+    "w": 79.375,
+    "h": 16
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "Total Budget",
+      "fg": "#778196",
+      "fontSize": 13,
+      "fontWeight": 500
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 184.1777801513672,
+      "w": 292.977783203125,
+      "h": 105.24446105957031
+     },
+     "bg": "#ffffff",
+     "radius": 12,
+     "borders": {
+      "t": [
+       1,
+       "#e5e7eb"
+      ],
+      "r": [
+       1,
+       "#e5e7eb"
+      ],
+      "b": [
+       1,
+       "#e5e7eb"
+      ],
+      "l": [
+       1,
+       "#e5e7eb"
+      ]
+     }
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n25",
+   "role": "image",
+   "name": "",
+   "text": "",
+   "rect": {
+    "x": 334.22222900390625,
+    "y": 201.24444580078125,
+    "w": 20.26666259765625,
+    "h": 19.911117553710938
+   },
+   "depth": 15,
+   "interactive": false,
+   "look": {
+    "bg": "#ffffff",
+    "icon": "#778196",
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 184.1777801513672,
+      "w": 292.977783203125,
+      "h": 105.24446105957031
+     },
+     "bg": "#ffffff",
+     "radius": 12,
+     "borders": {
+      "t": [
+       1,
+       "#e5e7eb"
+      ],
+      "r": [
+       1,
+       "#e5e7eb"
+      ],
+      "b": [
+       1,
+       "#e5e7eb"
+      ],
+      "l": [
+       1,
+       "#e5e7eb"
+      ]
+     }
+    }
+   },
+   "kind": "RNSVGSvgViewAndroid"
+  },
+  {
+   "id": "n26",
+   "role": "text",
+   "name": "",
+   "text": "\u20b90",
+   "rect": {
+    "x": 94.93333435058594,
+    "y": 237.1555633544922,
+    "w": 259.20001220703125,
+    "h": 29.155532836914062
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#172033",
+    "fontSize": 24,
+    "fontWeight": 700,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "\u20b9",
+     "fg": "#172033",
+     "fontWeight": 700
+    },
+    {
+     "text": "0",
+     "fg": "#172033",
+     "fontWeight": 700
+    }
+   ],
+   "textRect": {
+    "x": 94.93333435058594,
+    "y": 237.1555633544922,
+    "w": 28.115278244018555,
+    "h": 29.155555725097656
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "\u20b9",
+      "fg": "#172033",
+      "fontSize": 24,
+      "fontWeight": 700,
+      "spacing": -1
+     },
+     {
+      "text": "0",
+      "fg": "#172033",
+      "fontSize": 24,
+      "fontWeight": 700,
+      "spacing": -1
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 184.1777801513672,
+      "w": 292.977783203125,
+      "h": 105.24446105957031
+     },
+     "bg": "#ffffff",
+     "radius": 12,
+     "borders": {
+      "t": [
+       1,
+       "#e5e7eb"
+      ],
+      "r": [
+       1,
+       "#e5e7eb"
+      ],
+      "b": [
+       1,
+       "#e5e7eb"
+      ],
+      "l": [
+       1,
+       "#e5e7eb"
+      ]
+     }
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n27",
+   "role": "text",
+   "name": "",
+   "text": "Total Spent",
+   "rect": {
+    "x": 95.28889465332031,
+    "y": 325.3333435058594,
+    "w": 71.11109924316406,
+    "h": 16
+   },
+   "depth": 15,
+   "interactive": false,
+   "style": {
+    "fg": "#778196",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Total Spent",
+     "fg": "#778196",
+     "fontWeight": 500
+    }
+   ],
+   "textRect": {
+    "x": 95.28889465332031,
+    "y": 325.3333435058594,
+    "w": 71.08194732666016,
+    "h": 16
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "Total Spent",
+      "fg": "#778196",
+      "fontSize": 13,
+      "fontWeight": 500
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 308.26666259765625,
+      "w": 292.977783203125,
+      "h": 101.33334350585938
+     },
+     "bg": "#ffffff",
+     "radius": 12,
+     "borders": {
+      "t": [
+       1,
+       "#e5e7eb"
+      ],
+      "r": [
+       1,
+       "#e5e7eb"
+      ],
+      "b": [
+       1,
+       "#e5e7eb"
+      ],
+      "l": [
+       1,
+       "#e5e7eb"
+      ]
+     }
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n28",
+   "role": "text",
+   "name": "",
+   "text": "\u20b90",
+   "rect": {
+    "x": 94.93333435058594,
+    "y": 356.9777526855469,
+    "w": 259.20001220703125,
+    "h": 29.15557861328125
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#172033",
+    "fontSize": 24,
+    "fontWeight": 700,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "\u20b9",
+     "fg": "#172033",
+     "fontWeight": 700
+    },
+    {
+     "text": "0",
+     "fg": "#172033",
+     "fontWeight": 700
+    }
+   ],
+   "textRect": {
+    "x": 94.93333435058594,
+    "y": 356.9777526855469,
+    "w": 28.115278244018555,
+    "h": 29.155555725097656
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "\u20b9",
+      "fg": "#172033",
+      "fontSize": 24,
+      "fontWeight": 700,
+      "spacing": -1
+     },
+     {
+      "text": "0",
+      "fg": "#172033",
+      "fontSize": 24,
+      "fontWeight": 700,
+      "spacing": -1
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 308.26666259765625,
+      "w": 292.977783203125,
+      "h": 101.33334350585938
+     },
+     "bg": "#ffffff",
+     "radius": 12,
+     "borders": {
+      "t": [
+       1,
+       "#e5e7eb"
+      ],
+      "r": [
+       1,
+       "#e5e7eb"
+      ],
+      "b": [
+       1,
+       "#e5e7eb"
+      ],
+      "l": [
+       1,
+       "#e5e7eb"
+      ]
+     }
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n29",
+   "role": "text",
+   "name": "",
+   "text": "Remaining",
+   "rect": {
+    "x": 95.28889465332031,
+    "y": 445.5111083984375,
+    "w": 66.13331604003906,
+    "h": 16
+   },
+   "depth": 15,
+   "interactive": false,
+   "style": {
+    "fg": "#778196",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Remaining",
+     "fg": "#778196",
+     "fontWeight": 500
+    }
+   ],
+   "textRect": {
+    "x": 95.28889465332031,
+    "y": 445.5111083984375,
+    "w": 65.83055877685547,
+    "h": 16
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "Remaining",
+      "fg": "#778196",
+      "fontSize": 13,
+      "fontWeight": 500
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 428.4444274902344,
+      "w": 292.977783203125,
+      "h": 101.33334350585938
+     },
+     "bg": "#ffffff",
+     "radius": 12,
+     "borders": {
+      "t": [
+       1,
+       "#e5e7eb"
+      ],
+      "r": [
+       1,
+       "#e5e7eb"
+      ],
+      "b": [
+       1,
+       "#e5e7eb"
+      ],
+      "l": [
+       1,
+       "#e5e7eb"
+      ]
+     }
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n30",
+   "role": "text",
+   "name": "",
+   "text": "\u20b90",
+   "rect": {
+    "x": 94.93333435058594,
+    "y": 477.1555480957031,
+    "w": 259.20001220703125,
+    "h": 29.155548095703125
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#16a36a",
+    "fontSize": 24,
+    "fontWeight": 700,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "\u20b9",
+     "fg": "#16a36a",
+     "fontWeight": 700
+    },
+    {
+     "text": "0",
+     "fg": "#16a36a",
+     "fontWeight": 700
+    }
+   ],
+   "textRect": {
+    "x": 94.93333435058594,
+    "y": 477.1555480957031,
+    "w": 28.115278244018555,
+    "h": 29.155555725097656
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "\u20b9",
+      "fg": "#16a36a",
+      "fontSize": 24,
+      "fontWeight": 700,
+      "spacing": -1
+     },
+     {
+      "text": "0",
+      "fg": "#16a36a",
+      "fontSize": 24,
+      "fontWeight": 700,
+      "spacing": -1
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 428.4444274902344,
+      "w": 292.977783203125,
+      "h": 101.33334350585938
+     },
+     "bg": "#ffffff",
+     "radius": 12,
+     "borders": {
+      "t": [
+       1,
+       "#e5e7eb"
+      ],
+      "r": [
+       1,
+       "#e5e7eb"
+      ],
+      "b": [
+       1,
+       "#e5e7eb"
+      ],
+      "l": [
+       1,
+       "#e5e7eb"
+      ]
+     }
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n31",
+   "role": "text",
+   "name": "",
+   "text": "No budgets created yet. Create your first budget!",
+   "rect": {
+    "x": 114.13333129882812,
+    "y": 590.5778198242188,
+    "w": 221.51107788085938,
+    "h": 32
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#929bad",
+    "fontSize": 13,
+    "fontWeight": 400,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "No budgets created yet. Create your first budget!",
+     "fg": "#929bad",
+     "fontWeight": 400
+    }
+   ],
+   "textRect": {
+    "x": 127.28888702392578,
+    "y": 590.5778198242188,
+    "w": 198.64166259765625,
+    "h": 32
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "No budgets created yet. Create your first budget!",
+      "fg": "#929bad",
+      "fontSize": 13,
+      "fontWeight": 400
+     }
+    ],
+    "align": "center",
+    "lines": 2,
+    "surface": {
+     "rect": {
+      "x": 78.22221374511719,
+      "y": 554.6666870117188,
+      "w": 292.977783203125,
+      "h": 104.17779541015625
+     },
+     "bg": "#ffffff",
+     "radius": 13,
+     "borders": {
+      "t": [
+       1,
+       "#edf0f5"
+      ],
+      "r": [
+       1,
+       "#edf0f5"
+      ],
+      "b": [
+       1,
+       "#edf0f5"
+      ],
+      "l": [
+       1,
+       "#edf0f5"
+      ]
+     }
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n32",
+   "role": "heading",
+   "name": "",
+   "text": "Create Budget",
+   "rect": {
+    "x": 44.79998779296875,
+    "y": 292.26666259765625,
+    "w": 134.75555419921875,
+    "h": 23.111114501953125
+   },
+   "depth": 13,
+   "interactive": false,
+   "style": {
+    "fg": "#172033",
+    "fontSize": 19,
+    "fontWeight": 700,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Create Budget",
+     "fg": "#172033",
+     "fontWeight": 700
+    }
+   ],
+   "textRect": {
+    "x": 44.79998779296875,
+    "y": 292.26666259765625,
+    "w": 134.50694274902344,
+    "h": 23.11111068725586
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "Create Budget",
+      "fg": "#172033",
+      "fontSize": 19,
+      "fontWeight": 700
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 19.911117553710938,
+      "y": 260.977783203125,
+      "w": 344.177734375,
+      "h": 334.22222900390625
+     },
+     "bg": "#ffffff",
+     "radius": 14,
+     "borders": {}
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n33",
+   "role": "button",
+   "name": "Close form",
+   "text": "",
+   "rect": {
+    "x": 312.1777648925781,
+    "y": 285.8666687011719,
+    "w": 26.666656494140625,
+    "h": 36.26666259765625
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#f3f5fa",
+    "surface": {
+     "rect": {
+      "x": 312.1777648925781,
+      "y": 285.8666687011719,
+      "w": 26.666656494140625,
+      "h": 36.26666259765625
+     },
+     "bg": "#f3f5fa",
+     "radius": 7,
+     "borders": {}
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n34",
+   "role": "text",
+   "name": "",
+   "text": "\u00d7",
+   "rect": {
+    "x": 320,
+    "y": 293.6888732910156,
+    "w": 10.666656494140625,
+    "h": 20.26666259765625
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#657087",
+    "fontSize": 16,
+    "fontWeight": 400,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "\u00d7",
+     "fg": "#657087",
+     "fontWeight": 400
+    }
+   ],
+   "textRect": {
+    "x": 320,
+    "y": 293.6888732910156,
+    "w": 10.584722518920898,
+    "h": 20.266666412353516
+   },
+   "look": {
+    "bg": "#f3f5fa",
+    "inControl": true,
+    "runs": [
+     {
+      "text": "\u00d7",
+      "fg": "#657087",
+      "fontSize": 16,
+      "fontWeight": 400
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 312.1777648925781,
+      "y": 285.8666687011719,
+      "w": 26.666656494140625,
+      "h": 36.26666259765625
+     },
+     "bg": "#f3f5fa",
+     "radius": 7,
+     "borders": {}
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n35",
+   "role": "text",
+   "name": "",
+   "text": "Category",
+   "rect": {
+    "x": 44.79998779296875,
+    "y": 350.9333190917969,
+    "w": 294.3999938964844,
+    "h": 15.28887939453125
+   },
+   "depth": 13,
+   "interactive": false,
+   "style": {
+    "fg": "#172033",
+    "fontSize": 12,
+    "fontWeight": 600,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Category",
+     "fg": "#172033",
+     "fontWeight": 600
+    }
+   ],
+   "textRect": {
+    "x": 44.79998779296875,
+    "y": 350.9333190917969,
+    "w": 54.165279388427734,
+    "h": 15.288888931274414
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "Category",
+      "fg": "#172033",
+      "fontSize": 12,
+      "fontWeight": 600
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 19.911117553710938,
+      "y": 260.977783203125,
+      "w": 344.177734375,
+      "h": 334.22222900390625
+     },
+     "bg": "#ffffff",
+     "radius": 14,
+     "borders": {}
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n36",
+   "role": "textbox",
+   "name": "",
+   "text": "Food",
+   "rect": {
+    "x": 44.79998779296875,
+    "y": 376.5333251953125,
+    "w": 294.3999938964844,
+    "h": 40.177764892578125
+   },
+   "depth": 14,
+   "interactive": true,
+   "disabled": true,
+   "style": {
+    "fg": "#657087",
+    "fontSize": 13.333,
+    "source": "css"
+   },
+   "states": {
+    "disabled": true
+   },
+   "look": {
+    "bg": "#ffffff",
+    "align": "left",
+    "value": "Food",
+    "runs": [
+     {
+      "text": "Food",
+      "fg": "#657087",
+      "fontSize": 13.333,
+      "fontWeight": 400
+     }
+    ],
+    "surface": {
+     "rect": {
+      "x": 44.79998779296875,
+      "y": 376.5333251953125,
+      "w": 294.3999938964844,
+      "h": 40.177764892578125
+     },
+     "bg": "#ffffff",
+     "radius": 9,
+     "borders": {
+      "t": [
+       1,
+       "#e9edf4"
+      ],
+      "r": [
+       1,
+       "#e9edf4"
+      ],
+      "b": [
+       1,
+       "#e9edf4"
+      ],
+      "l": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "AndroidTextInput"
+  },
+  {
+   "id": "n37",
+   "role": "text",
+   "name": "",
+   "text": "Monthly Limit (\u20b9)",
+   "rect": {
+    "x": 44.79998779296875,
+    "y": 433.4222106933594,
+    "w": 294.3999938964844,
+    "h": 15.28887939453125
+   },
+   "depth": 13,
+   "interactive": false,
+   "style": {
+    "fg": "#172033",
+    "fontSize": 12,
+    "fontWeight": 600,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Monthly Limit (\u20b9)",
+     "fg": "#172033",
+     "fontWeight": 600
+    }
+   ],
+   "textRect": {
+    "x": 44.79998779296875,
+    "y": 433.4222106933594,
+    "w": 98.18611145019531,
+    "h": 15.288888931274414
+   },
+   "look": {
+    "bg": "#ffffff",
+    "runs": [
+     {
+      "text": "Monthly Limit (\u20b9)",
+      "fg": "#172033",
+      "fontSize": 12,
+      "fontWeight": 600
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 19.911117553710938,
+      "y": 260.977783203125,
+      "w": 344.177734375,
+      "h": 334.22222900390625
+     },
+     "bg": "#ffffff",
+     "radius": 14,
+     "borders": {}
+    }
+   },
+   "kind": "RCTText"
+  },
+  {
+   "id": "n38",
+   "role": "textbox",
+   "name": "Enter budget limit",
+   "text": "",
+   "rect": {
+    "x": 44.79998779296875,
+    "y": 458.6666564941406,
+    "w": 294.3999938964844,
+    "h": 46.22222900390625
+   },
+   "depth": 13,
+   "interactive": true,
+   "style": {
+    "fg": "#000000",
+    "fontSize": 16,
+    "source": "css"
+   },
+   "look": {
+    "bg": "#ffffff",
+    "align": "left",
+    "value": "",
+    "runs": [
+     {
+      "text": "",
+      "fg": "#000000",
+      "fontSize": 16,
+      "fontWeight": 400
+     }
+    ],
+    "placeholder": {
+     "text": "Enter budget limit",
+     "color": "#757575"
+    },
+    "surface": {
+     "rect": {
+      "x": 44.79998779296875,
+      "y": 458.6666564941406,
+      "w": 294.3999938964844,
+      "h": 46.22222900390625
+     },
+     "bg": "#ffffff",
+     "radius": 8,
+     "borders": {
+      "t": [
+       1,
+       "#e9edf4"
+      ],
+      "r": [
+       1,
+       "#e9edf4"
+      ],
+      "b": [
+       1,
+       "#e9edf4"
+      ],
+      "l": [
+       1,
+       "#e9edf4"
+      ]
+     }
+    }
+   },
+   "kind": "AndroidTextInput"
+  },
+  {
+   "id": "n39",
+   "role": "button",
+   "name": "Create Budget",
+   "text": "",
+   "rect": {
+    "x": 44.79998779296875,
+    "y": 530.844482421875,
+    "w": 293.68890380859375,
+    "h": 39.46661376953125
+   },
+   "depth": 13,
+   "interactive": true,
+   "look": {
+    "bg": "#315efb",
+    "surface": {
+     "rect": {
+      "x": 44.79998779296875,
+      "y": 530.844482421875,
+      "w": 293.68890380859375,
+      "h": 39.46661376953125
+     },
+     "bg": "#315efb",
+     "radius": 9,
+     "borders": {}
+    }
+   },
+   "kind": "RCTView"
+  },
+  {
+   "id": "n40",
+   "role": "text",
+   "name": "",
+   "text": "Create Budget",
+   "rect": {
+    "x": 149.6888885498047,
+    "y": 542.5778198242188,
+    "w": 83.91110229492188,
+    "h": 15.2889404296875
+   },
+   "depth": 14,
+   "interactive": false,
+   "style": {
+    "fg": "#ffffff",
+    "fontSize": 12,
+    "fontWeight": 600,
+    "source": "css"
+   },
+   "spans": [
+    {
+     "text": "Create Budget",
+     "fg": "#ffffff",
+     "fontWeight": 600
+    }
+   ],
+   "textRect": {
+    "x": 149.6888885498047,
+    "y": 542.5778198242188,
+    "w": 83.87638854980469,
+    "h": 15.288888931274414
+   },
+   "look": {
+    "bg": "#315efb",
+    "inControl": true,
+    "runs": [
+     {
+      "text": "Create Budget",
+      "fg": "#ffffff",
+      "fontSize": 12,
+      "fontWeight": 600
+     }
+    ],
+    "align": "left",
+    "lines": 1,
+    "surface": {
+     "rect": {
+      "x": 44.79998779296875,
+      "y": 530.844482421875,
+      "w": 293.68890380859375,
+      "h": 39.46661376953125
+     },
+     "bg": "#315efb",
+     "radius": 9,
+     "borders": {}
+    }
+   },
+   "kind": "RCTText"
+  }
+ ],
+ "capabilities": {
+  "boxes": false,
+  "headings": true,
+  "textStyle": true,
+  "roleGroups": [],
+  "spans": true,
+  "textBox": "lines",
+  "look": true
+ },
+ "meta": {
+  "producer": {
+   "name": "rwa-rn-tree",
+   "look": true,
+   "reactNative": "0.88.2",
+   "textLayout": true
+  },
+  "window": {
+   "w": 384,
+   "h": 856.1777777777778,
+   "scale": 2.8125,
+   "fontScale": 1
+  },
+  "origin": {
+   "x": 0,
+   "y": 0,
+   "samples": 15
+  },
+  "device": "emulator-5554",
+  "variant": "a",
+  "flowState": "budget-create",
+  "originSamples": 15,
+  "launches": 1,
+  "sinceActionMs": 12845,
+  "timerWaitMs": 6500
+ }
+}
