@@ -82,6 +82,11 @@ export const CASES: DetectCase[] = [
   },
   { fixture: 'android-views', about: 'Android Views + Room', expect: ['. android-views mobile-app'] },
   {
+    fixture: 'xamarin-forms',
+    about: 'Xamarin.Forms 5 shared project with Shell',
+    expect: ['. xamarin-forms mobile-app'],
+  },
+  {
     fixture: 'android-compose',
     about: 'Android Jetpack Compose + Navigation',
     expect: ['. jetpack-compose mobile-app'],

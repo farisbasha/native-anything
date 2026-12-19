@@ -46,6 +46,7 @@ import { vue } from './detectors/vue.js';
 import { vue2 } from './detectors/vue2.js';
 import { wordpress } from './detectors/wordpress.js';
 import type { Detector } from './types.js';
+import { xamarinForms } from './detectors/xamarin-forms.js';
 
 /**
  * Every built-in detector, most specific first (on equal confidence the earlier one wins). To add one: write
@@ -60,6 +61,7 @@ for (const d of [
   flutter,
   jetpackCompose,
   androidViews,
+  xamarinForms,
   swiftui,
   uikit,
   // web
