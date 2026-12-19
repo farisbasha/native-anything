@@ -30,9 +30,12 @@ name: Log out from the menu, press Login with empty fields, then log in
     timeout: 5000
 - assertVisible: "Username is required"
 - takeScreenshot: 04-required
-- tapOn: "Username"
+# with the errors shown, the WebView exposes the fields without their labels: tap the field above each error text
+- tapOn:
+    above: "Username is required"
 - inputText: "Sam"
-- tapOn: "Password"
+- tapOn:
+    above: "Password is required"
 - inputText: "secret"
 - waitForAnimationToEnd:
     timeout: 5000
