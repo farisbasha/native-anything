@@ -12,6 +12,7 @@
     "django-to-axum",
     "django-to-express",
     "django-to-fastapi",
+    "django-to-go",
     "expo-to-compose",
     "expo-to-flutter",
     "expo-to-swiftui",
