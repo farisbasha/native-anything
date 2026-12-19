@@ -1,0 +1,70 @@
+{
+  "data": {
+    "id": "ember-6.6.0-Instrumentation",
+    "type": "namespace",
+    "attributes": {
+      "name": "Instrumentation",
+      "shortname": "Instrumentation",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/instrumentation/index.ts",
+          "line": 120,
+          "name": "subscribe",
+          "class": "Instrumentation",
+          "module": "@ember/instrumentation",
+          "params": [
+            {
+              "name": "pattern",
+              "description": "the event names, such as `render.*`",
+              "type": "String"
+            },
+            {
+              "name": "object",
+              "description": "with `before` and `after` functions",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "a subscriber to pass to `unsubscribe`",
+            "type": "Subscriber"
+          },
+          "description": "Listens to instrumented events."
+        }
+      ],
+      "properties": [],
+      "events": [],
+      "file": "packages/@ember/instrumentation/index.ts",
+      "line": 20,
+      "module": "@ember/instrumentation",
+      "access": "public",
+      "description": "Hooks to measure how long parts of the application take."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.6.0-@ember/instrumentation",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

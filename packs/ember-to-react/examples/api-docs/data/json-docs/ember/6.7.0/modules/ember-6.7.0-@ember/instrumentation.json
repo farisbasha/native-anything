@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/instrumentation",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/instrumentation",
+      "shortname": "@ember/instrumentation",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [],
+      "privateclasses": [],
+      "namespaces": {
+        "Instrumentation": 1
+      },
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/instrumentation/index.ts",
+      "line": 1,
+      "description": "Instrumentation hooks."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

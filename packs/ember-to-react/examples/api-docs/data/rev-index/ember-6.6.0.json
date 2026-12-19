@@ -1,0 +1,332 @@
+{
+  "data": {
+    "id": "ember-6.6.0",
+    "type": "project-version",
+    "attributes": {
+      "version": "6.6.0"
+    },
+    "relationships": {
+      "classes": {
+        "data": [
+          {
+            "id": "ember-6.6.0-CoreObject",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-EmberObject",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Component",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Service",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Route",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Helper",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-ComputedProperty",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-EmberArray",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Ember.Templates.helpers",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Container",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Registry",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-@glimmer/tracking",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object/computed",
+            "type": "class"
+          }
+        ]
+      },
+      "namespaces": {
+        "data": [
+          {
+            "id": "ember-6.6.0-Instrumentation",
+            "type": "namespace"
+          },
+          {
+            "id": "ember-6.6.0-FEATURES",
+            "type": "namespace"
+          }
+        ]
+      },
+      "modules": {
+        "data": [
+          {
+            "id": "ember-6.6.0-@ember/component",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/service",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/routing/route",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/routing/router-service",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object/core",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object/computed",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/helper",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/array",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@glimmer/component",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@glimmer/tracking",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/instrumentation",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-ember",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/-internals/container",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/canary-features",
+            "type": "module"
+          }
+        ]
+      },
+      "project": {
+        "data": {
+          "id": "ember",
+          "type": "project"
+        }
+      },
+      "private-classes": {
+        "data": [
+          {
+            "id": "ember-6.6.0-Container",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Registry",
+            "type": "class"
+          }
+        ]
+      },
+      "public-classes": {
+        "data": [
+          {
+            "id": "ember-6.6.0-CoreObject",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-EmberObject",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Component",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Service",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Route",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Helper",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-ComputedProperty",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-EmberArray",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-Ember.Templates.helpers",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-@glimmer/tracking",
+            "type": "class"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object/computed",
+            "type": "class"
+          }
+        ]
+      },
+      "private-namespaces": {
+        "data": [
+          {
+            "id": "ember-6.6.0-FEATURES",
+            "type": "namespace"
+          }
+        ]
+      },
+      "public-namespaces": {
+        "data": [
+          {
+            "id": "ember-6.6.0-Instrumentation",
+            "type": "namespace"
+          }
+        ]
+      },
+      "private-modules": {
+        "data": [
+          {
+            "id": "ember-6.6.0-@ember/-internals/container",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/canary-features",
+            "type": "module"
+          }
+        ]
+      },
+      "public-modules": {
+        "data": [
+          {
+            "id": "ember-6.6.0-@ember/component",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/service",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/routing/route",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/routing/router-service",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object/core",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/object/computed",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/helper",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/array",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@glimmer/component",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@glimmer/tracking",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-@ember/instrumentation",
+            "type": "module"
+          },
+          {
+            "id": "ember-6.6.0-ember",
+            "type": "module"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "class": {
+      "ember-6.6.0-CoreObject": "ember-6.6.0-CoreObject",
+      "ember-6.6.0-EmberObject": "ember-6.6.0-EmberObject",
+      "ember-6.6.0-Component": "ember-6.6.0-Component",
+      "ember-6.6.0-Service": "ember-6.6.0-Service",
+      "ember-6.6.0-Route": "ember-6.6.0-Route",
+      "ember-6.6.0-Helper": "ember-6.6.0-Helper",
+      "ember-6.6.0-ComputedProperty": "ember-6.6.0-ComputedProperty",
+      "ember-6.6.0-EmberArray": "ember-6.6.0-EmberArray",
+      "ember-6.6.0-Ember.Templates.helpers": "ember-6.6.0-Ember.Templates.helpers",
+      "ember-6.6.0-Container": "ember-6.6.0-Container",
+      "ember-6.6.0-Registry": "ember-6.6.0-Registry",
+      "ember-6.6.0-@glimmer/tracking": "ember-6.6.0-@glimmer/tracking",
+      "ember-6.6.0-@ember/object/computed": "ember-6.6.0-@ember/object/computed"
+    },
+    "namespace": {
+      "ember-6.6.0-Instrumentation": "ember-6.6.0-Instrumentation",
+      "ember-6.6.0-FEATURES": "ember-6.6.0-FEATURES"
+    },
+    "module": {
+      "ember-6.6.0-@ember/component": "ember-6.6.0-@ember/component",
+      "ember-6.6.0-@ember/service": "ember-6.6.0-@ember/service",
+      "ember-6.6.0-@ember/routing/route": "ember-6.6.0-@ember/routing/route",
+      "ember-6.6.0-@ember/routing/router-service": "ember-6.6.0-@ember/routing/router-service",
+      "ember-6.6.0-@ember/object": "ember-6.6.0-@ember/object",
+      "ember-6.6.0-@ember/object/core": "ember-6.6.0-@ember/object/core",
+      "ember-6.6.0-@ember/object/computed": "ember-6.6.0-@ember/object/computed",
+      "ember-6.6.0-@ember/helper": "ember-6.6.0-@ember/helper",
+      "ember-6.6.0-@ember/array": "ember-6.6.0-@ember/array",
+      "ember-6.6.0-@glimmer/component": "ember-6.6.0-@glimmer/component",
+      "ember-6.6.0-@glimmer/tracking": "ember-6.6.0-@glimmer/tracking",
+      "ember-6.6.0-@ember/instrumentation": "ember-6.6.0-@ember/instrumentation",
+      "ember-6.6.0-ember": "ember-6.6.0-ember",
+      "ember-6.6.0-@ember/-internals/container": "ember-6.6.0-@ember/-internals/container",
+      "ember-6.6.0-@ember/canary-features": "ember-6.6.0-@ember/canary-features"
+    },
+    "missing": {}
+  }
+}

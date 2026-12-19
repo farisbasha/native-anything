@@ -1,0 +1,175 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "name": "home",
+      "note": "the index route's redirect: findRecord project ember, then project-version ember/release, the Ember landing page and the sidebar of 6.7"
+    },
+    {
+      "name": "version-index",
+      "start": "/ember/6.6",
+      "note": "an older version's index: the landing page with the 6.6 sidebar"
+    },
+    {
+      "name": "class",
+      "start": "/ember/6.7/classes/Component",
+      "note": "a class page: attributes (extends, uses, defined in, module, since), the import example, Markdown with code, methods, properties and events with the default filter (inherited)"
+    },
+    {
+      "name": "class-show-all",
+      "start": "/ember/6.7/classes/Component?show=inherited,protected,private,deprecated",
+      "note": "the same class with every filter in the query parameter: protected, private and deprecated members appear"
+    },
+    {
+      "name": "class-toggle-private",
+      "start": "/ember/6.7/classes/Route",
+      "actions": [
+        {
+          "click": "#private-toggle"
+        }
+      ],
+      "note": "the Private checkbox clicked on a class page"
+    },
+    {
+      "name": "class-toggle-inherited",
+      "start": "/ember/6.7/classes/Route",
+      "actions": [
+        {
+          "click": "#inherited-toggle"
+        }
+      ],
+      "note": "the Inherited checkbox clicked off: only the class's own members"
+    },
+    {
+      "name": "class-private-empty",
+      "start": "/ember/6.7/classes/Registry",
+      "note": "a private class with no members: the access label, no member lists"
+    },
+    {
+      "name": "class-templates-helpers",
+      "start": "/ember/6.7/classes/Ember.Templates.helpers",
+      "note": "a class named with dots, handlebars code blocks"
+    },
+    {
+      "name": "module",
+      "start": "/ember/6.7/modules/@ember%2Fobject",
+      "note": "a package page: parent, description, submodules and classes"
+    },
+    {
+      "name": "module-functions",
+      "start": "/ember/6.7/modules/@glimmer%2Ftracking",
+      "note": "a package with functions"
+    },
+    {
+      "name": "module-private-toggle",
+      "start": "/ember/6.7/modules/@glimmer%2Ftracking",
+      "actions": [
+        {
+          "click": ".private-deprecated-toggle"
+        }
+      ],
+      "note": "the sidebar's private toggle on a package page: private functions appear"
+    },
+    {
+      "name": "namespace",
+      "start": "/ember/6.7/namespaces/Instrumentation",
+      "note": "a namespace page, rendered with the class template"
+    },
+    {
+      "name": "function",
+      "start": "/ember/6.7/functions/@glimmer%2Ftracking/tracked",
+      "note": "a function page with its import example"
+    },
+    {
+      "name": "sidebar-private",
+      "start": "/ember/6.7",
+      "actions": [
+        {
+          "click": ".private-deprecated-toggle"
+        }
+      ],
+      "note": "the sidebar toggle on the index: private packages, namespaces and classes in the table of contents"
+    },
+    {
+      "name": "version-switch",
+      "start": "/ember/6.7/classes/Service",
+      "actions": [
+        {
+          "click": ".ember-power-select-trigger"
+        },
+        {
+          "tap": "6.6"
+        }
+      ],
+      "note": "the version select: from 6.7 to 6.6 on a class page, the same class in 6.6"
+    },
+    {
+      "name": "version-switch-missing",
+      "start": "/ember/6.7/classes/RouterService",
+      "actions": [
+        {
+          "click": ".ember-power-select-trigger"
+        },
+        {
+          "tap": "6.6"
+        }
+      ],
+      "note": "switching to a version without the class: the 404 message with a link to that version's index"
+    },
+    {
+      "name": "class-not-found",
+      "start": "/ember/6.7/classes/NoSuchClass",
+      "note": "a class that does not exist: the generic 404 of the error template"
+    },
+    {
+      "name": "not-found",
+      "start": "/no/such/page/here",
+      "note": "an address no route matches: the not-found page"
+    },
+    {
+      "name": "ember-data",
+      "start": "/ember-data/release",
+      "note": "the Ember Data project: its release redirects to the overview package"
+    },
+    {
+      "name": "ember-cli",
+      "start": "/ember-cli",
+      "note": "the Ember CLI page"
+    },
+    {
+      "name": "legacy-class",
+      "start": "/classes/Ember.Service.html",
+      "note": "an old address /classes/Ember.Service.html: the RFC 176 mapping redirects to the class"
+    },
+    {
+      "name": "landing-link",
+      "start": "/ember/release",
+      "actions": [
+        {
+          "tap": "Route"
+        }
+      ],
+      "note": "a link of the landing page to a class"
+    },
+    {
+      "name": "toc-link",
+      "start": "/ember/6.7/classes/Component",
+      "actions": [
+        {
+          "click": "[data-test-class=\"Service\"] a"
+        }
+      ],
+      "note": "a link of the sidebar to another class"
+    },
+    {
+      "name": "project-link",
+      "start": "/ember/6.7",
+      "actions": [
+        {
+          "click": ".spec-ember-data"
+        }
+      ],
+      "note": "the EmberData project link of the sidebar"
+    }
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "data": {
+    "id": "ember-6.7.0-Component",
+    "type": "class",
+    "attributes": {
+      "name": "Component",
+      "shortname": "Component",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 690,
+          "name": "didInsertElement",
+          "class": "Component",
+          "module": "@ember/component",
+          "description": "Runs after the element of the component is in the document. A good place to measure it."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 712,
+          "name": "willDestroyElement",
+          "class": "Component",
+          "module": "@ember/component",
+          "description": "Runs before the element is removed. Remove the listeners you added in `didInsertElement`."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 741,
+          "name": "didReceiveAttrs",
+          "class": "Component",
+          "module": "@ember/component",
+          "since": "1.13.0",
+          "description": "Runs when the arguments change, on the first render too."
+        },
+        {
+          "itemtype": "method",
+          "access": "protected",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 803,
+          "name": "rerender",
+          "class": "Component",
+          "module": "@ember/component",
+          "description": "Renders the component again. You should never need it: change a tracked property instead."
+        },
+        {
+          "itemtype": "method",
+          "access": "private",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 830,
+          "name": "readDOMAttr",
+          "class": "Component",
+          "module": "@ember/component",
+          "params": [
+            {
+              "name": "name",
+              "description": "the attribute",
+              "type": "String"
+            }
+          ],
+          "description": "Reads an attribute of the element."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 866,
+          "name": "sendAction",
+          "class": "Component",
+          "module": "@ember/component",
+          "params": [
+            {
+              "name": "action",
+              "description": "the name of the action",
+              "type": "String"
+            },
+            {
+              "name": "params",
+              "description": "arguments for the action",
+              "type": "*"
+            }
+          ],
+          "deprecated": true,
+          "deprecationMessage": "Pass a function and call it.",
+          "description": "Calls an action that the parent passed by name."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 321,
+          "name": "init",
+          "description": "Called when an object is created. Does nothing by default; override it to set up state.\n\n```javascript\nimport EmberObject from '@ember/object';\n\nconst Person = EmberObject.extend({\n  init() {\n    this._super(...arguments);\n    this.greeting = `Hello, ${this.name}`;\n  }\n});\n```",
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 540,
+          "name": "destroy",
+          "description": "Tears the object down: sets `isDestroying` at once and `isDestroyed` at the end of the run loop.",
+          "return": {
+            "description": "the receiver",
+            "type": "EmberObject"
+          },
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 588,
+          "name": "willDestroy",
+          "description": "Override it to release resources the object holds (timers, listeners) before it is destroyed.",
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 612,
+          "name": "toString",
+          "description": "A string for debugging, such as `<my-app@model:user::ember1024>`.",
+          "return": {
+            "description": "a debug name",
+            "type": "String"
+          },
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 88,
+          "name": "get",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property to read",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the value of the property",
+            "type": "Object"
+          },
+          "description": "Reads a property, running a computed property if it is one.\n\n```javascript\nperson.get('firstName');\n```",
+          "module": "@ember/object/observable",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 131,
+          "name": "set",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property to write",
+              "type": "String"
+            },
+            {
+              "name": "value",
+              "description": "the new value",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "the value passed in",
+            "type": "Object"
+          },
+          "description": "Writes a property and notifies everything that depends on it.",
+          "module": "@ember/object/observable",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        }
+      ],
+      "properties": [
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 905,
+          "name": "tagName",
+          "type": "String",
+          "default": "'div'",
+          "class": "Component",
+          "module": "@ember/component",
+          "description": "The tag of the element the component renders. An empty string renders no element."
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 931,
+          "name": "classNames",
+          "type": "Array",
+          "default": "['ember-view']",
+          "class": "Component",
+          "module": "@ember/component",
+          "description": "Classes for the element. This property is concatenated with the superclass value."
+        },
+        {
+          "itemtype": "property",
+          "access": "private",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 958,
+          "name": "elementId",
+          "type": "String",
+          "class": "Component",
+          "module": "@ember/component",
+          "description": "The `id` of the element."
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 355,
+          "name": "concatenatedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose values are **joined** with the superclass value instead of replacing it.\n\n```javascript\nconst Bar = EmberObject.extend({\n  concatenatedProperties: ['tags'],\n  tags: ['bar']\n});\nconst FooBar = Bar.extend({ tags: ['foo'] });\n\nFooBar.create().tags; // ['bar', 'foo']\n```",
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 429,
+          "name": "mergedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose objects are merged with the superclass object.",
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 498,
+          "name": "isDestroyed",
+          "type": "Boolean",
+          "default": "false",
+          "description": "`true` once the object has been destroyed.",
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 516,
+          "name": "isDestroying",
+          "type": "Boolean",
+          "default": "false",
+          "description": "`true` from the moment `destroy` is called.",
+          "module": "@ember/object/core",
+          "class": "Component",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        }
+      ],
+      "events": [
+        {
+          "itemtype": "event",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 1012,
+          "name": "click",
+          "class": "Component",
+          "module": "@ember/component",
+          "params": [
+            {
+              "name": "event",
+              "description": "the browser event",
+              "type": "Event"
+            }
+          ],
+          "description": "Called when the element is clicked, when the component defines it."
+        },
+        {
+          "itemtype": "event",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/component/index.ts",
+          "line": 1034,
+          "name": "didRender",
+          "class": "Component",
+          "module": "@ember/component",
+          "description": "Sent after every render."
+        }
+      ],
+      "file": "packages/@ember/component/index.ts",
+      "line": 117,
+      "module": "@ember/component",
+      "extends": "Ember.CoreView",
+      "uses": [
+        "Ember.ViewMixin",
+        "Ember.ActionSupport"
+      ],
+      "since": "1.0.0",
+      "description": "A classic component: a view that is isolated from its surroundings. Give it a template with the same name and use it with angle brackets.\n\n```handlebars\n<PersonProfile @person={{this.currentUser}} />\n```\n\nNew code should use `@glimmer/component` instead; classic components keep working."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.7.0-@ember/component",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

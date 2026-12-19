@@ -1,0 +1,42 @@
+{
+  "data": {
+    "id": "ember-data-4.12.0-Model",
+    "type": "class",
+    "attributes": {
+      "name": "Model",
+      "shortname": "Model",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "file": "../packages/model/src/-private/model.js",
+      "line": 94,
+      "module": "@ember-data/model",
+      "since": "1.0.0",
+      "description": "A record: attributes declared with `@attr` and relationships with `@belongsTo` and `@hasMany`."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-data-4.12.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-data-4.12.0-@ember-data/model",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

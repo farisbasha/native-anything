@@ -1,0 +1,40 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/routing/router-service",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/routing/router-service",
+      "shortname": "@ember/routing/router-service",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "RouterService"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/routing/router-service/index.ts",
+      "line": 1,
+      "description": "The router service.",
+      "parent": "@ember/routing"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

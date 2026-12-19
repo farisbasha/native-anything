@@ -1,0 +1,42 @@
+{
+  "data": {
+    "id": "ember-6.7.0-Registry",
+    "type": "class",
+    "attributes": {
+      "name": "Registry",
+      "shortname": "Registry",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "file": "packages/@ember/-internals/container/lib/registry.ts",
+      "line": 40,
+      "module": "@ember/-internals/container",
+      "access": "private",
+      "description": "Holds the factories of the application by full name."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.7.0-@ember/-internals/container",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

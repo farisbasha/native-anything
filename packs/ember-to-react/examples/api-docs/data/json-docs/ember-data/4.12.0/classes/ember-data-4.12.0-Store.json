@@ -1,0 +1,105 @@
+{
+  "data": {
+    "id": "ember-data-4.12.0-Store",
+    "type": "class",
+    "attributes": {
+      "name": "Store",
+      "shortname": "Store",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "../packages/store/src/-private/store-service.ts",
+          "line": 1240,
+          "name": "findRecord",
+          "class": "Store",
+          "module": "@ember-data/store",
+          "params": [
+            {
+              "name": "type",
+              "description": "the model name",
+              "type": "String"
+            },
+            {
+              "name": "id",
+              "description": "the id of the record",
+              "type": "String|Integer"
+            },
+            {
+              "name": "options",
+              "description": "such as `include` and `reload`",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "the record",
+            "type": "Promise"
+          },
+          "since": "1.13.0",
+          "description": "Returns a record, from the cache or from the adapter."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "../packages/store/src/-private/store-service.ts",
+          "line": 1702,
+          "name": "peekRecord",
+          "class": "Store",
+          "module": "@ember-data/store",
+          "params": [
+            {
+              "name": "type",
+              "description": "the model name",
+              "type": "String"
+            },
+            {
+              "name": "id",
+              "description": "the id of the record",
+              "type": "String|Integer"
+            }
+          ],
+          "return": {
+            "description": "the record, or `null`",
+            "type": "Model|null"
+          },
+          "since": "1.13.0",
+          "description": "Returns a record only if it is already loaded."
+        }
+      ],
+      "properties": [],
+      "events": [],
+      "file": "../packages/store/src/-private/store-service.ts",
+      "line": 180,
+      "module": "@ember-data/store",
+      "extends": "Service",
+      "since": "1.0.0",
+      "description": "The store holds every record the application loaded and asks the adapter for the rest."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-data-4.12.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-data-4.12.0-@ember-data/store",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

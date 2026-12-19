@@ -1,0 +1,55 @@
+{
+  "data": {
+    "id": "ember-6.6.0-FEATURES",
+    "type": "namespace",
+    "attributes": {
+      "name": "FEATURES",
+      "shortname": "FEATURES",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [
+        {
+          "itemtype": "property",
+          "access": "private",
+          "tagname": "",
+          "file": "packages/@ember/canary-features/index.ts",
+          "line": 30,
+          "name": "EMBER_EXAMPLE_FLAG",
+          "type": "Boolean",
+          "class": "FEATURES",
+          "module": "@ember/canary-features",
+          "description": "An example flag."
+        }
+      ],
+      "events": [],
+      "file": "packages/@ember/canary-features/index.ts",
+      "line": 10,
+      "module": "@ember/canary-features",
+      "access": "private",
+      "description": "The feature flags of this build. Private."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.6.0-@ember/canary-features",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

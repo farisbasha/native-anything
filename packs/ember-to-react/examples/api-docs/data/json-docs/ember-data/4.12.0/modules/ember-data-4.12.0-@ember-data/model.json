@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "ember-data-4.12.0-@ember-data/model",
+    "type": "module",
+    "attributes": {
+      "name": "@ember-data/model",
+      "shortname": "@ember-data/model",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "Model"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "../packages/model/src/index.ts",
+      "line": 1,
+      "description": "Models and the `attr`, `belongsTo` and `hasMany` decorators."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-data-4.12.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

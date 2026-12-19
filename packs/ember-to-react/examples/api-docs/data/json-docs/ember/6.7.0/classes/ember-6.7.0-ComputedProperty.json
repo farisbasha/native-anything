@@ -1,0 +1,76 @@
+{
+  "data": {
+    "id": "ember-6.7.0-ComputedProperty",
+    "type": "class",
+    "attributes": {
+      "name": "ComputedProperty",
+      "shortname": "ComputedProperty",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/-internals/metal/lib/computed.ts",
+          "line": 450,
+          "name": "readOnly",
+          "class": "ComputedProperty",
+          "module": "@ember/object",
+          "return": {
+            "description": "this",
+            "type": "ComputedProperty"
+          },
+          "description": "Makes setting the property throw."
+        },
+        {
+          "itemtype": "method",
+          "access": "private",
+          "tagname": "",
+          "file": "packages/@ember/-internals/metal/lib/computed.ts",
+          "line": 488,
+          "name": "meta",
+          "class": "ComputedProperty",
+          "module": "@ember/object",
+          "params": [
+            {
+              "name": "meta",
+              "description": "data to keep with the property",
+              "type": "Object"
+            }
+          ],
+          "description": "Stores data on the property."
+        }
+      ],
+      "properties": [],
+      "events": [],
+      "file": "packages/@ember/-internals/metal/lib/computed.ts",
+      "line": 132,
+      "module": "@ember/object",
+      "extends": "ComputedDescriptor",
+      "description": "A property whose value is computed by a function and cached until one of its dependent keys changes.\n\n```javascript\nimport { computed } from '@ember/object';\n\nclass Person {\n  @computed('firstName', 'lastName')\n  get fullName() {\n    return `${this.firstName} ${this.lastName}`;\n  }\n}\n```"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.7.0-@ember/object",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

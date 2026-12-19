@@ -1,0 +1,68 @@
+{
+  "data": {
+    "id": "ember-6.6.0-@glimmer/tracking",
+    "type": "class",
+    "attributes": {
+      "name": "@glimmer/tracking",
+      "shortname": "@glimmer/tracking",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@glimmer/tracking/index.ts",
+          "line": 14,
+          "name": "tracked",
+          "static": 1,
+          "class": "@glimmer/tracking",
+          "module": "@glimmer/tracking",
+          "since": "3.13.0",
+          "description": "Marks a class field as tracked: templates and getters that read it update when it changes.\n\n```javascript\nimport { tracked } from '@glimmer/tracking';\n\nclass Counter {\n  @tracked count = 0;\n}\n```"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@glimmer/tracking/index.ts",
+          "line": 98,
+          "name": "cached",
+          "static": 1,
+          "class": "@glimmer/tracking",
+          "module": "@glimmer/tracking",
+          "since": "4.1.0",
+          "description": "Caches a getter until a tracked value it read changes."
+        }
+      ],
+      "properties": [],
+      "events": [],
+      "file": "packages/@glimmer/tracking/index.ts",
+      "line": 1,
+      "module": "@glimmer/tracking",
+      "description": ""
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.6.0-@glimmer/tracking",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

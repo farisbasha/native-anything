@@ -1,0 +1,37 @@
+{
+  "data": {
+    "id": "ember-data-4.12.0-ember-data-overview",
+    "type": "module",
+    "attributes": {
+      "name": "ember-data-overview",
+      "shortname": "ember-data-overview",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "../packages/-ember-data/addon/index.ts",
+      "line": 1,
+      "description": "EmberData is a library for managing the data of an application: records in a store, loaded through adapters and serializers.\n\n```javascript\nconst post = await this.store.findRecord('post', '1');\n```"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-data-4.12.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

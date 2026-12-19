@@ -1,0 +1,136 @@
+{
+  "data": {
+    "id": "ember-6.6.0-@ember/object/computed",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/object/computed",
+      "shortname": "@ember/object/computed",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {
+        "@ember/object/computed": [
+          {
+            "itemtype": "method",
+            "access": "public",
+            "tagname": "",
+            "file": "packages/@ember/object/lib/computed/computed_macros.ts",
+            "line": 60,
+            "name": "alias",
+            "static": 1,
+            "class": "@ember/object/computed",
+            "module": "@ember/object/computed",
+            "params": [
+              {
+                "name": "dependentKey",
+                "description": "the property to alias",
+                "type": "String"
+              }
+            ],
+            "return": {
+              "description": "a computed property",
+              "type": "ComputedProperty"
+            },
+            "description": "A computed property that reads and writes another property."
+          },
+          {
+            "itemtype": "method",
+            "access": "public",
+            "tagname": "",
+            "file": "packages/@ember/object/lib/computed/computed_macros.ts",
+            "line": 112,
+            "name": "not",
+            "static": 1,
+            "class": "@ember/object/computed",
+            "module": "@ember/object/computed",
+            "params": [
+              {
+                "name": "dependentKey",
+                "description": "the property to negate",
+                "type": "String"
+              }
+            ],
+            "return": {
+              "description": "a computed property",
+              "type": "ComputedProperty"
+            },
+            "description": "A computed property that is the negation of another one."
+          }
+        ]
+      },
+      "allstaticfunctions": {
+        "@ember/object/computed": [
+          {
+            "itemtype": "method",
+            "access": "public",
+            "tagname": "",
+            "file": "packages/@ember/object/lib/computed/computed_macros.ts",
+            "line": 60,
+            "name": "alias",
+            "static": 1,
+            "class": "@ember/object/computed",
+            "module": "@ember/object/computed",
+            "params": [
+              {
+                "name": "dependentKey",
+                "description": "the property to alias",
+                "type": "String"
+              }
+            ],
+            "return": {
+              "description": "a computed property",
+              "type": "ComputedProperty"
+            },
+            "description": "A computed property that reads and writes another property."
+          },
+          {
+            "itemtype": "method",
+            "access": "public",
+            "tagname": "",
+            "file": "packages/@ember/object/lib/computed/computed_macros.ts",
+            "line": 112,
+            "name": "not",
+            "static": 1,
+            "class": "@ember/object/computed",
+            "module": "@ember/object/computed",
+            "params": [
+              {
+                "name": "dependentKey",
+                "description": "the property to negate",
+                "type": "String"
+              }
+            ],
+            "return": {
+              "description": "a computed property",
+              "type": "ComputedProperty"
+            },
+            "description": "A computed property that is the negation of another one."
+          }
+        ]
+      },
+      "file": "packages/@ember/object/computed/index.ts",
+      "line": 1,
+      "description": "Macros for common computed properties.",
+      "parent": "@ember/object"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

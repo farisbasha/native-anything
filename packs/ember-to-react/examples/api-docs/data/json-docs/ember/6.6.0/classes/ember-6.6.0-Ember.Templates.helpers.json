@@ -1,0 +1,88 @@
+{
+  "data": {
+    "id": "ember-6.6.0-Ember.Templates.helpers",
+    "type": "class",
+    "attributes": {
+      "name": "Ember.Templates.helpers",
+      "shortname": "Ember.Templates.helpers",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/-internals/glimmer/lib/syntax/each.ts",
+          "line": 30,
+          "name": "each",
+          "class": "Ember.Templates.helpers",
+          "module": "ember",
+          "description": "Renders its block once for each item.\n\n```handlebars\n<ul>\n  {{#each this.people as |person|}}\n    <li>{{person.name}}</li>\n  {{else}}\n    <li>Nobody yet</li>\n  {{/each}}\n</ul>\n```"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/-internals/glimmer/lib/modifiers/on.ts",
+          "line": 18,
+          "name": "on",
+          "class": "Ember.Templates.helpers",
+          "module": "ember",
+          "since": "3.11.0",
+          "params": [
+            {
+              "name": "event",
+              "description": "the event name",
+              "type": "String"
+            },
+            {
+              "name": "handler",
+              "description": "the function to call",
+              "type": "Function"
+            }
+          ],
+          "description": "A modifier that adds an event listener to an element.\n\n```handlebars\n<button {{on \"click\" this.save}}>Save</button>\n```"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/-internals/glimmer/lib/helpers/if-unless.ts",
+          "line": 40,
+          "name": "if",
+          "class": "Ember.Templates.helpers",
+          "module": "ember",
+          "description": "Renders its block, or returns its second argument, when the condition is truthy."
+        }
+      ],
+      "properties": [],
+      "events": [],
+      "file": "packages/@ember/-internals/glimmer/lib/helpers/each.ts",
+      "line": 12,
+      "module": "ember",
+      "description": "The helpers every template can use without importing them."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.6.0-ember",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

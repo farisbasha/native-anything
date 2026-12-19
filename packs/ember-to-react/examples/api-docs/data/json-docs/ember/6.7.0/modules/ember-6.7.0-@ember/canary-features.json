@@ -1,0 +1,40 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/canary-features",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/canary-features",
+      "shortname": "@ember/canary-features",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [],
+      "privateclasses": [],
+      "namespaces": {
+        "FEATURES": 1
+      },
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/canary-features/index.ts",
+      "line": 1,
+      "description": "Feature flags. Private.",
+      "access": "private"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

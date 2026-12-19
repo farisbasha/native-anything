@@ -1,0 +1,24 @@
+{
+  "data": {
+    "id": "ember-data",
+    "type": "project",
+    "attributes": {
+      "github-url": "https://github.com/emberjs/data"
+    },
+    "relationships": {
+      "project-versions": {
+        "data": [
+          {
+            "id": "ember-data-4.12.0",
+            "type": "project-version"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "availableVersions": [
+      "4.12.0"
+    ]
+  }
+}

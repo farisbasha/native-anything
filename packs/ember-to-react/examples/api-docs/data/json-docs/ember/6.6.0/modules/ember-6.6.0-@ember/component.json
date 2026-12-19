@@ -1,0 +1,41 @@
+{
+  "data": {
+    "id": "ember-6.6.0-@ember/component",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/component",
+      "shortname": "@ember/component",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {
+        "@ember/component/template-only": 1
+      },
+      "publicclasses": [
+        "Component"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/component/index.ts",
+      "line": 1,
+      "description": "Classic components and the helpers that build them."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

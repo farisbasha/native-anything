@@ -1,0 +1,101 @@
+{
+  "data": {
+    "id": "ember-data-4.12.0",
+    "type": "project-version",
+    "attributes": {
+      "version": "4.12.0"
+    },
+    "relationships": {
+      "classes": {
+        "data": [
+          {
+            "id": "ember-data-4.12.0-Store",
+            "type": "class"
+          },
+          {
+            "id": "ember-data-4.12.0-Model",
+            "type": "class"
+          }
+        ]
+      },
+      "namespaces": {
+        "data": []
+      },
+      "modules": {
+        "data": [
+          {
+            "id": "ember-data-4.12.0-ember-data-overview",
+            "type": "module"
+          },
+          {
+            "id": "ember-data-4.12.0-@ember-data/store",
+            "type": "module"
+          },
+          {
+            "id": "ember-data-4.12.0-@ember-data/model",
+            "type": "module"
+          }
+        ]
+      },
+      "project": {
+        "data": {
+          "id": "ember-data",
+          "type": "project"
+        }
+      },
+      "private-classes": {
+        "data": []
+      },
+      "public-classes": {
+        "data": [
+          {
+            "id": "ember-data-4.12.0-Store",
+            "type": "class"
+          },
+          {
+            "id": "ember-data-4.12.0-Model",
+            "type": "class"
+          }
+        ]
+      },
+      "private-namespaces": {
+        "data": []
+      },
+      "public-namespaces": {
+        "data": []
+      },
+      "private-modules": {
+        "data": []
+      },
+      "public-modules": {
+        "data": [
+          {
+            "id": "ember-data-4.12.0-ember-data-overview",
+            "type": "module"
+          },
+          {
+            "id": "ember-data-4.12.0-@ember-data/store",
+            "type": "module"
+          },
+          {
+            "id": "ember-data-4.12.0-@ember-data/model",
+            "type": "module"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "class": {
+      "ember-data-4.12.0-Store": "ember-data-4.12.0-Store",
+      "ember-data-4.12.0-Model": "ember-data-4.12.0-Model"
+    },
+    "namespace": {},
+    "module": {
+      "ember-data-4.12.0-ember-data-overview": "ember-data-4.12.0-ember-data-overview",
+      "ember-data-4.12.0-@ember-data/store": "ember-data-4.12.0-@ember-data/store",
+      "ember-data-4.12.0-@ember-data/model": "ember-data-4.12.0-@ember-data/model"
+    },
+    "missing": {}
+  }
+}

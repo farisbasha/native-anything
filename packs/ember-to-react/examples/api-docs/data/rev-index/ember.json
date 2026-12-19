@@ -1,0 +1,29 @@
+{
+  "data": {
+    "id": "ember",
+    "type": "project",
+    "attributes": {
+      "github-url": "https://github.com/emberjs/ember.js"
+    },
+    "relationships": {
+      "project-versions": {
+        "data": [
+          {
+            "id": "ember-6.7.0",
+            "type": "project-version"
+          },
+          {
+            "id": "ember-6.6.0",
+            "type": "project-version"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "availableVersions": [
+      "6.7.0",
+      "6.6.0"
+    ]
+  }
+}

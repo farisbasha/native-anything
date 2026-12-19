@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/array",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/array",
+      "shortname": "@ember/array",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "EmberArray"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/array/index.ts",
+      "line": 1,
+      "description": "Array helpers and the `EmberArray` mixin."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

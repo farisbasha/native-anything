@@ -1,0 +1,172 @@
+{
+  "data": {
+    "id": "ember-6.7.0-EmberArray",
+    "type": "class",
+    "attributes": {
+      "name": "EmberArray",
+      "shortname": "EmberArray",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/array/index.ts",
+          "line": 640,
+          "name": "forEach",
+          "class": "EmberArray",
+          "module": "@ember/array",
+          "params": [
+            {
+              "name": "callback",
+              "description": "called with each item, its index and the array",
+              "type": "Function"
+            },
+            {
+              "name": "target",
+              "description": "`this` of the callback",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "the receiver",
+            "type": "Object"
+          },
+          "description": "Calls a function for each item."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/array/index.ts",
+          "line": 702,
+          "name": "mapBy",
+          "class": "EmberArray",
+          "module": "@ember/array",
+          "params": [
+            {
+              "name": "key",
+              "description": "the property to read",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the values",
+            "type": "Array"
+          },
+          "description": "Returns the value of one property of every item.\n\n```javascript\npeople.mapBy('name'); // ['Ann', 'Bo']\n```"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/array/index.ts",
+          "line": 760,
+          "name": "filterBy",
+          "class": "EmberArray",
+          "module": "@ember/array",
+          "params": [
+            {
+              "name": "key",
+              "description": "the property to test",
+              "type": "String"
+            },
+            {
+              "name": "value",
+              "description": "the value it must have; any truthy value when left out",
+              "type": "*"
+            }
+          ],
+          "return": {
+            "description": "the matching items",
+            "type": "Array"
+          },
+          "description": "Returns the items whose property has the value."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/array/index.ts",
+          "line": 812,
+          "name": "uniqBy",
+          "class": "EmberArray",
+          "module": "@ember/array",
+          "params": [
+            {
+              "name": "key",
+              "description": "the property that must be unique",
+              "type": "String,Function"
+            }
+          ],
+          "return": {
+            "description": "the items, without duplicates",
+            "type": "EmberArray"
+          },
+          "since": "2.0.0",
+          "description": "Returns the items with duplicates of a property removed."
+        }
+      ],
+      "properties": [
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/array/index.ts",
+          "line": 590,
+          "name": "length",
+          "type": "Number",
+          "class": "EmberArray",
+          "module": "@ember/array",
+          "description": "The number of items."
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/array/index.ts",
+          "line": 612,
+          "name": "firstObject",
+          "type": "Object | undefined",
+          "class": "EmberArray",
+          "module": "@ember/array",
+          "deprecated": true,
+          "deprecationMessage": "Use `array[0]`.",
+          "description": "The first item."
+        }
+      ],
+      "events": [],
+      "file": "packages/@ember/array/index.ts",
+      "line": 210,
+      "module": "@ember/array",
+      "uses": [
+        "Enumerable"
+      ],
+      "since": "1.0.0",
+      "description": "The array methods Ember adds: iteration, filtering and observing helpers that work on any array-like object."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.7.0-@ember/array",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

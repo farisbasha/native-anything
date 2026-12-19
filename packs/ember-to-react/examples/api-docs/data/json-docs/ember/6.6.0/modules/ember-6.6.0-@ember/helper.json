@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "ember-6.6.0-@ember/helper",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/helper",
+      "shortname": "@ember/helper",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "Helper"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/helper/index.ts",
+      "line": 1,
+      "description": "Helpers: class-based ones and the functions to define them."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

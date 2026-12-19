@@ -1,0 +1,397 @@
+{
+  "data": {
+    "id": "ember-6.6.0-Route",
+    "type": "class",
+    "attributes": {
+      "name": "Route",
+      "shortname": "Route",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 1120,
+          "name": "model",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "params": [
+            {
+              "name": "params",
+              "description": "the dynamic segments and query parameters of the address",
+              "type": "Object"
+            },
+            {
+              "name": "transition",
+              "description": "the transition in progress",
+              "type": "Transition"
+            }
+          ],
+          "return": {
+            "description": "the model, or a promise of it",
+            "type": "Any | Promise<any>"
+          },
+          "description": "Returns the data of the route. When it returns a promise, the router waits for it.\n\n```javascript\nexport default class PostRoute extends Route {\n  @service store;\n\n  model(params) {\n    return this.store.findRecord('post', params.post_id);\n  }\n}\n```"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 1018,
+          "name": "beforeModel",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "params": [
+            {
+              "name": "transition",
+              "description": "the transition in progress",
+              "type": "Transition"
+            }
+          ],
+          "return": {
+            "description": "a promise to wait for, if any",
+            "type": "Any | Promise<any>"
+          },
+          "description": "Runs before `model`. Redirect here when the data does not matter, for example to a sign-in page."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 1066,
+          "name": "afterModel",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "params": [
+            {
+              "name": "resolvedModel",
+              "description": "the value `model` returned",
+              "type": "Object"
+            },
+            {
+              "name": "transition",
+              "description": "the transition in progress",
+              "type": "Transition"
+            }
+          ],
+          "return": {
+            "description": "a promise to wait for, if any",
+            "type": "Any | Promise<any>"
+          },
+          "description": "Runs after the model is resolved."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 1198,
+          "name": "setupController",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "params": [
+            {
+              "name": "controller",
+              "description": "the controller of the route",
+              "type": "Controller"
+            },
+            {
+              "name": "model",
+              "description": "the model",
+              "type": "Object"
+            }
+          ],
+          "description": "Puts the model on the controller. Call `super` when you override it."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 1402,
+          "name": "transitionTo",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "params": [
+            {
+              "name": "name",
+              "description": "the route to go to",
+              "type": "String"
+            },
+            {
+              "name": "models",
+              "description": "the models of its dynamic segments",
+              "type": "...Object"
+            }
+          ],
+          "return": {
+            "description": "the transition",
+            "type": "Transition"
+          },
+          "deprecated": true,
+          "deprecationMessage": "Use the router service.",
+          "description": "Moves to another route."
+        },
+        {
+          "itemtype": "method",
+          "access": "protected",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 1480,
+          "name": "serialize",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "params": [
+            {
+              "name": "model",
+              "description": "the model of the route",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "the dynamic segments",
+            "type": "Object"
+          },
+          "description": "Turns a model back into the dynamic segments of the address."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 321,
+          "name": "init",
+          "description": "Called when an object is created. Does nothing by default; override it to set up state.\n\n```javascript\nimport EmberObject from '@ember/object';\n\nconst Person = EmberObject.extend({\n  init() {\n    this._super(...arguments);\n    this.greeting = `Hello, ${this.name}`;\n  }\n});\n```",
+          "module": "@ember/object/core",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 540,
+          "name": "destroy",
+          "description": "Tears the object down: sets `isDestroying` at once and `isDestroyed` at the end of the run loop.",
+          "return": {
+            "description": "the receiver",
+            "type": "EmberObject"
+          },
+          "module": "@ember/object/core",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 588,
+          "name": "willDestroy",
+          "description": "Override it to release resources the object holds (timers, listeners) before it is destroyed.",
+          "module": "@ember/object/core",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 612,
+          "name": "toString",
+          "description": "A string for debugging, such as `<my-app@model:user::ember1024>`.",
+          "return": {
+            "description": "a debug name",
+            "type": "String"
+          },
+          "module": "@ember/object/core",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 88,
+          "name": "get",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property to read",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the value of the property",
+            "type": "Object"
+          },
+          "description": "Reads a property, running a computed property if it is one.\n\n```javascript\nperson.get('firstName');\n```",
+          "module": "@ember/object/observable",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 131,
+          "name": "set",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property to write",
+              "type": "String"
+            },
+            {
+              "name": "value",
+              "description": "the new value",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "the value passed in",
+            "type": "Object"
+          },
+          "description": "Writes a property and notifies everything that depends on it.",
+          "module": "@ember/object/observable",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        }
+      ],
+      "properties": [
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 312,
+          "name": "queryParams",
+          "type": "Object",
+          "default": "{}",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "description": "How each query parameter of the controller behaves: `refreshModel`, `replace`, `as`."
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 368,
+          "name": "templateName",
+          "type": "String",
+          "default": "null",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "since": "1.4.0",
+          "description": "The template to render, when it is not the one named after the route."
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 355,
+          "name": "concatenatedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose values are **joined** with the superclass value instead of replacing it.\n\n```javascript\nconst Bar = EmberObject.extend({\n  concatenatedProperties: ['tags'],\n  tags: ['bar']\n});\nconst FooBar = Bar.extend({ tags: ['foo'] });\n\nFooBar.create().tags; // ['bar', 'foo']\n```",
+          "module": "@ember/object/core",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 429,
+          "name": "mergedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose objects are merged with the superclass object.",
+          "module": "@ember/object/core",
+          "class": "Route",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        }
+      ],
+      "events": [
+        {
+          "itemtype": "event",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 560,
+          "name": "activate",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "since": "1.9.0",
+          "description": "Sent when the router enters the route."
+        },
+        {
+          "itemtype": "event",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/route.ts",
+          "line": 576,
+          "name": "deactivate",
+          "class": "Route",
+          "module": "@ember/routing/route",
+          "since": "1.9.0",
+          "description": "Sent when the router leaves the route."
+        }
+      ],
+      "file": "packages/@ember/routing/route.ts",
+      "line": 236,
+      "module": "@ember/routing/route",
+      "extends": "EmberObject",
+      "uses": [
+        "Ember.ActionHandler",
+        "Evented"
+      ],
+      "since": "1.0.0",
+      "description": "A route loads the data of one part of the application and decides what is shown. The `model` hook returns the data; the template receives it as `@model`."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.6.0-@ember/routing/route",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": {
+          "id": "ember-6.6.0-EmberObject",
+          "type": "class"
+        }
+      }
+    }
+  }
+}

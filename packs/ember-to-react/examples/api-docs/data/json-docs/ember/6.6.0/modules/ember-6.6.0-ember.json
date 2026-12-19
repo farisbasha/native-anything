@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "ember-6.6.0-ember",
+    "type": "module",
+    "attributes": {
+      "name": "ember",
+      "shortname": "ember",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "Ember.Templates.helpers"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/ember/index.ts",
+      "line": 1,
+      "description": "The global `Ember` namespace and the built-in template helpers."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

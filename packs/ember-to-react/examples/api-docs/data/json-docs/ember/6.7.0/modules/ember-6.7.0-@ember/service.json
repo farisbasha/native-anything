@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/service",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/service",
+      "shortname": "@ember/service",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "Service"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/service/index.ts",
+      "line": 1,
+      "description": "Services and the `service` decorator that injects them.\n\n```javascript\nimport { service } from '@ember/service';\n```"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

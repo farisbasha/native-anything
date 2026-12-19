@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "ember-data-4.12.0-@ember-data/store",
+    "type": "module",
+    "attributes": {
+      "name": "@ember-data/store",
+      "shortname": "@ember-data/store",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "Store"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "../packages/store/src/index.ts",
+      "line": 1,
+      "description": "The store."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-data-4.12.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

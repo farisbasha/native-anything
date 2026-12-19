@@ -1,0 +1,30 @@
+{
+  "schema": 0,
+  "id": "ember-to-react-api-docs",
+  "title": "Ember API Docs (api.emberjs.com): Ember 6.7 with Ember Data 4.12 to React 19",
+  "pack": "ember-to-react",
+  "from": {
+    "framework": "ember",
+    "version": "6.7"
+  },
+  "to": {
+    "framework": "react",
+    "version": "19"
+  },
+  "original": {
+    "repo": "https://github.com/ember-learn/ember-api-docs",
+    "sha": "e750dd04e0eea7641010a38b5ec0977447206228"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "pageChecks": {
+    "console": true
+  },
+  "failOn": "none"
+}

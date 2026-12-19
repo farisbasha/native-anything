@@ -1,0 +1,43 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/object",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/object",
+      "shortname": "@ember/object",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {
+        "@ember/object/core": 1,
+        "@ember/object/computed": 1
+      },
+      "publicclasses": [
+        "EmberObject",
+        "ComputedProperty"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/object/index.ts",
+      "line": 1,
+      "description": "The object model: `EmberObject`, `computed`, `get` and `set`."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

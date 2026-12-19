@@ -1,0 +1,40 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/object/core",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/object/core",
+      "shortname": "@ember/object/core",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "CoreObject"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/object/core/index.ts",
+      "line": 1,
+      "description": "The `CoreObject` class.",
+      "parent": "@ember/object"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "data": {
+    "id": "ember-6.6.0-@ember/-internals/container",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/-internals/container",
+      "shortname": "@ember/-internals/container",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [],
+      "privateclasses": [
+        "Container",
+        "Registry"
+      ],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/-internals/container/index.ts",
+      "line": 1,
+      "description": "The dependency injection container. Private.",
+      "access": "private"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

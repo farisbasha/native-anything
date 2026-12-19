@@ -1,0 +1,300 @@
+{
+  "data": {
+    "id": "ember-6.7.0-Service",
+    "type": "class",
+    "attributes": {
+      "name": "Service",
+      "shortname": "Service",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 321,
+          "name": "init",
+          "description": "Called when an object is created. Does nothing by default; override it to set up state.\n\n```javascript\nimport EmberObject from '@ember/object';\n\nconst Person = EmberObject.extend({\n  init() {\n    this._super(...arguments);\n    this.greeting = `Hello, ${this.name}`;\n  }\n});\n```",
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 540,
+          "name": "destroy",
+          "description": "Tears the object down: sets `isDestroying` at once and `isDestroyed` at the end of the run loop.",
+          "return": {
+            "description": "the receiver",
+            "type": "EmberObject"
+          },
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 588,
+          "name": "willDestroy",
+          "description": "Override it to release resources the object holds (timers, listeners) before it is destroyed.",
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 612,
+          "name": "toString",
+          "description": "A string for debugging, such as `<my-app@model:user::ember1024>`.",
+          "return": {
+            "description": "a debug name",
+            "type": "String"
+          },
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 88,
+          "name": "get",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property to read",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the value of the property",
+            "type": "Object"
+          },
+          "description": "Reads a property, running a computed property if it is one.\n\n```javascript\nperson.get('firstName');\n```",
+          "module": "@ember/object/observable",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 131,
+          "name": "set",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property to write",
+              "type": "String"
+            },
+            {
+              "name": "value",
+              "description": "the new value",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "the value passed in",
+            "type": "Object"
+          },
+          "description": "Writes a property and notifies everything that depends on it.",
+          "module": "@ember/object/observable",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 174,
+          "name": "incrementProperty",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property to change",
+              "type": "String"
+            },
+            {
+              "name": "increment",
+              "description": "how much to add, 1 when left out",
+              "type": "Number"
+            }
+          ],
+          "return": {
+            "description": "the new value",
+            "type": "Number"
+          },
+          "description": "Adds a number to a numeric property.",
+          "module": "@ember/object/observable",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        },
+        {
+          "itemtype": "method",
+          "access": "private",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 211,
+          "name": "notifyPropertyChange",
+          "params": [
+            {
+              "name": "keyName",
+              "description": "the property that changed",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the receiver",
+            "type": "Observable"
+          },
+          "description": "Tells observers and the template that a property changed outside of `set`.",
+          "module": "@ember/object/observable",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/observable.ts",
+          "line": 248,
+          "name": "getProperties",
+          "params": [
+            {
+              "name": "list",
+              "description": "the names of the properties",
+              "type": "String...|Array"
+            }
+          ],
+          "return": {
+            "description": "an object with one key per name",
+            "type": "Object"
+          },
+          "description": "Reads several properties at once.",
+          "deprecated": true,
+          "deprecationMessage": "Read each property with a plain getter.",
+          "module": "@ember/object/observable",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "Observable"
+        }
+      ],
+      "properties": [
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 355,
+          "name": "concatenatedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose values are **joined** with the superclass value instead of replacing it.\n\n```javascript\nconst Bar = EmberObject.extend({\n  concatenatedProperties: ['tags'],\n  tags: ['bar']\n});\nconst FooBar = Bar.extend({ tags: ['foo'] });\n\nFooBar.create().tags; // ['bar', 'foo']\n```",
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 429,
+          "name": "mergedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose objects are merged with the superclass object.",
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 498,
+          "name": "isDestroyed",
+          "type": "Boolean",
+          "default": "false",
+          "description": "`true` once the object has been destroyed.",
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 516,
+          "name": "isDestroying",
+          "type": "Boolean",
+          "default": "false",
+          "description": "`true` from the moment `destroy` is called.",
+          "module": "@ember/object/core",
+          "class": "Service",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        }
+      ],
+      "events": [],
+      "file": "packages/@ember/service/index.ts",
+      "line": 94,
+      "module": "@ember/service",
+      "extends": "EmberObject",
+      "since": "1.10.0",
+      "description": "A service is an object that lives as long as the application and can be injected anywhere.\n\n```javascript\nimport Service from '@ember/service';\nimport { tracked } from '@glimmer/tracking';\n\nexport default class CartService extends Service {\n  @tracked items = [];\n\n  add(item) {\n    this.items = [...this.items, item];\n  }\n}\n```"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.7.0-@ember/service",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": {
+          "id": "ember-6.7.0-EmberObject",
+          "type": "class"
+        }
+      }
+    }
+  }
+}

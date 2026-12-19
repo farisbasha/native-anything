@@ -1,0 +1,40 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@ember/routing/route",
+    "type": "module",
+    "attributes": {
+      "name": "@ember/routing/route",
+      "shortname": "@ember/routing/route",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [
+        "Route"
+      ],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@ember/routing/route/index.ts",
+      "line": 1,
+      "description": "The `Route` class.",
+      "parent": "@ember/routing"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

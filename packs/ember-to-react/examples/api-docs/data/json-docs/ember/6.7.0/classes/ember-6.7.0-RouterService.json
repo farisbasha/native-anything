@@ -1,0 +1,203 @@
+{
+  "data": {
+    "id": "ember-6.7.0-RouterService",
+    "type": "class",
+    "attributes": {
+      "name": "RouterService",
+      "shortname": "RouterService",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/router-service.ts",
+          "line": 220,
+          "name": "transitionTo",
+          "class": "RouterService",
+          "module": "@ember/routing/router-service",
+          "params": [
+            {
+              "name": "routeNameOrUrl",
+              "description": "the route or the address",
+              "type": "String"
+            },
+            {
+              "name": "models",
+              "description": "the models of its dynamic segments",
+              "type": "...Object"
+            },
+            {
+              "name": "options",
+              "description": "with `queryParams`",
+              "type": "Object"
+            }
+          ],
+          "return": {
+            "description": "the transition",
+            "type": "Transition"
+          },
+          "since": "2.15.0",
+          "description": "Moves to a route or an address and adds a history entry."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/router-service.ts",
+          "line": 288,
+          "name": "replaceWith",
+          "class": "RouterService",
+          "module": "@ember/routing/router-service",
+          "params": [
+            {
+              "name": "routeNameOrUrl",
+              "description": "the route or the address",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the transition",
+            "type": "Transition"
+          },
+          "since": "2.15.0",
+          "description": "Like `transitionTo`, but replaces the current history entry."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/router-service.ts",
+          "line": 341,
+          "name": "urlFor",
+          "class": "RouterService",
+          "module": "@ember/routing/router-service",
+          "params": [
+            {
+              "name": "routeName",
+              "description": "the route",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the address",
+            "type": "String"
+          },
+          "since": "2.15.0",
+          "description": "Returns the address of a route without moving there."
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 321,
+          "name": "init",
+          "description": "Called when an object is created. Does nothing by default; override it to set up state.\n\n```javascript\nimport EmberObject from '@ember/object';\n\nconst Person = EmberObject.extend({\n  init() {\n    this._super(...arguments);\n    this.greeting = `Hello, ${this.name}`;\n  }\n});\n```",
+          "module": "@ember/object/core",
+          "class": "RouterService",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 540,
+          "name": "destroy",
+          "description": "Tears the object down: sets `isDestroying` at once and `isDestroyed` at the end of the run loop.",
+          "return": {
+            "description": "the receiver",
+            "type": "EmberObject"
+          },
+          "module": "@ember/object/core",
+          "class": "RouterService",
+          "inherited": true,
+          "inheritedFrom": "CoreObject"
+        }
+      ],
+      "properties": [
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/router-service.ts",
+          "line": 140,
+          "name": "currentRouteName",
+          "type": "String",
+          "class": "RouterService",
+          "module": "@ember/routing/router-service",
+          "since": "2.15.0",
+          "description": "The name of the active leaf route, such as `blog.post`."
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/router-service.ts",
+          "line": 166,
+          "name": "currentURL",
+          "type": "String",
+          "class": "RouterService",
+          "module": "@ember/routing/router-service",
+          "since": "2.15.0",
+          "description": "The current address, with its query string."
+        }
+      ],
+      "events": [
+        {
+          "itemtype": "event",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/routing/router-service.ts",
+          "line": 420,
+          "name": "routeDidChange",
+          "class": "RouterService",
+          "module": "@ember/routing/router-service",
+          "since": "3.6.0",
+          "params": [
+            {
+              "name": "transition",
+              "description": "the finished transition",
+              "type": "Transition"
+            }
+          ],
+          "description": "Sent when a transition has finished."
+        }
+      ],
+      "file": "packages/@ember/routing/router-service.ts",
+      "line": 60,
+      "module": "@ember/routing/router-service",
+      "extends": "Service",
+      "since": "2.15.0",
+      "description": "The public API of the router: move between routes and read where the application is.\n\n```javascript\nexport default class NavController extends Controller {\n  @service router;\n\n  @action\n  goHome() {\n    this.router.transitionTo('index');\n  }\n}\n```"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.7.0-@ember/routing/router-service",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": {
+          "id": "ember-6.7.0-Service",
+          "type": "class"
+        }
+      }
+    }
+  }
+}

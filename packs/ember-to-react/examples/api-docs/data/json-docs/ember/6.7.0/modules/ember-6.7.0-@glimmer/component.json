@@ -1,0 +1,37 @@
+{
+  "data": {
+    "id": "ember-6.7.0-@glimmer/component",
+    "type": "module",
+    "attributes": {
+      "name": "@glimmer/component",
+      "shortname": "@glimmer/component",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [],
+      "properties": [],
+      "events": [],
+      "submodules": {},
+      "publicclasses": [],
+      "privateclasses": [],
+      "namespaces": {},
+      "staticfunctions": {},
+      "allstaticfunctions": {},
+      "file": "packages/@glimmer/component/index.ts",
+      "line": 1,
+      "description": "Glimmer components: plain classes with tracked state, arguments in `this.args` and no element of their own.\n\n```javascript\nimport Component from '@glimmer/component';\n\nexport default class Greeting extends Component {\n  get text() {\n    return `Hello, ${this.args.name}!`;\n  }\n}\n```"
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.7.0",
+          "type": "project-version"
+        }
+      }
+    }
+  }
+}

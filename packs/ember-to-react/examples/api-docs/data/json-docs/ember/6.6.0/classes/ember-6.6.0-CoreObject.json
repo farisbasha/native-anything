@@ -1,0 +1,148 @@
+{
+  "data": {
+    "id": "ember-6.6.0-CoreObject",
+    "type": "class",
+    "attributes": {
+      "name": "CoreObject",
+      "shortname": "CoreObject",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 321,
+          "name": "init",
+          "description": "Called when an object is created. Does nothing by default; override it to set up state.\n\n```javascript\nimport EmberObject from '@ember/object';\n\nconst Person = EmberObject.extend({\n  init() {\n    this._super(...arguments);\n    this.greeting = `Hello, ${this.name}`;\n  }\n});\n```",
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 540,
+          "name": "destroy",
+          "description": "Tears the object down: sets `isDestroying` at once and `isDestroyed` at the end of the run loop.",
+          "return": {
+            "description": "the receiver",
+            "type": "EmberObject"
+          },
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 588,
+          "name": "willDestroy",
+          "description": "Override it to release resources the object holds (timers, listeners) before it is destroyed.",
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        },
+        {
+          "itemtype": "method",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 612,
+          "name": "toString",
+          "description": "A string for debugging, such as `<my-app@model:user::ember1024>`.",
+          "return": {
+            "description": "a debug name",
+            "type": "String"
+          },
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        }
+      ],
+      "properties": [
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 355,
+          "name": "concatenatedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose values are **joined** with the superclass value instead of replacing it.\n\n```javascript\nconst Bar = EmberObject.extend({\n  concatenatedProperties: ['tags'],\n  tags: ['bar']\n});\nconst FooBar = Bar.extend({ tags: ['foo'] });\n\nFooBar.create().tags; // ['bar', 'foo']\n```",
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 429,
+          "name": "mergedProperties",
+          "type": "Array",
+          "default": "null",
+          "description": "Names of the properties whose objects are merged with the superclass object.",
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 498,
+          "name": "isDestroyed",
+          "type": "Boolean",
+          "default": "false",
+          "description": "`true` once the object has been destroyed.",
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        },
+        {
+          "itemtype": "property",
+          "access": "public",
+          "tagname": "",
+          "file": "packages/@ember/object/core.ts",
+          "line": 516,
+          "name": "isDestroying",
+          "type": "Boolean",
+          "default": "false",
+          "description": "`true` from the moment `destroy` is called.",
+          "module": "@ember/object/core",
+          "class": "CoreObject"
+        }
+      ],
+      "events": [],
+      "file": "packages/@ember/object/core.ts",
+      "line": 200,
+      "module": "@ember/object/core",
+      "since": "1.0.0",
+      "description": "The base of every Ember class. It gives `create`, `extend` and the life cycle hooks `init` and `willDestroy`."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.6.0-@ember/object/core",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}

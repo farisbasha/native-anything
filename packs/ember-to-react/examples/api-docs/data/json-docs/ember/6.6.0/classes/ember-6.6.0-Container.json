@@ -1,0 +1,65 @@
+{
+  "data": {
+    "id": "ember-6.6.0-Container",
+    "type": "class",
+    "attributes": {
+      "name": "Container",
+      "shortname": "Container",
+      "classitems": [],
+      "plugins": [],
+      "extensions": [],
+      "plugin_for": [],
+      "extension_for": [],
+      "namespace": "",
+      "tagname": "",
+      "methods": [
+        {
+          "itemtype": "method",
+          "access": "private",
+          "tagname": "",
+          "file": "packages/@ember/-internals/container/lib/container.ts",
+          "line": 120,
+          "name": "lookup",
+          "class": "Container",
+          "module": "@ember/-internals/container",
+          "params": [
+            {
+              "name": "fullName",
+              "description": "such as `service:session`",
+              "type": "String"
+            }
+          ],
+          "return": {
+            "description": "the instance",
+            "type": "Any"
+          },
+          "description": "Returns the instance registered under a full name."
+        }
+      ],
+      "properties": [],
+      "events": [],
+      "file": "packages/@ember/-internals/container/lib/container.ts",
+      "line": 55,
+      "module": "@ember/-internals/container",
+      "access": "private",
+      "description": "Creates and caches the objects the registry describes. Private: use the owner API."
+    },
+    "relationships": {
+      "project-version": {
+        "data": {
+          "id": "ember-6.6.0",
+          "type": "project-version"
+        }
+      },
+      "module": {
+        "data": {
+          "id": "ember-6.6.0-@ember/-internals/container",
+          "type": "module"
+        }
+      },
+      "parent-class": {
+        "data": null
+      }
+    }
+  }
+}
