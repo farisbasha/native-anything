@@ -1,0 +1,8 @@
+{
+  "title": "WordPress to Laravel",
+  "subtitle": "Every old address answers the same way; every page looks the same",
+  "from": { "label": "WordPress" },
+  "to": { "label": "Laravel" },
+  "example": "Theme Unit Test site, Twenty Twenty-One",
+  "status": "experimental"
+}

@@ -1,0 +1,13 @@
+Chrome's own look of form controls the page does not style (form.14). Measured with snippets/ua-controls.mjs on a blank page, 19 Dec 2026.
+Linux: fb box, Chromium 1254 (Chrome for Testing 158.0.8127.18), the browser of the hosted runs. macOS: Google Chrome on the lane's Mac.
+
+No author CSS (Linux; macOS identical except where noted):
+button    border 2px outset rgb(0, 0, 0)       background rgb(239, 239, 239)  color rgb(0, 0, 0)  padding 1px 6px      font 400 13.3333px Arial      radius 0  height 21
+select    border 1px solid rgb(118, 118, 118)  background rgb(239, 239, 239)  color rgb(0, 0, 0)  padding 0            font 400 13.3333px Arial      radius 0  height 19   (macOS: background rgb(255, 255, 255))
+text      border 2px inset rgb(118, 118, 118)  background rgb(255, 255, 255)  color rgb(0, 0, 0)  padding 1px 2px      font 400 13.3333px Arial      radius 0  height 21
+date      border 2px inset rgb(118, 118, 118)  background rgb(255, 255, 255)  color rgb(0, 0, 0)  padding 0 0 0 1px    font 400 13.3333px monospace  radius 0  height 21.33
+textarea  border 1px solid rgb(118, 118, 118)  background rgb(255, 255, 255)  color rgb(0, 0, 0)  padding 2px          font 400 13.3333px monospace  radius 0  height 36
+checkbox  no border, transparent, 13 x 13
+
+With "body{font-family:Inter,sans-serif} button,input{font:inherit}" (Linux): the same borders, backgrounds, colours and padding; button, text,
+date and checkbox take the page's 16px font; select and textarea keep 13.3333px (they are not in the selector).
