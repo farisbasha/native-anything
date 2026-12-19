@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.15 (2026-12-19)
+
+### Added
+
+- `rwa detect` recognises Xamarin.Forms applications: the shared project with a `Xamarin.Forms` package reference (the Android, iOS and UWP heads are skipped), its version, Shell, routes and pages.
+- `rwa detect` recognises Ionic Angular applications (`@ionic/angular`, Capacitor) as mobile apps, next to the Angular web app they also are, so mobile packs that start from Ionic can be offered.
+- iOS captures: a screen can list `expect` labels that must be on screen before a capture of either app counts. A wrong screen is
+  opened once more, then the capture fails with what was on screen, so another screen is never judged.
+- `django-to-go` pack (Django to Go): a Go port of the Django Ninja RealWorld backend on net/http and pgx, proven 470 of 470 on a hosted runner, with its rules and planted defects.
+- `rails-to-go`: a new pack for porting a Ruby on Rails API to Go; its pre-registration for the Ruby China JSON API (the port and the proof follow).
+- `wordpress-to-laravel`: a new pack for moving a WordPress site to Laravel with Blade; its pre-registration on the Theme Unit Test site of `wordpress-to-nextjs` (the port and both proofs follow).
+
+### Fixed
+
+- Web to Expo check: a form field is named by its label or placeholder, never by its value, in the web driver, the in-app React Native walker and the comparison, as Chrome's accessibility tree names it. An unlabelled `<select>` ported as a field is no longer reported missing in the original and extra in the port. Pack rule `form.13` (port a select as an enabled `TextInput`, never `editable={false}`).
+- Web planted defects: the cra-to-vite runner kept the worst verdict over viewports without `blank`, so a defect whose port pages did not render scored missed; `worst` (fail > error > blank > pass) now lives in the shared mutants-lib.sh, with a test.
+- `nextjs-to-laravel`: the example port sends `Cache-Control` as the Next.js original does: none on route handlers and middleware answers, Next.js's values on server action answers and their redirects (rule `http.08`).
+- Structure check: a text pair is read the same way on both sides. When either element is interactive (its colour is sampled from the screenshot), the ink sampled on both sides is compared, not a declared colour against a sampled one; an `onclick` on one side only no longer fails identical pixels (#729).
+- Web to Expo capture: before typing, the Android capture brings a field into view the way Chrome's `focus()` does on the web side (not at all when it is fully visible, else centred), with an exact scroll of the main scroll view (`scrollBy` in the in-app walker), instead of swiping 40 % of the screen at a time.
+
+### Changed
+
+- `react-web-to-expo` pack: `form.14` gives Chrome's own border, background, colour and padding for controls a page does not style, measured with the new `snippets/ua-controls.mjs` (values in `proof/platform/ua-controls.txt`).
+
+### Docs
+
+- cra-to-vite: planted defects re-run after #746 (run 50423255327): 5 of 11 judged defects caught, 4 errors; relative-base, whose nested pages render blank, is caught.
+- `nextjs-pages-to-app-router`: results of the pages-first path (API routes kept in `pages/api`): API 372 of 372 and web 46 of 46 on the ledger, API planted defects 10 of 10 caught. The pack stays experimental while the first path's API proof fails on `Vary`.
+- `nextjs-to-laravel`: the committed proof report is ledger run 50421953900 (9 of 47 pass; every remaining difference is `Vary`).
+- `nuxt2-to-nuxt3`: ledger runs from main (web 42 of 42, API 40 of 40), their reports, and the remaining Nuxt 3 advisories as exceptions with reasons.
+- Posters: Nuxt 2 to Nuxt 3 in the web frontend kind (eleven rows) and the overview; facts, the README row and the verified-packs badge from its ledger runs.
+
+### Internal
+
+- Web planted-defect runs: a defect whose port does not build, capture or judge now prints the tail of its step logs, so the hosted run keeps the reason (`defect_logs` in `scripts/web-proof/mutants-lib.sh`; used by the two nextjs-pages-to-app-router examples).
+
 ## 0.4.0-alpha.14 (2026-12-19)
 
 ### Added
