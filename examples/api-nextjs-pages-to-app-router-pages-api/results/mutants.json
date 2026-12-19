@@ -1,0 +1,144 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "nextjs-pages->nextjs-app",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "PA1-allow-header-dropped",
+      "defect": "the members handler's unsupported-method branch no longer sets Allow",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/teams/acme/members: header allow is \"(absent)\" on app-router, \"GET, DELETE, PUT, PATCH\" on pages-router",
+      "findings": 1,
+      "top": [
+        "POST /api/teams/acme/members: header allow is \"(absent)\" on app-router, \"GET, DELETE, PUT, PATCH\" on pages-router"
+      ]
+    },
+    {
+      "id": "PA2-create-team-201",
+      "defect": "POST /api/teams answers 201 instead of 200",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/teams returns 201 on app-router; pages-router returns 200",
+      "findings": 1,
+      "top": [
+        "POST /api/teams returns 201 on app-router; pages-router returns 200"
+      ]
+    },
+    {
+      "id": "PA3-team-access-check-dropped",
+      "defect": "the [slug] team route no longer calls throwIfNoTeamAccess",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/teams/bobs-lab: cookie next-auth.csrf-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/], pages-router [HttpOnly; SameSite=lax; Path=/] then [HttpOnly; SameSite=lax; Path=/]",
+      "findings": 10,
+      "top": [
+        "DELETE /api/teams/bobs-lab: cookie next-auth.csrf-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/], pages-router [HttpOnly; SameSite=lax; Path=/] then [HttpOnly; SameSite=lax; Path=/]",
+        "DELETE /api/teams/bobs-lab: cookie next-auth.session-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min], pages-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min] then [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]",
+        "GET /api/teams/acme: cookie next-auth.csrf-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/], pages-router [HttpOnly; SameSite=lax; Path=/] then [HttpOnly; SameSite=lax; Path=/]",
+        "GET /api/teams/acme: cookie next-auth.session-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min], pages-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min] then [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]"
+      ]
+    },
+    {
+      "id": "PA4-member-role-check-dropped",
+      "defect": "DELETE members skips throwIfNotAllowed(team_member, delete)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/teams/acme/members: error body wording differs (status 403)",
+      "findings": 1,
+      "top": [
+        "DELETE /api/teams/acme/members: error body wording differs (status 403)"
+      ]
+    },
+    {
+      "id": "PA5-session-cookie-not-renewed",
+      "defect": "getSession(req, res) hands NextAuth a response that drops Set-Cookie, so API routes stop renewing the session cookie",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/password: app-router does not set cookie next-auth.callback-url, pages-router sets it [HttpOnly; SameSite=lax; Path=/]",
+      "findings": 117,
+      "top": [
+        "PUT /api/password: app-router does not set cookie next-auth.callback-url, pages-router sets it [HttpOnly; SameSite=lax; Path=/]",
+        "PUT /api/password: app-router does not set cookie next-auth.csrf-token, pages-router sets it [HttpOnly; SameSite=lax; Path=/]",
+        "PUT /api/password: app-router does not set cookie next-auth.session-token, pages-router sets it [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]",
+        "PUT /api/password: app-router does not set cookie next-auth.callback-url, pages-router sets it [HttpOnly; SameSite=lax; Path=/]"
+      ]
+    },
+    {
+      "id": "PA6-reset-mail-dropped",
+      "defect": "forgot-password no longer sends the mail",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/auth/forgot-password returns 200 on app-router; pages-router returns 500",
+      "findings": 6,
+      "top": [
+        "POST /api/auth/forgot-password returns 200 on app-router; pages-router returns 500",
+        "POST /api/auth/forgot-password as ada: pages-router error (500), app-router allowed (200)",
+        "POST /api/auth/forgot-password anonymously: pages-router error (500), app-router allowed (200)",
+        "POST /api/auth/forgot-password with the credentials the corpus uses: pages-router error (500), app-router allowed (200)"
+      ]
+    },
+    {
+      "id": "PA7-bcrypt-cost-10",
+      "defect": "the password hash of POST /api/auth/join uses cost 10",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "users.password: stored value differs for 2 row(s), e.g. {email=ada@example.com}: \"bcrypt12\" vs \"bcrypt10\"",
+      "findings": 1,
+      "top": [
+        "users.password: stored value differs for 2 row(s), e.g. {email=ada@example.com}: \"bcrypt12\" vs \"bcrypt10\""
+      ]
+    },
+    {
+      "id": "PA8-guard-308",
+      "defect": "the middleware redirects with 308 instead of 307",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/teams/acme/members returns 308 on app-router; pages-router returns 307",
+      "findings": 12,
+      "top": [
+        "GET /api/teams/acme/members returns 308 on app-router; pages-router returns 307",
+        "GET /api/teams returns 308 on app-router; pages-router returns 307",
+        "GET /api/teams returns 308 on app-router; pages-router returns 307",
+        "GET /teams/acme/settings returns 308 on app-router; pages-router returns 307"
+      ]
+    },
+    {
+      "id": "PA9-body-parser-off",
+      "defect": "POST /api/teams has the body parser switched off (config.api.bodyParser = false)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "team_members: 1 row(s) stored by pages-router are not stored by app-router after the same requests",
+      "findings": 15,
+      "top": [
+        "team_members: 1 row(s) stored by pages-router are not stored by app-router after the same requests",
+        "teams: 1 row(s) stored by pages-router are not stored by app-router after the same requests",
+        "POST /api/teams: app-router does not set cookie next-auth.callback-url, pages-router sets it [HttpOnly; SameSite=lax; Path=/]",
+        "POST /api/teams: app-router does not set cookie next-auth.csrf-token, pages-router sets it [HttpOnly; SameSite=lax; Path=/]"
+      ]
+    },
+    {
+      "id": "PA10-session-max-age-1-day",
+      "defect": "NextAuth session.maxAge set to one day",
+      "expectedCaught": false,
+      "missReason": "predicted in PREREG-pages-api.md: the Set-Cookie comparison reads whether an expiry is present, not its date",
+      "caught": true,
+      "firstFinding": "PUT /api/password: cookie next-auth.session-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/; Expires=+1440min], pages-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]",
+      "findings": 43,
+      "top": [
+        "PUT /api/password: cookie next-auth.session-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/; Expires=+1440min], pages-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]",
+        "PUT /api/password: cookie next-auth.session-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/; Expires=+1440min], pages-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]",
+        "PUT /api/users: cookie next-auth.session-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/; Expires=+1440min], pages-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]",
+        "POST /api/teams/acme/api-keys: cookie next-auth.session-token attributes differ: app-router [HttpOnly; SameSite=lax; Path=/; Expires=+1440min] then [HttpOnly; SameSite=lax; Path=/; Expires=+1440min], pages-router [HttpOnly; SameSite=lax; Path=/; Expires=+20160min] then [HttpOnly; SameSite=lax; Path=/; Expires=+20160min]"
+      ]
+    }
+  ]
+}

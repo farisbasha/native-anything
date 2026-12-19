@@ -45,6 +45,29 @@ the framework imposes: the API proof fails on `Vary` alone (ledger run
 pack stays experimental. It stays so until Next.js lets a handler control `Vary`, or a separately pre-registered variant keeps
 the API routes in `pages/api` ([issue #638](https://github.com/farisbasha/rewrite-anything/issues/638)).
 
+## Second path: API routes kept in `pages/api` (application `saas-starter-kit-pages-api`)
+
+Pre-registered in [PREREG-pages-api.md](PREREG-pages-api.md) (#677) before the variant existed; the port is
+[examples/api-nextjs-pages-to-app-router-pages-api/port](../../../examples/api-nextjs-pages-to-app-router-pages-api/port) (#697): the
+first path's pages and layouts, the original's 42 API routes in `pages/api` unchanged. Same original, corpus, flow, seed and checks.
+
+| Run | Proof | Result | What it found |
+|---|---|---|---|
+| 50383055294 | API, preview (branch) | **372 of 372**, noise 0 of 328 | |
+| 50390346095 | web, preview (branch) | 45 of 46, noise floor 0 px | `dashboard-redirect` on the phone (route announcer; before #694) |
+| 50390352004 | API defects, preview | **10 of 10 caught**, baseline clean ([mutants.json](../../../examples/api-nextjs-pages-to-app-router-pages-api/results/mutants.json)) | PA10 was predicted missed and was caught: the comparison now reads the expiry (`Expires=+1440min` against `+20160min`) |
+| 50402508715 | API, **ledger** (`main`) | **372 of 372**, noise 0 of 328: attested pass | |
+| 50407698320 | web, **ledger** (`main`) | **45 of 46**: attested fail | `team-invite-sent` at desktop: the port was captured before midnight UTC and the original after it, so the invitation's expiry date (now + 7 days, from the server's clock) differed by a day; not a port difference, but recorded as it came |
+| 50408822777 | web defects (`main`) | control clean; PW2, PW3, PW4 caught at both viewports, PW5 at one; PW6 missed as predicted; PW1 did not build | port log pages-api 6 (#750) |
+| 50417490688 | API, **ledger** (`main`, after #722) | **372 of 372**, noise 0 of 328: attested pass ([results](../../../examples/api-nextjs-pages-to-app-router-pages-api/results)) | |
+| 50417494496 | web, **ledger** (`main`, after #722) | **46 of 46**, noise floor 0 px: attested pass ([results](../examples/saas-starter-kit-pages-api/results)) | |
+
+Both surfaces of this application pass on the ledger: no `Vary` difference, because a `pages/api` route never reaches the App
+Router's `setVaryHeader`. As pre-registered, the pack still stays `experimental`: `verified` needs the newest proof of every
+application to pass, and the first application's API proof fails on `Vary` (main decided on #638 to keep comparing it literally).
+What a team can take from this: moving the pages first and keeping `pages/api` is a path the judge can prove today; moving the API
+routes to route handlers changes a response header every client's cache sees.
+
 ## Not covered
 
 - Everything listed under "Not compared" in [PREREG.md](PREREG.md): OAuth, magic link, email verification, SAML SSO, directory sync,

@@ -1,0 +1,6381 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-19T00:59:36.060Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.13"
+  },
+  "title": "saas-starter-kit: Next.js Pages Router to App Router (route handlers and middleware)",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "pages-router"
+    },
+    "to": {
+      "framework": "app-router"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location, refresh, www-authenticate, content-disposition, content-language, allow, accept, accept-patch, accept-post, accept-ranges, retry-after, access-control-allow-origin, access-control-allow-credentials, access-control-allow-methods, access-control-allow-headers, access-control-expose-headers, access-control-max-age, access-control-allow-private-network, cache-control, expires, pragma, vary, strict-transport-security, content-security-policy, content-security-policy-report-only, x-content-type-options, x-frame-options, referrer-policy, permissions-policy, cross-origin-opener-policy, cross-origin-embedder-policy, cross-origin-resource-policy",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 1 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "71 corpus request(s) and 257 generated edge probe(s), replayed on both sides from a clean reset",
+      "Database state after the run, through the logical mapping: tables users, teams, team_members, invitations, api_keys, password_resets, accounts",
+      "Outbound side effects per request: email (SMTP sink); 0 captured on pages-router, 0 on app-router",
+      "Access matrix: 37 endpoint(s) x roles anon, ada, bob, cara, as-written"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 372,
+    "items": [
+      {
+        "id": "health/get",
+        "locator": "GET /api/health"
+      },
+      {
+        "id": "health/post",
+        "locator": "POST /api/health"
+      },
+      {
+        "id": "hello/get",
+        "locator": "GET /api/hello"
+      },
+      {
+        "id": "unknown/api-route",
+        "locator": "GET /api/no-such-route"
+      },
+      {
+        "id": "auth/providers",
+        "locator": "GET /api/auth/providers"
+      },
+      {
+        "id": "auth/session-anon",
+        "locator": "GET /api/auth/session"
+      },
+      {
+        "id": "auth/csrf",
+        "locator": "GET /api/auth/csrf"
+      },
+      {
+        "id": "auth/signin-wrong-password",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/signin-unknown-user",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/signin-no-csrf",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/signin-ada",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/signin-bob",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/signin-cara",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/session-ada",
+        "locator": "GET /api/auth/session"
+      },
+      {
+        "id": "guard/api-teams-anon",
+        "locator": "GET /api/teams"
+      },
+      {
+        "id": "guard/page-anon",
+        "locator": "GET /teams/acme/settings"
+      },
+      {
+        "id": "guard/page-locale-anon",
+        "locator": "GET /en/teams"
+      },
+      {
+        "id": "guard/api-teams-garbage-cookie",
+        "locator": "GET /api/teams"
+      },
+      {
+        "id": "guard/api-query-anon",
+        "locator": "GET /api/teams/acme/members?x=1"
+      },
+      {
+        "id": "teams/list-ada",
+        "locator": "GET /api/teams"
+      },
+      {
+        "id": "teams/list-cara",
+        "locator": "GET /api/teams"
+      },
+      {
+        "id": "teams/get-ada",
+        "locator": "GET /api/teams/acme"
+      },
+      {
+        "id": "teams/get-bob",
+        "locator": "GET /api/teams/acme"
+      },
+      {
+        "id": "teams/get-cara",
+        "locator": "GET /api/teams/acme"
+      },
+      {
+        "id": "teams/get-unknown",
+        "locator": "GET /api/teams/no-such-team"
+      },
+      {
+        "id": "teams/create",
+        "locator": "POST /api/teams"
+      },
+      {
+        "id": "teams/create-duplicate",
+        "locator": "POST /api/teams"
+      },
+      {
+        "id": "teams/create-empty",
+        "locator": "POST /api/teams"
+      },
+      {
+        "id": "teams/method-not-allowed",
+        "locator": "PATCH /api/teams"
+      },
+      {
+        "id": "teams/update-bob",
+        "locator": "PUT /api/teams/acme"
+      },
+      {
+        "id": "teams/update-ada",
+        "locator": "PUT /api/teams/acme"
+      },
+      {
+        "id": "teams/permissions-ada",
+        "locator": "GET /api/teams/acme/permissions"
+      },
+      {
+        "id": "teams/permissions-bob",
+        "locator": "GET /api/teams/acme/permissions"
+      },
+      {
+        "id": "teams/permissions-cara",
+        "locator": "GET /api/teams/acme/permissions"
+      },
+      {
+        "id": "members/list-ada",
+        "locator": "GET /api/teams/acme/members"
+      },
+      {
+        "id": "members/list-bob",
+        "locator": "GET /api/teams/acme/members"
+      },
+      {
+        "id": "members/list-cara",
+        "locator": "GET /api/teams/acme/members"
+      },
+      {
+        "id": "members/role-bob-tries",
+        "locator": "PATCH /api/teams/acme/members"
+      },
+      {
+        "id": "members/remove-bob-tries",
+        "locator": "DELETE /api/teams/acme/members?memberId=11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "members/leave-last-owner",
+        "locator": "PUT /api/teams/acme/members"
+      },
+      {
+        "id": "members/role-ada",
+        "locator": "PATCH /api/teams/acme/members"
+      },
+      {
+        "id": "members/method-not-allowed",
+        "locator": "POST /api/teams/acme/members"
+      },
+      {
+        "id": "invitations/list-email",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true"
+      },
+      {
+        "id": "invitations/list-link",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=false"
+      },
+      {
+        "id": "invitations/get-token",
+        "locator": "GET /api/invitations/seed-invitation-token-dan-0001"
+      },
+      {
+        "id": "invitations/get-unknown",
+        "locator": "GET /api/invitations/no-such-token"
+      },
+      {
+        "id": "invitations/invite-member-cara-tries",
+        "locator": "POST /api/teams/acme/invitations"
+      },
+      {
+        "id": "invitations/invite-email",
+        "locator": "POST /api/teams/acme/invitations"
+      },
+      {
+        "id": "invitations/invite-email-again",
+        "locator": "POST /api/teams/acme/invitations"
+      },
+      {
+        "id": "invitations/invite-existing-member",
+        "locator": "POST /api/teams/acme/invitations"
+      },
+      {
+        "id": "invitations/accept-wrong-user",
+        "locator": "PUT /api/teams/acme/invitations"
+      },
+      {
+        "id": "invitations/delete",
+        "locator": "DELETE /api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001"
+      },
+      {
+        "id": "invitations/delete-again",
+        "locator": "DELETE /api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001"
+      },
+      {
+        "id": "api-keys/list-ada",
+        "locator": "GET /api/teams/acme/api-keys"
+      },
+      {
+        "id": "api-keys/list-bob",
+        "locator": "GET /api/teams/acme/api-keys"
+      },
+      {
+        "id": "api-keys/create",
+        "locator": "POST /api/teams/acme/api-keys"
+      },
+      {
+        "id": "api-keys/delete",
+        "locator": "DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001"
+      },
+      {
+        "id": "api-keys/delete-unknown",
+        "locator": "DELETE /api/teams/acme/api-keys/no-such-key"
+      },
+      {
+        "id": "account/update-name",
+        "locator": "PUT /api/users"
+      },
+      {
+        "id": "account/update-nothing",
+        "locator": "PUT /api/users"
+      },
+      {
+        "id": "account/password-wrong-current",
+        "locator": "PUT /api/password"
+      },
+      {
+        "id": "account/password-change",
+        "locator": "PUT /api/password"
+      },
+      {
+        "id": "join/new",
+        "locator": "POST /api/auth/join"
+      },
+      {
+        "id": "join/existing-email",
+        "locator": "POST /api/auth/join"
+      },
+      {
+        "id": "join/bad-email",
+        "locator": "POST /api/auth/join"
+      },
+      {
+        "id": "join/no-team",
+        "locator": "POST /api/auth/join"
+      },
+      {
+        "id": "join/team-taken",
+        "locator": "POST /api/auth/join"
+      },
+      {
+        "id": "forgot/known",
+        "locator": "POST /api/auth/forgot-password"
+      },
+      {
+        "id": "forgot/unknown",
+        "locator": "POST /api/auth/forgot-password"
+      },
+      {
+        "id": "teams/delete-bob-lab-ada-tries",
+        "locator": "DELETE /api/teams/bobs-lab"
+      },
+      {
+        "id": "teams/delete-bob-lab",
+        "locator": "DELETE /api/teams/bobs-lab"
+      },
+      {
+        "id": "probe/health-get/pagination-limit-0",
+        "locator": "GET /api/health?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/health-get/pagination-limit-1",
+        "locator": "GET /api/health?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/health-get/pagination-limit-abc",
+        "locator": "GET /api/health?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/health-get/pagination-limit-1000000",
+        "locator": "GET /api/health?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/health-get/pagination-offset-1",
+        "locator": "GET /api/health?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/health-get/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/health",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/hello-get/pagination-limit-0",
+        "locator": "GET /api/hello?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/hello-get/pagination-limit-1",
+        "locator": "GET /api/hello?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/hello-get/pagination-limit-abc",
+        "locator": "GET /api/hello?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/hello-get/pagination-limit-1000000",
+        "locator": "GET /api/hello?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/hello-get/pagination-offset-1",
+        "locator": "GET /api/hello?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/hello-get/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/hello",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/unknown-api-route/pagination-limit-0",
+        "locator": "GET /api/no-such-route?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/unknown-api-route/pagination-limit-1",
+        "locator": "GET /api/no-such-route?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/unknown-api-route/pagination-limit-abc",
+        "locator": "GET /api/no-such-route?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/unknown-api-route/pagination-limit-1000000",
+        "locator": "GET /api/no-such-route?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/unknown-api-route/pagination-offset-1",
+        "locator": "GET /api/no-such-route?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/unknown-api-route/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/no-such-route",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-0",
+        "locator": "GET /api/auth/providers?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-1",
+        "locator": "GET /api/auth/providers?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-abc",
+        "locator": "GET /api/auth/providers?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-1000000",
+        "locator": "GET /api/auth/providers?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/auth-providers/pagination-offset-1",
+        "locator": "GET /api/auth/providers?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/auth-providers/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/auth/providers",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/auth-session-anon/pagination-limit-0",
+        "locator": "GET /api/auth/session?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/auth-session-anon/pagination-limit-1",
+        "locator": "GET /api/auth/session?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/auth-session-anon/pagination-limit-abc",
+        "locator": "GET /api/auth/session?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/auth-session-anon/pagination-limit-1000000",
+        "locator": "GET /api/auth/session?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/auth-session-anon/pagination-offset-1",
+        "locator": "GET /api/auth/session?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/auth-session-anon/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/auth/session",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/auth-csrf/pagination-limit-0",
+        "locator": "GET /api/auth/csrf?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/auth-csrf/pagination-limit-1",
+        "locator": "GET /api/auth/csrf?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/auth-csrf/pagination-limit-abc",
+        "locator": "GET /api/auth/csrf?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/auth-csrf/pagination-limit-1000000",
+        "locator": "GET /api/auth/csrf?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/auth-csrf/pagination-offset-1",
+        "locator": "GET /api/auth/csrf?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/auth-csrf/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/auth/csrf",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/auth-signin-wrong-password/auth-missing-no-cookie-header",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/auth-signin-wrong-password/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/auth-signin-wrong-password/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/auth-signin-wrong-password/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/auth/callback/credentials",
+        "note": "probe (method-unsupported): DELETE on a POST route"
+      },
+      {
+        "id": "probe/guard-api-teams-anon/pagination-limit-0",
+        "locator": "GET /api/teams?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/guard-api-teams-anon/pagination-limit-1",
+        "locator": "GET /api/teams?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/guard-api-teams-anon/pagination-limit-abc",
+        "locator": "GET /api/teams?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/guard-api-teams-anon/pagination-limit-1000000",
+        "locator": "GET /api/teams?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/guard-api-teams-anon/pagination-offset-1",
+        "locator": "GET /api/teams?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/guard-api-teams-anon/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/teams",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/guard-page-anon/pagination-limit-0",
+        "locator": "GET /teams/acme/settings?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/guard-page-anon/pagination-limit-1",
+        "locator": "GET /teams/acme/settings?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/guard-page-anon/pagination-limit-abc",
+        "locator": "GET /teams/acme/settings?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/guard-page-anon/pagination-limit-1000000",
+        "locator": "GET /teams/acme/settings?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/guard-page-anon/pagination-offset-1",
+        "locator": "GET /teams/acme/settings?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/guard-page-anon/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /teams/acme/settings",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/guard-page-locale-anon/pagination-limit-0",
+        "locator": "GET /en/teams?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/guard-page-locale-anon/pagination-limit-1",
+        "locator": "GET /en/teams?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/guard-page-locale-anon/pagination-limit-abc",
+        "locator": "GET /en/teams?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/guard-page-locale-anon/pagination-limit-1000000",
+        "locator": "GET /en/teams?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/guard-page-locale-anon/pagination-offset-1",
+        "locator": "GET /en/teams?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/guard-page-locale-anon/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /en/teams",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/guard-api-query-anon/pagination-limit-0",
+        "locator": "GET /api/teams/acme/members?x=1&limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/guard-api-query-anon/pagination-limit-1",
+        "locator": "GET /api/teams/acme/members?x=1&limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/guard-api-query-anon/pagination-limit-abc",
+        "locator": "GET /api/teams/acme/members?x=1&limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/guard-api-query-anon/pagination-limit-1000000",
+        "locator": "GET /api/teams/acme/members?x=1&limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/guard-api-query-anon/pagination-offset-1",
+        "locator": "GET /api/teams/acme/members?x=1&offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/guard-api-query-anon/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/teams/acme/members?x=1",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/teams-get-ada/auth-missing-no-cookie-header",
+        "locator": "GET /api/teams/acme",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/teams-get-ada/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "GET /api/teams/acme",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/teams-get-ada/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "GET /api/teams/acme",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/teams-get-ada/pagination-limit-0",
+        "locator": "GET /api/teams/acme?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/teams-get-ada/pagination-limit-1",
+        "locator": "GET /api/teams/acme?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/teams-get-ada/pagination-limit-abc",
+        "locator": "GET /api/teams/acme?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/teams-get-ada/pagination-limit-1000000",
+        "locator": "GET /api/teams/acme?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/teams-get-ada/pagination-offset-1",
+        "locator": "GET /api/teams/acme?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/teams-get-ada/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/teams/acme",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/teams-get-unknown/auth-missing-no-cookie-header",
+        "locator": "GET /api/teams/no-such-team",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/teams-get-unknown/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "GET /api/teams/no-such-team",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/teams-get-unknown/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "GET /api/teams/no-such-team",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/teams-get-unknown/pagination-limit-0",
+        "locator": "GET /api/teams/no-such-team?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/teams-get-unknown/pagination-limit-1",
+        "locator": "GET /api/teams/no-such-team?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/teams-get-unknown/pagination-limit-abc",
+        "locator": "GET /api/teams/no-such-team?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/teams-get-unknown/pagination-limit-1000000",
+        "locator": "GET /api/teams/no-such-team?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/teams-get-unknown/pagination-offset-1",
+        "locator": "GET /api/teams/no-such-team?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/teams-get-unknown/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/teams/no-such-team",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/teams-create/auth-missing-no-cookie-header",
+        "locator": "POST /api/teams",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/teams-create/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/teams",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/teams-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/teams",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/teams-create/body-empty-object-body-is",
+        "locator": "POST /api/teams",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/teams-create/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/teams",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/teams-create/body-null-body-is-null",
+        "locator": "POST /api/teams",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/teams-create/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/teams",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/teams-create/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/teams",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/teams-create/field-null-name-is-null",
+        "locator": "POST /api/teams",
+        "note": "probe (field-null): name is null"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/auth-missing-no-cookie-header",
+        "locator": "PATCH /api/teams",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PATCH /api/teams",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PATCH /api/teams",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/body-empty-object-body-is",
+        "locator": "PATCH /api/teams",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/body-bad-json-body-is-not-valid-json",
+        "locator": "PATCH /api/teams",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/body-null-body-is-null",
+        "locator": "PATCH /api/teams",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "PATCH /api/teams",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "PATCH /api/teams",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/teams-method-not-allowed/field-null-name-is-null",
+        "locator": "PATCH /api/teams",
+        "note": "probe (field-null): name is null"
+      },
+      {
+        "id": "probe/teams-update-bob/auth-missing-no-cookie-header",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/teams-update-bob/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/teams-update-bob/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/teams-update-bob/body-empty-object-body-is",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/teams-update-bob/body-bad-json-body-is-not-valid-json",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/teams-update-bob/body-null-body-is-null",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/teams-update-bob/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/teams-update-bob/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/teams-update-bob/field-missing-name-omitted",
+        "locator": "PUT /api/teams/acme",
+        "note": "probe (field-missing): name omitted"
+      },
+      {
+        "id": "probe/teams-permissions-ada/auth-missing-no-cookie-header",
+        "locator": "GET /api/teams/acme/permissions",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/teams-permissions-ada/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "GET /api/teams/acme/permissions",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/teams-permissions-ada/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "GET /api/teams/acme/permissions",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/teams-permissions-ada/pagination-limit-0",
+        "locator": "GET /api/teams/acme/permissions?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/teams-permissions-ada/pagination-limit-1",
+        "locator": "GET /api/teams/acme/permissions?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/teams-permissions-ada/pagination-limit-abc",
+        "locator": "GET /api/teams/acme/permissions?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/teams-permissions-ada/pagination-limit-1000000",
+        "locator": "GET /api/teams/acme/permissions?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/teams-permissions-ada/pagination-offset-1",
+        "locator": "GET /api/teams/acme/permissions?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/teams-permissions-ada/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/teams/acme/permissions",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/members-role-bob-tries/auth-missing-no-cookie-header",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/members-role-bob-tries/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/members-role-bob-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/members-role-bob-tries/body-empty-object-body-is",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/members-role-bob-tries/body-bad-json-body-is-not-valid-json",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/members-role-bob-tries/body-null-body-is-null",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/members-role-bob-tries/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/members-role-bob-tries/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/members-role-bob-tries/field-missing-memberid-omitted",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "probe (field-missing): memberId omitted"
+      },
+      {
+        "id": "probe/members-role-bob-tries/method-unsupported-delete-on-a-patch-route",
+        "locator": "DELETE /api/teams/acme/members",
+        "note": "probe (method-unsupported): DELETE on a PATCH route"
+      },
+      {
+        "id": "probe/members-remove-bob-tries/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/teams/acme/members?memberId=11111111-1111-4111-8111-111111111111",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/members-remove-bob-tries/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/teams/acme/members?memberId=11111111-1111-4111-8111-111111111111",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/members-remove-bob-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/teams/acme/members?memberId=11111111-1111-4111-8111-111111111111",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/members-remove-bob-tries/method-unsupported-put-on-a-delete-route",
+        "locator": "PUT /api/teams/acme/members?memberId=11111111-1111-4111-8111-111111111111",
+        "note": "probe (method-unsupported): PUT on a DELETE route"
+      },
+      {
+        "id": "probe/members-leave-last-owner/auth-missing-no-cookie-header",
+        "locator": "PUT /api/teams/acme/members",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/members-leave-last-owner/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PUT /api/teams/acme/members",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/members-leave-last-owner/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PUT /api/teams/acme/members",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/members-method-not-allowed/auth-missing-no-cookie-header",
+        "locator": "POST /api/teams/acme/members",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/members-method-not-allowed/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/teams/acme/members",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/members-method-not-allowed/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/teams/acme/members",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/members-method-not-allowed/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/teams/acme/members",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/members-method-not-allowed/body-null-body-is-null",
+        "locator": "POST /api/teams/acme/members",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/members-method-not-allowed/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/teams/acme/members",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/members-method-not-allowed/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/teams/acme/members",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/invitations-list-email/auth-missing-no-cookie-header",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/invitations-list-email/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/invitations-list-email/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/invitations-list-email/pagination-limit-0",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true&limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/invitations-list-email/pagination-limit-1",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true&limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/invitations-list-email/pagination-limit-abc",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true&limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/invitations-list-email/pagination-limit-1000000",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true&limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/invitations-list-email/pagination-offset-1",
+        "locator": "GET /api/teams/acme/invitations?sentViaEmail=true&offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/invitations-list-email/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/teams/acme/invitations?sentViaEmail=true",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/invitations-get-token/pagination-limit-0",
+        "locator": "GET /api/invitations/seed-invitation-token-dan-0001?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/invitations-get-token/pagination-limit-1",
+        "locator": "GET /api/invitations/seed-invitation-token-dan-0001?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/invitations-get-token/pagination-limit-abc",
+        "locator": "GET /api/invitations/seed-invitation-token-dan-0001?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/invitations-get-token/pagination-limit-1000000",
+        "locator": "GET /api/invitations/seed-invitation-token-dan-0001?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/invitations-get-token/pagination-offset-1",
+        "locator": "GET /api/invitations/seed-invitation-token-dan-0001?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/invitations-get-token/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/invitations/seed-invitation-token-dan-0001",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/invitations-get-unknown/pagination-limit-0",
+        "locator": "GET /api/invitations/no-such-token?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/invitations-get-unknown/pagination-limit-1",
+        "locator": "GET /api/invitations/no-such-token?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/invitations-get-unknown/pagination-limit-abc",
+        "locator": "GET /api/invitations/no-such-token?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/invitations-get-unknown/pagination-limit-1000000",
+        "locator": "GET /api/invitations/no-such-token?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/invitations-get-unknown/pagination-offset-1",
+        "locator": "GET /api/invitations/no-such-token?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/invitations-get-unknown/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/invitations/no-such-token",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/auth-missing-no-cookie-header",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/body-empty-object-body-is",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/body-null-body-is-null",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/field-missing-email-omitted",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "probe (field-missing): email omitted"
+      },
+      {
+        "id": "probe/invitations-invite-member-cara-tries/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/teams/acme/invitations",
+        "note": "probe (method-unsupported): DELETE on a POST route"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/auth-missing-no-cookie-header",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/body-empty-object-body-is",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/body-bad-json-body-is-not-valid-json",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/body-null-body-is-null",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/invitations-accept-wrong-user/field-null-invitetoken-is-null",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "probe (field-null): inviteToken is null"
+      },
+      {
+        "id": "probe/invitations-delete/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/invitations-delete/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/invitations-delete/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/invitations-delete/method-unsupported-put-on-a-delete-route",
+        "locator": "PUT /api/teams/acme/invitations?id=c1000000-0000-4000-8000-000000000001",
+        "note": "probe (method-unsupported): PUT on a DELETE route"
+      },
+      {
+        "id": "probe/api-keys-list-ada/auth-missing-no-cookie-header",
+        "locator": "GET /api/teams/acme/api-keys",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/api-keys-list-ada/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "GET /api/teams/acme/api-keys",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/api-keys-list-ada/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "GET /api/teams/acme/api-keys",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/api-keys-list-ada/pagination-limit-0",
+        "locator": "GET /api/teams/acme/api-keys?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/api-keys-list-ada/pagination-limit-1",
+        "locator": "GET /api/teams/acme/api-keys?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/api-keys-list-ada/pagination-limit-abc",
+        "locator": "GET /api/teams/acme/api-keys?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/api-keys-list-ada/pagination-limit-1000000",
+        "locator": "GET /api/teams/acme/api-keys?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/api-keys-list-ada/pagination-offset-1",
+        "locator": "GET /api/teams/acme/api-keys?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/api-keys-list-ada/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/teams/acme/api-keys",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/api-keys-create/auth-missing-no-cookie-header",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/api-keys-create/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/api-keys-create/body-empty-object-body-is",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/api-keys-create/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/api-keys-create/body-null-body-is-null",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/api-keys-create/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/api-keys-create/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/api-keys-create/field-null-name-is-null",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "probe (field-null): name is null"
+      },
+      {
+        "id": "probe/api-keys-delete/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/api-keys-delete/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/api-keys-delete/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/api-keys-delete/method-unsupported-put-on-a-delete-route",
+        "locator": "PUT /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+        "note": "probe (method-unsupported): PUT on a DELETE route"
+      },
+      {
+        "id": "probe/api-keys-delete-unknown/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/teams/acme/api-keys/no-such-key",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/api-keys-delete-unknown/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/teams/acme/api-keys/no-such-key",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/api-keys-delete-unknown/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/teams/acme/api-keys/no-such-key",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/api-keys-delete-unknown/method-unsupported-put-on-a-delete-route",
+        "locator": "PUT /api/teams/acme/api-keys/no-such-key",
+        "note": "probe (method-unsupported): PUT on a DELETE route"
+      },
+      {
+        "id": "probe/account-update-name/auth-missing-no-cookie-header",
+        "locator": "PUT /api/users",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/account-update-name/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PUT /api/users",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/account-update-name/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PUT /api/users",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/account-update-name/body-empty-object-body-is",
+        "locator": "PUT /api/users",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/account-update-name/body-bad-json-body-is-not-valid-json",
+        "locator": "PUT /api/users",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/account-update-name/body-null-body-is-null",
+        "locator": "PUT /api/users",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/account-update-name/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "PUT /api/users",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/account-update-name/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "PUT /api/users",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/account-update-name/field-null-name-is-null",
+        "locator": "PUT /api/users",
+        "note": "probe (field-null): name is null"
+      },
+      {
+        "id": "probe/account-update-name/method-unsupported-delete-on-a-put-route",
+        "locator": "DELETE /api/users",
+        "note": "probe (method-unsupported): DELETE on a PUT route"
+      },
+      {
+        "id": "probe/account-password-wrong-current/auth-missing-no-cookie-header",
+        "locator": "PUT /api/password",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/account-password-wrong-current/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PUT /api/password",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/account-password-wrong-current/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PUT /api/password",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/account-password-wrong-current/body-empty-object-body-is",
+        "locator": "PUT /api/password",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/account-password-wrong-current/body-bad-json-body-is-not-valid-json",
+        "locator": "PUT /api/password",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/account-password-wrong-current/body-null-body-is-null",
+        "locator": "PUT /api/password",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/account-password-wrong-current/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "PUT /api/password",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/account-password-wrong-current/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "PUT /api/password",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/account-password-wrong-current/field-missing-currentpassword-omitted",
+        "locator": "PUT /api/password",
+        "note": "probe (field-missing): currentPassword omitted"
+      },
+      {
+        "id": "probe/account-password-wrong-current/method-unsupported-delete-on-a-put-route",
+        "locator": "DELETE /api/password",
+        "note": "probe (method-unsupported): DELETE on a PUT route"
+      },
+      {
+        "id": "probe/join-new/body-empty-object-body-is",
+        "locator": "POST /api/auth/join",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/join-new/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/auth/join",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/join-new/body-null-body-is-null",
+        "locator": "POST /api/auth/join",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/join-new/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/auth/join",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/join-new/body-no-content-type-sent-without-content-type",
+        "locator": "POST /api/auth/join",
+        "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/join-new/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/auth/join",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/join-new/field-missing-name-omitted",
+        "locator": "POST /api/auth/join",
+        "note": "probe (field-missing): name omitted"
+      },
+      {
+        "id": "probe/join-new/field-null-name-is-null",
+        "locator": "POST /api/auth/join",
+        "note": "probe (field-null): name is null"
+      },
+      {
+        "id": "probe/join-new/field-wrong-type-name-has-the-wrong-type",
+        "locator": "POST /api/auth/join",
+        "note": "probe (field-wrong-type): name has the wrong type"
+      },
+      {
+        "id": "probe/join-new/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/auth/join",
+        "note": "probe (method-unsupported): DELETE on a POST route"
+      },
+      {
+        "id": "probe/forgot-known/body-empty-object-body-is",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/forgot-known/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/forgot-known/body-null-body-is-null",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/forgot-known/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/forgot-known/body-no-content-type-sent-without-content-type",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/forgot-known/media-type-unsupported-json-body-sent-as-text-plain",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (media-type-unsupported): JSON body sent as text/plain"
+      },
+      {
+        "id": "probe/forgot-known/field-null-email-is-null",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (field-null): email is null"
+      },
+      {
+        "id": "probe/forgot-known/field-wrong-type-email-has-the-wrong-type",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (field-wrong-type): email has the wrong type"
+      },
+      {
+        "id": "probe/forgot-known/field-empty-string-email-is",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "probe (field-empty-string): email is \"\""
+      },
+      {
+        "id": "probe/forgot-known/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/auth/forgot-password",
+        "note": "probe (method-unsupported): DELETE on a POST route"
+      },
+      {
+        "id": "probe/teams-delete-bob-lab-ada-tries/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/teams/bobs-lab",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/teams-delete-bob-lab-ada-tries/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/teams/bobs-lab",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/teams-delete-bob-lab-ada-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/teams/bobs-lab",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/teams-delete-bob-lab-ada-tries/method-unsupported-put-on-a-delete-route",
+        "locator": "PUT /api/teams/bobs-lab",
+        "note": "probe (method-unsupported): PUT on a DELETE route"
+      },
+      {
+        "id": "probe/unknown-route",
+        "locator": "GET /rwa-unknown-route",
+        "note": "probe (unknown-route): route that does not exist"
+      },
+      {
+        "id": "db:users",
+        "locator": "logical table users"
+      },
+      {
+        "id": "db:teams",
+        "locator": "logical table teams"
+      },
+      {
+        "id": "db:team_members",
+        "locator": "logical table team_members"
+      },
+      {
+        "id": "db:invitations",
+        "locator": "logical table invitations"
+      },
+      {
+        "id": "db:api_keys",
+        "locator": "logical table api_keys"
+      },
+      {
+        "id": "db:password_resets",
+        "locator": "logical table password_resets"
+      },
+      {
+        "id": "db:accounts",
+        "locator": "logical table accounts"
+      },
+      {
+        "id": "permission:GET /api/health",
+        "locator": "GET /api/health",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/health",
+        "locator": "POST /api/health",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/hello",
+        "locator": "GET /api/hello",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/no-such-route",
+        "locator": "GET /api/no-such-route",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/auth/providers",
+        "locator": "GET /api/auth/providers",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/auth/session",
+        "locator": "GET /api/auth/session",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/auth/csrf",
+        "locator": "GET /api/auth/csrf",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/auth/callback/credentials",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/teams",
+        "locator": "GET /api/teams",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /teams/acme/settings",
+        "locator": "GET /teams/acme/settings",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /en/teams",
+        "locator": "GET /en/teams",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/teams/acme/members",
+        "locator": "GET /api/teams/acme/members",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/teams/acme",
+        "locator": "GET /api/teams/acme",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/teams/no-such-team",
+        "locator": "GET /api/teams/no-such-team",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/teams",
+        "locator": "POST /api/teams",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:PATCH /api/teams",
+        "locator": "PATCH /api/teams",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:PUT /api/teams/acme",
+        "locator": "PUT /api/teams/acme",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/teams/acme/permissions",
+        "locator": "GET /api/teams/acme/permissions",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:PATCH /api/teams/acme/members",
+        "locator": "PATCH /api/teams/acme/members",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/teams/acme/members",
+        "locator": "DELETE /api/teams/acme/members",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:PUT /api/teams/acme/members",
+        "locator": "PUT /api/teams/acme/members",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/teams/acme/members",
+        "locator": "POST /api/teams/acme/members",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/teams/acme/invitations",
+        "locator": "GET /api/teams/acme/invitations",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/invitations/seed-invitation-token-dan-0001",
+        "locator": "GET /api/invitations/seed-invitation-token-dan-0001",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/invitations/no-such-token",
+        "locator": "GET /api/invitations/no-such-token",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/teams/acme/invitations",
+        "locator": "POST /api/teams/acme/invitations",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:PUT /api/teams/acme/invitations",
+        "locator": "PUT /api/teams/acme/invitations",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/teams/acme/invitations",
+        "locator": "DELETE /api/teams/acme/invitations",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:GET /api/teams/acme/api-keys",
+        "locator": "GET /api/teams/acme/api-keys",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/teams/acme/api-keys",
+        "locator": "POST /api/teams/acme/api-keys",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+        "locator": "DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/teams/acme/api-keys/no-such-key",
+        "locator": "DELETE /api/teams/acme/api-keys/no-such-key",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:PUT /api/users",
+        "locator": "PUT /api/users",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:PUT /api/password",
+        "locator": "PUT /api/password",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/auth/join",
+        "locator": "POST /api/auth/join",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:POST /api/auth/forgot-password",
+        "locator": "POST /api/auth/forgot-password",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/teams/bobs-lab",
+        "locator": "DELETE /api/teams/bobs-lab",
+        "note": "roles: anon, ada, bob, cara, as-written"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "pages-router was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 328,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 8,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "health/get",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "health/post",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 503,
+        "newStatus": 503,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello/get",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "unknown/api-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/providers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/session-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/csrf",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/signin-wrong-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/signin-unknown-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/signin-no-csrf",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/signin-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/signin-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/signin-cara",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/session-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/api-teams-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/page-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/page-locale-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/api-teams-garbage-cookie",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "guard/api-query-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/list-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/list-cara",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/get-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/get-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/get-cara",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/get-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/create-duplicate",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/create-empty",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/method-not-allowed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/update-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/update-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/permissions-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/permissions-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/permissions-cara",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/list-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/list-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/list-cara",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/role-bob-tries",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/remove-bob-tries",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/leave-last-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/role-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "members/method-not-allowed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/list-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/list-link",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/get-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/get-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/invite-member-cara-tries",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/invite-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/invite-email-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/invite-existing-member",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/accept-wrong-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "invitations/delete-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "api-keys/list-ada",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "api-keys/list-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "api-keys/create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "api-keys/delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 204,
+        "findings": []
+      }
+    },
+    {
+      "id": "api-keys/delete-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "account/update-name",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 204,
+        "findings": []
+      }
+    },
+    {
+      "id": "account/update-nothing",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "account/password-wrong-current",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "account/password-change",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "join/new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "join/existing-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "join/bad-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "join/no-team",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "join/team-taken",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "forgot/known",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "forgot/unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/delete-bob-lab-ada-tries",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "teams/delete-bob-lab",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 204,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health-get/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health-get/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health-get/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health-get/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health-get/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health-get/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 503,
+        "newStatus": 503,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/hello-get/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/hello-get/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/hello-get/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/hello-get/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/hello-get/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/hello-get/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-api-route/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-api-route/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-api-route/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-api-route/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-api-route/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-api-route/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anon/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anon/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anon/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anon/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anon/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anon/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signin-wrong-password/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signin-wrong-password/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signin-wrong-password/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signin-wrong-password/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-teams-anon/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-teams-anon/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-teams-anon/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-teams-anon/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-teams-anon/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-teams-anon/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-anon/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-anon/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-anon/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-anon/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-anon/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-anon/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-locale-anon/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-locale-anon/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-locale-anon/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-locale-anon/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-locale-anon/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-page-locale-anon/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-query-anon/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-query-anon/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-query-anon/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-query-anon/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-query-anon/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/guard-api-query-anon/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-ada/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-get-unknown/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-create/field-null-name-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-method-not-allowed/field-null-name-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-update-bob/field-missing-name-omitted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-permissions-ada/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/field-missing-memberid-omitted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-role-bob-tries/method-unsupported-delete-on-a-patch-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-remove-bob-tries/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-remove-bob-tries/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-remove-bob-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-remove-bob-tries/method-unsupported-put-on-a-delete-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-leave-last-owner/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-leave-last-owner/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-leave-last-owner/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-method-not-allowed/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-method-not-allowed/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-method-not-allowed/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-method-not-allowed/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-method-not-allowed/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-method-not-allowed/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/members-method-not-allowed/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-list-email/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-token/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-token/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-token/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-token/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-token/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-token/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-unknown/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-unknown/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-unknown/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-unknown/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-unknown/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-get-unknown/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/field-missing-email-omitted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-invite-member-cara-tries/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-accept-wrong-user/field-null-invitetoken-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-delete/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-delete/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-delete/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/invitations-delete/method-unsupported-put-on-a-delete-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-list-ada/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-create/field-null-name-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete/method-unsupported-put-on-a-delete-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete-unknown/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete-unknown/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete-unknown/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/api-keys-delete-unknown/method-unsupported-put-on-a-delete-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 204,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/field-null-name-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-update-name/method-unsupported-delete-on-a-put-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/field-missing-currentpassword-omitted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/account-password-wrong-current/method-unsupported-delete-on-a-put-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/field-missing-name-omitted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/field-null-name-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/field-wrong-type-name-has-the-wrong-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/join-new/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/media-type-unsupported-json-body-sent-as-text-plain",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/field-null-email-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/field-wrong-type-email-has-the-wrong-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/field-empty-string-email-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/forgot-known/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-delete-bob-lab-ada-tries/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-delete-bob-lab-ada-tries/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-delete-bob-lab-ada-tries/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/teams-delete-bob-lab-ada-tries/method-unsupported-put-on-a-delete-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 307,
+        "newStatus": 307,
+        "findings": []
+      }
+    },
+    {
+      "id": "db:users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:teams",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:team_members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 4,
+          "live": 4,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:invitations",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:api_keys",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:password_resets",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:accounts",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/health",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/health",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 503,
+            "new": 503
+          },
+          "ada": {
+            "old": 503,
+            "new": 503
+          },
+          "bob": {
+            "old": 503,
+            "new": 503
+          },
+          "cara": {
+            "old": 503,
+            "new": 503
+          },
+          "as-written": {
+            "old": 503,
+            "new": 503
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/hello",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/no-such-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 404,
+            "new": 404
+          },
+          "bob": {
+            "old": 404,
+            "new": 404
+          },
+          "cara": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/auth/providers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/auth/session",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/auth/csrf",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/auth/callback/credentials",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/teams",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /teams/acme/settings",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/teams",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/teams/acme/members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 403,
+            "new": 403
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 307,
+            "new": 307
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/teams/acme",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/teams/no-such-team",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 500,
+            "new": 500
+          },
+          "bob": {
+            "old": 500,
+            "new": 500
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/teams",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PATCH /api/teams",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 405,
+            "new": 405
+          },
+          "bob": {
+            "old": 405,
+            "new": 405
+          },
+          "cara": {
+            "old": 405,
+            "new": 405
+          },
+          "as-written": {
+            "old": 405,
+            "new": 405
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PUT /api/teams/acme",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 403,
+            "new": 403
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/teams/acme/permissions",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PATCH /api/teams/acme/members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 403,
+            "new": 403
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/teams/acme/members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 403,
+            "new": 403
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PUT /api/teams/acme/members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 400,
+            "new": 400
+          },
+          "bob": {
+            "old": 400,
+            "new": 400
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/teams/acme/members",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 405,
+            "new": 405
+          },
+          "bob": {
+            "old": 405,
+            "new": 405
+          },
+          "cara": {
+            "old": 405,
+            "new": 405
+          },
+          "as-written": {
+            "old": 405,
+            "new": 405
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/teams/acme/invitations",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/invitations/seed-invitation-token-dan-0001",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/invitations/no-such-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 400,
+            "new": 400
+          },
+          "ada": {
+            "old": 400,
+            "new": 400
+          },
+          "bob": {
+            "old": 400,
+            "new": 400
+          },
+          "cara": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/teams/acme/invitations",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 500,
+            "new": 500
+          },
+          "bob": {
+            "old": 500,
+            "new": 500
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PUT /api/teams/acme/invitations",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 400,
+            "new": 400
+          },
+          "bob": {
+            "old": 400,
+            "new": 400
+          },
+          "cara": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/teams/acme/invitations",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 400,
+            "new": 400
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/teams/acme/api-keys",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 200,
+            "new": 200
+          },
+          "bob": {
+            "old": 200,
+            "new": 200
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/teams/acme/api-keys",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 201,
+            "new": 201
+          },
+          "bob": {
+            "old": 201,
+            "new": 201
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 201,
+            "new": 201
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/teams/acme/api-keys/d1000000-0000-4000-8000-000000000001",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 204,
+            "new": 204
+          },
+          "bob": {
+            "old": 204,
+            "new": 204
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 204,
+            "new": 204
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/teams/acme/api-keys/no-such-key",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 404,
+            "new": 404
+          },
+          "bob": {
+            "old": 404,
+            "new": 404
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PUT /api/users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 204,
+            "new": 204
+          },
+          "bob": {
+            "old": 204,
+            "new": 204
+          },
+          "cara": {
+            "old": 204,
+            "new": 204
+          },
+          "as-written": {
+            "old": 204,
+            "new": 204
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PUT /api/password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 500,
+            "new": 500
+          },
+          "bob": {
+            "old": 500,
+            "new": 500
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/auth/join",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 201,
+            "new": 201
+          },
+          "ada": {
+            "old": 201,
+            "new": 201
+          },
+          "bob": {
+            "old": 201,
+            "new": 201
+          },
+          "cara": {
+            "old": 201,
+            "new": 201
+          },
+          "as-written": {
+            "old": 201,
+            "new": 201
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/auth/forgot-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 500,
+            "new": 500
+          },
+          "ada": {
+            "old": 500,
+            "new": 500
+          },
+          "bob": {
+            "old": 500,
+            "new": 500
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/teams/bobs-lab",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 307,
+            "new": 307
+          },
+          "ada": {
+            "old": 500,
+            "new": 500
+          },
+          "bob": {
+            "old": 204,
+            "new": 204
+          },
+          "cara": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 372,
+    "pass": 372,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.13",
+      "old": "pages-router (http://127.0.0.1:18301)",
+      "new": "app-router (http://127.0.0.1:18302)"
+    }
+  }
+}
