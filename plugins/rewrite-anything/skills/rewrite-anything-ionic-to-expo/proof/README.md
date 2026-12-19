@@ -9,8 +9,9 @@ Status: experimental until the report is reproduced in this project's CI. See
 
 ## Result
 
-None yet. The original against itself on the hosted emulator (runs 50393282325 light, 50393296410 dark): 12 of 12
-registered screens at 100 % ink, 0 px, 0 dp over 5 captures in both appearances, and 16 of 16 flow checkpoints in both.
+None yet. The original against itself on the hosted emulator, as registered (runs 50427949035 light, 50427956876 dark):
+12 of 12 screens pass in both appearances (noise floor of 5 captures: 100 % ink, 0 px, except one photo drawn twice), and
+19 of 19 flow checkpoints in both.
 
 ## Not covered
 

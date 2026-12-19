@@ -15,7 +15,7 @@ no WebView), keeping every screen, state and behaviour.
 - Licence: MIT, `LICENSE` at that commit (read; "Copyright 2015-present Drifty Co."). Copied as
   `examples/ionic-conference-expo/LICENSE-original`.
 - What it is and who uses it: the Ionic team's official sample application for Ionic Angular (a conference schedule with
-  speakers, favourites, a login and a side menu); about 3,600 stars and 3,000 forks, maintained with the framework.
+  speakers, favourites, a login and a side menu); maintained with the framework (3,587 stars and 1,788 forks on 19 December 2026, GitHub API).
 - Size: 13 pages under `src/app/pages/` (tutorial, schedule, schedule filter modal, session detail, speaker list, speaker
   detail, about and its popover, map, login, signup, support, account), the side menu in `app.component.html`, three route
   guards, three services; data from the bundled `src/assets/data/data.json` (1 day, 20 sessions, 13 speakers, 10 tracks).
@@ -23,9 +23,12 @@ no WebView), keeping every screen, state and behaviour.
   (`@capacitor/app`, `haptics`, `keyboard`, `preferences`, `splash-screen`, `status-bar`), leaflet 1.9 for the map. Its own
   Android project (`android/`, Gradle 8.14, Android Gradle plugin 8.13, compile and target SDK 36, min SDK 24) is committed.
   Light and dark: it follows the system (`prefers-color-scheme`) unless an appearance is picked in the menu.
-- Candidates: this pair's entry in `packs/wanted.yaml` names this sample, scouted on 18 December (#558). It was checked again
-  against the wanted rules: permissive licence, no account or server, bundled data, an Android project in the repository. No
-  other Ionic application was built. Not in this repository before: no earlier proof, example or pack uses it.
+- Candidates: this pair's entry in `packs/wanted.yaml` names this sample, scouted on 18 December (#558). GitHub searches on
+  19 December (`ionic angular capacitor app` and the topics `ionic` + `angular`, by stars) found libraries and starters (Ionic
+  Framework itself, form libraries, generators, `ionic-svelte`) and applications with 0 to 5 stars, a single screen or no
+  licence (`ashenwgt/ionic-capacitor-ssl-pinning`: no licence; `NDZL/ionic-ang-cap-PersistOnReload`: MIT, one screen). The
+  conference app is the only permissively licensed, maintained Ionic Angular application with enough screens: no account or
+  server, bundled data, an Android project in the repository. No other Ionic application was built. Not in this repository before: no earlier proof, example or pack uses it.
 
 ## Build-time edits to the original (`examples/ionic-conference-expo/original/`)
 
@@ -86,19 +89,36 @@ with 3 captures per screen in the first run, 5 in the later ones.
   capture and under it in the 5 noise captures (the hook pressed while the page was still sliding in), and `logout-login` stopped
   after its fourth checkpoint (`hideKeyboard` presses Back when no soft keyboard is up: the emulator has a hardware keyboard).
   The hook now presses after the page has entered; `hideKeyboard` was removed from the flow.
-- **Runs 50393282325 (light) and 50393296410 (dark): the hook and the flows as registered.** Noise floor with 5 captures:
+- Runs 50393282325 (light) and 50393296410 (dark): the hook as registered, four flows. Noise floor with 5 captures:
   every registered screen scores 100 % ink, 0 px largest cluster, 0 dp frame delta between every pair of captures, in both
-  appearances, and the proof of the original against itself passes all 12 registered screens in both. Pixel differences the
-  judge scores as equal: the speaker photos (speakers, light, 1 capture of 5, rows 387 to 491) and the about photo (light, 1 of
-  5): rasterisation of the same image, at most 16 of 255 in a channel. All four flows reach every checkpoint on both sides, and
+  appearances, except speakers in light: 99.98 % ink, 0 px between its first capture and the other four (7,907 pixels in the
+  first speaker photos, rows 387 to 491, columns 95 to 199, median 2 and at most 54 of 255 in a channel: the same JPEG drawn a
+  second time). The proof of the original against itself passes all 12 registered screens in both appearances. In dark the
+  proof's reference capture of the tutorial differs from the noise captures in 9 pixels of the navigation-bar handle (rows
+  2364 to 2372, 1 of 255), which the driver masks. All four flows reach every checkpoint on both sides, and
   all 16 checkpoints pass original against original, in light and in dark (32 of 32).
+- Runs 50415326935 (light) and 50415338230 (dark), the same build, two flows added for an error state and an empty list
+  (contrib.pack.11): every registered screen 100 % ink, 0 px over 5 captures in both appearances (in dark the reference
+  captures differ from the noise captures only in the 9 navigation-bar handle pixels). `favorites-empty` passed on both sides;
+  `logout-login`, extended with the required-field errors, stopped on both sides after them: with the errors shown, the WebView
+  no longer exposes the fields by their labels (`Username` is not in the tree). Runs 50421979198 and 50421988310 tried a tap
+  on the field above each error text; the second tap found nothing. So `logout-login` went back to its run-50393282325 version
+  and the errors became their own flow, `login-required`, ending on them. Runs 50425179230 and 50425188321 ran only the
+  tutorial screen: the flows ran (light: `logout-login` stopped on the original after its first checkpoint, with no step in the
+  Maestro log; all others on both sides) but were not judged, because a run without the full screen list writes no proof report.
+- **Runs 50427949035 (light) and 50427956876 (dark): the build, screens and flows as registered.** Noise floor with 5 captures: every registered screen 100 % ink, 0 px largest
+  cluster, 0 dp frame delta in both appearances, except dark speakers at 99.96 % ink, 0 px (one capture's speaker photos, rows
+  387 to 1146, columns 95 to 199, at most 54 of 255). The about photo was drawn two ways in both appearances (1 of 5 noise
+  captures in dark; the proof's reference in light), up to 24 of 255, which the judge scores 100 % ink, 0 px. The original
+  against itself passes 12 of 12 screens in both appearances, and all six flows pass on both sides: 19 of 19 checkpoints in
+  light, 19 of 19 in dark (38 of 38).
 - **The About popover is not a registered screen.** Opened by the hook (a `click()` on the options button), its place still
   varied in dark run 50393296410: in 2 of 5 captures its top edge is at row 265, in 3 at row 357 (85.85 % ink between them;
-  the other differences of those captures are in the photo band, rows 128 to 740). 92 px is 35 CSS px: inside the 40 px a
-  material design page slides up when it enters (`OFF_BOTTOM = '40px'`, 280 ms, `utils/transition/md.transition.js` of
-  `@ionic/core` 9.1.0). The popover is placed from the button's position at the press, and the hook's wait (no page marked
-  `ion-page-invisible`) ends when the transition starts, not when it ends; so the hook sometimes pressed a button still on its
-  way up. A tap in the `about-popover` flow comes after `waitForAnimationToEnd`, on the settled button: checkpoint 02-popover
+  the other differences of those captures are in the photo band, rows 128 to 740). Likely cause, not verified: 92 px is 35 CSS
+  px, inside the 40 px a material design page slides up when it enters (`OFF_BOTTOM = '40px'`, 280 ms,
+  `utils/transition/md.transition.js` of `@ionic/core` 9.1.0); the hook's wait ends once no page carries `ion-page-invisible`,
+  which Ionic removes when a transition starts (`beforeRemoveClass`), and the About page sits in the tabs page's own outlet, so
+  a second transition may start after that check and the 500 ms that follow it. A tap in the `about-popover` flow comes after `waitForAnimationToEnd`, on the settled button: checkpoint 02-popover
   passes original against original in runs 50382248289, 50382263375, 50393282325 and 50393296410. So the popover is judged
   only as that flow checkpoint. The hook still knows the `about-popover` link (the build is the one of these runs); no screen
   uses it.
@@ -107,7 +127,7 @@ Facts of the original the port must keep (from its source and these captures):
 
 - Android draws Ionic's material design mode: 56 dp toolbars with a shadow, the bottom tab bar on the tab pages, a full-height
   side menu over a dimmed page, a full-screen filter modal, a popover under the options button.
-- The status bar is hidden by the app (`StatusBar.hide()` on start); the top band above the toolbar is the display cutout.
+- The status bar is hidden by the app (`StatusBar.hide()` on start, `app.component.ts`).
 - The tutorial opens first on every start until "Skip" or "Continue" is pressed (`ion_did_tutorial`); the seed leaves it unset.
 - Favourites are kept in memory only (`UserService.favorites`): they are gone after a restart.
 
@@ -130,7 +150,7 @@ Screens (first viewport), light and dark: 12 screens, **24 results**.
 | support | `/support` | the support form: a six-row text area and the submit button | a text area |
 | account | `/account` | the account page of the seeded user: avatar, name, five rows | an inset list, a network image |
 
-Behaviour: four Maestro flows (`examples/ionic-conference-expo/flows/`), judged by `rwa flows run` in the same hosted runs
+Behaviour: six Maestro flows (`examples/ionic-conference-expo/flows/`), judged by `rwa flows run` in the same hosted runs
 (`flows` input), each checkpoint like a screen, light and dark:
 
 | Flow | Checkpoints |
@@ -139,17 +159,19 @@ Behaviour: four Maestro flows (`examples/ionic-conference-expo/flows/`), judged 
 | [filter-tracks.yaml](../../../examples/ionic-conference-expo/flows/filter-tracks.yaml) | 01-filter, 02-angular-only, 03-schedule-filtered |
 | [logout-login.yaml](../../../examples/ionic-conference-expo/flows/logout-login.yaml) | 01-menu, 02-menu-logged-out, 03-login, 04-filled, 05-schedule |
 | [about-popover.yaml](../../../examples/ionic-conference-expo/flows/about-popover.yaml) | 01-about, 02-popover, 03-support |
+| [favorites-empty.yaml](../../../examples/ionic-conference-expo/flows/favorites-empty.yaml) | 01-no-sessions (the empty list), 02-all-sessions |
+| [login-required.yaml](../../../examples/ionic-conference-expo/flows/login-required.yaml) | 01-required (signed out, both fields required) |
 
-16 checkpoints per appearance: **32 flow results** next to the 24 screen results.
+19 checkpoints per appearance: **38 flow results** next to the 24 screen results.
 
 ## Pass criteria
 
 - A screen or checkpoint passes only with the default Android thresholds of `rwa prove` (ink match against the original, solid
   diff clusters, element frames): no waiver, no mask, no flat colour, no threshold change. The status and navigation bars are
   masked by the driver as for every Android proof.
-- The noise floor of the original is measured in the same runs (`noise_floor`, 3 captures).
+- The noise floor of the original is measured in the same runs (`noise_floor`, 5 captures, as in the runs above).
 - The first viewport of each screen is what is judged; a screen whose capture of the original does not settle fails.
-- The application passes with **24 of 24 screens and 32 of 32 checkpoints**, no failed step. Otherwise it fails and is reported
+- The application passes with **24 of 24 screens and 38 of 38 checkpoints**, no failed step. Otherwise it fails and is reported
   with the numbers as they are. The first complete run of the port is kept before any fix.
 - A checkpoint or screen may be left out only by the A/A rule of `docs/flows.md` (the original disagrees with itself in at least
   5 runs per appearance, published as a dated amendment before it is used).
