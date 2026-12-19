@@ -24,7 +24,6 @@ name: Open the to-do scenario from the flyout and add an item
 - inputText: "Restring the guitar"
 - tapOn: "Description"
 - inputText: "Medium gauge"
-- hideKeyboard
 - takeScreenshot: 04-typed
 - tapOn: "SAVE"
 - waitForAnimationToEnd:

@@ -104,7 +104,10 @@ The original on both sides (`examples/xappy-maui/original-check/rewrite-anything
   screens; run 50411465784 is the same check with it: 12 of 12 screens at 100 % ink, 0 px, 0 dp, noise floor 0, and flow match 3 of 3 flows, 11 of 11 checkpoints.
 - Runs 50381155838 and 50398070049: `latest-news` stayed on "Loading..." (it downloads the Xamarin blog feed), and opening
   `other-login` stopped the emulator both times (`adb` lost the device while the page started its Lottie animation; the run
-  then hung until its timeout). `login` (also Lottie) was never reached and is not registered either.
+  then hung until its timeout).
+- Run 50416492802: `login` alone (the code-only page in C# markup) and `todo-add` again: 100 % ink, 0 px, 0 dp for every
+  noise pair; the three flow variants used to find the darkening (below) ran every step, 17 of 17 checkpoints identical on
+  both passes. Run RUNID_LAST is the final check: all 13 screens and the three registered flows.
 
 Facts of the original the port must keep (from the source, seen in the captures):
 
@@ -113,12 +116,14 @@ Facts of the original the port must keep (from the source, seen in the captures)
   menu actions, drawn in capitals ("ADD", "SAVE") by `textAllCaps` of AppCompat's `Widget.AppCompat.ActionButton` style.
 - `Visual="Material"` buttons and entries: capitals, Material underlined fields with a filled background.
 - The to-do list opens with six items; saving a new item returns to the list with the item at the end.
-- At the flow checkpoints after text entry (`04-typed`, `05-list-after-save`) the whole window is drawn darker in both runs
-  of the original. The cause is not known yet; it is consistent, so it is behaviour to match, not variation.
+- With the field still focused after typing, the checkpoint shows the cursor and the IME's navigation-bar buttons (the
+  emulator has a hardware keyboard). An earlier version of `todo-add-item` ended the typing with Maestro's `hideKeyboard`;
+  from then on every capture of the window was drawn darker (run 50406308926; run 50416492802 shows the step is the cause:
+  without it nothing darkens). The step is removed: it is the test tool's doing, not the app's.
 
 ## What will be compared
 
-Screens (first viewport), light: **12 screens**.
+Screens (first viewport), light: **13 screens**.
 
 | Id | Route | State | Why it matters |
 |---|---|---|---|
@@ -133,6 +138,7 @@ Screens (first viewport), light: **12 screens**.
 | onboarding | `/scenarios/onboarding` | the first onboarding slide and its page indicator | `CarouselView` and `IndicatorView`, full-bleed images |
 | settings | `/working-file/settings` | the Settings page pushed from the flyout footer: theme cards, Visual radio buttons, a two-button navigation switch | `RadioButton`, a `ControlTemplate` card, `DynamicResource` theme colours |
 | resources | `/resources` | the Resources section (one centred label) | the Shell section with an almost empty page |
+| login | `/scenarios/login` | the login scenario: two entries, a button and a sign-up link, built in C# markup without XAML | the C# markup extensions of the app (`XamarinFormsMarkupExtensions.cs`), `Span` with a tap gesture |
 | about | `/about` | the About section, General tab: the version list from the embedded `AppVersionInfo.json` | Shell tabs inside a flyout item, embedded resources, `ListView` with a `DataTemplateSelector` |
 
 Behaviour: three Maestro flows (`examples/xappy-maui/flows/`), judged by `rwa flows run` in the same hosted runs (`flows`
@@ -144,7 +150,7 @@ input), each checkpoint like a screen, light:
 | [control-gallery.yaml](../../../examples/xappy-maui/flows/control-gallery.yaml) | 01-controls, 02-stacklayout, 03-back-to-controls |
 | [scenario-product.yaml](../../../examples/xappy-maui/flows/scenario-product.yaml) | 01-scenarios, 02-product, 03-back-to-scenarios |
 
-11 checkpoints: **11 flow results** next to the 12 screen results.
+11 checkpoints: **11 flow results** next to the 13 screen results.
 
 ## Pass criteria
 
@@ -152,7 +158,7 @@ input), each checkpoint like a screen, light:
   diff clusters, element frames): no waiver, no mask, no flat colour, no threshold change. The status and navigation bars are
   masked by the driver as for every Android proof.
 - The noise floor of the original is measured in the same runs (`noise_floor`, 3 captures).
-- The application passes with **12 of 12 screens and 11 of 11 checkpoints**, no failed step. Otherwise it fails and is
+- The application passes with **13 of 13 screens and 11 of 11 checkpoints**, no failed step. Otherwise it fails and is
   reported with the numbers as they are. The first complete run of the port is kept before any fix.
 - The ledger run is the light, all-screens run on `main` with the original built in the job by the committed command.
 - No comparator, driver, threshold, screen list, route or flow change after the port starts; a necessary one is a dated
@@ -192,7 +198,7 @@ pass.
 
 - `latest-news` and the blog detail (download the Xamarin blog feed), About > Contributors (the GitHub API), `conversation`
   (avatars from remote URLs), the map (needs a Google Maps key; the original ships an empty one), `photo-gallery` (shuffled at
-  random on every open, above), `login` and `other-login` (Lottie; opening `other-login` stopped the emulator twice, above).
+  random on every open, above), `other-login` (Lottie; opening it stopped the emulator twice, above).
 - So the original's Android custom renderer (`PressableViewRenderer`, used only on `other-login`) and its one effect (the
   Community Toolkit's `TouchEffect`, used only on `photo-gallery`) are ported but not judged by any screen or flow. What is
   judged: XAML pages, bindings and MVVM view models, Shell (flyout, sections, tabs, routes with queries), `Visual="Material"`,

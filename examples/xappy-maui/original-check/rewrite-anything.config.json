@@ -62,6 +62,10 @@
     {
       "name": "about",
       "route": "/about"
+    },
+    {
+      "name": "login",
+      "route": "/scenarios/login"
     }
   ]
 }
