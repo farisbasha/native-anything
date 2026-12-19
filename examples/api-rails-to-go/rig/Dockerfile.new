@@ -1,4 +1,6 @@
-# The port (Go, standard library net/http, pgx/v5 native interface), vetted, unit tested and compiled here.
+# The port (Go, standard library net/http, pgx/v5 native interface), vetted and compiled here. The unit tests
+# (`go test ./src`) are not run in the image: a planted defect must reach the judge, and the time tests stopped two of
+# them at the build (packs/rails-to-go/proof/PORT-LOG.md, entry 10).
 # This Dockerfile always comes from the judge checkout.
 FROM golang:1.26-bookworm AS build
 WORKDIR /src
@@ -13,7 +15,6 @@ ARG RWA_FRESH=0
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     if [ "$RWA_FRESH" = 1 ]; then go get -u ./... && go mod tidy; fi \
  && go vet ./src \
- && go test ./src \
  && go build -o /out/ruby-china ./src \
  && mkdir -p /out/versions \
  && go version | cut -d' ' -f3 > /out/versions/go \

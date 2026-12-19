@@ -27,7 +27,7 @@ with Ruby's number literals (`port/src/val.go`); rows come through the pgx nativ
 (`port/src/db.go`); the views keep jbuilder's keys and the fragment cache's staleness (`port/src/views.go`); the
 callbacks and inline jobs run as SQL in their order (`port/src/topics.go`, `port/src/models.go`); the Markdown subset's
 backreference and lookaround patterns are hand-written scanners, because Go's RE2 has neither
-(`port/src/markdown.go`). `go vet` and the unit tests (`port/src/port_test.go`) run in the image build. Nothing was
+(`port/src/markdown.go`). `go vet` runs in the image build; the unit tests (`go test ./src` in `port/`, `port/src/port_test.go`) passed in the first hosted builds and are not part of the image, so a planted defect reaches the judge. Nothing was
 built or run on the porting machine: every build and run was on a GitHub-hosted runner.
 
 ## Reproduce
