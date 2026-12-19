@@ -1,0 +1,71 @@
+{
+  "title": "Xappy original against itself (pre-port check: builds, opens, settles)",
+  "platform": "android",
+  "device": "${ANDROID_SERIAL}",
+  "appearance": "light",
+  "original": {
+    "bundleId": "com.microsoft.Xappy",
+    "scheme": "xappy",
+    "app": "${XAPPY_APK}"
+  },
+  "native": {
+    "bundleId": "com.microsoft.Xappy",
+    "app": "${XAPPY_APK}",
+    "routeMode": "deeplink",
+    "scheme": "xappy"
+  },
+  "screens": [
+    {
+      "name": "working-file",
+      "route": "/working-file"
+    },
+    {
+      "name": "controls",
+      "route": "/controls"
+    },
+    {
+      "name": "control-stacklayout",
+      "route": "/controls/control?control=StackLayout&template=StackLayoutControlTemplate"
+    },
+    {
+      "name": "control-button",
+      "route": "/controls/control?control=Button&template="
+    },
+    {
+      "name": "scenarios",
+      "route": "/scenarios"
+    },
+    {
+      "name": "todo",
+      "route": "/scenarios/todo"
+    },
+    {
+      "name": "todo-add",
+      "route": "/scenarios/todo/add"
+    },
+    {
+      "name": "product-details",
+      "route": "/scenarios/productdetails"
+    },
+    {
+      "name": "onboarding",
+      "route": "/scenarios/onboarding"
+    },
+    {
+      "name": "settings",
+      "route": "/working-file/settings"
+    },
+    {
+      "name": "resources",
+      "route": "/resources"
+    },
+    {
+      "name": "about",
+      "route": "/about"
+    },
+    {
+      "name": "login",
+      "route": "/scenarios/login"
+    }
+  ]
+}
