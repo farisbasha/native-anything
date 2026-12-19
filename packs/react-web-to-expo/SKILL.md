@@ -74,7 +74,7 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 | [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
 | [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (9) |
 | [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
-| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (12) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (13) |
 | [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
 | [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (13) |
 | [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (10) |
