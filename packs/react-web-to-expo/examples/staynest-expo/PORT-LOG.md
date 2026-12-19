@@ -100,3 +100,8 @@ No `npm install`, `tsc` or `expo export` on this Mac; no emulator.
 ## Launches
 
 See `packs/react-web-to-expo/proof/staynest/LAUNCH.md` for the last table. Each launch is listed here with what was fixed after it.
+
+1. Run 50455241100 (commit with the full draft): every route opens, all 15 states reached. The screenshots showed the range's value
+   ("4500", "14") drawn in black over the track: Android did not draw the `transparent` text colour. Fixed by drawing the value field
+   under the track and thumb in the card's surface colour (gap 9). The profile role badge was still a View in this run; it is a nested
+   Text (text.11) from the next commit.

@@ -396,10 +396,8 @@ export function Range({ value, min, max, step, onChange }: { value: number; min:
   return (
     // Chrome's range: 16 tall with the user-agent margin 2 on every side; base.css gives it width 100%, so it overhangs by the margin.
     <View style={{ width: '100%', height: 16, margin: 2, justifyContent: 'center' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <View style={{ height: 4, borderRadius: 2, backgroundColor: '#efefef' }}>
-        <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: t.accent }} />
-      </View>
-      <View style={{ position: 'absolute', left: Math.max(0, pct * (w - 16)), width: 16, height: 16, borderRadius: 8, backgroundColor: t.accent }} />
+      {/* The value field is drawn first, under the track and thumb, in the card's surface colour: Android drew a 'transparent'
+          text colour in black (first launch). */}
       <TextInput
         value={String(value)}
         showSoftInputOnFocus={false}
@@ -410,8 +408,12 @@ export function Range({ value, min, max, step, onChange }: { value: number; min:
           const raw = min + (Math.max(0, Math.min(w, e.nativeEvent.locationX)) / w) * (max - min);
           onChange(Math.round(raw / step) * step);
         }}
-        style={[StyleSheet.absoluteFill, { color: 'transparent', padding: 0, fontSize: 15 }]}
+        style={[StyleSheet.absoluteFill, { color: t.c.surface, padding: 0, fontSize: 15 }]}
       />
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: '#efefef' }} pointerEvents="none">
+        <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: t.accent }} />
+      </View>
+      <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, pct * (w - 16)), width: 16, height: 16, borderRadius: 8, backgroundColor: t.accent }} />
     </View>
   );
 }
