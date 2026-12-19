@@ -4,7 +4,9 @@ Report: [proof-report.v0.json](../../../examples/api-django-to-go/results/proof-
 with `rwa report validate <file>`), board: [report.html](../../../examples/api-django-to-go/results/report.html),
 agent file `findings.json` next to them. Produced by the hosted workflow "API proof (hosted)" on a GitHub-hosted
 ubuntu runner, run [50421048354](https://github.com/farisbasha/rewrite-anything/actions/runs/50421048354) from the
-pull request's branch (judge and port commit 23e88162, the port as merged, after a rebase on `main`).
+pull request's branch (judge and port commit 23e88162, the port as merged, after a rebase on `main`). Ledger run
+[50449778511](https://github.com/farisbasha/rewrite-anything/actions/runs/50449778511) from `main` (commit c48f5667,
+entry `django-to-go/2026-12-19-50449778511` on the `proofs` branch): 470 of 470, noise floor 0 of 417, the same.
 
 Status: computed from the proof ledger, never written here. See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
